@@ -73,7 +73,17 @@ def audit(p):
   if key not in uniqueTextures:uniqueTextures[key]={**entry,'uses':0}
   uniqueTextures[key]['uses']+=1
  return {'path':str(p),'train':train,'lastChainage':chainage,'stations':stations,'stops':stops,'features':features,'directReferences':direct,'objectClosureCount':len(visited),'textureLoadUses':textureUses,'textureReferences':list(uniqueTextures.values()),'objectCommands':objectcommands,'commands':commands}
-routes=[p for p in files if p.suffix.lower()=='.rw' and (any(x.lower()=='route' for x in p.parts) or p.parent.name=='ktl_night')]
+def is_route_entry(p):
+ # Recognize legacy route semantics rather than a particular package folder name.
+ # Some addons put their route directly in the package root, while Object may
+ # contain old route examples that are not installation entrypoints.
+ if p.suffix.lower() != '.rw':return False
+ parts=[part.casefold() for part in p.relative_to(root).parts[:-1]]
+ if 'object' in parts:return False
+ if not any(part in ('routes','addons','route') for part in parts):return False
+ source=text(p)
+ return bool(re.search(r'^\s*\[railway\]\s*$',source,re.M|re.I) and re.search(r'^\s*\[train\]\s*$',source,re.M|re.I))
+routes=[p for p in files if is_route_entry(p)]
 results=[audit(p) for p in sorted(routes)]
 out=Path('docs/reports/bve-content-audit/route-reference-audit.json');out.write_text(json.dumps(results,ensure_ascii=False,indent=2).replace(str(root)+'/', '')+'\n')
 for r in results:

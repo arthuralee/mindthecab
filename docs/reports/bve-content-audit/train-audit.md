@@ -4,7 +4,7 @@ Recommend **mtr_A246** paired with the Island Line for the first M2 reference. I
 
 ## Method and evidence locations
 
-Read-only inspection used `bsdtar -tf` and `bsdtar -xOf` on the three originals in `/Users/arthur/Downloads/bve`, followed by the extracted staging tree. Final library location is `/Users/arthur/Downloads/bve/Organized/Trains`, also available through the ignored `reference-content/library/Trains` symlink; the evidence roots below are relative to `/Users/arthur/Downloads/bve`. No EXE, DLL, object file, static library, or bundled converter was executed. Native executables were only listed/read as archive data. No web sources were needed. WAV headers were inspected with Python's standard `wave` module; unsupported format tags are reported, not interpreted as corrupt audio. Filenames/text were read as UTF-8 or Big5/CP950 as appropriate.
+Read-only inspection used `bsdtar -tf` and `bsdtar -xOf` on the three original archives, followed by the extracted staging tree. The current extracted library is `/Users/arthur/Downloads/bve/Trains`, also available through the ignored `reference-content/library/Trains` symlink; evidence roots below are relative to `/Users/arthur/Downloads/bve`. Original archives and helper executables now reside in `/Users/arthur/Downloads/bve-original-backup-2026-10-24`; descriptions of those files below record the original audit, not their presence in the cleaned library. No EXE, DLL, object file, static library, or bundled converter was executed. Native executables were only listed/read as archive data. No web sources were needed. WAV headers were inspected with Python's standard `wave` module; unsupported format tags are reported, not interpreted as corrupt audio. Filenames/text were read as UTF-8 or Big5/CP950 as appropriate.
 
 | Archive | Compressed size | Train variants | Train format and presentation | Custom-plugin evidence |
 | --- | ---: | --- | --- | --- |
@@ -16,7 +16,7 @@ Extracted sizes: A246 8,810,446 bytes/41 files; A279–A262 59,820,563 bytes/308
 
 ## A246: preferred first reference
 
-Evidence root: `Organized/Trains/mtr_A246/mtr_A246/`.
+Evidence root: `Trains/Island Line A246/`.
 
 `Train.txt` calls this “MTR Phase 2B Train Coach A246 for the Island Line”, gives formation `A231-C231-D725-B471-C471-D727-C246-A246`, credits editing to Wesley Tan / 2014 Productions Limited, and says “For BVE2 only.” It carries “Copyright 2003-2007 Pochi Web. All rights reserved”. No permissive license, modification grant, or publishing/commercial grant is present. The audit records that statement; it makes no legal determination. Keep attribution/provenance, and resolve asset modernization/redistribution permission before a public release.
 
@@ -42,7 +42,7 @@ There are26 WAV files: air/brake, door open/close, horn variants, departure/loop
 
 ## A279–A262: richer cab, unresolved native behavior
 
-Evidence root: `Organized/Trains/mtr_p2c_3d_KTL(A279-262)/mtr_p2c_3d_KTL(A279-262)/`.
+Evidence root: `Trains/Kwun Tong Line A279-A262/`.
 
 `train.txt` names the Kwun Tong Line and formation `A279-C279-D739-B486-C486-D761-C262-A262`. Editing credit is Marcus Purwanto / 2016 MTRA155224 Productions, “For openBVE only”; copyright2009–2011 Windsome's Studio, all rights reserved. No permissive grant found.
 
@@ -54,7 +54,7 @@ Two DLLs are present, plus `dllmain.o`, `libats.a`, `libats.def`, and `Makefile.
 
 ## K Train Gift Pack: six variants, poor first scope
 
-Evidence root: `Organized/Trains/K Train Gift Pack/`.
+Evidence roots: the six individual `Trains/Tung Chung Line K-Train 25m/` and `Trains/Tseung Kwan O Line K-Train 25m (A…)/` directories. The former gift-pack wrapper has been removed.
 
 Variants are `HKMTR TCL K-Train 25M` and `HKMTR TKL K-Train 25M(A301-302)`, `(A307-308)`, `(A315-316)`, `(A319-320)`, `(A325-326)`. All have `OPENBVE` train.dat, `panel.animated`, `extensions.cfg`, eight-car exterior definitions, B3D/CSV objects, and native-name WAV sound sets without `sound.cfg`.
 

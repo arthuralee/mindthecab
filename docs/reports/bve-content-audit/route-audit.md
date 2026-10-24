@@ -4,15 +4,15 @@ Recommend **Island Line: Sheung Wan → Central → Admiralty, with MTR A246 as 
 
 ## Location and method
 
-The final library is `/Users/arthur/Downloads/bve/Organized`, available through the ignored workspace symlink `reference-content/library`. Paths below and in `route-reference-audit.json` are relative to Organized. The extractor safely expanded archives/self-extracting containers as data; route audit read the extracted text/assets only. Source archives remain unchanged. The static read-only helper is `tools/audit-bve-routes.py`; repeat with `python3 tools/audit-bve-routes.py reference-content/library`. Initial inspection used extraction staging; the final audit was rerun against the verified final symlink and JSON paths are relative to Organized.
+The final library is `/Users/arthur/Downloads/bve`, available through the ignored workspace symlink `reference-content/library`. Paths below and in `route-reference-audit.json` are relative to the clean `bve` root. The extractor safely expanded archives/self-extracting containers as data; route audit read the extracted text/assets only. Original archives are retained in the separate sibling backup; the working library contains extracted content only. The static read-only helper is `tools/audit-bve-routes.py`; repeat with `python3 tools/audit-bve-routes.py reference-content/library`. Initial inspection used extraction staging; after the clean-library migration the audit was rerun against the final symlink. JSON paths are relative to the clean `bve` root. Source-package-to-directory mapping is retained in `manifest.json`; original inputs and the prior organized tree are in `/Users/arthur/Downloads/bve-original-backup-2026-10-24`.
 
-Addon packages reside under `Addons/KTL-lightning` and `Addons/ktl_night`.
+Addon packages reside under `Addons/Kwun Tong Line - Lightning overlay` and `Addons/Kwun Tong Line - Night overlay`.
 
 The helper decodes UTF-8 where valid, otherwise CP950/Big5, normalizes Windows slashes and case-insensitive filenames, retains relative `../texture` semantics, balances parentheses in commands and filenames such as `isl(shw-tak)`, and records source lines, distance inheritance, stations/stops, commands, declared object/background/marker/sound references, and B3D/CSV texture closure. It does not execute source files, parse meshes into geometry, prove BVE semantics, or merge different packages to hide missing dependencies. Definition counts include unused declarations. Texture counts below are load uses, including repeated loads; JSON deduplicates object/reference pairs and records uses.
 
 ## Recommended route evidence
 
-Entrypoint: `Routes/BVE_Isl_2.0/RAILWAY.ZIP.expanded/Railway/Route/HK_MTR/Island Line_up.rw`.
+Entrypoint: `Routes/Island Line - Sheung Wan to Quarry Bay/Railway/Route/HK_MTR/Island Line_up.rw`.
 
 The title says “Sheung Wan -> Chai Wan”, but the actual file contains Sheung Wan turn-back siding, Sheung Wan, Central, Admiralty, Wan Chai, Causeway Bay, Tin Hau, “Fortrnees Hill” (source spelling), North Point and Quarry Bay. Last source command is7900m, just beyond Quarry Bay's7895m stop. **Chai Wan is not present.** Do not advertise this package as the complete modern Island Line.
 
@@ -40,6 +40,8 @@ There are **no operational `@Signal`, `@Section`, `@Beacon` commands in this sou
 
 ## Other route candidates
 
+Source package names in the comparison table map to readable final directories: `Routes/Kwun Tong Line - Yau Ma Tei to Kowloon Tong`, `Routes/Tsuen Wan Line - Tsuen Wan bound`, `Routes/Tseung Kwan O Line - North Point bound`, `Routes/Tseung Kwan O Depot`, and `Routes/Tseung Kwan O South - LF2 Vision`. Each preserves its internal `Railway/Route`, `Railway/Object` and `Railway/Sound` layout/casing. The recommended train folder is `Trains/Island Line A246`.
+
 All identified route entrypoints are legacy RW section/`@command` routes. Some `.csv` files are objects, not routes. The double `.rw.rw` extension in TKL is literal. Object formats include B3D and a few object CSVs.
 
 | Package | Actual service / source extent | Declared train | Static missing references | Assessment |
@@ -63,3 +65,5 @@ Proposed first import contract: original Island source coordinates plus explicit
 Island Agreement.txt applies to route, objects and sounds. It describes not-for-sale/no transfer for value, modification/contact conditions with ambiguous wording, and inclusion of the original agreement in public modified versions. Treat this as a private compatibility candidate; rights for commercial redistribution/remastering are unresolved. Engine licensing does not clear third-party content. Preserve original agreement/credits; do not silently relabel assets as unrestricted open source. This audit does not authorize contacting authors, publishing assets, or starting M2 implementation.
 
 Validation performed: `python3 tools/audit-bve-routes.py` against the verified final library, then independent assertions for Island train declaration, first3station chainages, zero missing texture closure, and exactly2unresolved direct paths. Read-only archive/text inspection only; no executables or plugins were run, no gameplay files changed, no commit made.
+
+Clean-library follow-up validation: semantic route discovery excludes embedded Object examples and recognizes addon route files regardless of renamed package directories. Final rerun found the same11route entrypoints, including both addons; selected Island closure remains111direct references/2missing and538texture load uses/0missing. No route findings changed and no source content was edited.

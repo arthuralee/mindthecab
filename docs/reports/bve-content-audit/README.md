@@ -4,9 +4,11 @@
 
 ## Organized library
 
-Open [the library catalog](/Users/arthur/Downloads/bve/Organized/README.md). The original archives remain byte-unchanged in `/Users/arthur/Downloads/bve/Routes` (6), `Trains` (3) and `Addons` (2); extracted packages are in `Organized/Routes`, `Organized/Trains` and `Organized/Addons`. Route objects and sounds remain with their packages so original relative paths and conflicting versions are preserved. The ignored workspace link `reference-content/library` points to that library.
+Open [the extracted library](/Users/arthur/Downloads/bve/README.md). It now contains **6 readable route folders, 8 individual train folders and 2 addon folders**, directly under `Routes`, `Trains` and `Addons`, with no Organized wrapper and no EXE/ZIP/RAR/7Z files anywhere in the clean tree. Route objects and sounds retain their original relationships beneath each Railway root. The ignored workspace link `reference-content/library` points to `/Users/arthur/Downloads/bve`.
 
-All 11 source packages extracted: 6 route packages, 3 train packages containing 8 train variants, and 2 add-ons. There are 5,250 extracted files totaling 999,919,412 bytes, plus the generated catalog. Ten nested archives were expanded; seven non-archive helper EXEs remain untouched. No downloaded program was executed. Original SHA-256 hashes, extraction counts/bytes and filename collision checks passed. Chinese legacy ZIP names were decoded as CP950 and the original name bytes retained in the catalog. After organizing the originals, all 11 source SHA-256 hashes were reverified before and after the move. `Organized/catalog.json` records each current `sourceRelativePath`; no original archives remain at the download root.
+All original archives and the complete previous extracted library remain untouched in `/Users/arthur/Downloads/bve-original-backup-2026-10-24`. The clean library contains 5,233 content files totaling 982,195,011 bytes, plus its generated README and manifest. Every copied content hash matches its source; all 5,265 previous regular files are accounted for as copied or excluded. `manifest.json` maps previous paths to current paths and explains exclusions. The old detailed archive catalog remains in the backup at `Organized/catalog.json`.
+
+The selected route is `Routes/Island Line - Sheung Wan to Quarry Bay/Railway/Route/HK_MTR/Island Line_up.rw`; the selected train is `Trains/Island Line A246/Train.dat`. No downloaded program was executed.
 
 See [extraction evidence](extraction.md), [route audit](route-audit.md), and [train audit](train-audit.md). The coordinator reviewed the extraction implementation, requested case-insensitive collision and expected-count checks, and independently reran the four extraction safety tests successfully.
 
