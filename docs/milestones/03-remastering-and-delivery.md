@@ -2,7 +2,7 @@
 
 Prove that the imported service can look and sound substantially better while loading incrementally in the browser. Establish a repeatable workflow for upgrades and bounded resource use.
 
-Status: in progress, authorized by Arthur on 2026-10-24 after accepting the pre-M3 art direction study. The accepted study is a reference and checkpoint, not completed M3 delivery. Governing plan: [architecture and delivery](../architecture-and-plan.md). Preserve the original M2 and art-study entry points while implementing the new packaged version.
+Status: technically verified candidate, awaiting Arthur’s review. Authorized on 2026-10-24 after accepting the pre-M3 art direction study. Results and limitations are in [the M3 handoff](../reports/milestone-3-handoff.md). The accepted study is a reference and checkpoint, not completed M3 delivery. Governing plan: [architecture and delivery](../architecture-and-plan.md). Preserve the original M2 and art-study entry points while implementing the new packaged version.
 
 The initial content target remains the approved Sheung Wan platform, connecting tunnel sample and dimensional A246-inspired cab. Full station-to-station visual completion is optional expansion, not a substitute for the original audio and streaming requirements. Use the reference-machine budgets recorded in the M2 handoff: p95 frame interval ≤20 ms at 1080p; no streaming-attributable frame >100 ms; initial application/content transfer ≤20 MiB and driving ready ≤10 s under 25 Mbps/50 ms RTT; used JS heap ≤192 MiB; decoded texture base levels ≤128 MiB; decoded audio ≤64 MiB. Report limitations separately from passes.
 
@@ -64,14 +64,14 @@ Sequence: establish approved-output, live cab binding, chunk and audio integrati
 
 ## Completion and demo script
 
-- [ ] All five areas pass against the recorded budgets.
-- [ ] Open a cold-cache session and begin driving before all scenery is downloaded.
-- [ ] Compare original and remastered station/cab viewpoints under documented settings.
+- [x] All technical budgets pass; visual and listening acceptance remains with Arthur.
+- [x] Open a cold-cache session and begin driving before all scenery is downloaded.
+- [x] Compare original and remastered station/cab viewpoints under documented settings.
 - [ ] Compare original/remastered sound during the same drive and hear continuous, balanced audio across environmental and streaming transitions.
-- [ ] Drive across chunk boundaries without visible gaps or operational changes.
-- [ ] Observe loading/unloading in the optional development overlay.
-- [ ] Trigger a controlled delivery interruption, recover, and continue the same session.
-- [ ] Supply comparison captures, request traces, resource/performance results, reimport proof, and a runnable build.
+- [x] Drive across chunk boundaries without visible gaps or operational changes.
+- [x] Observe loading/unloading in the optional development overlay.
+- [x] Trigger a controlled delivery interruption, recover, and continue the same session.
+- [x] Supply comparison captures, request traces, resource/performance results, reimport proof, and a runnable build.
 
 Incremental delivery demonstrates resource management and avoids a complete startup content package. It does not demonstrate DRM, extraction resistance, accounts, or paid access.
 
