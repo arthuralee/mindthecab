@@ -3,7 +3,7 @@ import { publishImmutable } from '../../src/remaster/publish';
 import { validateRangeOverrides } from '../../src/remaster/overrides';
 import { packageRemaster, sha256 } from '../../src/remaster/package';
 const saved:Record<string,Uint8Array>={};
-const approved='reference-content/remaster/approved';
+const approved=process.env.REMASTER_APPROVED_DIRECTORY??'reference-content/remaster/approved';
 for(const group of ['station','tunnel-near','tunnel-later','cab']) for(const file of (await readdir(`${approved}/${group}`)).sort()) saved[`${group}/${file}`]=await readFile(`${approved}/${group}/${file}`);
 saved['approval.json']=await readFile(`${approved}/approval.json`);
 const source=JSON.parse(await readFile('public/content/island-line/manifest.json','utf8'));

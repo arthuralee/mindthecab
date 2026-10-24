@@ -2,7 +2,7 @@
 
 The existing Sheung Wan art study was approved by Arthur for M3 implementation. This work saves that study as standard glTF assets and packages immutable browser delivery resources. The exported PBR conversion and acoustic changes remain candidates for runtime/user review; neither exporting nor the legacy `approved/` directory name grants new artistic approval.
 
-Current candidate build: `2d25f6ea8d61d601c2b8fcd7`. Manifest SHA-256: `8ac505f0ece23d3d1c11d7383048fa34c3f57bd94fbf8539565662ba6556ca66`. Local runtime: `/?look=remastered`; original M2 and `/?look=study` remain available. Root's integrated M3 report records browser/performance and acceptance results separately.
+Current candidate build: `4ec6c3a5e05b4aa4593461dc`. Manifest SHA-256: `3b8779f726f7ccbc69daa43b1239825791128422453f826b3a6c56a05939d80e`. The historical frozen baseline is `2d25f6ea8d61d601c2b8fcd7` (manifest SHA-256 `8ac505f0ece23d3d1c11d7383048fa34c3f57bd94fbf8539565662ba6556ca66`). Local runtime: `/?look=remastered`; original M2 and `/?look=study` remain available. Root's integrated M3 report records browser/performance and acceptance results separately.
 
 ## Saved output and provenance
 
@@ -12,7 +12,7 @@ Authoritative offline exports are retained under ignored `reference-content/rema
 
 The recorded tools are Google Chrome 156.0.8078.47, Node v22.15.0, Babylon core/serializers 8.56.2 and Playwright 1.64.1. Reference photographs guide appearance; their original URLs, dates and precise historical identity were not supplied. They do not establish surveyed station geometry or authoritative cab lettering.
 
-## Verification
+## Historical baseline verification
 
 - `npm run build:remaster` builds deterministic resource hashes and immutable version URLs; repeated builds produced the same identifier and manifest hash.
 - `npm run verify:remaster` validates 194 logical resources / 189 unique files, totaling 32,466,297 bytes, every resource hash/size, all external glTF dependencies, nine exact cab node/material bindings and unchanged operational service/train JSON after reversing URL rewriting.
@@ -20,10 +20,22 @@ The recorded tools are Google Chrome 156.0.8078.47, Node v22.15.0, Babylon core/
 - Publishing first stages a complete version, verifies any existing immutable version byte for byte, then atomically replaces the manifest pointer. A running session retains its version's original service, train, panel, audio, geometry, buffers and textures.
 - Browser evidence is retained in `reference-content/evidence/m3/delivery/`. Delivery independently verified zero speed, BC 300 kPa, MR 780 kPa and B3 handle alignment after glTF handedness conversion, plus live door/emergency material bindings. Root reviews the matching screenshots and integrated journey.
 
-## Scope and conversion fixes
+## Historical baseline scope and conversion fixes
 
 Three remastered chunks cover 390–534, 534–702 and 702–870 m; the platform ends at 520 m. Boundaries follow the accepted 24 m batches. Ten original placement chunks support the rest of the route and lazy original comparison. Shared byte-identical exported dependencies use one file; runtime GPU ownership/accounting is delivery's responsibility.
 
 The offline material recipe corrects StandardMaterial-to-PBR conversion: enamel roughness .80/specular .18; dial/printed material roughness 1/specular 0; source dial emissive values .08/.085/.066 are converted from sRGB to linear. Original base colors, rasterized marks, geometry and glass opacity .035 are retained. Root requested these contrast-preservation fixes after observing a broad specular highlight and washed scale faces. The final material candidate still requires actual review.
 
-Platform screen doors remain static. The accepted geometry batches glass and bars by material/24 m section, without separately named moving leaves. Animated PSDs require decomposing geometry into correctly aligned paired leaves and reviewing their motion. Cab door indication and railway door logic remain live. This is an explicit M3 presentation limitation, not a completed animated-door check. No full-route artistic expansion or new audio recordings are claimed.
+The frozen baseline platform screen doors remain static. The accepted geometry batches glass and bars by material/24 m section, without separately named moving leaves. Animated PSDs require decomposing geometry into correctly aligned paired leaves and reviewing their motion. Cab door indication and railway door logic remain live. This is an explicit M3 presentation limitation, not a completed animated-door check. No full-route artistic expansion or new audio recordings are claimed.
+
+## Separate representative PSD motion candidate
+
+After the frozen performance run ended, a new candidate was exported under `reference-content/remaster/candidates/psd-v1/`; the frozen baseline remains intact. Candidate build `4ec6c3a5e05b4aa4593461dc` has manifest SHA-256 `3b8779f726f7ccbc69daa43b1239825791128422453f826b3a6c56a05939d80e`, 195 logical resources / 190 files / 32,519,824 bytes. Its range/source approval record distinguishes earlier source-study approval from new geometric authoring awaiting review.
+
+This option authors three representative paired screen-door bays beginning at 426, 432 and 438 m, all behind the actual stopped train front at 445 m. Each named leaf includes its pane, meeting stile, waist bar, glint and handle plate. Posts, top rails and sills remain fixed. Leaves slide 1.38 m in opposite directions along the actual sampled route; a 130 mm platformward pocket lane clears fixed posts and glazing, including protruding plates/stiles; fixed 400 mm-deep rails continue across the bays and their pockets. The layout and travel are authored approximations, not surveyed hardware. The default `?look=study` path remains static and retains its 224 world meshes.
+
+`REMASTER_MOVING_DOORS=1 REMASTER_EXPORT_DIRECTORY=reference-content/remaster/candidates/psd-v1 npm run export:remaster` creates this separate saved candidate; set `REMASTER_AUTHOR_URL` for the development server. `REMASTER_APPROVED_DIRECTORY=reference-content/remaster/candidates/psd-v1 npm run build:remaster` selects it for packaging without replacing the saved baseline. `worldBindings.platformDoors` names all six exported leaf nodes and their normalized glTF parent-local slide vectors, travel and real stop alignment. Verification rejects missing/ambiguous nodes and nonfinite movement metadata.
+
+Twelve content/world tests pass, including explicit opt-in, unchanged default mesh count, all pane/bar/trim assemblies moving together, opposite route-aligned travel, unchanged fixed-frame transforms, and every moving vertex remaining between the fixed-post and rail-depth limits at closed/25/50/75/open travel. The real Chrome lifecycle test verified all six imported leaf nodes, exact 1.38 m open travel, exact restoration of closed local positions and repeat opening/closing while the actual train front remained at 445 m. Reference viewpoints 420/430 m changed only the inspection camera. Root independently reviewed open/closed captures and confirmed pane/bar/trim assemblies remained together with fixed frames. Evidence: `reference-content/evidence/m3/lifecycle/doors-open-420.png`, `doors-closed-420.png` and `doors-open-430.png` in the same directory. This establishes representative technical motion, not surveyed full-platform hardware authenticity or user artistic acceptance.
+
+Independent re-export to `reference-content/remaster/candidates/psd-repro/` produced byte-identical copies of all 33 exported geometry/material/binding files and all three range/provenance/approval records using the recorded installed Chrome/tool versions. This establishes repeatability for this tested environment; the saved outputs remain authoritative across tool or platform changes.

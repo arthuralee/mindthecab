@@ -4,7 +4,7 @@ import type { TrackSample } from '../core/contracts';
 /** A deliberately bounded visual study. Positions remain in the imported route's frame. */
 export const ART_WORLD_BOUNDS = { start: 390, platformStart: 400, platformEnd: 520, end: 870 } as const;
 type Surface = 'concrete' | 'slab' | 'tile' | 'orange' | 'dark' | 'steel' | 'rail' | 'rust' | 'rubber' | 'yellow' | 'glass' | 'glint' | 'warm' | 'cool' | 'sign';
-type Batch = { positions: number[]; normals: number[]; colors: number[]; uvs: number[]; indices: number[]; surface: Surface; section: number };
+type Batch = { positions: number[]; normals: number[]; colors: number[]; uvs: number[]; indices: number[]; surface: Surface; section: number; leafId?: string };
 const CHUNK = 24;
 const BOX = VertexData.CreateBox({ size: 1 });
 
@@ -31,7 +31,7 @@ function surfaceTexture(scene: Scene, kind: 'concrete' | 'tile' | 'orange') {
     return texture;
 }
 
-export function createArtWorld(scene: Scene, sample: (distance: number) => TrackSample) {
+export function createArtWorld(scene: Scene, sample: (distance: number) => TrackSample, options: { offlineMovingDoors?: boolean } = {}) {
     const root = new TransformNode('art/station-and-tunnel', scene);
     const textures: Texture[] = [surfaceTexture(scene, 'concrete'), surfaceTexture(scene, 'tile'), surfaceTexture(scene, 'orange')];
     const materials = new Map<Surface, PBRMaterial>();
@@ -69,10 +69,12 @@ export function createArtWorld(scene: Scene, sample: (distance: number) => Track
         textures.push(concreteBitmap);
     }
     const batches = new Map<string, Batch>();
+    const doorLeaves = new Map<string, TransformNode>();
+    let activeLeaf: string | undefined;
     function batch(surface: Surface, distance: number) {
-        const section = Math.floor((distance - ART_WORLD_BOUNDS.start) / CHUNK), key = `${surface}/${section}`;
+        const section = Math.floor((distance - ART_WORLD_BOUNDS.start) / CHUNK), key = `${activeLeaf ?? surface}/${surface}/${section}`;
         let b = batches.get(key);
-        if (!b) { b = { positions: [], normals: [], colors: [], uvs: [], indices: [], surface, section }; batches.set(key, b); }
+        if (!b) { b = { positions: [], normals: [], colors: [], uvs: [], indices: [], surface, section, leafId: activeLeaf }; batches.set(key, b); }
         return b;
     }
     function frame(distance: number) {
@@ -86,7 +88,7 @@ export function createArtWorld(scene: Scene, sample: (distance: number) => Track
         const b = batch(surface, d), offset = b.positions.length / 3, f = frame(d);
         const positions = BOX.positions!, normals = BOX.normals!, uvs = BOX.uvs!;
         for (let i = 0; i < positions.length; i += 3) {
-            const px = x + positions[i] * width, py = y + positions[i + 1] * height, pz = positions[i + 2] * depth;
+            const px = x + (activeLeaf ? .13 : 0) + positions[i] * width, py = y + positions[i + 1] * height, pz = positions[i + 2] * depth;
             b.positions.push(f.origin.x + f.right.x * px + f.up.x * py + f.forward.x * pz, f.origin.y + f.up.y * py + f.forward.y * pz, f.origin.z + f.right.z * px + f.up.z * py + f.forward.z * pz);
             const nx = normals[i], ny = normals[i + 1], nz = normals[i + 2];
             b.normals.push(f.right.x * nx + f.up.x * ny + f.forward.x * nz, f.up.y * ny + f.forward.y * nz, f.right.z * nx + f.up.z * ny + f.forward.z * nz);
@@ -161,15 +163,39 @@ export function createArtWorld(scene: Scene, sample: (distance: number) => Track
     for (let d = 390; d + 3 <= 520; d += 3) {
         box('dark', d, 1.94, 2.56, .14, 2.9, .11);
         box('yellow', d + .07, 1.856, 2.45, .012, 2.2, .026);
-        box('glass', d + 1.48, 1.97, 2.57, .018, 2.72, 2.82);
-        box('steel', d + 1.5, 1.94, 1.18, .12, .08, 2.94);
-        box('dark', d + 1.5, 1.94, 3.95, .16, .12, 2.94);
-        box('steel', d + 1.48, 1.95, 2.32, .045, .035, 2.8);
-        box('glint', d + .36, 1.954, 2.7, .012, 2.32, .026);
-        box('glint', d + 2.1, 1.953, 3.2, .012, .035, .58);
-        // Small silver door plates, without invented operating indications.
-        box('steel', d + 1.53, 1.899, 2.30, .018, .105, .13);
-        box('yellow', d + 1.52, 1.887, 2.31, .006, .055, .04);
+        const pocketRail = options.offlineMovingDoors && d >= 423 && d <= 441;
+        box('steel', d + 1.5, 1.94, 1.18, pocketRail ? .4 : .12, .08, 2.94);
+        box('dark', d + 1.5, 1.94, 3.95, pocketRail ? .4 : .16, .12, 2.94);
+        if (options.offlineMovingDoors && [426, 432, 438].includes(d)) {
+            // Representative authored sliding bays, not surveyed platform hardware.
+            // Alternate fixed bays provide pockets; leaf geometry sits 130 mm
+            // platformward so all plates/stiles clear fixed glazing and posts.
+            // Deepened fixed rails continue across the moving bays and their pockets.
+            // Every leaf carries its own bars/trim.
+            for (const [side, sign] of [['left', -1], ['right', 1]] as const) {
+                const id = `art/psd/${d}/${side}`;
+                const leaf = new TransformNode(id, scene); leaf.parent = root;
+                const forward = frame(d + 1.5).forward;
+                leaf.metadata = { remasterDoor: { bayMeters: d + 1.5, travelMeters: 1.38, slideVector: [forward.x * sign * 1.38, forward.y * sign * 1.38, forward.z * sign * 1.38] } };
+                doorLeaves.set(id, leaf); activeLeaf = id;
+                const center = d + 1.5 + sign * .705;
+                box('glass', center, 1.97, 2.57, .018, 2.72, 1.39);
+                box('steel', center, 1.95, 2.32, .045, .035, 1.39);
+                box('dark', d + 1.5 + sign * .014, 1.94, 2.57, .065, 2.72, .025);
+                box('glint', center + sign * .4, 1.954, 2.7, .012, 2.32, .026);
+                box('steel', d + 1.5 + sign * .11, 1.899, 2.30, .018, .105, .13);
+                box('yellow', d + 1.5 + sign * .11, 1.887, 2.31, .006, .055, .04);
+                activeLeaf = undefined;
+            }
+        } else {
+            box('glass', d + 1.48, 1.97, 2.57, .018, 2.72, 2.82);
+            box('steel', d + 1.48, 1.95, 2.32, .045, .035, 2.8);
+            box('glint', d + .36, 1.954, 2.7, .012, 2.32, .026);
+            box('glint', d + 2.1, 1.953, 3.2, .012, .035, .58);
+            // Small silver door plates, without invented operating indications.
+            box('steel', d + 1.53, 1.899, 2.30, .018, .105, .13);
+            box('yellow', d + 1.52, 1.887, 2.31, .006, .055, .04);
+        }
     }
     for (let d = 391; d < 520; d += 6) {
         box('dark', d, -2.58, 2.02, .09, 2.95, .045);
@@ -233,10 +259,10 @@ export function createArtWorld(scene: Scene, sample: (distance: number) => Track
     const meshes: Mesh[] = [];
     let vertices = 0, triangles = 0;
     for (const b of batches.values()) {
-        const mesh = new Mesh(`art/${b.surface}/section-${b.section}`, scene), data = new VertexData();
+        const mesh = new Mesh(b.leafId ? `${b.leafId}/${b.surface}/section-${b.section}` : `art/${b.surface}/section-${b.section}`, scene), data = new VertexData();
         data.positions = b.positions; data.normals = b.normals; data.colors = b.colors; data.uvs = b.uvs; data.indices = b.indices;
-        data.applyToMesh(mesh); mesh.material = materials.get(b.surface)!; mesh.parent = root;
-        mesh.isPickable = false; mesh.freezeWorldMatrix(); meshes.push(mesh);
+        data.applyToMesh(mesh); mesh.material = materials.get(b.surface)!; mesh.parent = b.leafId ? doorLeaves.get(b.leafId)! : root;
+        mesh.isPickable = false; if (!b.leafId) mesh.freezeWorldMatrix(); meshes.push(mesh);
         vertices += b.positions.length / 3; triangles += b.indices.length / 3;
     }
     const ambient = new HemisphericLight('art/soft architectural fill', new Vector3(.3, 1, -.2), scene);
