@@ -2,7 +2,7 @@
 
 A browser train simulation built in TypeScript, with selected BVE content converted into a modern format and remastered through a reproducible content pipeline.
 
-Milestone 1 is implemented: a synthetic two-station railway, generic train dynamics, a browser driving console, and a recorded full-service replay. User review is the next gate; Milestone 2 has not started.
+Milestone 2 imports the Island Line from Sheung Wan through Central to Admiralty with the A246 train, original cab and sounds. It is a private compatibility baseline; visual remastering is Milestone 3. User review and listening acceptance are required before proceeding. The M1 synthetic demo remains available at `?demo=synthetic`.
 
 ## Run the demo
 
@@ -10,25 +10,27 @@ Development was verified with Node 22.15.0 and npm 10.9.2. Players only need a d
 
 ```sh
 npm ci
+npm run build:content
+npm run verify:content
 npm run dev
 ```
 
-Open [the development demo](http://127.0.0.1:5173/). For the production build:
+Content preparation requires the selected extracted library at `~/Downloads/bve`, exposed locally through `reference-content/library`. Without that link, run `npm run build:content -- "$HOME/Downloads/bve"` instead. Generated assets are ignored by Git; they are not distributed with this repository. See [the content report](docs/reports/m2-importer-assets.md) for provenance and diagnostics. Open [the development demo](http://127.0.0.1:5173/). For the production build:
 
 ```sh
 npm run build
 npm run preview -- --port 4173
 ```
 
-Open [the production preview](http://127.0.0.1:4173/). These are local URLs; their corresponding server must be running. The revised simulator HUD uses a full-screen railway view with compact objective and instrument overlays. Desktop 1920×1080 and embedded 700×656 layouts were checked.
+Open [the production preview](http://127.0.0.1:4173/). These are local URLs; their corresponding server must be running. The simulator uses a full-screen railway view with the original A246 cab and compact driving overlays. No Mono, .NET or OpenBVE installation is needed to play.
 
 ## Drive
 
-Enter the cab, close the doors with **O**, and increase power with **D**. **A** decreases power. **C** coasts by releasing both power and brake. **K** increases braking and **J** releases it; **E** selects maximum braking and cuts power. **Space** pauses/resumes and **R** resets. All controls also have on-screen buttons.
+Enter the cab to enable audio. Keep the doors open for the initial 15-second dwell. Close them with **O**, release the brake with **C**, and increase power with **D**. **A** decreases power. **C** coasts by releasing both power and brake. **K** increases braking and **J** releases it; **E** applies emergency braking, and **Q** resets safety once stopped. **H** sounds the horn, **Space** pauses/resumes and **R** resets. All controls also have on-screen buttons.
 
-Stop within 5 metres of Hill Gardens, then open the doors for five seconds to complete the service. Travel is forward-only: reset if you overshoot the stopping area. The line limit is advisory in this prototype. The Developer panel's **Run assisted service** plays recorded commands through the same physics, completing the drive in approximately 85 seconds without teleporting.
+Stop within 5 metres of Central and Admiralty, then open the doors for 20 seconds. Departure is held until dwell and the authored timetable permit it. Travel is forward-only: reset if you overshoot the stopping area. The Developer panel's **Run assisted service** issues ordinary controls through the same physics and completes the normal service in 235 simulated seconds. **Restrictive signal training** selects a separate authored scenario; it does not claim to reproduce historical Island Line signalling.
 
-This milestone has procedural scenery and no audio. It does not yet import BVE content or stream route assets.
+The **Comparison** panel explains deliberate differences. Imported motor tables drive train audio; rolling, doors, horn, brake/air and three route announcements use original recordings. Perceptual quality remains subject to listening review. The selected slice currently loads together; chunk streaming and remastering are later work.
 
 ## Verification
 
@@ -41,13 +43,15 @@ npm run build
 Browser checks run against a running local server and an installed Chrome executable. On macOS, the default executable is Google Chrome in Applications; other hosts can set `BROWSER_EXECUTABLE`.
 
 ```sh
-BASE_URL=http://127.0.0.1:4173 node tests/browser/verify.mjs
-BASE_URL=http://127.0.0.1:4173 node tests/browser/visibility.mjs
+BASE_URL=http://127.0.0.1:4173 EVIDENCE_DIR=reference-content/evidence/m2-browser/normal node tests/browser/m2-verify.mjs
+BASE_URL=http://127.0.0.1:4173 TRAINING=1 EVIDENCE_DIR=reference-content/evidence/m2-browser/training node tests/browser/m2-verify.mjs
 ```
 
-The first check runs a full service; `SMOKE_ONLY=1` runs only the shorter interaction checks. The visibility check opens an isolated temporary browser profile to test real foreground/background transitions. Neither test attaches to personal browser tabs.
+Each check runs a full service; `SMOKE_ONLY=1` runs only the shorter interaction checks. Tests use isolated browser contexts and never attach to personal browser tabs. Screenshots and audio containing original content remain under ignored `reference-content/`.
 
 [Milestone 1 handoff and test script](docs/reports/milestone-1-handoff.md)
+
+[Milestone 2 handoff and review script](docs/reports/milestone-2-handoff.md) · [Train/reference evidence](docs/reports/m2-train-operations.md) · [Native reference setup](docs/reports/m2-reference-execution.md)
 
 ## Plan
 

@@ -2,7 +2,7 @@
 
 Build a high-quality train driving game that runs entirely in the browser. Use selected BVE routes and trains as source material, convert supported features into an explicit internal format, and modernize their presentation. Use OpenBVE as a reference for compatibility while keeping the new runtime independent.
 
-Status: 24 October 2026. Milestone 1 is implemented and ready for user review; [handoff and verification evidence](reports/milestone-1-handoff.md). Milestones 2–4 have not started. This plan authorizes no automatic progression past a user review gate.
+Status: 24 October 2026. Milestone 1 was reviewed by Arthur; [handoff and verification evidence](reports/milestone-1-handoff.md). Milestone 2 is a [review candidate](reports/milestone-2-handoff.md) using Island Line Sheung Wan → Central → Admiralty and A246. Automated/reference/browser checks pass; perceptual listening and Arthur's acceptance remain pending. Implementation was delegated to Sol agents with independent integration review by the coordinating agent. Milestones 3–4 have not started. This plan authorizes no automatic progression past a user review gate.
 
 ## Product boundaries
 

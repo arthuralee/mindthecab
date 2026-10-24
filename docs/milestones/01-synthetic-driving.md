@@ -2,7 +2,7 @@
 
 Build a small railway that Arthur can drive immediately in a desktop browser. Prove the simulation and presentation boundaries using controlled fixtures before introducing legacy content.
 
-Status: implemented and ready for user review, 24 October 2026. Arthur authorized implementation and delegation to Sol subagents. Required checks passed; see [handoff and verification evidence](../reports/milestone-1-handoff.md). User acceptance remains pending. Governing plan: [architecture and delivery](../architecture-and-plan.md).
+Status: reviewed by Arthur, 24 October 2026; Arthur subsequently authorized Milestone 2. Implementation and delegation to Sol subagents were authorized. Required checks passed; see [handoff and verification evidence](../reports/milestone-1-handoff.md). Governing plan: [architecture and delivery](../architecture-and-plan.md).
 
 ## Demo outcome
 

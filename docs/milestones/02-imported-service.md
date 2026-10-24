@@ -2,9 +2,9 @@
 
 Replace the synthetic world with a selected BVE route section and the behavior needed to drive its selected train. Establish a faithful baseline before remastering.
 
-Status: not started. Prerequisites: accepted [M1](01-synthetic-driving.md), available source route/train, agreed service extent, and an achievable OpenBVE comparison method. Governing plan: [architecture and delivery](../architecture-and-plan.md).
+Status: review candidate, 24 October 2026. Automated implementation/reference/browser verification passes; human listening and Arthur's acceptance remain pending. Implementation was delegated to Sol agents, with independent integration review and work-area commits by the coordinating agent. [Handoff, demo instructions and evidence](../reports/milestone-2-handoff.md). Governing plan: [architecture and delivery](../architecture-and-plan.md).
 
-Content preparation, 24 October 2026: Arthur authorized extraction/organization of his downloads and delegated selection. [The completed audit](../reports/bve-content-audit/README.md) selects Island Line Sheung Wan → Central → Admiralty with A246 as an explicit replacement for the absent default train. Extracted sources are available directly in `~/Downloads/bve/Routes` and `~/Downloads/bve/Trains`; original archives are preserved in the sibling backup. Runtime comparison and source-quirk normalization remain to establish before implementation can claim fidelity; no importer/game work has begun.
+Content preparation, 24 October 2026: Arthur authorized extraction/organization of his downloads and delegated selection. [The completed audit](../reports/bve-content-audit/README.md) selects Island Line Sheung Wan → Central → Admiralty with A246 as an explicit replacement for the absent default train. Extracted sources are available directly in `~/Downloads/bve/Routes` and `~/Downloads/bve/Trains`; original archives are preserved in the sibling backup. [Executed reference comparisons](../reports/m2-reference-execution.md) document the raw source quirks, explicit normalizations and measured fidelity scope. The reference is pinned to OpenBVE 1.14.1.2, commit `7523cdecb9f7fed599d0c0949cb15f6999072dc7`.
 
 ## Demo outcome
 
@@ -62,14 +62,14 @@ Sequence: audit and contracts first; implement A/C/D against fixtures; begin B o
 
 ## Completion and demo script
 
-- [ ] All five areas pass; required unsupported features are resolved.
-- [ ] Load the imported service and recognize the station and route layout.
-- [ ] Drive the selected train using documented controls.
+- [ ] All five areas pass completely: automated checks pass; perceptual listening and user acceptance remain pending.
+- [x] Load the imported service and recognize the station and route layout.
+- [x] Drive the selected train using documented controls.
 - [ ] Hear state-driven motor, running, braking and door sounds, exercise the horn and an in-scope announcement, and review reference differences.
-- [ ] Encounter a demonstrated signal restriction and observe the appropriate response.
-- [ ] Stop, open doors, satisfy dwell rules, and complete the service.
-- [ ] Inspect a concise comparison of original placement and operating behavior.
-- [ ] Supply compatibility matrix, reference captures/measurements, replay results, measured budgets, build ID, and launch instructions.
+- [x] Encounter a demonstrated signal restriction and observe the appropriate response.
+- [x] Stop, open doors, satisfy dwell rules, and complete the service.
+- [x] Inspect a concise comparison of original placement and operating behavior.
+- [x] Supply compatibility matrix, reference captures/measurements, replay results, measured budgets, build ID, and launch instructions.
 
 If reference execution is unavailable, report the blocked compatibility criteria explicitly; an imported scene alone does not complete this milestone. A hand-authored replacement route may aid debugging but cannot stand in for successful import.
 
