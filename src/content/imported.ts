@@ -1,0 +1,110 @@
+import type {
+  RouteDefinition,
+  ScenarioDefinition,
+  Vector3,
+} from "../core/contracts";
+
+export interface SourceLocation {
+  file: string;
+  line: number;
+}
+export interface ImportDiagnostic extends SourceLocation {
+  severity: "info" | "warning" | "error";
+  code: string;
+  message: string;
+  scope: "service" | "outside-service" | "source";
+}
+export interface ImportReport {
+  importerVersion: string;
+  sourceSha256: string;
+  sourceEncoding: string;
+  diagnostics: ImportDiagnostic[];
+  supportedCommands: string[];
+  overrides: { id: string; reason: string; source: SourceLocation }[];
+}
+export interface ImportedStop {
+  id: string;
+  name: string;
+  positionMeters: number;
+  arrivalSeconds: number;
+  departureSeconds: number;
+  dwellSeconds: number;
+  doorSide: "left" | "right" | "both" | "none";
+  sourceLine: number;
+}
+/** OpenBVE 25m construction block. position is block-start main-rail origin;
+ * headingRadians is the chord heading used to place block-local structures. */
+export interface ImportedTrackBlock {
+  startMeters: number;
+  lengthMeters: number;
+  position: Vector3;
+  headingRadians: number;
+  entryHeadingRadians: number;
+  radiusMeters: number;
+  gradient: number;
+  heightMeters: number;
+}
+export interface ImportedPlacement {
+  id: string;
+  assetId: string;
+  positionMeters: number;
+  position: Vector3;
+  yawRadians: number;
+  pitchRadians: number;
+  rollRadians: number;
+  kind: "rail" | "wall" | "ground" | "free";
+  sourceLine: number;
+}
+export interface ImportedAsset {
+  id: string;
+  url: string;
+  kind: "mesh" | "texture" | "audio";
+  sourcePath: string;
+  sourceSha256: string;
+  bytes: number;
+  dependencies: string[];
+  width?: number;
+  height?: number;
+}
+export interface ImportedAnnouncement {
+  id: string;
+  positionMeters: number;
+  assetId: string;
+  sourceLine: number;
+}
+export interface ImportedMarker {
+  id: string;
+  startMeters: number;
+  endMeters: number;
+  assetId: string;
+  sourceLine: number;
+}
+export interface ImportedService {
+  schemaVersion: 2;
+  id: string;
+  title: string;
+  route: RouteDefinition;
+  scenario: ScenarioDefinition;
+  serviceStops: ImportedStop[];
+  geometry: ImportedTrackBlock[];
+  placements: ImportedPlacement[];
+  assets: Record<string, ImportedAsset>;
+  announcements: ImportedAnnouncement[];
+  markers: ImportedMarker[];
+  trainUrl: string;
+  panelUrl?: string;
+  report: ImportReport;
+  adhesionEvents?: { positionMeters: number; multiplier: number }[];
+  runSoundEvents?: { positionMeters: number; runIndex: number }[];
+  backgroundAssetId?: string;
+}
+export interface ContentManifest {
+  schemaVersion: 2;
+  id: string;
+  buildId: string;
+  serviceUrl: string;
+  trainUrl: string;
+  files: { url: string; sha256: string; bytes: number }[];
+  sources: { path: string; sha256: string }[];
+  referenceCommit: string;
+}
