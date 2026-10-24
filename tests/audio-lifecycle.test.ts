@@ -24,17 +24,28 @@ class Source extends Node {
     start() { }
     stop(time = 0) { this.stops.push(time); }
 }
+class BufferMock {
+    data: Float32Array;
+    constructor(public numberOfChannels=1, public length=100, public sampleRate=48000) { this.data=Float32Array.from({length},(_,i)=>i/length-.5); }
+    get duration() { return this.length/this.sampleRate; }
+    getChannelData() { return this.data; }
+    copyToChannel(data: Float32Array) { this.data.set(data); }
+}
 class Context {
     currentTime = 0;
     state = 'suspended';
     destination = new Node();
     sources: Source[] = [];
     createGain() { return new Node(); }
+    createDelay() { return { ...new Node(), delayTime: new Param(), connect() {} }; }
+    createBiquadFilter() { return { ...new Node(), frequency: new Param(), type: '', connect() {} }; }
     createDynamicsCompressor() { return new Node(); }
     createMediaStreamDestination() { return { stream: {}, connect() { } }; }
     createBufferSource() { const source = new Source(); this.sources.push(source); return source; }
-    async decodeAudioData() { return { length: 100, numberOfChannels: 1, duration: 1 }; }
+    createBuffer(channels:number,length:number,rate:number) { return new BufferMock(channels,length,rate); }
+    async decodeAudioData() { return new BufferMock(); }
     async resume() { this.state = 'running'; }
+    async suspend() { this.state = 'suspended'; }
     async close() { this.state = 'closed'; }
 }
 const entries = Array.from({ length: 400 }, (_, i) => ({ sampleIndex: i < 150 ? 0 : 1, pitch: 1, gain: 1 }));
@@ -43,9 +54,54 @@ const service = { assets: Object.fromEntries(['Motor0.wav', 'Motor1.wav', 'Loop.
 const state = { speedMps: 5, motorAccelerationMps2: 1, actualBrakeNotch: 0, paused: false, phase: 'driving', brakeCylinderPressurePa: 0, rollingSoundIndex: 4 };
 afterEach(() => { vi.unstubAllGlobals(); });
 describe('WebAudio lifecycle', () => {
+    it('crossfades acoustic presentation without refetch, event duplication or buffer disposal', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const audio = new TrainAudio(train, service);
+        await audio.start(); audio.update(state, [{ id: 'one', type: 'doorsOpened' }]);
+        const before = audio.resources();
+        audio.setRemastered(true); audio.setEnvironment(650);
+        audio.update(state, [{ id: 'one', type: 'doorsOpened' }]);
+        expect(audio.resources().environment.reflectionGain).toBeCloseTo(.13);
+        expect(audio.resources().loopSamples).toEqual(before.loopSamples);
+        expect(audio.resources().activeAndFadingLoops).toBeLessThanOrEqual(before.activeAndFadingLoops * 2);
+        expect(audio.resources().playCounts).toEqual(before.playCounts);
+        audio.setDeliveryHeld(true);
+        expect(audio.resources().activeAndFadingLoops).toBeLessThanOrEqual(before.activeAndFadingLoops * 2);
+        expect(audio.resources().deliveryHeld).toBe(true);
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(audio.resources().context).toBe('suspended');
+        expect(audio.resources().oneShots).toBe(1);
+        audio.setDeliveryHeld(false);
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(audio.resources().context).toBe('running');
+        audio.setRemastered(false);
+        expect(audio.resources().environment.reflectionGain).toBe(0);
+        const processed = audio.resources().processedLoopBuffers;
+        expect(processed).toBeGreaterThan(0);
+        audio.setRemastered(true); audio.update(state, []);
+        expect(audio.resources().processedLoopBuffers).toBe(processed);
+        audio.pause(); expect(audio.resources().decodedBytes).toBeGreaterThan(before.decodedBytes);
+        audio.resume(); audio.update(state, []); audio.reset();
+        expect(audio.resources().buffers).toBe(before.buffers);
+        expect(fetch).toHaveBeenCalledTimes(10);
+    });
     it('stops and disconnects fading loops and one-shots at pause, and avoids stale events on resume', async () => { let context: Context; vi.stubGlobal('AudioContext', class extends Context {
         constructor() { super(); context = this; }
     }); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }))); const audio = new TrainAudio(train, service); await Promise.all([audio.start(), audio.start()]); expect(fetch).toHaveBeenCalledTimes(10); audio.update(state, [{ id: '1:0', type: 'doorsOpened' }]); audio.update({ ...state, speedMps: 10 }, [{ id: '1:0', type: 'doorsOpened' }]); expect(audio.resources().activeAndFadingLoops).toBeGreaterThan(audio.resources().loopVoices); audio.pause(); expect(audio.resources().activeAndFadingLoops).toBe(0); expect(audio.resources().oneShots).toBe(0); expect(context!.sources.every(source => source.stops.includes(0) && source.disconnected)).toBe(true); audio.resume(); audio.update(state, [{ id: '1:0', type: 'doorsOpened' }]); expect(audio.resources().oneShots).toBe(0); audio.reset(); expect(audio.resources().loopVoices).toBe(0); });
+    it('serializes rapidly toggled delivery holds and clears suspension on reset', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const audio = new TrainAudio(train, service); await audio.start(); audio.update(state, []);
+        audio.setDeliveryHeld(true); audio.setDeliveryHeld(false); audio.setDeliveryHeld(true);
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(audio.resources().context).toBe('suspended');
+        audio.pause(); audio.reset(); audio.resume();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(audio.resources().context).toBe('running');
+        expect(audio.resources().deliveryHeld).toBe(false);
+        expect(audio.resources().loopVoices).toBe(0);
+    });
     it('keeps handle release and pneumatic exhaust as distinct imported one-shots', async () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
