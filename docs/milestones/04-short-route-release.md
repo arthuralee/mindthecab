@@ -22,6 +22,8 @@ Implement the start flow, concise control guidance, pause/resume, input settings
 
 Agent verification: exercise the full first-run journey in a clean browser profile; verify keyboard focus, key release, settings behavior, pause, reset, and replay. Test that audio starts after user interaction and follows mute/volume settings. At the agreed viewport, menus and cab information remain readable with no clipped controls. A user can recover from an asset error without knowing implementation details.
 
+Audio acceptance includes a complete listening pass of the actual release candidate: launch, acceleration, coasting, braking, station dwell, doors, announcements and completion. Check master/train/environment/announcement levels, clipping, loop seams, unintended silence, pause/background/resume and reset. Repeated services must not accumulate voices or decoded buffers. Record browser-specific failures and provide an audible playthrough for Arthur's final review; screenshots or passing event tests alone cannot close this criterion.
+
 ### C Performance and browser reliability
 
 Optimize real bottlenecks in geometry reuse, visibility, texture residency, loading, and GPU uploads. Exercise the agreed browser/backend matrix, including the WebGL fallback where part of the target. Do not introduce WebAssembly solely on assumption; any addition needs a measured benefit and a browser-compatible deployment path.
@@ -60,6 +62,7 @@ Sequence: A and B can progress together; C measures continuously and repeats on 
 - [ ] Open the demo in a clean browser session and learn the controls from the interface.
 - [ ] Start, drive the whole route, follow signals, and complete station duties.
 - [ ] Pause/resume and adjust an audio or quality setting without breaking the session.
+- [ ] Complete the audio listening pass, verify sound controls and lifecycle behavior, and supply an audible release-candidate recording.
 - [ ] Finish the service, understand stopping/timetable feedback, and replay.
 - [ ] Supply the release-candidate link/instructions, checkpoint, verification report, final comparison visuals, and known limitations.
 

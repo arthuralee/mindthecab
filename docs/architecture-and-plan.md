@@ -86,6 +86,18 @@ Use TypeScript and Babylon.js for the 3D scene, cameras, animation, materials, a
 
 Presentation consumes simulation snapshots and events. It cannot own signal rules, stopping positions, braking calculations, or door interlocks. A culled mesh must have no effect on railway logic. Track sampling places bogies, cars, and the cab; camera motion and cosmetic effects remain separate from operational state.
 
+### Audio simulation and presentation
+
+Audio is a core acceptance criterion, per Arthur's feedback. M1 is deliberately silent; M2 must establish a credible audible driving loop before visual remastering. Treat audio as a separately verifiable presentation component consuming simulation snapshots, tick-addressed events and imported sound definitions. Keep railway rules independent of playback and keep sound assets independent of visible meshes.
+
+For the selected train, preserve BVE motor sound table semantics: sample selection, pitch and gain vary with speed and powered/braking state. Map rolling/run and point sounds, brake/air sounds, doors, horns, available equipment loops and relevant safety indications to their actual inputs. Route announcements and track events trigger at the correct position/state. Inventory missing recordings explicitly; do not substitute a generic speed loop and call it faithful. A246 already supplies 26 PCM WAV files and four motor tables to audit against reference behavior.
+
+Use the browser audio clock for playback scheduling, with event deduplication and smooth gain/pitch transitions. Continuous sounds follow current state; one-shot events must not replay on every render frame. Start audio through the player's explicit start interaction. Pause/background suspension, resume, reset and replay must manage voices consistently without stale announcements, duplicate loops or audible catch-up. Expose master, train, environment and announcement levels without breaking simulation. Inspect actual output for clipping, loop clicks and inappropriate silence.
+
+M3 improves the approved baseline with cab/exterior perspective where supported, tunnel/station acoustic transitions, environmental layers and a balanced mix. Any replacement recordings retain provenance. Train loops stay resident during the service; prefetch upcoming route audio and account for decoded buffers/active voices separately from texture memory. Scenery culling or chunk disposal must not abruptly cut an audible source. M4 verifies the entire audible journey and repeated-session cleanup on the agreed browsers.
+
+Verification combines deterministic sound-event/table fixtures, representative rendered audio captures, and listening in the actual browser. Correct event counts do not establish convincing sound. Each M2–M4 demo must include an audible acceleration, coast, brake, arrival and departure sequence, with reference differences recorded and Arthur's listening feedback included in the review gate.
+
 ### Content delivery
 
 The content loader owns fetching, cancellation, decoding, cache accounting, GPU upload scheduling, and asset disposal. Simulation ticks never await HTTP or asset decoding.

@@ -32,6 +32,10 @@ Map the selected train's characteristics into explicit parameters and implement 
 
 Agent verification: headless acceleration, coast, service-brake, and emergency-brake scenarios produce documented trajectories. Compare against OpenBVE telemetry where available, otherwise measured reference runs with stated resolution. Declare comparison tolerances based on the evidence before scoring results. Every discrepancy outside tolerance is fixed or explicitly proposed for user acceptance; precise fidelity is not claimed from screenshots alone.
 
+Audio is a required part of this area. Import the selected train's motor sample/pitch/gain tables and conventional sound mappings; drive powered, coasting and braking sound from actual simulation state. Include available rolling, brake/air, door, horn and required safety sounds, plus in-scope route announcements. Document missing recordings and intended approximations. A single generic engine loop does not meet this criterion.
+
+Audio verification: independently specified fixtures check motor-table interpolation/sample selection and one-shot event timing/deduplication across frame schedules. Exercise explicit audio start, pause/background/resume, reset and repeated service without duplicate loops or stale announcements. Capture and listen to the browser's acceleration→coast→brake→door cycle and a route announcement, compare with available reference audio, and record audible gaps, clipping or loop discontinuities. Include audio dependencies and decoded sizes in the asset report. Playback quality requires listening evidence as well as automated checks.
+
 ### D Railway operations and service rules
 
 Implement the selected service's occupancy sections, signal transitions, speed limits, stop positions, dwell rules, and onboard safety behavior. Use scripted traffic or occupied sections if needed to exercise restrictive signals, without building a general traffic platform. Clearly label any demo-only scenario fixture.
@@ -61,6 +65,7 @@ Sequence: audit and contracts first; implement A/C/D against fixtures; begin B o
 - [ ] All five areas pass; required unsupported features are resolved.
 - [ ] Load the imported service and recognize the station and route layout.
 - [ ] Drive the selected train using documented controls.
+- [ ] Hear state-driven motor, running, braking and door sounds, exercise the horn and an in-scope announcement, and review reference differences.
 - [ ] Encounter a demonstrated signal restriction and observe the appropriate response.
 - [ ] Stop, open doors, satisfy dwell rules, and complete the service.
 - [ ] Inspect a concise comparison of original placement and operating behavior.

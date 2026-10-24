@@ -22,6 +22,8 @@ Upgrade one station, a connecting tunnel or track section, and the most visible 
 
 Agent verification: inspect fixed before/after viewpoints, texture seams, transparency, material scale, cab readability, signage, and animated doors. Listen to acceleration, coasting, braking, and station sounds in an actual browser. Compare runtime operation before/after using the same replay. Verify resource sizes and frame time meet the recorded sample-area budgets. Automated checks establish integrity; visual and listening review establish presentation quality.
 
+Audio quality is a separate acceptance item within this area: refine motor/rolling balance, equipment and announcement levels, loop joins, and representative tunnel/station acoustic transitions. Add cab/exterior perspective only for supported camera modes. Preserve distinctive source train character; replacement recordings need provenance and matching operating conditions. Supply matched original/remastered audio captures using the same replay for Arthur's listening review.
+
 ### C Chunk builder and versioned hosting
 
 Partition visual content into at least three loadable chunks along the demo journey, with a deliberately later chunk that is unnecessary at startup. Separate shared assets and operating data. Publish a coherent manifest and content to an HTTP-accessible preview location; a local HTTP server is acceptable if remote preview hosting is not configured.
@@ -31,6 +33,8 @@ Agent verification: every chunk dependency resolves; shared resources are dedupl
 ### D Loader scheduling and resource lifecycle
 
 Implement prefetching, bounded download/decode work, scene attachment, cache accounting, and disposal. Use time-to-entry and visibility needs, not only a fixed distance. Cover the permitted travel directions and camera views. Pause before unavailable required content with understandable retry feedback; never use missing scenery to excuse missing railway logic.
+
+Keep core train loops resident and prefetch route announcements/environment sounds before they are needed. Track decoded audio buffers and active voices in the resource budget. Verify that crossing or unloading a scenery chunk causes no abrupt sound cutoff, missing announcement, duplicated loop or unbounded audio-resource growth; explicitly exercise the audio behavior during delivery interruption and recovery.
 
 Agent verification: scripted journeys test prefetch order, cancellation, shared-resource reference counts, and unloading. Inject latency, failed requests, and a disconnected network; confirm controlled pause, recovery, and no simulation-state loss. Return to a previously unloaded section using an allowed traversal or reset and verify correct reload. Repeated traversals reach a bounded resource plateau within the agreed budget, with measurement limitations stated.
 
@@ -57,6 +61,7 @@ Sequence: establish override and chunk contracts; develop A/C/D using fixtures; 
 - [ ] All five areas pass against the recorded budgets.
 - [ ] Open a cold-cache session and begin driving before all scenery is downloaded.
 - [ ] Compare original and remastered station/cab viewpoints under documented settings.
+- [ ] Compare original/remastered sound during the same drive and hear continuous, balanced audio across environmental and streaming transitions.
 - [ ] Drive across chunk boundaries without visible gaps or operational changes.
 - [ ] Observe loading/unloading in the optional development overlay.
 - [ ] Trigger a controlled delivery interruption, recover, and continue the same session.
