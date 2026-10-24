@@ -1,0 +1,15 @@
+import { describe,it,expect } from 'vitest';
+import { packageRemaster } from '../src/remaster/package';
+import { validateRemasterOverrides } from '../src/remaster/overrides';
+import type { ImportedService,ContentManifest,ImportedAsset } from '../src/content/imported';
+const asset={id:'wall',sourceSha256:'abc'} as ImportedAsset;
+const mapping={id:'upgrade',targetId:'wall',expectedSourceSha256:'abc',replacementResourceId:'station/station.gltf',reason:'approved'};
+const service={placements:[{id:'p',positionMeters:445}],serviceStops:[{positionMeters:2400}]} as ImportedService;
+const source={buildId:'source',serviceUrl:'/service.json',trainUrl:'/train.json'} as ContentManifest;
+function saved(){const files:Record<string,Uint8Array>={};for(const group of ['station','tunnel-near','tunnel-later','cab']) {files[`${group}/${group}.gltf`]=new TextEncoder().encode(JSON.stringify({asset:{version:'2.0'},buffers:[{uri:'mesh.bin',byteLength:4}],images:[{uri:'same.png'}]}));files[`${group}/mesh.bin`]=new Uint8Array([0,0,0,0]);files[`${group}/same.png`]=new Uint8Array([1,2]);}return files;}
+describe('offline approved packaging',()=>{
+ it('rebuilds/reimports unchanged sources without losing upgrades',()=>{expect(packageRemaster(saved(),structuredClone(service),source,{})).toEqual(packageRemaster(saved(),service,source,{}));expect(validateRemasterOverrides({wall:asset},[mapping])).toEqual([])});
+ it('rejects missing, changed and duplicate logical targets',()=>{expect(validateRemasterOverrides({},[mapping])[0]).toContain('missing source target wall');expect(validateRemasterOverrides({wall:{...asset,sourceSha256:'new'}},[mapping])[0]).toContain('changed source target wall');expect(validateRemasterOverrides({wall:asset},[mapping,mapping])[0]).toContain('duplicate override target')});
+ it('changes resource hashes without changing unrelated identities and deduplicates shared bytes',()=>{const original=packageRemaster(saved(),service,source,{});const changed=saved();changed['cab/same.png']=new Uint8Array([3,4]);const next=packageRemaster(changed,service,source,{});expect(next.manifest.buildId).not.toBe(original.manifest.buildId);expect(next.manifest.resources['station/same.png'].sha256).toBe(original.manifest.resources['station/same.png'].sha256);expect(next.manifest.resources['cab/same.png'].sha256).not.toBe(original.manifest.resources['cab/same.png'].sha256);expect(original.files.size).toBeLessThan(Object.keys(original.manifest.resources).length)});
+ it('pins immutable manifests and resolves every dependency, with a later independent chunk',()=>{const {manifest}=packageRemaster(saved(),service,source,{});expect(manifest.chunks).toHaveLength(3);expect(manifest.chunks[2].startMeters).toBeGreaterThan(445+180);for(const r of Object.values(manifest.resources)){expect(r.url).toContain(`/${manifest.buildId}/`);for(const id of r.dependencies)expect(manifest.resources[id]).toBeDefined()}expect(manifest.serviceUrl).toBe(source.serviceUrl);expect(manifest.trainUrl).toBe(source.trainUrl)});
+});

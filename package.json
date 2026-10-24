@@ -11,13 +11,17 @@
     "preview": "vite preview --host 127.0.0.1",
     "build:content": "node --import tsx tools/build-content.ts",
     "verify:content": "node --import tsx tools/verify-content.ts",
-    "prepare:reference": "node --import tsx tools/prepare-reference.ts"
+    "prepare:reference": "node --import tsx tools/prepare-reference.ts",
+    "build:remaster": "node --import tsx tools/remaster/build.ts",
+    "verify:remaster": "node --import tsx tools/remaster/verify.ts",
+    "export:remaster": "node --import tsx tools/remaster/export.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",
     "@babylonjs/loaders": "^8.56.2"
   },
   "devDependencies": {
+    "@babylonjs/serializers": "^8.56.2",
     "@playwright/test": "^1.56.0",
     "@types/node": "^26.6.5",
     "tsx": "^4.23.15",
