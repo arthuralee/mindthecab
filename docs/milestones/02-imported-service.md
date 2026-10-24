@@ -4,6 +4,8 @@ Replace the synthetic world with a selected BVE route section and the behavior n
 
 Status: not started. Prerequisites: accepted [M1](01-synthetic-driving.md), available source route/train, agreed service extent, and an achievable OpenBVE comparison method. Governing plan: [architecture and delivery](../architecture-and-plan.md).
 
+Content preparation, 24 October 2026: Arthur authorized extraction/organization of his downloads and delegated selection. [The completed audit](../reports/bve-content-audit/README.md) selects Island Line Sheung Wan → Central → Admiralty with A246 as an explicit replacement for the absent default train. Sources are available in `~/Downloads/bve/Organized`. Runtime comparison and source-quirk normalization remain to establish before implementation can claim fidelity; no importer/game work has begun.
+
 ## Demo outcome
 
 Arthur can drive a recognizable imported station-to-station service, with original or minimally adapted visual assets, appropriate controls and train response, functional doors, timetable feedback, and the signals/safety behavior required by that service. A visible comparison report explains preserved behavior and deliberate differences.
