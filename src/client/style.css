@@ -154,3 +154,62 @@ a { color: #9fd7e0; }
 #route-markers img { width: auto; height: auto; max-width: 100px; max-height: 55px; image-rendering: auto; }
 @media(max-width:760px) { #route-markers { top: 112px; right: 14px; } #route-markers img { max-width: 80px; max-height: 40px; } }
 button:disabled { opacity: .45; cursor: not-allowed; }
+/* The isolated visual study keeps driving feedback quiet around the windshield. */
+.study-strip { position: absolute; top: 20px; left: 22px; z-index: 2; display: flex; align-items: center; gap: 22px; padding: 10px 12px 10px 14px; background: #17231fe8; border: 1px solid #c9d3b638; border-left: 3px solid #d09a56; box-shadow: 0 4px 18px #0003; }
+.study-strip>div:first-child { display: flex; flex-direction: column; gap: 5px; }
+.study-kicker { font: 9px/1.2 "Helvetica Neue", sans-serif; letter-spacing: 1.7px; color: #cebc97; }
+#study-status { font: 12px/1.2 "Helvetica Neue", sans-serif; color: #e2e6d8; }
+.look-switch { display: flex; gap: 2px; padding: 2px; background: #0a120f; border: 1px solid #7b8d743b; }
+.look-switch button { border: 0; border-radius: 0; padding: 7px 10px; background: transparent; font-size: 11px; color: #9fae9e; }
+.look-switch button[aria-pressed="true"] { color: #17231e; background: #d3d7bd; }
+.art-prototype { font-family: "Helvetica Neue", Helvetica, sans-serif; --accent: #bfc8a1; --panel: #15221edb; }
+.art-prototype .utility { top: 20px; right: 22px; }
+.art-prototype .utility button { border-color: #b7c7a833; background: #17231fe6; font-size: 10px; padding: 8px; }
+.art-prototype .objective { top: 101px; left: 22px; width: 239px; padding: 11px 12px; background: #17231fcd; border-left: 2px solid #bfc8a1; box-shadow: none; }
+.art-prototype .objective-title { font-size: 8px; letter-spacing: 1px; margin-bottom: 8px; }
+.art-prototype .objective h2 { font-size: 16px; }
+.art-prototype .next strong { font-size: 21px; }
+.art-prototype .route { margin-top: 9px; }
+.art-prototype .schedule, .art-prototype .signal { display: none; }
+.art-prototype #status { font-size: 10px; margin-top: 9px; }
+.art-prototype .controls { bottom: 9px; left: 22px; right: 22px; max-width: none; width: max-content; padding: 5px 8px; gap: 5px; background: #15221ede; border-color: #a7b99833; }
+.art-prototype .controls button { font-size: 10px; min-height: 30px; padding: 5px 8px; }
+.art-prototype .controls .handle { display: flex; align-items: center; gap: 5px; margin-right: 3px; }
+.art-prototype .handle label { font-size: 8px; margin: 0; }
+.art-prototype .handle button { min-width: 32px; }
+.art-prototype .controls kbd { font-size: 9px; margin-left: 3px; padding: 0 2px; }
+.art-prototype .controls summary { padding: 9px 5px; }
+.art-prototype .dev { bottom: 41px; }
+.art-study .instruments { display: none; }
+.art-prototype .intro { width: 330px; padding: 21px; background: #19251ff2; border-color: #bbc7a73b; box-shadow: 0 8px 40px #0005; }
+.art-prototype .intro .eyebrow { color: #cfb58c; }
+.art-prototype .intro button { background: #6c775b; border-color: #a1af87; }
+.art-prototype #route-markers { top: 90px; }
+@media(max-width:1100px) {
+  .art-prototype .study-strip { gap: 13px; }
+  .art-prototype .utility kbd { display: none; }
+  .art-prototype .utility button { padding: 8px 6px; }
+}
+@media(max-width:800px) {
+  .study-strip { top: 12px; left: 14px; right: 14px; justify-content: space-between; padding: 8px 10px; }
+  .art-prototype .utility { top: 78px; right: 14px; max-width: 170px; flex-wrap: wrap; justify-content: flex-end; }
+  .art-prototype .objective { top: 86px; left: 14px; width: 215px; }
+  .art-prototype .controls { left: 10px; right: 10px; width: auto; min-height: 0; padding: 5px; gap: 4px; }
+  .art-prototype .controls button { padding: 4px 6px; min-height: 28px; }
+  .art-prototype .handle label { display: none; }
+  .art-prototype .controls kbd { display: none; }
+  .art-prototype .intro { width: 290px; }
+  .art-prototype #route-markers { top: 158px; }
+}
+@media(max-width:500px) {
+  .study-kicker { font-size: 7px; letter-spacing: 1px; }
+  #study-status { font-size: 10px; }
+  .look-switch button { padding: 7px; font-size: 10px; }
+  .art-prototype .objective { width: 200px; }
+  .art-prototype .utility { max-width: 120px; }
+  .art-prototype .controls { justify-content: center; }
+}
+
+.art-prototype .handle label { display: block; min-width: 31px; }
+.art-prototype .handle label b { display: block; margin-top: 2px; color: #e0e5cc; font-size: 11px; font-weight: 500; letter-spacing: 0; }
+.art-study #route-markers { display: none; }

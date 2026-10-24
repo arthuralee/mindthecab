@@ -1,5 +1,5 @@
 import '@babylonjs/loaders/glTF';
-import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color4, HemisphericLight, TransformNode, PBRMaterial } from '@babylonjs/core';
+import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
 /** Asset placement is owned by the importer. The renderer only applies its poses. */
@@ -58,5 +58,25 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         loadedAssets++;
     }
     await scene.whenReadyAsync();
-    return { engine, scene, render(distance: number) { const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(.191986217719376 - pose.pitchRadians, pose.headingRadians, 0); scene.render(); }, resize: () => engine.resize(), resources: () => ({ meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length }) };
+    light.includedOnlyMeshes = scene.meshes.slice();
+    // Capture only the imported roots before optional visual studies add any nodes.
+    const baselineRoots = scene.rootNodes.filter(node => node !== camera && node !== light);
+    const baselineRootEnabled = baselineRoots.map(node => node.isEnabled());
+    let baselineEnabled = true;
+    const baselineFog = { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.clone() };
+    const studyFogColor = new Color3(.025, .033, .028);
+    let studyAtmosphere = false;
+    return { engine, scene, camera, baselineRoots,
+        setStudyAtmosphere(enabled: boolean) {
+            if (studyAtmosphere === enabled) return;
+            studyAtmosphere = enabled;
+            scene.fogMode = enabled ? Scene.FOGMODE_EXP2 : baselineFog.mode;
+            scene.fogDensity = enabled ? .011 : baselineFog.density;
+            scene.fogColor.copyFrom(enabled ? studyFogColor : baselineFog.color);
+        },
+        setBaselineEnabled(enabled: boolean) {
+            if (baselineEnabled === enabled) return;
+            baselineEnabled = enabled;
+            baselineRoots.forEach((node, index) => node.setEnabled(enabled && baselineRootEnabled[index]));
+        }, render(distance: number, beforeSceneRender?: () => void) { const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(.191986217719376 - pose.pitchRadians, pose.headingRadians, 0); beforeSceneRender?.(); scene.render(); }, resize: () => engine.resize(), resources: () => ({ meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
 }

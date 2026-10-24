@@ -4,6 +4,8 @@ A browser train simulation built in TypeScript, with selected BVE content conver
 
 Milestone 2 imports the Island Line from Sheung Wan through Central to Admiralty with the A246 train, original cab and sounds. It is a private compatibility baseline; visual remastering is Milestone 3. User review and listening acceptance are required before proceeding. The M1 synthetic demo remains available at `?demo=synthetic`.
 
+A separate pre-M3 [playable art study](http://127.0.0.1:4173/?look=study) explores a dimensional cab and a reference-inspired platform/tunnel from chainage 400–850 m. Use **Original / Art study** to compare the same route camera and simulation state. The normal root URL retains the original M2 presentation. This study is a bounded art-direction experiment, not completion of M3 or a historically surveyed station reconstruction. See [the study handoff](docs/reports/art-study-handoff.md) and [asset provenance](docs/reports/art-study-provenance.md).
+
 ## Run the demo
 
 Development was verified with Node 22.15.0 and npm 10.9.2. Players only need a desktop browser.
@@ -48,6 +50,8 @@ BASE_URL=http://127.0.0.1:4173 TRAINING=1 EVIDENCE_DIR=reference-content/evidenc
 ```
 
 Each check runs a full service; `SMOKE_ONLY=1` runs only the shorter interaction checks. Tests use isolated browser contexts and never attach to personal browser tabs. Screenshots and audio containing original content remain under ignored `reference-content/`.
+
+Run the smaller visual-study checks with `node tests/browser/art-study.mjs`. The optional generated concrete color texture is local at `public/content/art-study/materials/concrete-v1.png`, separately from the imported Island Line package. The study has a procedural concrete fallback when that private asset is unavailable; the recorded visual verification checks the generated file actually loads. It is not included in Git.
 
 [Milestone 1 handoff and test script](docs/reports/milestone-1-handoff.md)
 

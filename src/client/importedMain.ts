@@ -7,6 +7,8 @@ import { createFixedStepRunner } from '../core/simulation';
 import { sampleImportedTrack } from '../import/track';
 import { createImportedWorld } from './importedWorld';
 import { createCab } from './cab';
+import { createArtWorld } from './artWorld';
+import { createArtCab } from './artCab';
 import { TrainAudio } from './audio';
 import { serviceStatus } from './serviceStatus';
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -30,13 +32,17 @@ async function boot() {
     const service = await pinnedJson<ImportedService>(manifest.serviceUrl);
     const train = await pinnedJson<ImportedTrain>(service.trainUrl);
     const panel = await pinnedJson<ImportedPanel>(service.panelUrl ?? '/content/island-line/panel.json');
+    const studyAvailable = new URLSearchParams(location.search).get('look') === 'study';
+    let artStudy = studyAvailable;
+    let cabVisible = true;
     const first = service.serviceStops[0], lastStop = service.serviceStops.at(-1)!;
-    app.innerHTML = `<main class="imported"><section class="viewport" aria-label="Imported Island Line forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="Original A246 cab with live speed, brake pressure and door indications"></canvas></section>
+    app.innerHTML = `<main class="imported${studyAvailable ? ' art-prototype art-study' : ''}"><section class="viewport" aria-label="Imported Island Line forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="Original A246 cab with live speed, brake pressure and door indications"></canvas></section>
+  ${studyAvailable ? `<aside class="study-strip" aria-label="Visual study"><div><span class="study-kicker">SHEUNG WAN / VISUAL PROTOTYPE</span><span id="study-status">Platform → tunnel · 400–850 m</span></div><div class="look-switch" role="group" aria-label="Visual appearance"><button id="look-original" aria-pressed="false">Original</button><button id="look-study" aria-pressed="true">Art study</button></div></aside>` : ''}
   <section class="objective" aria-label="Service objective"><div class="objective-title">ISLAND LINE · A246 SUBSTITUTE</div><div class="next"><div><label id="stop-label">BOARDING</label><h2 id="station">${first.name}</h2></div><strong><span id="distance">0</span><small> m</small></strong></div><div class="route"><span>${first.name}</span><div><b id="progress"></b></div><span>${lastStop.name}</span></div><p id="status" role="status">Preparing cab…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
   <nav class="utility" aria-label="Session controls"><button id="compatibility">Comparison</button><button id="cab-toggle">Cab on</button><button id="mute">Sound on</button><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
   <div id="route-markers" aria-label="Original route marker cards">${service.markers.map(marker => `<img data-marker="${marker.id}" src="${service.assets[marker.assetId].url}" alt="Source route marker" hidden>`).join('')}</div><section class="instruments" aria-label="Driving instruments"><div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b id="limit">60</b><small>LIMIT</small></div></div><div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B3</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div><div><label>STOP ERROR</label><b id="error">0.0m</b></div></div></section>
-  <section class="controls" aria-label="Driving controls"><div class="handle"><label>POWER</label><div><button data-action="powerDown" aria-label="Decrease power">− <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power">+ <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKE</label><div><button data-action="brakeDown" aria-label="Release brake">− <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake">+ <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view"><option value="live">Live cab</option><option value="445">Sheung Wan · 445m</option><option value="1420">Central · 1420m</option><option value="2270">Admiralty · 2270m</option></select></label><button id="assist">Run assisted service</button><button id="training">Restrictive signal training</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored timetable and training signal; original source has decorative signal models only.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="/content/island-line/service.json" target="_blank">Normalized source and diagnostics</a> · <a href="?demo=synthetic">M1 synthetic demo</a></p></div></details></section>
-  <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close comparison</button><h2>Original baseline / deliberate differences</h2><p>Imported Island Line geometry and original textures: Sheung Wan → Central → Admiralty. This is a private compatibility prototype, not a remaster.</p><ul><li>A246 explicitly replaces absent mtr_p1_rn. Four native OpenBVE handling cases met the declared 2m/0.05m/s tolerance. Source front-car flag0 is explicitly repaired to1 to retain eight powered cars; per-car physics and wheel slip remain approximations.</li><li>Departure times and dwell are authored because the source timetable fields are blank.</li><li>Source signal and beacon objects are decorative. Optional restrictive-signal training is an authored scenario.</li><li>The original 2D cab uses live speed, BC/MR pressure, doors and combined-handle readings. Other painted buttons and lamps remain static source artwork.</li><li>Motor samples follow the four imported tables. Running mix and global gain/crossfades are browser adaptations; perceptual audio comparison is pending.</li></ul><p>Use Developer → Reference camera for exact source-chainage views. Original content notices are preserved in the content build.</p></aside><div id="overlay"><div class="intro"><p class="eyebrow">ORIGINAL ASSETS · BVE2 COMPATIBILITY STUDY</p><h1>Sheung Wan to Admiralty</h1><p id="intro-text">Board at Sheung Wan, call at Central, then Admiralty. Keep doors open for dwell; close and depart when the timetable permits.</p><button id="start" disabled>Preparing scenery…</button><small>A246 replaces absent source train · four native handling cases verified. Audio listening review pending.</small></div></div></main>`;
+  <section class="controls" aria-label="Driving controls"><div class="handle"><label>POWER${studyAvailable ? '<b id="power-handle">P0</b>' : ''}</label><div><button data-action="powerDown" aria-label="Decrease power">− <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power">+ <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKE${studyAvailable ? '<b id="brake-handle">B3</b>' : ''}</label><div><button data-action="brakeDown" aria-label="Release brake">− <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake">+ <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view"><option value="live">Live cab</option><option value="445">Sheung Wan · 445m</option>${studyAvailable ? '<option value="505">Platform exit · 505m</option><option value="650">Art study tunnel · 650m</option><option value="860">Sample boundary · 860m</option>' : ''}<option value="1420">Central · 1420m</option><option value="2270">Admiralty · 2270m</option></select></label><button id="assist">Run assisted service</button><button id="training">Restrictive signal training</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored timetable and training signal; original source has decorative signal models only.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="/content/island-line/service.json" target="_blank">Normalized source and diagnostics</a> · <a href="?demo=synthetic">M1 synthetic demo</a></p></div></details></section>
+  <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close comparison</button><h2>${studyAvailable ? 'Bounded visual study / original baseline' : 'Original baseline / deliberate differences'}</h2><p>${studyAvailable ? 'The Art study replaces the cab and the 400–850 m platform-to-tunnel view. The imported route, service simulation and sound remain the comparison baseline. Original assets still load; this prototype does not implement scenery streaming.' : 'Imported Island Line geometry and original textures: Sheung Wan → Central → Admiralty. This is a private compatibility prototype, not a remaster.'}</p><ul><li>A246 explicitly replaces absent mtr_p1_rn. Four native OpenBVE handling cases met the declared 2m/0.05m/s tolerance. Source front-car flag0 is explicitly repaired to1 to retain eight powered cars; per-car physics and wheel slip remain approximations.</li><li>Departure times and dwell are authored because the source timetable fields are blank.</li><li>Source signal and beacon objects are decorative. Optional restrictive-signal training is an authored scenario.</li><li>The original 2D cab uses live speed, BC/MR pressure, doors and combined-handle readings. Other painted buttons and lamps remain static source artwork.</li><li>Motor samples follow the four imported tables. Running mix and global gain/crossfades are browser adaptations; perceptual audio comparison is pending.</li></ul><p>Use Developer → Reference camera for exact source-chainage views. Original content notices are preserved in the content build.</p></aside><div id="overlay"><div class="intro"><p class="eyebrow">${studyAvailable ? 'SHEUNG WAN · ART DIRECTION SAMPLE' : 'ORIGINAL ASSETS · BVE2 COMPATIBILITY STUDY'}</p><h1>Sheung Wan to Admiralty</h1><p id="intro-text">Board at Sheung Wan, call at Central, then Admiralty. Keep doors open for dwell; close and depart when the timetable permits.</p><button id="start" disabled>Preparing scenery…</button><small>${studyAvailable ? '400–850 m visual sample · same service, controls and sound. Switch Original / Art study to compare.' : 'A246 replaces absent source train · four native handling cases verified. Audio listening review pending.'}</small></div></div></main>`;
     const byId = (id: string) => document.getElementById(id)!;
     const errors: string[] = [];
     window.addEventListener('error', event => errors.push(event.message));
@@ -58,8 +64,38 @@ async function boot() {
     let metricsTime = 0;
     let firstFrame: number | null = null;
     let frames: number[] = [];
+    let movingFrames: number[] = [];
     const world = await createImportedWorld(document.querySelector<HTMLCanvasElement>('#world')!, service, distance => sampleImportedTrack(service.geometry, distance), train.cockpit);
+    const artWorld = studyAvailable ? createArtWorld(world.scene, distance => sampleImportedTrack(service.geometry, distance)) : null;
+    const artCab = studyAvailable ? createArtCab(world.scene, world.camera) : null;
     const cab = await createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel);
+    await world.scene.whenReadyAsync();
+    let viewDistance = sim.state.positionMeters;
+    function updateStudyBeforeSceneRender() {
+        artWorld?.render(viewDistance);
+        artCab?.render(sim.state);
+    }
+    function renderVisuals(distance: number) {
+        viewDistance = distance;
+        const sampleVisible = artStudy && distance >= 390 && distance <= 850;
+        world.setBaselineEnabled(!sampleVisible);
+        world.setStudyAtmosphere(sampleVisible);
+        artWorld?.setEnabled(sampleVisible);
+        artCab?.setEnabled(artStudy && cabVisible);
+        byId('cab').classList.toggle('hidden', artStudy || !cabVisible);
+        world.render(distance, updateStudyBeforeSceneRender);
+        if (!artStudy) cab.render(sim.state);
+    }
+    function setLook(study: boolean) {
+        artStudy = study;
+        document.querySelector('main')!.classList.toggle('art-study', study);
+        byId('look-original').setAttribute('aria-pressed', String(!study));
+        byId('look-study').setAttribute('aria-pressed', String(study));
+        renderVisuals(comparisonDistance ?? sim.state.positionMeters);
+        renderUi();
+    }
+    byId('look-original')?.addEventListener('click', () => setLook(false));
+    byId('look-study')?.addEventListener('click', () => setLook(true));
     const command = (value: ServiceCommand) => { sim.dispatch(value); events.push(...sim.drainEvents()); previous = sim.state; };
     function drive() {
         for (const input of serviceDrivingCommands(sim.state, train, configuration()))
@@ -116,6 +152,7 @@ async function boot() {
         assist = false;
         started = false;
         frames = [];
+        movingFrames = [];
         runner = createFixedStepRunner(sim, () => {
             previous = sim.state;
             if (assist)
@@ -123,8 +160,7 @@ async function boot() {
         });
         last = performance.now();
         renderUi();
-        world.render(sim.state.positionMeters);
-        cab.render(sim.state);
+        renderVisuals(sim.state.positionMeters);
     }
     function action(name: string) {
         const s = sim.state;
@@ -154,6 +190,9 @@ async function boot() {
     }
     function renderUi() {
         const s = sim.state;
+        const viewedDistance = comparisonDistance ?? s.positionMeters;
+        const studyStatus = document.getElementById('study-status');
+        if (studyStatus) studyStatus.textContent = !artStudy ? 'Original imported route & A246 panel' : viewedDistance > 850 ? 'Sample ended · original route continues' : viewedDistance < 400 ? 'Approaching visual sample · 400–850 m' : viewedDistance < 520 ? 'Platform study · Sheung Wan' : 'Tunnel study · towards Central';
         for (const marker of service.markers) {
             const image = document.querySelector<HTMLImageElement>(`[data-marker="${marker.id}"]`)!;
             const markerDistance = comparisonDistance ?? s.positionMeters;
@@ -166,6 +205,10 @@ async function boot() {
         byId('limit').textContent = Math.round(s.speedLimitMps * 3.6).toString();
         byId('power').textContent = `P${s.powerNotch}`;
         byId('brake').textContent = s.emergencyBrake ? 'EMG' : `B${s.brakeNotch}`;
+        if (studyAvailable) {
+            byId('power-handle').textContent = `P${s.powerNotch}`;
+            byId('brake-handle').textContent = s.emergencyBrake ? 'EMG' : `B${s.brakeNotch}`;
+        }
         byId('doors').textContent = s.doorsOpen ? 'OPEN' : 'CLOSED';
         byId('error').textContent = s.stopErrorMeters === null ? '—' : `${s.stopErrorMeters.toFixed(1)}m`;
         byId('progress').style.width = `${Math.min(100, Math.max(0, (s.positionMeters - first.positionMeters) / (lastStop.positionMeters - first.positionMeters) * 100))}%`;
@@ -176,7 +219,7 @@ async function boot() {
         byId('pause').innerHTML = `${s.paused ? 'Resume' : 'Pause'} <kbd>Space</kbd>`;
         byId('start').textContent = started ? 'Resume service' : 'Enter cab · enable audio';
         document.querySelector('h1')!.textContent = started ? 'Service paused' : 'Sheung Wan to Admiralty';
-        byId('intro-text').textContent = started ? 'The train is held. Resume when ready; audio will resume from the current state.' : 'Board at Sheung Wan, call at Central, then Admiralty. Keep doors open for dwell; close and depart when the timetable permits.';
+        byId('intro-text').textContent = started ? 'The train is held. Resume when ready; audio will resume from the current state.' : studyAvailable ? 'Keep doors open for 15 seconds, then O to close. C releases the brake; D adds power. The visual sample continues into the tunnel.' : 'Board at Sheung Wan, call at Central, then Admiralty. Keep doors open for dwell; close and depart when the timetable permits.';
     }
     byId('reference-view').addEventListener('change', () => {
         const value = (byId('reference-view') as HTMLSelectElement).value;
@@ -191,7 +234,7 @@ async function boot() {
     byId('pause').addEventListener('click', () => sim.state.paused ? void resume() : pause());
     byId('reset').addEventListener('click', reset);
     byId('mute').addEventListener('click', () => { muted = !muted; audio.setMuted(muted); byId('mute').textContent = muted ? 'Sound muted' : 'Sound on'; byId('mute').title = muted ? 'Brake release and other effects are muted. Click to enable sound.' : 'Audio enabled; effect volume is adjustable in Developer.'; });
-    byId('cab-toggle').addEventListener('click', () => { byId('cab').classList.toggle('hidden'); byId('cab-toggle').textContent = byId('cab').classList.contains('hidden') ? 'Cab off' : 'Cab on'; });
+    byId('cab-toggle').addEventListener('click', () => { cabVisible = !cabVisible; byId('cab-toggle').textContent = cabVisible ? 'Cab on' : 'Cab off'; renderVisuals(comparisonDistance ?? sim.state.positionMeters); });
     document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(button => button.addEventListener('click', () => action(button.dataset.action!)));
     document.querySelectorAll<HTMLInputElement>('[data-group]').forEach(input => input.addEventListener('input', () => audio.setVolume(input.dataset.group as 'motor' | 'running' | 'effects' | 'announcements', Number(input.value))));
     const keys: Record<string, string> = { a: 'powerDown', d: 'powerUp', j: 'brakeDown', k: 'brakeUp', c: 'coast', o: 'doors', e: 'emergency', h: 'horn', q: 'ack' };
@@ -245,7 +288,7 @@ async function boot() {
             byId('audio-message').textContent = `Recording could not start: ${error}. Enter the cab first.`;
         }
     });
-    const report = () => ({ serviceId: service.id, buildId: manifest.buildId, backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance, camera: { verticalFovDegrees: 45, driverEye: train.cockpit, sourceDriverPitchRadians: -.191986217719376 }, frameCount: frames.length, p95Ms: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .95)] ?? 0, firstFrameSinceNavigationMs: firstFrame, world: world.resources(), cab: cab.resources(), audio: audio.resources(), contentBytes: Object.values(service.assets).reduce((sum, a) => sum + a.bytes, 0), assetCount: Object.keys(service.assets).length, errors });
+    const report = () => ({ serviceId: service.id, buildId: manifest.buildId, backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance, appearance: artStudy ? 'study' : 'original', artStudy: artWorld && artCab ? { sampleStartMeters: 400, sampleEndMeters: 850, world: artWorld.resources(), cab: artCab.resources(), cabVisible } : null, camera: { verticalFovDegrees: 45, driverEye: train.cockpit, sourceDriverPitchRadians: -.191986217719376 }, frameCount: frames.length, p95Ms: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .95)] ?? 0, movingFrameCount: movingFrames.length, movingP95Ms: [...movingFrames].sort((a, b) => a - b)[Math.floor(movingFrames.length * .95)] ?? 0, firstFrameSinceNavigationMs: firstFrame, world: world.resources(), cab: cab.resources(), audio: audio.resources(), contentBytes: Object.values(service.assets).reduce((sum, a) => sum + a.bytes, 0), assetCount: Object.keys(service.assets).length, errors });
     byId('report').addEventListener('click', () => void navigator.clipboard.writeText(JSON.stringify(report(), null, 2)));
     Object.defineProperty(window, 'mtrDebug', { value: Object.freeze({ snapshot: () => sim.state, report, recording: () => audio.lastRecording }), writable: false });
     (byId('start') as HTMLButtonElement).disabled = false;
@@ -261,12 +304,15 @@ async function boot() {
             frames.push(delta * 1000);
             if (frames.length > 3600)
                 frames.shift();
+            if (started && !sim.state.paused && sim.state.speedMps > .1) {
+                movingFrames.push(delta * 1000);
+                if (movingFrames.length > 3600) movingFrames.shift();
+            }
         }
         runner.advance(delta);
         events.push(...sim.drainEvents());
         const s = sim.state;
-        world.render(comparisonDistance ?? (previous.positionMeters + (s.positionMeters - previous.positionMeters) * runner.interpolationAlpha));
-        cab.render(s);
+        renderVisuals(comparisonDistance ?? (previous.positionMeters + (s.positionMeters - previous.positionMeters) * runner.interpolationAlpha));
         audio.update({ ...s, rollingSoundIndex: service.runSoundEvents?.filter(event => event.positionMeters <= s.positionMeters).at(-1)?.runIndex ?? 0 }, events);
         events = [];
         firstFrame ??= performance.now();
