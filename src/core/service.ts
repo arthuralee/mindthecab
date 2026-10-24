@@ -54,6 +54,7 @@ export interface ServiceEvent {
   stationId?: string;
   variant?: 0 | 1 | 2;
   message?: string;
+  sound?: "brake" | "air" | "airZero" | "airHigh";
 }
 export interface ServiceState extends SimulationState {
   actualPowerNotch: number;
@@ -166,6 +167,7 @@ export function createService(
   let motorBrakePreviousNotch = 0,
     motorBrakeTimer = 0,
     lastMotorDeceleration = 0;
+  let pressureSoundThreshold = train.brake.emergencyPressurePa;
   let dwellSatisfied = false,
     stoppedAtStation = false,
     constantSpeedTarget = 0;
@@ -193,7 +195,8 @@ export function createService(
     lastMotorDeceleration = 0;
     handleQueues.power = [];
     handleQueues.brake = [];
-    dwellSatisfied = false;
+    dwellSatisfied = stops[0]!.dwellSeconds === 0;
+    pressureSoundThreshold = train.brake.emergencyPressurePa;
     stoppedAtStation = true;
     constantSpeedTarget = 0;
     state = {
@@ -241,6 +244,10 @@ export function createService(
   reset();
   const commandNotch = (value: number, max: number) =>
     Number.isFinite(value) ? clamp(Math.round(value), 0, max) : 0;
+  const setDriverBrake = (notch: number) => {
+    if (notch < state.brakeNotch) emit("brakeRelease", { sound: "brake" });
+    state.brakeNotch = notch;
+  };
   const dispatch = (command: ServiceCommand) => {
     switch (command.type) {
       case "reset":
@@ -277,19 +284,28 @@ export function createService(
           break;
         }
         state.powerNotch = notch;
-        if (notch > 0) state.brakeNotch = 0;
+        if (notch > 0) setDriverBrake(0);
         break;
       }
       case "setBrake":
-        state.brakeNotch = commandNotch(
-          command.notch,
-          train.definition.maxBrakeNotch,
+        setDriverBrake(
+          commandNotch(command.notch, train.definition.maxBrakeNotch),
         );
         if (state.brakeNotch > 0) state.powerNotch = 0;
         break;
       case "toggleDoors":
         if (state.speedMps !== 0) break;
         if (!state.doorsOpen && !stoppedAtStation) break;
+        if (state.doorsOpen && stoppedAtStation && !dwellSatisfied) {
+          const remaining = Math.max(
+            0,
+            (state.nextStop?.dwellSeconds ?? 0) - state.dwellSeconds,
+          );
+          emit("earlyDeparture", {
+            message: `Keep doors open for ${Math.ceil(remaining)} more seconds of boarding`,
+          });
+          break;
+        }
         state.doorsOpen = !state.doorsOpen;
         if (state.doorsOpen) {
           state.powerNotch = 0;
@@ -298,7 +314,6 @@ export function createService(
           emit("doorsOpened");
         } else {
           emit("doorsClosed");
-          if (!dwellSatisfied) state.dwellSeconds = 0;
         }
         break;
       case "horn":
@@ -520,8 +535,27 @@ export function createService(
           0.5) *
           pressureIncrease,
     );
-    if (oldPressure > 5000 && state.brakeCylinderPressurePa <= 5000)
-      emit("brakeRelease");
+    const exhausting =
+      oldPressure > targetPressure + 5000 || targetPressure === 0;
+    if (exhausting) {
+      if (
+        state.brakeCylinderPressurePa < oldPressure &&
+        oldPressure < pressureSoundThreshold
+      ) {
+        pressureSoundThreshold = targetPressure;
+        emit("brakeRelease", {
+          sound:
+            targetPressure < 5000
+              ? "airZero"
+              : oldPressure > train.brake.emergencyPressurePa - 5000
+                ? "airHigh"
+                : "air",
+        });
+      }
+    } else {
+      // Native cylinder sound watermark resets during charging and at a steady plateau.
+      pressureSoundThreshold = train.brake.emergencyPressurePa;
+    }
     // Deterministic aggregate compressor, explicitly approximated instead of randomized per-car reservoirs.
     if (state.mainReservoirPressurePa < train.brake.reservoirMinimumPa)
       state.mainReservoirPressurePa = Math.min(

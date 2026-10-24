@@ -85,3 +85,11 @@ The private [32-second audio montage](../../reference-content/evidence/m2-browse
 Arthur should test manual handling, stop/dwell feedback, cab readability and route recognizability, then listen to acceleration, coasting, braking, doors, horn and announcements. In particular, assess level balance, abrupt loop transitions and whether the A246 sound feels credible. The explicit train repair, authored timetable/training, original low-resolution presentation and dynamics approximations require acceptance or requested changes.
 
 Do not begin M3 automatically. Incorporate feedback and reverify affected work before remastering or delivery work proceeds.
+
+## Manual-review feedback: departure and brake release
+
+The first review exposed a misleading departure hold: closing before boarding finished reset dwell, while the HUD said to wait even after the scheduled time. Premature closure now leaves doors open and retains boarding progress. The HUD gives a boarding countdown and specific door/brake/power instructions, including pressure-release delay after power selection. The authored timetable and downhill hold remain enforced.
+
+Brake handle reductions now play the original `Brake.wav` immediately. Separate pressure-exhaust events select `Air.wav` or `AirZero.wav` as pressure falls, instead of waiting until almost zero and playing both together. While doors are open, the existing maximum-brake hold still applies, so pneumatic exhaust starts after closure. A246 has no `AirHigh.wav`; no replacement is invented.
+
+The private browser regression exercises the original early-close sequence, preserved boarding progress, valid door closure, partial/full release audio and manual departure. Root independently reproduced the sequence through the in-app browser and observed P3/B0/closed doors accelerating beyond 70 km/h; the private screenshot is `reference-content/evidence/m2-browser/departure-feedback/root-manual-departure.png`. All 79 tests, typecheck and production build pass. The final absent-sample guard is additionally covered by the audio unit regression. This verifies controls and sound triggering, not perceptual sound quality. Route/train assets and captured evidence remain ignored by Git.

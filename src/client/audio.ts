@@ -221,8 +221,8 @@ export class TrainAudio {
             if (event.type === 'horn')
                 this.shot(this.train.sounds.horn0, 'effects');
             if (event.type === 'brakeRelease') {
-                this.shot(this.train.sounds.brake, 'effects');
-                this.shot(state.brakeCylinderPressurePa < 1000 ? this.train.sounds.airZero : this.train.sounds.air, 'effects');
+                const sound = this.train.sounds[event.sound ?? 'brake'];
+                if (sound) this.shot(sound, 'effects');
             }
             if (event.type === 'announcement' && event.assetId)
                 this.shot(event.assetId, 'announcements');

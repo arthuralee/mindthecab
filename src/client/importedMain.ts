@@ -8,6 +8,7 @@ import { sampleImportedTrack } from '../import/track';
 import { createImportedWorld } from './importedWorld';
 import { createCab } from './cab';
 import { TrainAudio } from './audio';
+import { serviceStatus } from './serviceStatus';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = '<main class="loading"><div class="intro"><p class="eyebrow">IMPORTED ISLAND LINE · A246</p><h1>Preparing the railway</h1><p id="loading-status">Loading original route, cab and sounds…</p><small>Local compatibility prototype · comparison in progress</small></div></main>';
 async function json<T>(url: string, sha256?: string): Promise<T> {
@@ -168,7 +169,7 @@ async function boot() {
         byId('doors').textContent = s.doorsOpen ? 'OPEN' : 'CLOSED';
         byId('error').textContent = s.stopErrorMeters === null ? '—' : `${s.stopErrorMeters.toFixed(1)}m`;
         byId('progress').style.width = `${Math.min(100, Math.max(0, (s.positionMeters - first.positionMeters) / (lastStop.positionMeters - first.positionMeters) * 100))}%`;
-        byId('status').textContent = s.phase === 'completed' ? 'Service complete · reset to drive again.' : s.safetyStatus === 'intervention' ? 'Safety intervention · stop, release emergency with Q.' : s.doorsOpen ? `Doors open ${s.doorSide} · dwell ${Math.ceil(Math.max(0, (s.nextStop?.dwellSeconds ?? 0) - s.dwellSeconds))}s remaining.` : s.paused ? 'Paused.' : s.emergencyBrake ? 'Emergency brake applied.' : s.positionMeters > (s.nextStop?.positionMeters ?? lastStop.positionMeters) + 5 ? 'Stop marker passed · reset to retry.' : s.speedMps > .1 ? s.brakeNotch > 0 ? 'Braking for the next stop.' : s.powerNotch > 0 ? 'Under power.' : 'Coasting.' : 'Doors closed · wait for departure time, then apply power.';
+        byId('status').textContent = serviceStatus(s, lastStop.positionMeters);
         byId('schedule').textContent = `Authored timetable · ${Math.floor(s.timeSeconds / 60)}:${Math.floor(s.timeSeconds % 60).toString().padStart(2, '0')} elapsed · ${s.scheduleErrorSeconds === null ? `depart in ${Math.ceil(Math.max(0, (s.nextStop?.departureSeconds ?? 0) - s.timeSeconds))}s` : `arrival ${s.scheduleErrorSeconds >= 0 ? '+' : ''}${s.scheduleErrorSeconds.toFixed(0)}s`}`;
         byId('signal').textContent = training ? `TRAINING FIXTURE · signal ${s.signalAspect.toUpperCase()} at 1800m` : 'Source signalling unverified · no operational source beacons';
         byId('overlay').classList.toggle('hidden', started && !s.paused);
@@ -189,7 +190,7 @@ async function boot() {
     byId('start').addEventListener('click', () => void resume());
     byId('pause').addEventListener('click', () => sim.state.paused ? void resume() : pause());
     byId('reset').addEventListener('click', reset);
-    byId('mute').addEventListener('click', () => { muted = !muted; audio.setMuted(muted); byId('mute').textContent = muted ? 'Sound muted' : 'Sound on'; });
+    byId('mute').addEventListener('click', () => { muted = !muted; audio.setMuted(muted); byId('mute').textContent = muted ? 'Sound muted' : 'Sound on'; byId('mute').title = muted ? 'Brake release and other effects are muted. Click to enable sound.' : 'Audio enabled; effect volume is adjustable in Developer.'; });
     byId('cab-toggle').addEventListener('click', () => { byId('cab').classList.toggle('hidden'); byId('cab-toggle').textContent = byId('cab').classList.contains('hidden') ? 'Cab off' : 'Cab on'; });
     document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(button => button.addEventListener('click', () => action(button.dataset.action!)));
     document.querySelectorAll<HTMLInputElement>('[data-group]').forEach(input => input.addEventListener('input', () => audio.setVolume(input.dataset.group as 'motor' | 'running' | 'effects' | 'announcements', Number(input.value))));

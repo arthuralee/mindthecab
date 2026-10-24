@@ -112,28 +112,134 @@ describe("A246 source-derived aggregate dynamics", () => {
 });
 
 describe("authored operations and event boundaries", () => {
-  it("holds downhill departure even with brakes released and doors closed too early", () => {
+  it("preserves boarding progress when an early door-close attempt is rejected, then permits manual departure", () => {
     const downhill = {
       ...route,
       segments: [{ ...route.segments[0]!, gradient: -0.05 }],
     };
     const sim = createService(downhill, train, config);
+    step(sim, 300);
+    expect(sim.state.dwellSeconds).toBeCloseTo(5, 9);
     sim.dispatch({ type: "toggleDoors" });
+    expect(sim.state.doorsOpen).toBe(true);
+    expect(sim.state.dwellSeconds).toBeCloseTo(5, 9);
+    const events = sim.drainEvents();
+    expect(
+      events.filter((event) => event.type === "earlyDeparture")[0]!.message,
+    ).toMatch(/Keep doors open/);
+    expect(events.some((event) => event.type === "doorsClosed")).toBe(false);
     sim.dispatch({ type: "setBrake", notch: 0 });
     sim.dispatch({ type: "setPower", notch: 3 });
-    step(sim, 1200);
+    step(sim, 600);
     expect(sim.state.positionMeters).toBe(445);
-    expect(sim.state.speedMps).toBe(0);
     expect(sim.state.powerNotch).toBe(0);
-    expect(
-      sim.drainEvents().filter((e) => e.type === "earlyDeparture"),
-    ).toHaveLength(1);
+    expect(sim.state.dwellSeconds).toBeCloseTo(15, 9);
     sim.dispatch({ type: "toggleDoors" });
-    step(sim, 900);
-    sim.dispatch({ type: "toggleDoors" });
+    expect(sim.state.doorsOpen).toBe(false);
     sim.dispatch({ type: "setPower", notch: 3 });
     step(sim, 120);
     expect(sim.state.positionMeters).toBeGreaterThan(445);
+  });
+  it("keeps the timetable hold after sufficient dwell with closed doors and released brakes", () => {
+    const downhill = {
+      ...route,
+      segments: [{ ...route.segments[0]!, gradient: -0.05 }],
+    };
+    const delayed = {
+      ...config,
+      stops: [{ ...stops[0]!, departureSeconds: 30 }, ...stops.slice(1)],
+    };
+    const sim = createService(downhill, train, delayed);
+    step(sim, 900);
+    sim.dispatch({ type: "toggleDoors" });
+    sim.dispatch({ type: "setBrake", notch: 0 });
+    sim.dispatch({ type: "setPower", notch: 3 });
+    step(sim, 899);
+    expect(sim.state.doorsOpen).toBe(false);
+    expect(sim.state.positionMeters).toBe(445);
+    expect(sim.state.powerNotch).toBe(0);
+    expect(sim.state.dwellSeconds).toBeCloseTo(15, 9);
+    step(sim, 1);
+    sim.dispatch({ type: "setPower", notch: 3 });
+    step(sim, 120);
+    expect(sim.state.positionMeters).toBeGreaterThan(445);
+  });
+  it("emits immediate handle release separately from native pressure-exhaust sounds", () => {
+    const sim = createService(route, train, config);
+    step(sim, 900);
+    sim.dispatch({ type: "toggleDoors" });
+    sim.drainEvents();
+    sim.dispatch({ type: "setBrake", notch: 2 });
+    expect(sim.drainEvents().map((event) => [event.type, event.sound])).toEqual(
+      [["brakeRelease", "brake"]],
+    );
+    sim.dispatch({ type: "setBrake", notch: 2 });
+    expect(sim.drainEvents()).toEqual([]);
+    sim.step();
+    expect(sim.state.brakeCylinderPressurePa).toBeGreaterThan(300000);
+    expect(sim.drainEvents().map((event) => [event.type, event.sound])).toEqual(
+      [["brakeRelease", "air"]],
+    );
+    step(sim, 600);
+    expect(
+      sim.drainEvents().filter((event) => event.type === "brakeRelease"),
+    ).toEqual([]);
+    sim.dispatch({ type: "setBrake", notch: 1 });
+    sim.step();
+    expect(sim.drainEvents().map((event) => event.sound)).toEqual([
+      "brake",
+      "air",
+    ]);
+    step(sim, 600);
+    expect(
+      sim.drainEvents().filter((event) => event.type === "brakeRelease"),
+    ).toEqual([]);
+    sim.dispatch({ type: "setBrake", notch: 0 });
+    expect(sim.drainEvents().map((event) => event.sound)).toEqual(["brake"]);
+    const sounds = [];
+    for (let tick = 0; tick < 180; tick++) {
+      sim.step();
+      for (const event of sim.drainEvents())
+        if (event.type === "brakeRelease") {
+          sounds.push(event.sound);
+          if (event.sound === "airZero")
+            expect(sim.state.brakeCylinderPressurePa).toBeGreaterThan(5000);
+        }
+    }
+    expect(sounds.filter((sound) => sound === "airZero")).toHaveLength(1);
+    step(sim, 600);
+    expect(
+      sim.drainEvents().filter((event) => event.type === "brakeRelease"),
+    ).toEqual([]);
+    sim.reset();
+    expect(sim.drainEvents()).toEqual([]);
+    step(sim, 900);
+    sim.dispatch({ type: "toggleDoors" });
+    sim.dispatch({ type: "setBrake", notch: 2 });
+    sim.step();
+    expect(
+      sim
+        .drainEvents()
+        .filter((event) => event.type === "brakeRelease")
+        .map((event) => event.sound),
+    ).toEqual(["brake", "air"]);
+  });
+  it("preserves the native high-pressure exhaust identity even when the selected train lacks that sample", () => {
+    const sim = rolling({ initialSpeedMps: 0 });
+    sim.dispatch({ type: "setBrake", notch: 3 });
+    sim.dispatch({ type: "emergency", active: true });
+    step(sim, 120);
+    expect(sim.state.brakeCylinderPressurePa).toBeGreaterThan(345000);
+    sim.drainEvents();
+    sim.dispatch({ type: "emergency", active: false });
+    sim.step();
+    expect(
+      sim
+        .drainEvents()
+        .filter((event) => event.type === "brakeRelease")
+        .map((event) => event.sound),
+    ).toEqual(["airHigh"]);
+    expect(train.sounds.airHigh).toBeUndefined();
   });
   it("keeps source service free from invented overspeed supervision unless enabled", () => {
     const sim = rolling({ initialSpeedMps: 40 });

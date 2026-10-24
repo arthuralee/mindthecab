@@ -46,6 +46,21 @@ describe('WebAudio lifecycle', () => {
     it('stops and disconnects fading loops and one-shots at pause, and avoids stale events on resume', async () => { let context: Context; vi.stubGlobal('AudioContext', class extends Context {
         constructor() { super(); context = this; }
     }); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }))); const audio = new TrainAudio(train, service); await Promise.all([audio.start(), audio.start()]); expect(fetch).toHaveBeenCalledTimes(10); audio.update(state, [{ id: '1:0', type: 'doorsOpened' }]); audio.update({ ...state, speedMps: 10 }, [{ id: '1:0', type: 'doorsOpened' }]); expect(audio.resources().activeAndFadingLoops).toBeGreaterThan(audio.resources().loopVoices); audio.pause(); expect(audio.resources().activeAndFadingLoops).toBe(0); expect(audio.resources().oneShots).toBe(0); expect(context!.sources.every(source => source.stops.includes(0) && source.disconnected)).toBe(true); audio.resume(); audio.update(state, [{ id: '1:0', type: 'doorsOpened' }]); expect(audio.resources().oneShots).toBe(0); audio.reset(); expect(audio.resources().loopVoices).toBe(0); });
+    it('keeps handle release and pneumatic exhaust as distinct imported one-shots', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const audio = new TrainAudio(train, service);
+        await audio.start();
+        audio.update(state, [{ id: '1:1', type: 'brakeRelease', sound: 'brake' }]);
+        expect(audio.resources().playCounts['Brake.wav']).toBe(1);
+        expect(audio.resources().playCounts['AirZero.wav']).toBeUndefined();
+        audio.update(state, [{ id: '1:2', type: 'brakeRelease', sound: 'air' }, { id: '1:3', type: 'brakeRelease', sound: 'airZero' }]);
+        expect(audio.resources().playCounts['Brake.wav']).toBe(1);
+        expect(audio.resources().playCounts['Air.wav']).toBe(1);
+        expect(audio.resources().playCounts['AirZero.wav']).toBe(1);
+        audio.update(state, [{ id: '1:4', type: 'brakeRelease', sound: 'airHigh' }]);
+        expect(audio.resources().errors).toEqual([]);
+    });
     it('clears partial initialization after failed decode and retries required assets', async () => { let fail = true; vi.stubGlobal('AudioContext', class extends Context {
         override async decodeAudioData() { if (fail) {
             fail = false;
