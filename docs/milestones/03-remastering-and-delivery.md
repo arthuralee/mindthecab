@@ -2,7 +2,9 @@
 
 Prove that the imported service can look and sound substantially better while loading incrementally in the browser. Establish a repeatable workflow for upgrades and bounded resource use.
 
-Status: not started. Prerequisites: accepted [M2](02-imported-service.md), chosen remastering targets, stable logical asset IDs, and recorded content/performance budgets. Governing plan: [architecture and delivery](../architecture-and-plan.md).
+Status: in progress, authorized by Arthur on 2026-10-24 after accepting the pre-M3 art direction study. The accepted study is a reference and checkpoint, not completed M3 delivery. Governing plan: [architecture and delivery](../architecture-and-plan.md). Preserve the original M2 and art-study entry points while implementing the new packaged version.
+
+The initial content target remains the approved Sheung Wan platform, connecting tunnel sample and dimensional A246-inspired cab. Full station-to-station visual completion is optional expansion, not a substitute for the original audio and streaming requirements. Use the reference-machine budgets recorded in the M2 handoff: p95 frame interval ≤20 ms at 1080p; no streaming-attributable frame >100 ms; initial application/content transfer ≤20 MiB and driving ready ≤10 s under 25 Mbps/50 ms RTT; used JS heap ≤192 MiB; decoded texture base levels ≤128 MiB; decoded audio ≤64 MiB. Report limitations separately from passes.
 
 ## Demo outcome
 
@@ -10,11 +12,15 @@ Arthur drives the same service with a visibly improved station and connecting en
 
 ## Work areas and independently verified outcomes
 
-### A Repeatable remastering pipeline
+### A Agentic remastering skill and approved asset overlays
 
-Implement overlays that map logical source IDs to replacement textures, materials, geometry, and audio. Preserve source assets. Record source hashes, tool versions, transformation settings, and provenance. Use AI assistance and real photos selectively; final runtime assets are reviewed offline rather than generated during play.
+Create a repository-owned remastering skill that guides an agent through inspecting original assets and reference images, proposing changes, creating candidates with appropriate tools, reviewing them in the running game, and iterating with visual/audio evidence and user feedback. The workflow is creative and judgment-driven: different assets may require different tools and iteration. Do not promise deterministic generation or turn the skill into a fixed image transformation recipe.
 
-Agent verification: reimport the unchanged source and rebuild without losing upgrades; deliberately remove/rename a source target and verify an actionable override conflict. Original and remastered builds share the same operational data unless an explicitly documented correction is selected. Asset hashes invalidate changed resources without changing unrelated asset identities.
+Approved asset files are authoritative. Preserve references, prompts/settings when applicable, source hashes, tool versions, review evidence and provenance; those records explain how the asset was produced rather than guarantee it can be regenerated identically. Never regenerate accepted assets as a side effect of a normal game/content build.
+
+Implement supporting overlays that map logical source IDs or explicit source-bound scenery groups to approved replacement textures, materials, geometry, and audio. Preserve the original sources. Move the art study's procedural construction to an offline authoring/export step; the packaged runtime loads saved standard model/material assets and drives live instrument bindings. Skill, tools, shared schemas, game code and tests share this repository; original/converted/generated content remains outside Git.
+
+Agent verification: exercise the skill against a real supplied-reference task and inspect its artifact/evidence decisions; validate the skill's metadata and referenced resources. Reimport unchanged source and package saved approved outputs without losing upgrades or invoking generation; deliberately remove/rename/change a source target and verify an actionable override conflict. Original and remastered builds share the same operational data unless an explicitly documented correction is selected. Asset hashes invalidate changed resources without changing unrelated asset identities.
 
 ### B Representative visual and audio upgrade
 
@@ -48,13 +54,13 @@ Agent verification: conduct cold- and warm-cache runs, the original/remastered c
 
 | Area | Requires | Can proceed independently of |
 | --- | --- | --- |
-| A Override pipeline | M2 IDs and normalized build | C chunking, D scheduling |
-| B Upgrade sample | A override mechanism and agreed targets | C/D, using local assets |
+| A Skill and approved overlays | M2 IDs, normalized build and supplied references | C chunking, D scheduling |
+| B Upgrade sample | A skill/override mechanism and agreed targets | C/D, using local assets |
 | C Chunk builder | M2 content inventory and manifest contract | B artistic work |
 | D Loader lifecycle | C manifest/chunk contract; synthetic chunks initially | B final assets and C final packaging |
 | E Integrated demo | A through D independently verified | Full-route finish |
 
-Sequence: establish override and chunk contracts; develop A/C/D using fixtures; build B through A; then run E with real remastered assets. Evaluate real asset costs before extending art work across the whole route.
+Sequence: establish approved-output, live cab binding, chunk and audio integration contracts; develop A/C/D using fixtures; export the accepted art sample and refine B through the skill; then run E with real saved assets. Packaging is reproducible for fixed approved inputs; creative authoring is iterative. Evaluate real asset costs before extending art work across the whole route. Sol agents implement standalone areas, with root reviewing their verification, contract boundaries and the integrated browser result before committing each work area.
 
 ## Completion and demo script
 

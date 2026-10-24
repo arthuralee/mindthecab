@@ -54,9 +54,11 @@ Treat the importer as a compiler frontend. Resolve source dependencies, encoding
 
 Keep the normalized source representation separate from remastering overrides. Assign stable logical IDs so reimporting can preserve replacements. Missing or ambiguous override targets must fail validation rather than attach to another object.
 
-The builder applies overrides, validates references, converts visual assets to standard browser formats, and produces versioned runtime content. Use glTF/GLB for models and appropriate compressed texture formats. The custom format carries railway semantics, scenario data, asset references, and delivery metadata rather than inventing a new mesh format.
+Remastering is an agent-assisted creative authoring workflow, guided by a repository-owned skill. Agents inspect source assets and supplied references, generate or edit candidates, review them in the running game and iterate. Approved asset files are authoritative; provenance and generation settings explain their origin without promising identical regeneration. The skill and supporting tools share the game repository, while large original and generated assets remain separate.
 
-Given identical source hashes, tool versions, build options, and random seeds, the build must produce equivalent semantic output and stable asset hashes where the asset toolchain supports reproducibility. Record any nondeterministic tools instead of claiming byte-for-byte reproducibility universally.
+The builder consumes saved approved replacements, applies overrides, validates references, converts visual assets to standard browser formats, and produces versioned runtime content. It does not invoke generative tools during normal builds or play. Use glTF/GLB for models and appropriate compressed texture formats. The custom format carries railway semantics, scenario data, asset references, live presentation bindings, and delivery metadata rather than inventing a new mesh format.
+
+Given identical source hashes, approved replacement files, tool versions and build options, packaging must produce equivalent semantic output and stable asset hashes where the asset toolchain supports reproducibility. This requirement applies to building accepted inputs, not creative generation. Record any nondeterministic export tools instead of claiming byte-for-byte reproducibility universally.
 
 ### Railway model and simulation
 
