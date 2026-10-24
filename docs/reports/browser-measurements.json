@@ -1,0 +1,28 @@
+{
+  "browser": "156.0.8078.47",
+  "viewport": "1920x1080",
+  "backend": "WebGL 2",
+  "snapshot": {
+    "tick": 5091,
+    "timeSeconds": 84.85,
+    "positionMeters": 1099.3547473895185,
+    "speedMps": 0,
+    "accelerationMps2": 0,
+    "powerNotch": 0,
+    "brakeNotch": 6,
+    "doorsOpen": true,
+    "paused": false,
+    "phase": "completed",
+    "dwellSeconds": 4.999999999999988,
+    "stopErrorMeters": -0.6452526104815206
+  },
+  "frameCount": 3600,
+  "p95Ms": 17.40000009536743,
+  "ticks": 5091,
+  "sceneInitializationMs": 148.59999990463257,
+  "firstFrameSinceNavigationMs": 537.3000001907349,
+  "meshes": 11,
+  "errors": [],
+  "assets": "Procedural meshes only; no external assets",
+  "consoleErrors": []
+}

@@ -1,0 +1,91 @@
+{
+  "browser": "156.0.8078.47",
+  "mode": "headed isolated temporary profile",
+  "baseUrl": "http://127.0.0.1:4173",
+  "before": {
+    "visibility": "visible",
+    "state": {
+      "tick": 73,
+      "timeSeconds": 1.2166666666666666,
+      "positionMeters": 40.208779902437264,
+      "speedMps": 0.34319826944408566,
+      "accelerationMps2": 0.2820756946517122,
+      "powerNotch": 1,
+      "brakeNotch": 0,
+      "doorsOpen": false,
+      "paused": false,
+      "phase": "driving",
+      "dwellSeconds": 0,
+      "stopErrorMeters": null
+    }
+  },
+  "hidden": {
+    "visibility": "hidden",
+    "state": {
+      "tick": 74,
+      "timeSeconds": 1.2333333333333334,
+      "positionMeters": 40.214539050744804,
+      "speedMps": 0.34789952746069436,
+      "accelerationMps2": 0.282075480996522,
+      "powerNotch": 1,
+      "brakeNotch": 0,
+      "doorsOpen": false,
+      "paused": true,
+      "phase": "driving",
+      "dwellSeconds": 0,
+      "stopErrorMeters": null
+    }
+  },
+  "afterHidden": {
+    "visibility": "hidden",
+    "state": {
+      "tick": 74,
+      "timeSeconds": 1.2333333333333334,
+      "positionMeters": 40.214539050744804,
+      "speedMps": 0.34789952746069436,
+      "accelerationMps2": 0.282075480996522,
+      "powerNotch": 1,
+      "brakeNotch": 0,
+      "doorsOpen": false,
+      "paused": true,
+      "phase": "driving",
+      "dwellSeconds": 0,
+      "stopErrorMeters": null
+    }
+  },
+  "returned": {
+    "visibility": "visible",
+    "state": {
+      "tick": 74,
+      "timeSeconds": 1.2333333333333334,
+      "positionMeters": 40.214539050744804,
+      "speedMps": 0.34789952746069436,
+      "accelerationMps2": 0.282075480996522,
+      "powerNotch": 1,
+      "brakeNotch": 0,
+      "doorsOpen": false,
+      "paused": true,
+      "phase": "driving",
+      "dwellSeconds": 0,
+      "stopErrorMeters": null
+    }
+  },
+  "resumed": {
+    "visibility": "visible",
+    "state": {
+      "tick": 103,
+      "timeSeconds": 1.7166666666666666,
+      "positionMeters": 40.41563819082538,
+      "speedMps": 0.48423424018665473,
+      "accelerationMps2": 0.2820680031999667,
+      "powerNotch": 1,
+      "brakeNotch": 0,
+      "doorsOpen": false,
+      "paused": false,
+      "phase": "driving",
+      "dwellSeconds": 0,
+      "stopErrorMeters": null
+    }
+  },
+  "errors": []
+}

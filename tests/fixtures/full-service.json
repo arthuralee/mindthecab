@@ -1,0 +1,46 @@
+{
+  "description": "Recorded notch commands from generic synthetic service; no position modifications.",
+  "totalTicks": 5091,
+  "commands": [
+    {
+      "tick": 0,
+      "command": {
+        "type": "toggleDoors"
+      }
+    },
+    {
+      "tick": 0,
+      "command": {
+        "type": "setPower",
+        "notch": 4
+      }
+    },
+    {
+      "tick": 864,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4198,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4198,
+      "command": {
+        "type": "setBrake",
+        "notch": 6
+      }
+    },
+    {
+      "tick": 4791,
+      "command": {
+        "type": "toggleDoors"
+      }
+    }
+  ]
+}

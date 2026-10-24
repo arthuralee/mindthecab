@@ -1,0 +1,2 @@
+import type { SimulationSnapshot } from '../core/contracts';
+export function instrumentValues(s: SimulationSnapshot, destinationPositionMeters: number) { return { speed: (s.speedMps * 3.6).toFixed(1), power: `P${s.powerNotch}`, brake: `B${s.brakeNotch}`, doors: s.doorsOpen ? 'OPEN' : 'CLOSED', distance: Math.max(0, destinationPositionMeters - s.positionMeters).toFixed(0), error: s.stopErrorMeters === null ? '—' : `${s.stopErrorMeters > 0 ? '+' : ''}${s.stopErrorMeters.toFixed(1)} m` }; }

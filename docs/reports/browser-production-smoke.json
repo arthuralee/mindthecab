@@ -1,0 +1,54 @@
+{
+  "browser": "156.0.8078.47",
+  "viewport": "1920x1080",
+  "backend": "WebGL 2",
+  "snapshot": {
+    "tick": 0,
+    "timeSeconds": 0,
+    "positionMeters": 40,
+    "speedMps": 0,
+    "accelerationMps2": 0,
+    "powerNotch": 0,
+    "brakeNotch": 0,
+    "doorsOpen": true,
+    "paused": false,
+    "phase": "boarding",
+    "dwellSeconds": 0,
+    "stopErrorMeters": null
+  },
+  "frameCount": 0,
+  "p95Ms": 0,
+  "ticks": 0,
+  "sceneInitializationMs": 221.70000004768372,
+  "firstFrameSinceNavigationMs": 427.2000000476837,
+  "meshes": 11,
+  "errors": [],
+  "assets": "Procedural meshes only; no external assets",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "jsHeap": {
+    "usedJSHeapSize": 29288649,
+    "totalJSHeapSize": 73865101,
+    "jsHeapSizeLimit": 4395630592
+  },
+  "resources": [
+    {
+      "name": "http://127.0.0.1:4173/assets/index-Bdxbpyvb.js",
+      "duration": 146.5,
+      "transferSize": 1311677
+    },
+    {
+      "name": "http://127.0.0.1:4173/assets/index-COrEv-6v.css",
+      "duration": 10.100000143051147,
+      "transferSize": 2319
+    },
+    {
+      "name": "http://127.0.0.1:4173/favicon.ico",
+      "duration": 0.9000000953674316,
+      "transferSize": 300
+    }
+  ],
+  "gpuMemory": "Unavailable through standard browser APIs",
+  "consoleErrors": [],
+  "requestsFailed": [],
+  "httpErrors": []
+}
