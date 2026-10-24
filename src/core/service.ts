@@ -1,0 +1,670 @@
+import type {
+  DriverCommand,
+  RouteDefinition,
+  SimulationState,
+} from "./contracts";
+import type { ImportedAnnouncement, ImportedStop } from "../content/imported";
+import { accelerationAt, type ImportedTrain } from "../import/train";
+import { FIXED_DT_SECONDS } from "./simulation";
+
+export type ServiceCommand =
+  | DriverCommand
+  | { type: "horn"; variant?: 0 | 1 | 2 }
+  | { type: "emergency"; active: boolean }
+  | { type: "acknowledge" }
+  | { type: "setConstantSpeed"; active: boolean };
+export interface TrainingSignal {
+  id: string;
+  positionMeters: number;
+  protectedSectionStartMeters: number;
+  protectedSectionEndMeters: number;
+  /** Clearly authored demonstration: static traffic clears at this simulation time. */
+  releaseSeconds: number;
+}
+export interface ServiceConfiguration {
+  startPositionMeters: number;
+  stops: ImportedStop[];
+  announcements?: ImportedAnnouncement[];
+  speedLimits?: { positionMeters: number; speedMps: number }[];
+  trainingSignal?: TrainingSignal;
+  initialSpeedMps?: number;
+  /** Demo-only supervisor, absent from the imported historical route. */
+  trainingOverspeedProtection?: boolean;
+  adhesionEvents?: { positionMeters: number; multiplier: number }[];
+}
+export type ServiceEventType =
+  | "doorsOpened"
+  | "doorsClosed"
+  | "horn"
+  | "announcement"
+  | "intervention"
+  | "brakeRelease"
+  | "stationArrived"
+  | "departed"
+  | "completed"
+  | "reset"
+  | "earlyDeparture"
+  | "signalCleared"
+  | "sectionCleared";
+export interface ServiceEvent {
+  id: string;
+  tick: number;
+  type: ServiceEventType;
+  assetId?: string;
+  stationId?: string;
+  variant?: 0 | 1 | 2;
+  message?: string;
+}
+export interface ServiceState extends SimulationState {
+  actualPowerNotch: number;
+  actualBrakeNotch: number;
+  motorAccelerationMps2: number;
+  brakeCylinderPressurePa: number;
+  mainReservoirPressurePa: number;
+  emergencyBrake: boolean;
+  safetyStatus: "normal" | "signal-warning" | "intervention";
+  currentStopIndex: number;
+  nextStop: ImportedStop | null;
+  completedStopIds: string[];
+  scheduleErrorSeconds: number | null;
+  doorSide: ImportedStop["doorSide"];
+  speedLimitMps: number;
+  signalAspect: "none" | "stop" | "clear";
+  occupiedSectionIds: string[];
+  constantSpeed: boolean;
+}
+export interface ServiceSimulation {
+  readonly state: Readonly<ServiceState>;
+  dispatch(command: ServiceCommand): void;
+  step(): Readonly<ServiceState>;
+  reset(): void;
+  drainEvents(): ServiceEvent[];
+}
+const clamp = (value: number, low: number, high: number) =>
+  Math.min(high, Math.max(low, value));
+const approach = (value: number, target: number, amount: number) =>
+  value < target
+    ? Math.min(target, value + amount)
+    : Math.max(target, value - amount);
+export function pressureRate(ratio: number, factor: number): number {
+  return 1.5 * factor * (1.01 - (1 - clamp(ratio, 0, 1)) ** 2);
+}
+
+/** Source electric-command cylinder transfer, isolated for executable reference comparison. */
+export function electricBrakePressureStep(
+  train: ImportedTrain,
+  pressurePa: number,
+  targetPa: number,
+  emergency: boolean,
+  dt = FIXED_DT_SECONDS,
+): number {
+  if (pressurePa > targetPa + 5000 || targetPa === 0) {
+    return Math.max(
+      0,
+      pressurePa -
+        Math.min(
+          pressurePa,
+          pressureRate(
+            pressurePa / train.brake.emergencyPressurePa,
+            train.brake.cylinderDownPaPerSecond * dt,
+          ),
+        ),
+    );
+  }
+  if (
+    pressurePa + 5000 < targetPa ||
+    targetPa === train.brake.emergencyPressurePa
+  ) {
+    const delta = Math.min(
+      targetPa - pressurePa,
+      pressureRate(
+        (targetPa - pressurePa) / train.brake.emergencyPressurePa,
+        2 * (emergency ? 1 : 0.3) * train.brake.cylinderUpPaPerSecond * dt,
+      ),
+    );
+    return pressurePa + 0.5 * Math.max(0, delta);
+  }
+  return pressurePa;
+}
+
+/** Selected A246 aggregate model. See compatibility report for deliberate deviations. */
+export function createService(
+  route: RouteDefinition,
+  train: ImportedTrain,
+  configuration: ServiceConfiguration,
+): ServiceSimulation {
+  const stops = configuration.stops;
+  if (
+    !stops.length ||
+    !stops.every(
+      (stop, i) =>
+        Number.isFinite(stop.positionMeters) &&
+        (i === 0 || stop.positionMeters > stops[i - 1]!.positionMeters) &&
+        stop.departureSeconds >= stop.arrivalSeconds &&
+        stop.dwellSeconds >= 0,
+    )
+  )
+    throw new Error(
+      "Service stops must be finite, ordered, and have valid schedules",
+    );
+  const length = route.segments.reduce((sum, s) => sum + s.lengthMeters, 0);
+  const carCount = train.car.motorCars + train.car.trailerCars;
+  const trainLength =
+    carCount * train.car.lengthMeters +
+    (carCount - 1) * train.car.couplerGapMeters;
+  const limits = [...(configuration.speedLimits ?? [])].sort(
+    (a, b) => a.positionMeters - b.positionMeters,
+  );
+  let state: ServiceState;
+  let events: ServiceEvent[] = [],
+    eventSerial = 0,
+    epoch = 0;
+  const handleQueues: Record<
+    "power" | "brake",
+    { value: number; time: number }[]
+  > = { power: [], brake: [] };
+  let motorBrakePreviousNotch = 0,
+    motorBrakeTimer = 0,
+    lastMotorDeceleration = 0;
+  let dwellSatisfied = false,
+    stoppedAtStation = false,
+    constantSpeedTarget = 0;
+  const fired = new Set<string>();
+  const emit = (type: ServiceEventType, extra: Partial<ServiceEvent> = {}) =>
+    events.push({
+      id: `${epoch}:${eventSerial++}`,
+      tick: state.tick,
+      type,
+      ...extra,
+    });
+  const snapshot = (): Readonly<ServiceState> => ({
+    ...state,
+    nextStop: state.nextStop ? { ...state.nextStop } : null,
+    completedStopIds: [...state.completedStopIds],
+    occupiedSectionIds: [...state.occupiedSectionIds],
+  });
+  const reset = () => {
+    epoch++;
+    eventSerial = 0;
+    events = [];
+    fired.clear();
+    motorBrakePreviousNotch = 0;
+    motorBrakeTimer = 0;
+    lastMotorDeceleration = 0;
+    handleQueues.power = [];
+    handleQueues.brake = [];
+    dwellSatisfied = false;
+    stoppedAtStation = true;
+    constantSpeedTarget = 0;
+    state = {
+      tick: 0,
+      timeSeconds: 0,
+      positionMeters: configuration.startPositionMeters,
+      speedMps: configuration.initialSpeedMps ?? 0,
+      accelerationMps2: 0,
+      powerNotch: 0,
+      brakeNotch: train.definition.maxBrakeNotch,
+      doorsOpen: !configuration.initialSpeedMps,
+      paused: false,
+      phase: "boarding",
+      dwellSeconds: 0,
+      stopErrorMeters: 0,
+      actualPowerNotch: 0,
+      actualBrakeNotch: train.definition.maxBrakeNotch,
+      motorAccelerationMps2: 0,
+      brakeCylinderPressurePa: train.brake.servicePressurePa,
+      mainReservoirPressurePa:
+        (train.brake.reservoirMinimumPa + train.brake.reservoirMaximumPa) / 2,
+      emergencyBrake: false,
+      safetyStatus: "normal",
+      currentStopIndex: 0,
+      nextStop: stops[0]!,
+      completedStopIds: [],
+      scheduleErrorSeconds: null,
+      doorSide: stops[0]!.doorSide,
+      speedLimitMps: route.speedLimitMps,
+      signalAspect: configuration.trainingSignal ? "stop" : "none",
+      occupiedSectionIds: [],
+      constantSpeed: false,
+    };
+    if (configuration.initialSpeedMps !== undefined) {
+      state.doorsOpen = false;
+      state.phase = "driving";
+      state.currentStopIndex = 1;
+      state.nextStop = stops[1] ?? null;
+      state.brakeNotch = 0;
+      state.actualBrakeNotch = 0;
+      state.brakeCylinderPressurePa = 0;
+      stoppedAtStation = false;
+    }
+  };
+  reset();
+  const commandNotch = (value: number, max: number) =>
+    Number.isFinite(value) ? clamp(Math.round(value), 0, max) : 0;
+  const dispatch = (command: ServiceCommand) => {
+    switch (command.type) {
+      case "reset":
+        reset();
+        emit("reset");
+        break;
+      case "pause":
+        state.paused = true;
+        break;
+      case "resume":
+        state.paused = false;
+        break;
+      case "setPower": {
+        const notch = commandNotch(
+          command.notch,
+          train.definition.maxPowerNotch,
+        );
+        if (state.doorsOpen) {
+          state.powerNotch = 0;
+          break;
+        }
+        if (
+          notch > 0 &&
+          stoppedAtStation &&
+          (!dwellSatisfied ||
+            state.timeSeconds < (state.nextStop?.departureSeconds ?? 0))
+        ) {
+          if (!fired.has(`early-${state.currentStopIndex}`)) {
+            emit("earlyDeparture", {
+              message: "Wait for dwell and scheduled departure",
+            });
+            fired.add(`early-${state.currentStopIndex}`);
+          }
+          break;
+        }
+        state.powerNotch = notch;
+        if (notch > 0) state.brakeNotch = 0;
+        break;
+      }
+      case "setBrake":
+        state.brakeNotch = commandNotch(
+          command.notch,
+          train.definition.maxBrakeNotch,
+        );
+        if (state.brakeNotch > 0) state.powerNotch = 0;
+        break;
+      case "toggleDoors":
+        if (state.speedMps !== 0) break;
+        if (!state.doorsOpen && !stoppedAtStation) break;
+        state.doorsOpen = !state.doorsOpen;
+        if (state.doorsOpen) {
+          state.powerNotch = 0;
+          state.motorAccelerationMps2 = 0;
+          state.doorSide = state.nextStop?.doorSide ?? "none";
+          emit("doorsOpened");
+        } else {
+          emit("doorsClosed");
+          if (!dwellSatisfied) state.dwellSeconds = 0;
+        }
+        break;
+      case "horn":
+        emit("horn", { variant: command.variant ?? 0 });
+        break;
+      case "emergency":
+        if (command.active) {
+          state.emergencyBrake = true;
+          state.powerNotch = 0;
+          emit("intervention", { message: "Driver emergency brake" });
+        } else if (
+          state.speedMps === 0 &&
+          state.safetyStatus !== "intervention"
+        )
+          state.emergencyBrake = false;
+        break;
+      case "acknowledge":
+        if (state.speedMps === 0) {
+          state.safetyStatus = "normal";
+          state.emergencyBrake = false;
+          state.powerNotch = 0;
+          state.brakeNotch = train.definition.maxBrakeNotch;
+        }
+        break;
+      case "setConstantSpeed":
+        state.constantSpeed =
+          command.active && train.devices.constantSpeed && state.powerNotch > 0;
+        constantSpeedTarget = state.speedMps;
+        break;
+    }
+  };
+  const intervene = (reason: string) => {
+    if (state.safetyStatus !== "intervention") {
+      state.safetyStatus = "intervention";
+      state.emergencyBrake = true;
+      state.powerNotch = 0;
+      emit("intervention", { message: reason });
+    }
+  };
+  const updateHandle = (
+    target: number,
+    actual: number,
+    kind: "power" | "brake",
+  ): number => {
+    const queue = handleQueues[kind];
+    const delay = (up: boolean) =>
+      kind === "power"
+        ? up
+          ? train.delays.powerUp
+          : train.delays.powerDown
+        : up
+          ? train.delays.brakeUp
+          : train.delays.brakeDown;
+    const add = (value: number, up: boolean) =>
+      queue.push({ value, time: state.timeSeconds + delay(up) });
+    if (!queue.length) {
+      if (target < actual) {
+        if (kind === "brake" || train.powerNotchReduceSteps <= 1)
+          add(actual - 1, false);
+        else if (target === 0 || target + train.powerNotchReduceSteps <= actual)
+          add(target, false);
+      } else if (target > actual) add(actual + 1, true);
+    } else {
+      const last = queue[queue.length - 1]!.value;
+      if (target !== last) add(target, target > last);
+    }
+    if (queue.length && queue[0]!.time <= state.timeSeconds)
+      return queue.shift()!.value;
+    return actual;
+  };
+  const step = (): Readonly<ServiceState> => {
+    if (state.paused || state.phase === "completed") return snapshot();
+    const dt = FIXED_DT_SECONDS,
+      oldPosition = state.positionMeters,
+      oldSpeed = state.speedMps;
+    const signal = configuration.trainingSignal;
+    if (
+      signal &&
+      state.signalAspect === "stop" &&
+      state.timeSeconds >= signal.releaseSeconds
+    ) {
+      state.signalAspect = "clear";
+      if (state.safetyStatus === "signal-warning")
+        state.safetyStatus = "normal";
+      emit("signalCleared");
+    }
+    if (signal && state.signalAspect === "stop") {
+      const distance = signal.positionMeters - state.positionMeters;
+      if (distance >= 0 && distance < 180)
+        state.safetyStatus =
+          state.safetyStatus === "intervention"
+            ? "intervention"
+            : "signal-warning";
+      // Authored training ATP: conservative braking-envelope intervention, not source ATS-Sn.
+      if (
+        distance >= 0 &&
+        distance < (oldSpeed * oldSpeed) / (2 * 0.85) + 8 &&
+        oldSpeed > 0.2
+      )
+        intervene("Training signal braking envelope");
+    }
+    for (const limit of limits)
+      if (limit.positionMeters <= state.positionMeters)
+        state.speedLimitMps = limit.speedMps;
+    if (
+      configuration.trainingOverspeedProtection &&
+      state.speedMps > state.speedLimitMps + 2
+    )
+      intervene("Authored overspeed supervision");
+    state.actualPowerNotch = updateHandle(
+      state.doorsOpen || state.emergencyBrake ? 0 : state.powerNotch,
+      state.actualPowerNotch,
+      "power",
+    );
+    state.actualBrakeNotch = updateHandle(
+      state.doorsOpen ? train.definition.maxBrakeNotch : state.brakeNotch,
+      state.actualBrakeNotch,
+      "brake",
+    );
+    const maxAcceleration = Math.max(
+      ...train.accelerationCurves.map((c) =>
+        Math.max(c.initialAccelerationMps2, c.stageOneAccelerationMps2),
+      ),
+    );
+    const motorMaximumDeceleration = Math.sqrt(
+      maxAcceleration * train.serviceDecelerationMps2,
+    );
+    const brakeRatio = state.actualBrakeNotch / train.definition.maxBrakeNotch;
+    let motorDeceleration = 0;
+    if (!state.emergencyBrake && oldSpeed >= train.brake.controlSpeedMps) {
+      if (state.actualBrakeNotch !== motorBrakePreviousNotch) {
+        motorBrakeTimer =
+          state.actualBrakeNotch > motorBrakePreviousNotch
+            ? train.delays.motorBrakeUp
+            : train.delays.motorBrakeDown;
+        motorBrakePreviousNotch = state.actualBrakeNotch;
+      }
+      if (state.actualBrakeNotch !== 0) {
+        motorBrakeTimer -= dt;
+        if (motorBrakeTimer < 0)
+          lastMotorDeceleration = brakeRatio * motorMaximumDeceleration;
+        motorDeceleration = lastMotorDeceleration;
+      }
+    }
+    let motorTarget = state.emergencyBrake
+      ? 0
+      : state.actualBrakeNotch > 0
+        ? -motorDeceleration
+        : state.actualPowerNotch > 0
+          ? accelerationAt(
+              train.accelerationCurves[state.actualPowerNotch - 1]!,
+              oldSpeed,
+            )
+          : 0;
+    let adhesion = 1;
+    for (const point of configuration.adhesionEvents ?? [])
+      if (point.positionMeters <= state.positionMeters)
+        adhesion = point.multiplier;
+    motorTarget = Math.min(
+      motorTarget,
+      train.staticFriction * adhesion * 9.80665,
+    );
+    if (state.doorsOpen) motorTarget = 0;
+    if (
+      state.constantSpeed &&
+      motorTarget > 0 &&
+      oldSpeed >= constantSpeedTarget
+    )
+      motorTarget = 0;
+    const jerk =
+      state.motorAccelerationMps2 < motorTarget
+        ? state.motorAccelerationMps2 < 0
+          ? train.jerk.brakeDown
+          : train.jerk.powerUp
+        : state.motorAccelerationMps2 > 0
+          ? train.jerk.powerDown
+          : train.jerk.brakeUp;
+    state.motorAccelerationMps2 = approach(
+      state.motorAccelerationMps2,
+      motorTarget,
+      Math.max(jerk, 10) * dt,
+    );
+    let targetPressure = state.emergencyBrake
+      ? train.brake.emergencyPressurePa
+      : brakeRatio * train.brake.servicePressurePa;
+    if (
+      !state.emergencyBrake &&
+      train.brake.control === 2 &&
+      oldSpeed > train.brake.controlSpeedMps
+    )
+      targetPressure =
+        (Math.max(
+          0,
+          brakeRatio * train.serviceDecelerationMps2 - motorMaximumDeceleration,
+        ) /
+          train.serviceDecelerationMps2) *
+        train.brake.servicePressurePa;
+    if (
+      !state.emergencyBrake &&
+      train.brake.control === 1 &&
+      oldSpeed > train.brake.controlSpeedMps
+    )
+      targetPressure = 0;
+    const oldPressure = state.brakeCylinderPressurePa;
+    state.brakeCylinderPressurePa = electricBrakePressureStep(
+      train,
+      oldPressure,
+      targetPressure,
+      state.emergencyBrake,
+    );
+    const pressureIncrease = Math.max(
+      0,
+      state.brakeCylinderPressurePa - oldPressure,
+    );
+    state.mainReservoirPressurePa = Math.max(
+      0,
+      state.mainReservoirPressurePa -
+        ((0.1 * (0.075 / (train.car.motorCars + train.car.trailerCars))) /
+          0.5) *
+          pressureIncrease,
+    );
+    if (oldPressure > 5000 && state.brakeCylinderPressurePa <= 5000)
+      emit("brakeRelease");
+    // Deterministic aggregate compressor, explicitly approximated instead of randomized per-car reservoirs.
+    if (state.mainReservoirPressurePa < train.brake.reservoirMinimumPa)
+      state.mainReservoirPressurePa = Math.min(
+        train.brake.reservoirMaximumPa,
+        state.mainReservoirPressurePa + 5000 * dt,
+      );
+    const pneumaticDeceleration =
+      (state.brakeCylinderPressurePa / train.brake.servicePressurePa) *
+      train.serviceDecelerationMps2;
+    const gradientAt = (position: number) => {
+      let chainage = Math.max(0, position);
+      for (const segment of route.segments) {
+        if (chainage < segment.lengthMeters) return segment.gradient;
+        chainage -= segment.lengthMeters;
+      }
+      return route.segments[route.segments.length - 1]?.gradient ?? 0;
+    };
+    let gravityAcceleration = 0;
+    for (let car = 0; car < carCount; car++) {
+      const center =
+        state.positionMeters -
+        train.car.lengthMeters / 2 -
+        car * (train.car.lengthMeters + train.car.couplerGapMeters);
+      for (const offset of [
+        -train.car.axleOffsetMeters,
+        train.car.axleOffsetMeters,
+      ]) {
+        const gradient = gradientAt(center + offset);
+        gravityAcceleration -=
+          (9.80665 * gradient) / Math.sqrt(1 + gradient ** 2) / (2 * carCount);
+      }
+    }
+    const frontal =
+      train.car.exposedAreaM2 +
+      (train.car.motorCars + train.car.trailerCars - 1) *
+        train.car.unexposedAreaM2;
+    const resistance =
+      train.rollingCoefficient * 9.80665 +
+      (0.5 * 1.225 * train.aerodynamicCoefficient * frontal * oldSpeed ** 2) /
+        train.definition.massKg;
+    const acceleration =
+      state.motorAccelerationMps2 -
+      pneumaticDeceleration -
+      resistance +
+      gravityAcceleration;
+    const duration =
+      acceleration < 0 && oldSpeed + acceleration * dt < 0
+        ? oldSpeed / -acceleration
+        : dt;
+    let distance = Math.max(
+      0,
+      oldSpeed * duration + 0.5 * acceleration * duration ** 2,
+    );
+    let speed = Math.max(0, oldSpeed + acceleration * dt);
+    if (
+      state.doorsOpen ||
+      (stoppedAtStation &&
+        (!dwellSatisfied ||
+          state.timeSeconds < (state.nextStop?.departureSeconds ?? 0)))
+    ) {
+      distance = 0;
+      speed = 0;
+    }
+    state.positionMeters = Math.min(length, state.positionMeters + distance);
+    if (state.positionMeters >= length) speed = 0;
+    state.speedMps = speed;
+    state.accelerationMps2 = (speed - oldSpeed) / dt;
+    state.tick++;
+    state.timeSeconds = state.tick * dt;
+    for (const announcement of configuration.announcements ?? [])
+      if (
+        oldPosition < announcement.positionMeters &&
+        state.positionMeters >= announcement.positionMeters &&
+        !fired.has(announcement.id)
+      ) {
+        fired.add(announcement.id);
+        emit("announcement", { assetId: announcement.assetId });
+      }
+    if (signal) {
+      if (
+        state.signalAspect === "stop" &&
+        oldPosition < signal.positionMeters &&
+        state.positionMeters >= signal.positionMeters
+      )
+        intervene("Training stop signal passed");
+      const occupied =
+        state.positionMeters >= signal.protectedSectionStartMeters &&
+        state.positionMeters - trainLength < signal.protectedSectionEndMeters;
+      const had = state.occupiedSectionIds.includes(signal.id);
+      state.occupiedSectionIds = occupied ? [signal.id] : [];
+      if (had && !occupied) emit("sectionCleared");
+    }
+    if (stoppedAtStation && speed > 0) {
+      const departed = state.nextStop!;
+      emit("departed", { stationId: departed.id });
+      state.completedStopIds.push(departed.id);
+      state.currentStopIndex++;
+      state.nextStop = stops[state.currentStopIndex] ?? null;
+      state.phase = "driving";
+      stoppedAtStation = false;
+      dwellSatisfied = false;
+      state.dwellSeconds = 0;
+      state.stopErrorMeters = null;
+      state.doorSide = "none";
+    }
+    const stop = state.nextStop;
+    if (stop && !stoppedAtStation && speed === 0) {
+      state.stopErrorMeters = state.positionMeters - stop.positionMeters;
+      if (Math.abs(state.stopErrorMeters) <= 5) {
+        stoppedAtStation = true;
+        state.phase = "arrived";
+        state.scheduleErrorSeconds = state.timeSeconds - stop.arrivalSeconds;
+        emit("stationArrived", { stationId: stop.id });
+      }
+    }
+    if (stoppedAtStation && state.doorsOpen) {
+      state.dwellSeconds += dt;
+      if (state.dwellSeconds + 1e-9 >= stop!.dwellSeconds)
+        dwellSatisfied = true;
+    }
+    if (
+      stoppedAtStation &&
+      state.currentStopIndex === stops.length - 1 &&
+      dwellSatisfied &&
+      state.timeSeconds + 1e-9 >= stop!.departureSeconds
+    ) {
+      state.phase = "completed";
+      state.completedStopIds.push(stop!.id);
+      emit("completed", { stationId: stop!.id });
+    }
+    return snapshot();
+  };
+  return {
+    get state() {
+      return snapshot();
+    },
+    dispatch,
+    step,
+    reset,
+    drainEvents() {
+      const result = events;
+      events = [];
+      return result;
+    },
+  };
+}

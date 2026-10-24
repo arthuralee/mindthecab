@@ -1,0 +1,2297 @@
+{
+  "commands": [
+    {
+      "tick": 900,
+      "command": {
+        "type": "toggleDoors"
+      }
+    },
+    {
+      "tick": 900,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 900,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 901,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 901,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 902,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 902,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 903,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 903,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 904,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 904,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 905,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 905,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 906,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 906,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 907,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 907,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 908,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 908,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 909,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 909,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 910,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 910,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 911,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 911,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 912,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 912,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 913,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 913,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 914,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 914,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 915,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 915,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 916,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 916,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 917,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 917,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 918,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 918,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 919,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 919,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 920,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 920,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 921,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 921,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 922,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 922,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 923,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 923,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 924,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 924,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 925,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 925,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 926,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 926,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 927,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 927,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 928,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 928,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 929,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 929,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 930,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 930,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 931,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 931,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 932,
+      "command": {
+        "type": "setPower",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 1313,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 1521,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 1875,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 1884,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 1961,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 1969,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2046,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2054,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2132,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2140,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2218,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2227,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2304,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2312,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2390,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2399,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2476,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2484,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2562,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2571,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2648,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2656,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2733,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2741,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2819,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2827,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2905,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2913,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 2991,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 2999,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3077,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3085,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3163,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3172,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3249,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3257,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3334,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3342,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3420,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3428,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3506,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3514,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3592,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3600,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3678,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3686,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3764,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3772,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3850,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3858,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 3935,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 3943,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4021,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4029,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4107,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4115,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4193,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4201,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4279,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4287,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4365,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4373,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4442,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4450,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4506,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4514,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4564,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4573,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4622,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4631,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4673,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4682,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4722,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4731,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4766,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4775,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4810,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4820,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4854,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4864,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4899,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4909,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4941,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4950,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 4982,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 4992,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 5024,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5034,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 5069,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5079,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 5113,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5122,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 5157,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5166,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 5202,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5211,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 5251,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5260,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 5339,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5458,
+      "command": {
+        "type": "setBrake",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 5553,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5653,
+      "command": {
+        "type": "setBrake",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 5754,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 5845,
+      "command": {
+        "type": "setBrake",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 5957,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 6034,
+      "command": {
+        "type": "setBrake",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 6258,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 6417,
+      "command": {
+        "type": "toggleDoors"
+      }
+    },
+    {
+      "tick": 7617,
+      "command": {
+        "type": "toggleDoors"
+      }
+    },
+    {
+      "tick": 7617,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7617,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7618,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7618,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7619,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7619,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7620,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7620,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7621,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7621,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7622,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7622,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7623,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7623,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7624,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7624,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7625,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7625,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7626,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7626,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7627,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7627,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7628,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7628,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7629,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7629,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7630,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7630,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7631,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7631,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7632,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7632,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7633,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7633,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7634,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7634,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7635,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7635,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7636,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7636,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7637,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7637,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7638,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7638,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7639,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7639,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7640,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7640,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7641,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7641,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7642,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7642,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7643,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7643,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7644,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7644,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7645,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7645,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7646,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7646,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7647,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7647,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7648,
+      "command": {
+        "type": "setBrake",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 7648,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 7649,
+      "command": {
+        "type": "setPower",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 8030,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8238,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8510,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8519,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8566,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8575,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8620,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8629,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8674,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8683,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8726,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8735,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8781,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8790,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8833,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8842,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8887,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8896,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8941,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 8950,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 8993,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9002,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9048,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9057,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9106,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9114,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9166,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9175,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9246,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9254,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9330,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9338,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9416,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9424,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9502,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9510,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9588,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9596,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9674,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9682,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9760,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9768,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9845,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9853,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 9931,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 9939,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10017,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10025,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10103,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10111,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10189,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10197,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10275,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10283,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10361,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10369,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10446,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10454,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10532,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10540,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10618,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10626,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10704,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10712,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10790,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10798,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10876,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10884,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 10962,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 10970,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 11047,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 11055,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 11133,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 11141,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 11219,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 11227,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 11305,
+      "command": {
+        "type": "setPower",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 11313,
+      "command": {
+        "type": "setPower",
+        "notch": 0
+      }
+    },
+    {
+      "tick": 11453,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 11709,
+      "command": {
+        "type": "setBrake",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 11809,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 11905,
+      "command": {
+        "type": "setBrake",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 12013,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 12096,
+      "command": {
+        "type": "setBrake",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 12236,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 12290,
+      "command": {
+        "type": "setBrake",
+        "notch": 3
+      }
+    },
+    {
+      "tick": 12413,
+      "command": {
+        "type": "setBrake",
+        "notch": 1
+      }
+    },
+    {
+      "tick": 12570,
+      "command": {
+        "type": "toggleDoors"
+      }
+    }
+  ],
+  "totalTicks": 14100
+}

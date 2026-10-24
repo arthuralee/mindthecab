@@ -1,0 +1,299 @@
+{
+  "referenceVersion": "OpenBVE1.14.1.2",
+  "referenceCommit": "7523cdecb9f7fed599d0c0949cb15f6999072dc7",
+  "protocol": "60seconds at60Hz; driverpower3 t0;coast t20;brake3/emergency t30;120samples every0.5seconds;emptycars;allMR740kPa;frontchainage0;nominalcouplergaps0.3m;sourcefrontmotorflagrepaired0→1",
+  "predeclaredTolerances": {
+    "positionMeters": 2,
+    "speedMps": 0.05
+  },
+  "results": [
+    {
+      "profile": "flat",
+      "brake": "service",
+      "sampleCount": 120,
+      "maxPositionErrorMeters": 0.36558094822078147,
+      "maxSpeedErrorMps": 0.018260670817642932,
+      "referenceStoppingPositionMeters": 679.1761927672117,
+      "modelStoppingPositionMeters": 678.8106118189909,
+      "passes": true,
+      "checkpoints": [
+        {
+          "seconds": 5,
+          "positionErrorMeters": 0.06314505750024324,
+          "speedErrorMps": -0.0005284439450798928
+        },
+        {
+          "seconds": 10,
+          "positionErrorMeters": 0.1740072293738706,
+          "speedErrorMps": -0.0014234567545550192
+        },
+        {
+          "seconds": 15,
+          "positionErrorMeters": 0.24238166878376433,
+          "speedErrorMps": -0.0030664664790407414
+        },
+        {
+          "seconds": 20,
+          "positionErrorMeters": 0.24998144196413818,
+          "speedErrorMps": -0.004531674394677054
+        },
+        {
+          "seconds": 25,
+          "positionErrorMeters": 0.21136294542509404,
+          "speedErrorMps": -0.008913209596723703
+        },
+        {
+          "seconds": 30,
+          "positionErrorMeters": 0.15048205327764208,
+          "speedErrorMps": -0.013107491213915523
+        },
+        {
+          "seconds": 35,
+          "positionErrorMeters": 0.031217610256589978,
+          "speedErrorMps": -0.016411675570790152
+        },
+        {
+          "seconds": 40,
+          "positionErrorMeters": -0.10930619871146519,
+          "speedErrorMps": -0.017877155318210214
+        },
+        {
+          "seconds": 45,
+          "positionErrorMeters": -0.252718032586813,
+          "speedErrorMps": -0.0182503872753772
+        },
+        {
+          "seconds": 50,
+          "positionErrorMeters": -0.36558094822078147,
+          "speedErrorMps": 0
+        },
+        {
+          "seconds": 55,
+          "positionErrorMeters": -0.36558094822078147,
+          "speedErrorMps": 0
+        },
+        {
+          "seconds": 60,
+          "positionErrorMeters": -0.36558094822078147,
+          "speedErrorMps": 0
+        }
+      ]
+    },
+    {
+      "profile": "flat",
+      "brake": "emergency",
+      "sampleCount": 120,
+      "maxPositionErrorMeters": 0.33339174970979,
+      "maxSpeedErrorMps": 0.017852302821138366,
+      "referenceStoppingPositionMeters": 667.6233588858033,
+      "modelStoppingPositionMeters": 667.2899671360935,
+      "passes": true,
+      "checkpoints": [
+        {
+          "seconds": 5,
+          "positionErrorMeters": 0.06314505750024324,
+          "speedErrorMps": -0.0005284439450798928
+        },
+        {
+          "seconds": 10,
+          "positionErrorMeters": 0.1740072293738706,
+          "speedErrorMps": -0.0014234567545550192
+        },
+        {
+          "seconds": 15,
+          "positionErrorMeters": 0.24238166878376433,
+          "speedErrorMps": -0.0030664664790407414
+        },
+        {
+          "seconds": 20,
+          "positionErrorMeters": 0.24998144196413818,
+          "speedErrorMps": -0.004531674394677054
+        },
+        {
+          "seconds": 25,
+          "positionErrorMeters": 0.21136294542509404,
+          "speedErrorMps": -0.008913209596723703
+        },
+        {
+          "seconds": 30,
+          "positionErrorMeters": 0.15048205327764208,
+          "speedErrorMps": -0.013107491213915523
+        },
+        {
+          "seconds": 35,
+          "positionErrorMeters": 0.02624655410579635,
+          "speedErrorMps": -0.01621746920546485
+        },
+        {
+          "seconds": 40,
+          "positionErrorMeters": -0.11275462321748364,
+          "speedErrorMps": -0.017540555843098105
+        },
+        {
+          "seconds": 45,
+          "positionErrorMeters": -0.25411947804252577,
+          "speedErrorMps": -0.01784777748446098
+        },
+        {
+          "seconds": 50,
+          "positionErrorMeters": -0.33339174970979,
+          "speedErrorMps": 0
+        },
+        {
+          "seconds": 55,
+          "positionErrorMeters": -0.33339174970979,
+          "speedErrorMps": 0
+        },
+        {
+          "seconds": 60,
+          "positionErrorMeters": -0.33339174970979,
+          "speedErrorMps": 0
+        }
+      ]
+    },
+    {
+      "profile": "transition",
+      "brake": "service",
+      "sampleCount": 120,
+      "maxPositionErrorMeters": 0.2767109150288434,
+      "maxSpeedErrorMps": 0.0163457335656092,
+      "referenceStoppingPositionMeters": 647.8926369648075,
+      "modelStoppingPositionMeters": 647.6159260497786,
+      "passes": true,
+      "checkpoints": [
+        {
+          "seconds": 5,
+          "positionErrorMeters": 0.06314505750024324,
+          "speedErrorMps": -0.0005284439450798928
+        },
+        {
+          "seconds": 10,
+          "positionErrorMeters": 0.1740072293738706,
+          "speedErrorMps": -0.0014234567545550192
+        },
+        {
+          "seconds": 15,
+          "positionErrorMeters": 0.2401372180619319,
+          "speedErrorMps": -0.002837889000300464
+        },
+        {
+          "seconds": 20,
+          "positionErrorMeters": 0.14419313378385823,
+          "speedErrorMps": -0.0024046844944116685
+        },
+        {
+          "seconds": 25,
+          "positionErrorMeters": 0.07351886813574993,
+          "speedErrorMps": -0.007927226648494212
+        },
+        {
+          "seconds": 30,
+          "positionErrorMeters": 0.13271281121944867,
+          "speedErrorMps": -0.01183244666480121
+        },
+        {
+          "seconds": 35,
+          "positionErrorMeters": 0.021126181256704513,
+          "speedErrorMps": -0.01480050760178564
+        },
+        {
+          "seconds": 40,
+          "positionErrorMeters": -0.09556258967199938,
+          "speedErrorMps": -0.016061648591218614
+        },
+        {
+          "seconds": 45,
+          "positionErrorMeters": -0.21484159417991577,
+          "speedErrorMps": -0.016342958588497325
+        },
+        {
+          "seconds": 50,
+          "positionErrorMeters": -0.2767109150288434,
+          "speedErrorMps": 0
+        },
+        {
+          "seconds": 55,
+          "positionErrorMeters": -0.2767109150288434,
+          "speedErrorMps": 0
+        },
+        {
+          "seconds": 60,
+          "positionErrorMeters": -0.2767109150288434,
+          "speedErrorMps": 0
+        }
+      ]
+    },
+    {
+      "profile": "transition",
+      "brake": "emergency",
+      "sampleCount": 120,
+      "maxPositionErrorMeters": 0.2683526869129764,
+      "maxSpeedErrorMps": 0.0159711003807963,
+      "referenceStoppingPositionMeters": 636.8521414630235,
+      "modelStoppingPositionMeters": 636.5837887761105,
+      "passes": true,
+      "checkpoints": [
+        {
+          "seconds": 5,
+          "positionErrorMeters": 0.06314505750024324,
+          "speedErrorMps": -0.0005284439450798928
+        },
+        {
+          "seconds": 10,
+          "positionErrorMeters": 0.1740072293738706,
+          "speedErrorMps": -0.0014234567545550192
+        },
+        {
+          "seconds": 15,
+          "positionErrorMeters": 0.2401372180619319,
+          "speedErrorMps": -0.002837889000300464
+        },
+        {
+          "seconds": 20,
+          "positionErrorMeters": 0.14419313378385823,
+          "speedErrorMps": -0.0024046844944116685
+        },
+        {
+          "seconds": 25,
+          "positionErrorMeters": 0.07351886813574993,
+          "speedErrorMps": -0.007927226648494212
+        },
+        {
+          "seconds": 30,
+          "positionErrorMeters": 0.13271281121944867,
+          "speedErrorMps": -0.01183244666480121
+        },
+        {
+          "seconds": 35,
+          "positionErrorMeters": 0.016019472047560157,
+          "speedErrorMps": -0.01461659160052875
+        },
+        {
+          "seconds": 40,
+          "positionErrorMeters": -0.10140996575307781,
+          "speedErrorMps": -0.015744752336489753
+        },
+        {
+          "seconds": 45,
+          "positionErrorMeters": -0.2165252390218484,
+          "speedErrorMps": -0.01597049938777584
+        },
+        {
+          "seconds": 50,
+          "positionErrorMeters": -0.2683526869129764,
+          "speedErrorMps": 0
+        },
+        {
+          "seconds": 55,
+          "positionErrorMeters": -0.2683526869129764,
+          "speedErrorMps": 0
+        },
+        {
+          "seconds": 60,
+          "positionErrorMeters": -0.2683526869129764,
+          "speedErrorMps": 0
+        }
+      ]
+    }
+  ]
+}

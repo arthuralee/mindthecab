@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "release": "1.14.1.2",
+  "sourceCommit": "7523cdecb9f7fed599d0c0949cb15f6999072dc7",
+  "commands": [
+    "tools/reference/run-probe.sh > tests/fixtures/openbve-1.14.1.2-components.csv",
+    "tools/reference/run-trajectories.sh > tests/fixtures/openbve-1.14.1.2-trajectories.csv 2> reference-content/reference-trajectory.log",
+    "node --import tsx tools/reference/compare-trajectories.ts"
+  ],
+  "normalization": "Only #CAR sixth value front motor flag0→1 in temporary normalized train.dat. Raw parser result separately retained. All per-car MR pressures fixed740kPa and BC0 to remove randomized initial-state variance; empty cars; nominal18.3m centers.",
+  "files": [
+    {
+      "path": "reference-content/OpenBVE.app/Contents/Resources/TrainManager.dll",
+      "bytes": 189952,
+      "sha256": "9e417017c794963f65fa73d6444565866672fe590a882427bb3694278d46b144"
+    },
+    {
+      "path": "reference-content/OpenBVE.app/Contents/Resources/OpenBveApi.dll",
+      "bytes": 651264,
+      "sha256": "a1f2c028fb88944adb2b7c5aaa8fc6b11676dbb5645dde93f66a482bb4473e5f"
+    },
+    {
+      "path": "reference-content/OpenBVE.app/Contents/Resources/RouteManager2.dll",
+      "bytes": 53760,
+      "sha256": "cc1b9027d849916eb3448e4ea70fa567caaf7cf7cd70ccc81ace235a0d23e14c"
+    },
+    {
+      "path": "reference-content/OpenBVE.app/Contents/Resources/Data/Plugins/Train.OpenBve.dll",
+      "bytes": 158720,
+      "sha256": "2eafc59bd24aeb68d9188bf75f1fd90aa480aefab18725213be0bf9bc67e181c"
+    },
+    {
+      "path": "reference-content/library/Trains/Island Line A246/Train.dat",
+      "bytes": 31938,
+      "sha256": "bef56ca105c4f74ae38e705f717191403311d782f7c8278a5229ca593dbd15c3"
+    },
+    {
+      "path": "tools/reference/Probe.cs",
+      "bytes": 4310,
+      "sha256": "1a72a9918ebdb90fa8047b8f63d3b59e6144aace2fb82971ff733bb0f6e47eb6"
+    },
+    {
+      "path": "tools/reference/TrajectoryProbe.cs",
+      "bytes": 8264,
+      "sha256": "8706e54ebbfc958539a731614fc2b8335fc752e1ec7d8ef71db941570e24002c"
+    },
+    {
+      "path": "tools/reference/run-probe.sh",
+      "bytes": 646,
+      "sha256": "51f0246459bff4e02d4e23681062b43e0ca340619f5b58b8fa6f2dbb8beea01a"
+    },
+    {
+      "path": "tools/reference/run-trajectories.sh",
+      "bytes": 875,
+      "sha256": "f1e2a8984c7791d4250b2963181bac8c990f0c08b76d397a31166fa4fd07e3af"
+    }
+  ]
+}

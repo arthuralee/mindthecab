@@ -1,4 +1,4 @@
-OpenBVE attribution for adapted geometry and cylinder construction algorithms
+OpenBVE attribution for adapted geometry, texture, train and sound algorithms
 
 Pinned reference: OpenBVE 1.14.1.2, commit7523cdecb9f7fed599d0c0949cb15f6999072dc7.
 
@@ -7,8 +7,17 @@ Source references:
 - source/Plugins/Route.CsvRw/Structures/Route/FreeObject.cs
 - source/OpenBveApi/Routes/Track.TrackFollower.cs
 - source/OpenBveApi/Math/Math.cs
+- source/OpenBveApi/Textures/Textures.Functions.cs
 - source/Plugins/Object.CsvB3d/Plugin.NewParser.cs
 - source/Plugins/Object.CsvB3d/Primitives/Cylinder.cs
+- source/Plugins/Train.OpenBve/Train/BVE/TrainDatParser.cs
+- source/TrainManager/Power/BVE/BVEAccelerationCurve.cs
+- source/TrainManager/Motor/BVE4/MotorSound.cs
+- source/TrainManager/Brake/AirBrake/ElectricCommandBrake.cs
+- source/TrainManager/Brake/CarBrake.cs
+- source/TrainManager/Car/CarBase.cs
+- source/TrainManager/Handles/Power/PowerHandle.cs
+- source/TrainManager/Handles/Brake/Handles.Brake.cs
 
 Upstream Readme describes legacy code as intended for the public domain and new code as BSD-2 or equivalent; retain the explicit cylinder source notice below. No upstream third-party library code is included.
 

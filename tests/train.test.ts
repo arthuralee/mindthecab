@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import {
+  accelerationAt,
+  parsePanelCfg,
+  parseTrainDat,
+  roundToEven,
+  selectMotorSounds,
+} from "../src/import/train";
+import { a246Characteristics } from "./fixtures/a246-characteristics";
+
+describe("selected A246 BVE2060000 import", () => {
+  it("converts source units/defaults and preserves configured systems", () => {
+    const t = parseTrainDat(a246Characteristics);
+    expect(t.definition.massKg).toBe(120000);
+    expect(t.definition.maxPowerNotch).toBe(3);
+    expect(t.definition.maxBrakeNotch).toBe(3);
+    expect(t.car.lengthMeters).toBe(18);
+    expect(t.car.sourceFrontCarIsMotorCar).toBe(false);
+    expect(t.car.frontCarIsMotorCar).toBe(true);
+    expect(t.cockpit).toEqual({ xMeters: 0.73, yMeters: 2.5, zMeters: -0.7 });
+    expect(t.brake.servicePressurePa).toBe(320000);
+    expect(t.delays).toEqual({
+      powerUp: 0.1,
+      powerDown: 0.1,
+      brakeUp: 0.5,
+      brakeDown: 0,
+      motorBrakeUp: 0.5,
+      motorBrakeDown: 0.5,
+    });
+    expect(t.jerk).toEqual({
+      powerUp: 1,
+      powerDown: 1,
+      brakeUp: 3,
+      brakeDown: 3,
+    });
+    expect(t.devices.atsSn).toBe(true);
+    expect(t.devices.atc).toBe(false);
+    expect(t.devices.constantSpeed).toBe(true);
+  });
+  it("matches independent analytic acceleration stages from pinned OpenBVE formula", () => {
+    const t = parseTrainDat(a246Characteristics),
+      curve = t.accelerationCurves[2]!;
+    expect(accelerationAt(curve, 0)).toBeCloseTo(4 / 3, 12);
+    expect(accelerationAt(curve, 10)).toBeCloseTo(4 / 3, 12);
+    expect(accelerationAt(curve, 130 / 3.6)).toBeCloseTo(4 / 3 / 16, 12);
+    const distinct = {
+      initialAccelerationMps2: 1,
+      stageOneAccelerationMps2: 2,
+      stageOneSpeedMps: 10,
+      stageTwoSpeedMps: 20,
+      exponent: 2,
+    };
+    expect(accelerationAt(distinct, 5)).toBe(1.5);
+    expect(accelerationAt(distinct, 15)).toBeCloseTo(4 / 3, 12);
+    expect(accelerationAt(distinct, 40)).toBe(0.25);
+  });
+  it("uses source nearest-even 0.2km/h steps and nonlinear pitch/gain, not invented interpolation", () => {
+    const t = parseTrainDat(a246Characteristics);
+    expect([0.5, 1.5, 2.5, 3.5].map(roundToEven)).toEqual([0, 2, 2, 4]);
+    const first = selectMotorSounds(t, 0.5 / 18, 4 / 3);
+    expect(first.map((x) => x.sampleIndex)).toEqual([0, 0]);
+    expect(first[0]!.pitch).toBe(0.5);
+    expect(first[0]!.gain).toBeCloseTo((80 / 128) ** 0.25, 12);
+    const next = selectMotorSounds(t, 1.5 / 18, 4 / 3);
+    expect(next[0]!.sampleIndex).toBe(2);
+    expect(next[0]!.pitch).toBe(1.5);
+    expect(next[0]!.gain).toBeCloseTo((32 / 128) ** 0.25, 12);
+    expect(
+      selectMotorSounds(t, 100, -t.serviceDecelerationMps2)[0]!.sampleIndex,
+    ).toBe(6);
+    expect(selectMotorSounds(t, 10, 0)).toEqual([]);
+  });
+  it("rejects malformed active data with source location while ignoring inactive extra curves", () => {
+    expect(() =>
+      parseTrainDat(
+        a246Characteristics.replace("4.8,4.8,65,65,4", "NaN,4.8,65,65,4"),
+        "broken.dat",
+      ),
+    ).toThrow(/broken.dat:5/);
+    expect(() =>
+      parseTrainDat(a246Characteristics.replace("BVE2060000", "OPENBVE")),
+    ).toThrow(/expected selected/);
+    expect(() =>
+      parseTrainDat(a246Characteristics.replace("320\n350", "-1\n350")),
+    ).toThrow(/negative/);
+    expect(() =>
+      parseTrainDat(
+        a246Characteristics.replace(
+          "4.8,4.8,65,65,4",
+          "4.8,4.8,65,65,4\n0,0,0,0,1",
+        ),
+      ),
+    ).not.toThrow();
+  });
+  it("keeps repeated panel sections and native image references", () => {
+    const panel = parsePanelCfg(
+      "[panel]\nBackground=panel\n[PressureMeter]\nUpperHand=MR:197,197,197\n[PressureMeter]\nLowerHand=BC:197,197,197",
+    );
+    expect(panel.elements.map((x) => x.type)).toEqual([
+      "panel",
+      "pressuremeter",
+      "pressuremeter",
+    ]);
+    expect(panel.elements[1]!.properties.upperhand).toBe("MR:197,197,197");
+  });
+});

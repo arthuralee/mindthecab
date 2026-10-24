@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "description": "Numeric normalized source-route characteristics only; original image/audio excluded.",
+  "sourceSha256": "6b95b40327fdc5163b1e04022bafce6f246077cec662a40922ea4617f5e70d2c",
+  "route": {
+    "schemaVersion": 1,
+    "id": "island-line",
+    "name": "Island Line (source coordinates)",
+    "segments": [
+      {
+        "id": "block-0",
+        "lengthMeters": 50,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "block-50",
+        "lengthMeters": 75,
+        "curvaturePerMeter": -0.002,
+        "gradient": 0
+      },
+      {
+        "id": "block-125",
+        "lengthMeters": 25,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "block-150",
+        "lengthMeters": 25,
+        "curvaturePerMeter": 0.0033333333333333335,
+        "gradient": 0
+      },
+      {
+        "id": "block-175",
+        "lengthMeters": 150,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "block-325",
+        "lengthMeters": 150,
+        "curvaturePerMeter": 0.001,
+        "gradient": 0
+      },
+      {
+        "id": "block-475",
+        "lengthMeters": 125,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "block-600",
+        "lengthMeters": 300,
+        "curvaturePerMeter": 0.0007692307692307692,
+        "gradient": 0
+      },
+      {
+        "id": "block-900",
+        "lengthMeters": 100,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "block-1000",
+        "lengthMeters": 100,
+        "curvaturePerMeter": -0.001,
+        "gradient": 0
+      },
+      {
+        "id": "block-1100",
+        "lengthMeters": 100,
+        "curvaturePerMeter": -0.001,
+        "gradient": 0.009
+      },
+      {
+        "id": "block-1200",
+        "lengthMeters": 25,
+        "curvaturePerMeter": -0.0009090909090909091,
+        "gradient": 0
+      },
+      {
+        "id": "block-1225",
+        "lengthMeters": 225,
+        "curvaturePerMeter": -0.0008333333333333334,
+        "gradient": 0
+      },
+      {
+        "id": "block-1450",
+        "lengthMeters": 50,
+        "curvaturePerMeter": -0.0011111111111111111,
+        "gradient": 0
+      },
+      {
+        "id": "block-1500",
+        "lengthMeters": 50,
+        "curvaturePerMeter": 0,
+        "gradient": 0.01
+      },
+      {
+        "id": "block-1550",
+        "lengthMeters": 50,
+        "curvaturePerMeter": 0.001,
+        "gradient": 0
+      },
+      {
+        "id": "block-1600",
+        "lengthMeters": 450,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "block-2050",
+        "lengthMeters": 25,
+        "curvaturePerMeter": 0.0013333333333333333,
+        "gradient": 0
+      },
+      {
+        "id": "block-2075",
+        "lengthMeters": 75,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "block-2150",
+        "lengthMeters": 100,
+        "curvaturePerMeter": 0.0013333333333333333,
+        "gradient": 0
+      },
+      {
+        "id": "block-2250",
+        "lengthMeters": 50,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "block-2300",
+        "lengthMeters": 50,
+        "curvaturePerMeter": 0.0008333333333333334,
+        "gradient": 0.005
+      }
+    ],
+    "stations": [
+      {
+        "id": "sheung-wan",
+        "name": "Sheung Wan",
+        "stopPositionMeters": 445,
+        "platformSide": "left",
+        "dwellSeconds": 15
+      },
+      {
+        "id": "central",
+        "name": "Central",
+        "stopPositionMeters": 1420,
+        "platformSide": "left",
+        "dwellSeconds": 20
+      },
+      {
+        "id": "admiralty",
+        "name": "Admiralty",
+        "stopPositionMeters": 2270,
+        "platformSide": "left",
+        "dwellSeconds": 20
+      }
+    ],
+    "speedLimitMps": 22.22222222222222
+  },
+  "stops": [
+    {
+      "id": "sheung-wan",
+      "name": "Sheung Wan",
+      "positionMeters": 445,
+      "arrivalSeconds": 0,
+      "departureSeconds": 15,
+      "dwellSeconds": 15,
+      "doorSide": "both",
+      "sourceLine": 135
+    },
+    {
+      "id": "central",
+      "name": "Central",
+      "positionMeters": 1420,
+      "arrivalSeconds": 105,
+      "departureSeconds": 125,
+      "dwellSeconds": 20,
+      "doorSide": "both",
+      "sourceLine": 157
+    },
+    {
+      "id": "admiralty",
+      "name": "Admiralty",
+      "positionMeters": 2270,
+      "arrivalSeconds": 215,
+      "departureSeconds": 235,
+      "dwellSeconds": 20,
+      "doorSide": "both",
+      "sourceLine": 187
+    }
+  ],
+  "announcements": [
+    {
+      "id": "announcement-150",
+      "positionMeters": 600,
+      "assetId": "audio-70fb6c157b409d21ebe9",
+      "sourceLine": 150
+    },
+    {
+      "id": "announcement-173",
+      "positionMeters": 1600,
+      "assetId": "audio-bc0000f16cdfb740805a",
+      "sourceLine": 173
+    },
+    {
+      "id": "announcement-187",
+      "positionMeters": 2075,
+      "assetId": "audio-ae88e12600cbb8292bd7",
+      "sourceLine": 187
+    }
+  ]
+}
