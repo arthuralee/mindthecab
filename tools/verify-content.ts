@@ -1,0 +1,97 @@
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import type { ContentManifest, ImportedService } from "../src/content/imported";
+const output = path.resolve(process.argv[2] ?? "public/content/island-line");
+const prefix = "/content/island-line/";
+const manifest: ContentManifest = JSON.parse(
+  readFileSync(path.join(output, "manifest.json"), "utf8"),
+);
+const disk = (url: string) => {
+  if (
+    !url.startsWith(prefix) ||
+    url.slice(prefix.length).split("/").includes("..")
+  )
+    throw new Error(`Unsafe or nonlocal manifest URL ${url}`);
+  return path.join(output, url.slice(prefix.length));
+};
+const assert = (value: unknown, message: string) => {
+  if (!value) throw new Error(message);
+};
+const sha = (bytes: Uint8Array) =>
+  createHash("sha256").update(bytes).digest("hex");
+const urls = new Set<string>();
+for (const file of manifest.files) {
+  assert(!urls.has(file.url), `Duplicate manifest URL ${file.url}`);
+  urls.add(file.url);
+  const bytes = readFileSync(disk(file.url));
+  assert(
+    bytes.length === file.bytes && sha(bytes) === file.sha256,
+    `Manifest hash/size mismatch ${file.url}`,
+  );
+}
+const service: ImportedService = JSON.parse(
+  readFileSync(disk(manifest.serviceUrl), "utf8"),
+);
+for (const placement of service.placements) {
+  assert(
+    service.assets[placement.assetId],
+    `Unresolved placement ${placement.id}`,
+  );
+  for (const value of [
+    ...Object.values(placement.position),
+    placement.yawRadians,
+    placement.pitchRadians,
+    placement.rollRadians,
+  ])
+    assert(Number.isFinite(value), `Nonfinite placement ${placement.id}`);
+}
+assert(
+  new Set(service.placements.map((p) => p.id)).size ===
+    service.placements.length,
+  "Duplicate placement IDs",
+);
+for (const asset of Object.values(service.assets)) {
+  assert(urls.has(asset.url), `Unmanifested asset URL ${asset.url}`);
+  for (const id of asset.dependencies)
+    assert(service.assets[id], `Unresolved asset dependency ${id}`);
+  if (asset.kind === "mesh") {
+    const gltf = JSON.parse(readFileSync(disk(asset.url), "utf8"));
+    for (const dependency of [
+      ...(gltf.buffers ?? []),
+      ...(gltf.images ?? []),
+    ]) {
+      const resolved = dependency.uri.startsWith("/")
+        ? dependency.uri
+        : path.posix.join(path.posix.dirname(asset.url), dependency.uri);
+      assert(urls.has(resolved), `Unresolved glTF dependency ${resolved}`);
+      assert(
+        !dependency.uri.includes(".."),
+        `Loader-rejected traversal URI ${dependency.uri}`,
+      );
+    }
+  }
+}
+for (const event of [...service.announcements, ...service.markers])
+  assert(
+    service.assets[event.assetId],
+    `Unresolved event asset ${event.assetId}`,
+  );
+for (const url of [service.trainUrl, service.panelUrl])
+  if (url) assert(urls.has(url), `Missing JSON ${url}`);
+assert(
+  !service.report.diagnostics.some((d) => d.severity === "error"),
+  "Required import error remains",
+);
+const count = (root: string): number =>
+  readdirSync(root, { withFileTypes: true }).reduce(
+    (n, e) => n + (e.isDirectory() ? count(path.join(root, e.name)) : 1),
+    0,
+  );
+assert(
+  count(output) === manifest.files.length + 1,
+  "Generated output has unmanifested files",
+);
+console.log(
+  `PASS build${manifest.buildId}: ${manifest.files.length} file hashes, ${Object.keys(service.assets).length} assets, ${service.placements.length} placements, all glTF/event/dependency references resolve; no required import errors.`,
+);
