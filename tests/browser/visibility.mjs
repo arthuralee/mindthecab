@@ -20,7 +20,8 @@ browser=await chromium.connectOverCDP(`http://127.0.0.1:${port}`,{noDefaults:tru
 const context=browser.contexts()[0];
 const page=await context.newPage();
 const errors=[];page.on('pageerror',error=>errors.push(error.message));
-await page.goto(process.env.BASE_URL ?? 'http://127.0.0.1:4173');
+const targetUrl=new URL(process.env.BASE_URL ?? 'http://127.0.0.1:4173');if(!targetUrl.searchParams.has('demo'))targetUrl.searchParams.set('demo','synthetic');
+await page.goto(targetUrl.href);
 await page.waitForFunction(()=>window.mtrDebug);
 await page.bringToFront();await page.waitForTimeout(1500);
 await page.getByRole('button',{name:'Enter cab'}).click();

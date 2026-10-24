@@ -113,3 +113,44 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
   #overlay { align-items: flex-start; padding-top: min(27vh,177px); }
   .intro { margin-bottom: 0; }
 }
+.loading { display: grid; place-items: center; background: #14232b; }
+#cab { position: absolute; width: min(86vw,960px); height: auto; aspect-ratio: 1; bottom: 0; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.schedule, .signal { font-size: 9px; line-height: 1.4; color: #a7c6d2; margin: 7px 0 0; }
+.signal { color: #ead4aa; }
+.imported .controls { max-width: calc(100% - 370px); flex-wrap: wrap; }
+.imported .utility button { padding: 7px 9px; }
+.imported .dev { left: auto; right: 0; }
+.dev input { width: 100%; display: block; margin: 6px 0 12px; }
+a { color: #9fd7e0; }
+@media(max-width:1100px) { .imported .controls { max-width: none; } }
+@media(max-width:760px) {
+  .imported .controls { min-height: 100px; bottom: 10px; left: 10px; right: 10px; }
+  .imported .controls button { min-height: 30px; padding: 6px 7px; }
+  .imported .instruments { bottom: 130px; }
+  .imported .objective { width: 280px; }
+  .imported .utility { max-width: 160px; justify-content: flex-end; flex-wrap: wrap; }
+  .imported #overlay { padding-top: 195px; }
+  .imported .intro { width: 300px; padding: 14px; }
+  .imported .intro>small { font-size: 8px; }
+  #cab { width: 100vw; }
+}
+/* Legacy panel.cfg uses a480×440 reference plane; the480px background
+   starts at SemiHeight=-40. Its source origin is260px above screen center. */
+.imported #cab { width: 100vw; top: calc(50% - 54.166667vw); bottom: auto; }
+.dev select { display: block; width: 100%; background: #203a46; color: white; border: 1px solid #88a9b5; padding: 8px; margin: 6px 0 12px; }
+.imported.comparison #overlay { display: none; }
+.imported.comparison .objective:before { content: 'REFERENCE CAMERA · SIMULATION PAUSED'; display: block; color: #f2c878; font-size: 9px; margin-bottom: 8px; }
+@media(max-width:760px) {
+  .imported #overlay { justify-content: flex-start; padding-left: 14px; padding-top: 220px; }
+  .imported .intro { width: 300px; }
+}
+.dev audio { width: 100%; margin: 8px 0; }
+.compatibility { position: absolute; z-index: 10; top: 80px; right: 28px; width: 380px; max-height: calc(100dvh - 180px); overflow: auto; padding: 20px; border: 1px solid #7d9eaa; border-radius: 4px; background: #13242bf8; box-shadow: 0 10px 40px #0008; font-size: 12px; line-height: 1.65; }
+.compatibility h2 { font-size: 17px; margin-top: 16px; }
+.compatibility ul { padding-left: 17px; }
+.compatibility li { margin-bottom: 12px; }
+@media(max-width:760px) { .compatibility { top: 100px; right: 14px; width: min(380px,calc(100vw - 28px)); } }
+#route-markers { position: absolute; right: 28px; top: 70px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; pointer-events: none; }
+#route-markers img { width: auto; height: auto; max-width: 100px; max-height: 55px; image-rendering: auto; }
+@media(max-width:760px) { #route-markers { top: 112px; right: 14px; } #route-markers img { max-width: 80px; max-height: 40px; } }
+button:disabled { opacity: .45; cursor: not-allowed; }

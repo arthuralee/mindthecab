@@ -1,0 +1,131 @@
+{
+  "source": "reference-content/evidence/m2-browser/final-training/browser-audio.webm",
+  "method": "Decoded captured Opus to48kHzstereo float PCM; template waveform correlation anchors source one-shots, not perceptual analysis. Exact-zero runs require both channels exactlyzero.",
+  "fullTraining": {
+    "durationSeconds": 257.04,
+    "absolutePeak": 0.7900160551071167,
+    "peakDbFS": -2.04728165334115,
+    "rmsDbFS": -18.448347570123683,
+    "samplesAboveFullScale": 0,
+    "nanSamples": 0,
+    "infiniteSamples": 0,
+    "exactZeroFrames": 0,
+    "longestExactZeroRunSeconds": 0
+  },
+  "mixedStress": {
+    "durationSeconds": 34.02,
+    "absolutePeak": 0.7517231702804565,
+    "peakDbFS": -2.4788412667326485,
+    "rmsDbFS": -19.298463890953123,
+    "samplesAboveFullScale": 0,
+    "nanSamples": 0,
+    "infiniteSamples": 0,
+    "exactZeroFrames": 0,
+    "longestExactZeroRunSeconds": 0
+  },
+  "sourceMatches": [
+    {
+      "name": "DoorCls.wav",
+      "loggedContextOffsetSeconds": 13.10766439909297,
+      "matchedRecordingOnsetSeconds": 13.120851899092969,
+      "waveformCorrelation": 0.5965103971190291
+    },
+    {
+      "name": "DoorOpn.wav",
+      "loggedContextOffsetSeconds": 105.0528798185941,
+      "matchedRecordingOnsetSeconds": 105.06606731859411,
+      "waveformCorrelation": 0.9843716558060541
+    },
+    {
+      "name": "audio-a28b5316fc668b27f3f8",
+      "loggedContextOffsetSeconds": 30.975419501133786,
+      "matchedRecordingOnsetSeconds": 30.988607001133786,
+      "waveformCorrelation": 0.8270045285585067
+    }
+  ],
+  "excerptDurationSeconds": 32.0,
+  "excerptStats": {
+    "durationSeconds": 32.0,
+    "absolutePeak": 0.7132848501205444,
+    "peakDbFS": -2.934740002382399,
+    "rmsDbFS": -18.50998877391278,
+    "samplesAboveFullScale": 0,
+    "nanSamples": 0,
+    "infiniteSamples": 0,
+    "exactZeroFrames": 0,
+    "longestExactZeroRunSeconds": 0
+  },
+  "cues": [
+    {
+      "label": "acceleration",
+      "excerptStartSeconds": 0,
+      "sourceStartSeconds": 15.620851899092969,
+      "durationSeconds": 6.0,
+      "absolutePeak": 0.7132848501205444,
+      "peakDbFS": -2.934740002382399,
+      "rmsDbFS": -15.031500191391167,
+      "samplesAboveFullScale": 0,
+      "nanSamples": 0,
+      "infiniteSamples": 0,
+      "exactZeroFrames": 0,
+      "longestExactZeroRunSeconds": 0
+    },
+    {
+      "label": "cruising / power-coast control",
+      "excerptStartSeconds": 6.0,
+      "sourceStartSeconds": 61.488607001133786,
+      "durationSeconds": 6.0,
+      "absolutePeak": 0.47959092259407043,
+      "peakDbFS": -6.382580911155746,
+      "rmsDbFS": -22.673447846870133,
+      "samplesAboveFullScale": 0,
+      "nanSamples": 0,
+      "infiniteSamples": 0,
+      "exactZeroFrames": 0,
+      "longestExactZeroRunSeconds": 0
+    },
+    {
+      "label": "braking",
+      "excerptStartSeconds": 12.0,
+      "sourceStartSeconds": 98.06606731859411,
+      "durationSeconds": 6.0,
+      "absolutePeak": 0.5840756893157959,
+      "peakDbFS": -4.67061739603211,
+      "rmsDbFS": -18.631762750931568,
+      "samplesAboveFullScale": 0,
+      "nanSamples": 0,
+      "infiniteSamples": 0,
+      "exactZeroFrames": 0,
+      "longestExactZeroRunSeconds": 0
+    },
+    {
+      "label": "doors",
+      "excerptStartSeconds": 18.0,
+      "sourceStartSeconds": 104.8660673185941,
+      "durationSeconds": 6.0,
+      "absolutePeak": 0.5164572596549988,
+      "peakDbFS": -5.739312269490463,
+      "rmsDbFS": -26.282988269722686,
+      "samplesAboveFullScale": 0,
+      "nanSamples": 0,
+      "infiniteSamples": 0,
+      "exactZeroFrames": 0,
+      "longestExactZeroRunSeconds": 0
+    },
+    {
+      "label": "route announcement",
+      "excerptStartSeconds": 24.0,
+      "sourceStartSeconds": 32.988607001133786,
+      "durationSeconds": 8.0,
+      "absolutePeak": 0.5834766626358032,
+      "peakDbFS": -4.679530195668916,
+      "rmsDbFS": -17.76476403127811,
+      "samplesAboveFullScale": 0,
+      "nanSamples": 0,
+      "infiniteSamples": 0,
+      "exactZeroFrames": 0,
+      "longestExactZeroRunSeconds": 0
+    }
+  ],
+  "listening": "Pending: available tool does not support audio input. No subjective quality claim."
+}

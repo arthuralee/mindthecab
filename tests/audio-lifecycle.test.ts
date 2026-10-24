@@ -1,0 +1,55 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { TrainAudio } from '../src/client/audio';
+import type { ImportedTrain } from '../src/import/train';
+import type { ImportedService } from '../src/content/imported';
+class Param {
+    value = 0;
+    setTargetAtTime(value: number) { this.value = value; }
+}
+class Node {
+    gain = new Param();
+    threshold = new Param();
+    knee = new Param();
+    ratio = new Param();
+    connect() { }
+    disconnect() { this.disconnected = true; }
+    disconnected = false;
+}
+class Source extends Node {
+    buffer: unknown;
+    loop = false;
+    playbackRate = new Param();
+    onended: (() => void) | null = null;
+    stops: number[] = [];
+    start() { }
+    stop(time = 0) { this.stops.push(time); }
+}
+class Context {
+    currentTime = 0;
+    state = 'suspended';
+    destination = new Node();
+    sources: Source[] = [];
+    createGain() { return new Node(); }
+    createDynamicsCompressor() { return new Node(); }
+    createMediaStreamDestination() { return { stream: {}, connect() { } }; }
+    createBufferSource() { const source = new Source(); this.sources.push(source); return source; }
+    async decodeAudioData() { return { length: 100, numberOfChannels: 1, duration: 1 }; }
+    async resume() { this.state = 'running'; }
+    async close() { this.state = 'closed'; }
+}
+const entries = Array.from({ length: 400 }, (_, i) => ({ sampleIndex: i < 150 ? 0 : 1, pitch: 1, gain: 1 }));
+const train = { accelerationCurves: [{ initialAccelerationMps2: 1, stageOneAccelerationMps2: 1 }], serviceDecelerationMps2: 1, motorTables: { p1: entries, p2: entries, b1: entries, b2: entries }, sounds: { loop: 'Loop.wav', run4: 'Run4.wav', brake: 'Brake.wav', air: 'Air.wav', airZero: 'AirZero.wav', doorOpen: 'DoorOpn.wav', doorClose: 'DoorCls.wav', departure: 'Leave.wav' } } as unknown as ImportedTrain;
+const service = { assets: Object.fromEntries(['Motor0.wav', 'Motor1.wav', 'Loop.wav', 'Run4.wav', 'Brake.wav', 'Air.wav', 'AirZero.wav', 'DoorOpn.wav', 'DoorCls.wav', 'Leave.wav'].map(name => [name, { id: name, kind: 'audio', url: name, sourcePath: `A246/${name}` }])) } as unknown as ImportedService;
+const state = { speedMps: 5, motorAccelerationMps2: 1, actualBrakeNotch: 0, paused: false, phase: 'driving', brakeCylinderPressurePa: 0, rollingSoundIndex: 4 };
+afterEach(() => { vi.unstubAllGlobals(); });
+describe('WebAudio lifecycle', () => {
+    it('stops and disconnects fading loops and one-shots at pause, and avoids stale events on resume', async () => { let context: Context; vi.stubGlobal('AudioContext', class extends Context {
+        constructor() { super(); context = this; }
+    }); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }))); const audio = new TrainAudio(train, service); await Promise.all([audio.start(), audio.start()]); expect(fetch).toHaveBeenCalledTimes(10); audio.update(state, [{ id: '1:0', type: 'doorsOpened' }]); audio.update({ ...state, speedMps: 10 }, [{ id: '1:0', type: 'doorsOpened' }]); expect(audio.resources().activeAndFadingLoops).toBeGreaterThan(audio.resources().loopVoices); audio.pause(); expect(audio.resources().activeAndFadingLoops).toBe(0); expect(audio.resources().oneShots).toBe(0); expect(context!.sources.every(source => source.stops.includes(0) && source.disconnected)).toBe(true); audio.resume(); audio.update(state, [{ id: '1:0', type: 'doorsOpened' }]); expect(audio.resources().oneShots).toBe(0); audio.reset(); expect(audio.resources().loopVoices).toBe(0); });
+    it('clears partial initialization after failed decode and retries required assets', async () => { let fail = true; vi.stubGlobal('AudioContext', class extends Context {
+        override async decodeAudioData() { if (fail) {
+            fail = false;
+            throw new Error('bad sample');
+        } return super.decodeAudioData(); }
+    }); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }))); const audio = new TrainAudio(train, service); await expect(audio.start()).rejects.toThrow('Required train audio'); expect(audio.resources().buffers).toBe(0); await audio.start(); expect(audio.resources().buffers).toBe(10); });
+});
