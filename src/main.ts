@@ -9,7 +9,31 @@ const destination = route.stations.find(station => station.id === scenario.desti
 const origin = route.stations[0];
 const serviceLength = destination.stopPositionMeters - scenario.startPositionMeters;
 const app = document.querySelector<HTMLDivElement>('#app')!;
-app.innerHTML = `<main><header><div class="brand">H<span>/</span>R <small>HARBOUR RAILWAY</small></div><div class="service">01 <span>${origin.name} → ${destination.name}</span></div><button id="pause">Pause <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></header><section class="viewport" aria-label="Forward railway view"><canvas id="world"></canvas><div class="view-label">CAB 01 <span>FORWARD VIEW · WEBGL2</span></div><div class="cab-left"></div><div class="cab-right"></div><div class="sill"></div><div id="overlay"><div class="intro"><p class="eyebrow">SYNTHETIC DRIVING STUDY / M1</p><h1>Your railway.<br>Your first service.</h1><p>Take the 01 from Harbour to Hill Gardens.<br>Close the doors, release the brake, and apply power.</p><button id="start">Enter cab <span>→</span></button><small>Keyboard or on-screen controls · ${(serviceLength / 1000).toFixed(2)} km</small></div></div></section><section class="console"><div class="instruments"><div class="speed"><label>SPEED <span>km/h</span></label><strong id="speed">0.0</strong><div class="speed-line"></div><small>LINE LIMIT ${Math.round(route.speedLimitMps * 3.6)} km/h</small></div><div class="journey"><div class="next"><label>NEXT STOP</label><h2>${destination.name}</h2><strong><span id="distance">1060</span> <small>m</small></strong></div><div class="route"><i></i><span>Harbour</span><div><b id="progress"></b></div><i></i><span>Hill Gardens</span></div><p id="status" role="status">Boarding at Harbour. Close doors before departure.</p></div><div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B6</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div><div><label>STOP ERROR</label><b id="error">—</b></div></div></div><div class="controls"><div class="handle"><label>TRACTION</label><button data-action="powerDown" aria-label="Decrease power">− <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power">+ <kbd>D</kbd></button></div><div class="handle"><label>BRAKE</label><button data-action="brakeDown" aria-label="Release brake">− <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake">+ <kbd>K</kbd></button></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><details><summary>Developer</summary><div class="dev"><pre id="metrics"></pre><button id="assist">Run assisted service</button><button id="report">Copy report</button></div></details></div></section><footer><span>PROTOTYPE EMU / TWO-STATION SYNTHETIC ROUTE</span><span>STEP HANDLES · BRAKE BEFORE THE MARKER · OPEN DOORS TO COMPLETE</span></footer></main>`;
+app.innerHTML = `
+<main>
+  <section class="viewport" aria-label="Forward railway view">
+    <canvas id="world"></canvas>
+    <div class="cab-left"></div><div class="cab-right"></div><div class="sill"></div>
+  </section>
+  <section class="objective" aria-label="Service objective">
+    <div class="objective-title">01 · ${origin.name} → ${destination.name}</div>
+    <div class="next"><div><label>NEXT STOP</label><h2>${destination.name}</h2></div><strong><span id="distance">${serviceLength}</span><small> m</small></strong></div>
+    <div class="route"><span>${origin.name}</span><div><b id="progress"></b></div><span>${destination.name}</span></div>
+    <p id="status" role="status">Close doors before departure.</p>
+  </section>
+  <nav class="utility" aria-label="Session controls"><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
+  <section class="instruments" aria-label="Driving instruments">
+    <div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b>${Math.round(route.speedLimitMps * 3.6)}</b><small>LIMIT</small></div></div>
+    <div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B0</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div><div><label>STOP ERROR</label><b id="error">—</b></div></div>
+  </section>
+  <section class="controls" aria-label="Driving controls">
+    <div class="handle"><label>POWER</label><div><button data-action="powerDown" aria-label="Decrease power">− <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power">+ <kbd>D</kbd></button></div></div>
+    <div class="handle"><label>BRAKE</label><div><button data-action="brakeDown" aria-label="Release brake">− <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake">+ <kbd>K</kbd></button></div></div>
+    <button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button>
+    <details><summary>Developer</summary><div class="dev"><button id="assist">Run assisted service</button><button id="report">Copy report</button><pre id="metrics"></pre></div></details>
+  </section>
+  <div id="overlay"><div class="intro"><p class="eyebrow">HARBOUR RAILWAY · M1 PROTOTYPE</p><h1>Harbour to Hill Gardens</h1><p>Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.</p><button id="start">Enter cab <span>→</span></button><small>Keyboard or on-screen controls · ${(serviceLength / 1000).toFixed(2)} km</small></div></div>
+</main>`;
 const sim = createSimulation(route, train, scenario);
 sim.dispatch({ type: 'pause' });
 let previous = sim.state;
@@ -69,8 +93,8 @@ function renderUi() {
     }
     else {
         byId('start').innerHTML = 'Enter cab <span>→</span>';
-        document.querySelector('h1')!.innerHTML = 'Your railway.<br>Your first service.';
-        document.querySelector('.intro > p:not(.eyebrow)')!.innerHTML = 'Take the 01 from Harbour to Hill Gardens.<br>Close the doors, release the brake, and apply power.';
+        document.querySelector('h1')!.innerHTML = 'Harbour to Hill Gardens';
+        document.querySelector('.intro > p:not(.eyebrow)')!.innerHTML = 'Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.';
     }
     byId('status').textContent = s.phase === 'completed' ? 'Service complete. Welcome to Hill Gardens. Reset to drive again.' : s.phase === 'arrived' ? 'At Hill Gardens. Open doors and allow passengers to alight.' : s.doorsOpen ? 'Doors open · traction interlocked. Close doors to depart.' : s.paused ? 'Service paused.' : s.brakeNotch > 0 ? 'Braking · power handle is interlocked with the brake.' : s.positionMeters > destination.stopPositionMeters + 5 ? 'Stop marker passed · this service cannot reverse. Reset to try again.' : s.speedMps > .1 ? (s.powerNotch > 0 ? 'Under power · watch your speed and prepare to coast.' : 'Coasting · allow room to brake for Hill Gardens.') : 'Doors closed · ready to drive.';
 }

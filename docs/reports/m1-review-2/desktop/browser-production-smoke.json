@@ -1,0 +1,167 @@
+{
+  "browser": "156.0.8078.47",
+  "viewport": "1920x1080",
+  "backend": "WebGL 2",
+  "snapshot": {
+    "tick": 31,
+    "timeSeconds": 0.5166666666666666,
+    "positionMeters": 40.158608966622275,
+    "speedMps": 0.6139681013443548,
+    "accelerationMps2": 1.1883097980268675,
+    "powerNotch": 4,
+    "brakeNotch": 0,
+    "doorsOpen": false,
+    "paused": false,
+    "phase": "driving",
+    "dwellSeconds": 0,
+    "stopErrorMeters": null
+  },
+  "frameCount": 32,
+  "p95Ms": 17.5,
+  "ticks": 31,
+  "sceneInitializationMs": 290.69999980926514,
+  "firstFrameSinceNavigationMs": 1014.3999998569489,
+  "meshes": 11,
+  "errors": [],
+  "assets": "Procedural meshes only; no external assets",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "jsHeap": {
+    "usedJSHeapSize": 30290670,
+    "totalJSHeapSize": 70040654,
+    "jsHeapSizeLimit": 4395630592
+  },
+  "resources": [
+    {
+      "name": "http://127.0.0.1:4173/assets/index-vi1VJ2uC.js",
+      "duration": 626.7000000476837,
+      "transferSize": 1311545
+    },
+    {
+      "name": "http://127.0.0.1:4173/assets/index-B2wuIhXj.css",
+      "duration": 14,
+      "transferSize": 2530
+    },
+    {
+      "name": "http://127.0.0.1:4173/favicon.ico",
+      "duration": 16.59999990463257,
+      "transferSize": 300
+    }
+  ],
+  "gpuMemory": "Unavailable through standard browser APIs",
+  "layout": {
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "rects": [
+      {
+        "element": "objective",
+        "left": 28,
+        "top": 24,
+        "right": 368,
+        "bottom": 160
+      },
+      {
+        "element": "pause",
+        "left": 1691.578125,
+        "top": 24,
+        "right": 1804.96875,
+        "bottom": 55
+      },
+      {
+        "element": "reset",
+        "left": 1811.96875,
+        "top": 24,
+        "right": 1892,
+        "bottom": 55
+      },
+      {
+        "element": "instruments",
+        "left": 1594,
+        "top": 883.109375,
+        "right": 1892,
+        "bottom": 1052
+      },
+      {
+        "element": "− A",
+        "left": 41,
+        "top": 1002,
+        "right": 96.15625,
+        "bottom": 1039
+      },
+      {
+        "element": "+ D",
+        "left": 99.15625,
+        "top": 1002,
+        "right": 154.875,
+        "bottom": 1039
+      },
+      {
+        "element": "− J",
+        "left": 166.875,
+        "top": 1002,
+        "right": 220.359375,
+        "bottom": 1039
+      },
+      {
+        "element": "+ K",
+        "left": 223.359375,
+        "top": 1002,
+        "right": 278.515625,
+        "bottom": 1039
+      },
+      {
+        "element": "Coast C",
+        "left": 290.515625,
+        "top": 1002,
+        "right": 368.546875,
+        "bottom": 1039
+      },
+      {
+        "element": "Doors O",
+        "left": 375.546875,
+        "top": 1002,
+        "right": 454.734375,
+        "bottom": 1039
+      },
+      {
+        "element": "emergency",
+        "left": 461.734375,
+        "top": 1002,
+        "right": 566.109375,
+        "bottom": 1039
+      },
+      {
+        "element": "Developer",
+        "left": 573.109375,
+        "top": 1003,
+        "right": 632.703125,
+        "bottom": 1039
+      },
+      {
+        "element": "assist",
+        "left": 588.109375,
+        "top": 481,
+        "right": 711.609375,
+        "bottom": 518
+      },
+      {
+        "element": "report",
+        "left": 588.109375,
+        "top": 526,
+        "right": 667.59375,
+        "bottom": 563
+      },
+      {
+        "element": "intro",
+        "left": 785,
+        "top": 424.3125,
+        "right": 1135,
+        "bottom": 655.6875
+      }
+    ]
+  },
+  "consoleErrors": [],
+  "requestsFailed": [],
+  "httpErrors": []
+}

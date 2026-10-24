@@ -2,13 +2,17 @@
 
 24 October 2026. Build label: `m1-review-1`. Milestone 1 implementation is complete; user acceptance is pending. Milestone 2 has not started. All implementation code was delegated to three GPT-6.1 Sol subagents. The coordinator reviewed their code, tests, boundaries and reports, reran checks, and independently exercised the browser demo.
 
+Design feedback update: `m1-review-2` adopts a full-screen simulator view, compact objective and instrument overlays, functional sans-serif type, and a smaller start/pause panel, based on Train Sim World and SimRail screenshots. The browser Sol agent implemented this presentation pass; the coordinator reviewed the diff, reran all 28 tests and typechecking, and manually verified departure and reset in the in-app browser with no warning/error logs. See [design revision evidence](m1-review-2/README.md). The original performance and lifecycle results below remain evidence for `m1-review-1`; they are not new benchmarks of the revised layout. Physics and lifecycle code were unchanged.
+
 ## Demo
 
-Open [the local production demo](http://127.0.0.1:4173/). The preview server was left running for review. If it has stopped, run `npm ci`, `npm run build`, then `npm run preview -- --port 4173` from the project. Use a wide desktop window for the full console; narrow embedded views can scroll.
+Open [the local production demo](http://127.0.0.1:4173/). The preview server was left running for review. If it has stopped, run `npm ci`, `npm run build`, then `npm run preview -- --port 4173` from the project. The revised HUD was checked at 1920×1080 and 700×656 without page scrolling.
 
 The synthetic railway is 1,200 metres long. The service runs 1,060 metres from Harbour at chainage 40 to Hill Gardens at 1,100, through a curve, climb and descent. A generic EMU responds to notch-based power and braking, resistance and gradient. Doors interlock traction; arriving within five metres and keeping doors open for five seconds completes the service.
 
-![Milestone 1 browser driving interface](screenshots/m1-entry.png)
+The original `m1-review-1` interface is shown below; current screenshots are in the design revision evidence linked above.
+
+![Original Milestone 1 browser driving interface](screenshots/m1-entry.png)
 
 ## Work area results
 

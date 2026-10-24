@@ -80,6 +80,8 @@ The browser controls pause and time accumulation. A hidden tab or long suspensio
 
 ### Presentation
 
+Design direction, per Arthur's M1 feedback: use leading train simulators as visual references. Follow the immersive cab composition and compact functional HUD seen in [Train Sim World screenshots](https://www.pushsquare.com/reviews/ps5/train-sim-world-5) and [SimRail's EMU driving view](https://www.sector.sk/video/77892/simrail-2021-ukazuje-hratelnost-a-jazdu-vlakom-34we-emu.htm): a full-screen railway view, small objective overlays, clear speed/limit and handle information, and restrained sans-serif typography. Keep branding and menu presentation subordinate during driving. As real content arrives, invest in cab geometry, materials, lighting and scenery depth. M1 adapts the composition with procedural scenery; its HUD revision does not establish finished visual fidelity. Use original assets and only show instruments backed by simulated state.
+
 Use TypeScript and Babylon.js for the 3D scene, cameras, animation, materials, and spatial audio. Use ordinary web UI where appropriate for menus and settings. Babylon.js supports WebGPU and WebGL; select a supported backend at startup and test the actual fallback rather than assuming equivalent behavior. See [engine capabilities](https://www.babylonjs.com/specifications/) and [WebGPU support](https://doc.babylonjs.com/setup/support/webGPU).
 
 Presentation consumes simulation snapshots and events. It cannot own signal rules, stopping positions, braking calculations, or door interlocks. A culled mesh must have no effect on railway logic. Track sampling places bogies, cars, and the cab; camera motion and cosmetic effects remain separate from operational state.

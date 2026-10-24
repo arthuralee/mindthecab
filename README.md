@@ -20,7 +20,7 @@ npm run build
 npm run preview -- --port 4173
 ```
 
-Open [the production preview](http://127.0.0.1:4173/). These are local URLs; their corresponding server must be running. A wide desktop browser window is recommended. Smaller embedded panels can scroll.
+Open [the production preview](http://127.0.0.1:4173/). These are local URLs; their corresponding server must be running. The revised simulator HUD uses a full-screen railway view with compact objective and instrument overlays. Desktop 1920×1080 and embedded 700×656 layouts were checked.
 
 ## Drive
 
