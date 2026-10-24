@@ -1,6 +1,6 @@
 # BVE download extraction audit
 
-24 October 2026. Eleven original packages from `/Users/arthur/Downloads/bve` were inventoried and extracted without running any downloaded EXE, DLL, script or installer. Original source SHA-256 hashes were checked again after extraction; all eleven remain unchanged.
+24 October 2026. Eleven original packages initially downloaded directly into `/Users/arthur/Downloads/bve` were inventoried and extracted without running any downloaded EXE, DLL, script or installer. Original source SHA-256 hashes were checked again after extraction; all eleven remain unchanged.
 
 The coordinator moved the verified library to `/Users/arthur/Downloads/bve/Organized`. Its `README.md` provides a human package catalog and relative internal entrypoints; `catalog.json` provides the full machine-readable evidence. The ignored workspace link `reference-content/library` points to the final library. Downloaded assets are not repository content.
 
@@ -28,7 +28,7 @@ KTL-lightning and ktl_night are overlays requiring the base `Object/HK_MTR/ktl` 
 
 ## Verification and reusable tool
 
-`python3 tools/extract-bve-library.py ~/Downloads/bve reference-content/library-staging/Organized-verified` completed with all 11 inputs extracted. The script refuses nonempty output destinations. ZIP extraction uses Python's standard library; RAR and self-extracting archive containers use `/usr/bin/bsdtar` (libarchive), never executable launch.
+`python3 tools/extract-bve-library.py ~/Downloads/bve reference-content/library-staging/Organized-verified` completed with all 11 inputs extracted. This is the historical extraction command, run when inputs were flat in the download root; the extractor inventories one input directory without descending into category folders. The originals now reside in `~/Downloads/bve/Routes` (6), `Trains` (3) and `Addons` (2), with current relative paths recorded in the catalog. All eleven original hashes were verified again before and after this organization; names and bytes are unchanged. The script refuses nonempty output destinations. ZIP extraction uses Python's standard library; RAR and self-extracting archive containers use `/usr/bin/bsdtar` (libarchive), never executable launch.
 
 For every top-level and recognized nested archive, preflight validates absolute paths, parent traversal, drive prefixes, links/special entries, and case-insensitive/NFC-normalized duplicate file paths. No collisions were found. Expected regular-file counts and uncompressed byte sizes from archive entries are independently compared to the resulting files and bytes; all matched. Post-extraction trees contain regular files/directories only, without symlinks. Extraction has 100,000-file, 5 GiB per-archive/tree and nested-depth limits. Source package hashes, expected/actual counts, nested statuses and errors are retained in `catalog.json`.
 
