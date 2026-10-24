@@ -2,3 +2,4 @@
 
 - Make a separate Git commit for each completed, verified work area. Keep each commit focused and describe its concrete outcome.
 - Milestone 1's existing implementation checkpoint is acceptable; apply work-area commits to future implementation and feedback fixes.
+- For creative route, cab, material or sound remastering, read `skills/remaster-route/SKILL.md`. Its references are relative to the repository root. Normal content packaging consumes saved reviewed assets and must not invoke generation.
