@@ -107,4 +107,5 @@ export interface ContentManifest {
   files: { url: string; sha256: string; bytes: number }[];
   sources: { path: string; sha256: string }[];
   referenceCommit: string;
+  presentation?: { cabKind: "source" | "generic"; assetSourcePrefix: string; cameraPitchRadians?: number; cameraEye?: { xMeters: number; yMeters: number; zMeters: number } };
 }

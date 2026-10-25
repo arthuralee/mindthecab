@@ -13,6 +13,7 @@ export interface RouteImportOptions {
   sourceSha256: string;
   encoding: string;
   endMeters?: number;
+  service?: { id: string; title: string; routeId: string; routeName: string; trainId: string; startMeters: number; lastStopMeters: number };
   commandOverrides?: readonly CommandOverride[];
 }
 interface Rail {
@@ -87,6 +88,8 @@ export function importRwRoute(
     options.sourceSha256,
     options.commandOverrides ?? [],
   );
+  const startMeters = options.service?.startMeters ?? 445;
+  const lastStopMeters = options.service?.lastStopMeters ?? 2270;
   const diagnostics: ImportDiagnostic[] = [];
   const diagnostic = (
     c: RouteCommand,
@@ -101,7 +104,7 @@ export function importRwRoute(
       message,
       severity,
       scope:
-        c.distanceMeters < 445 || c.distanceMeters > 2270
+        c.distanceMeters < startMeters || c.distanceMeters > lastStopMeters
           ? "outside-service"
           : "service",
     });
@@ -484,8 +487,8 @@ export function importRwRoute(
     if (
       c.name === "stop" &&
       currentStation &&
-      c.distanceMeters >= 445 &&
-      c.distanceMeters <= 2270
+      c.distanceMeters >= startMeters &&
+      c.distanceMeters <= lastStopMeters
     ) {
       const name = currentStation.args[0],
         id = name.toLowerCase().replace(/\s+/g, "-"),
@@ -526,15 +529,15 @@ export function importRwRoute(
   diagnostic(
     { name: "station", line: 0, args: [], distanceMeters: 0 },
     "SUPPRESSED_ORIGIN_EVENT",
-    "Turn-back siding stop/departure sound before the445m service start excluded explicitly.",
+    options.service ? `Events before the ${startMeters}m selected service start excluded explicitly.` : "Turn-back siding stop/departure sound before the445m service start excluded explicitly.",
     "info",
   );
   const pendingAnnouncements = commands
     .filter(
       (c) =>
         c.name === "announce" &&
-        c.distanceMeters >= 445 &&
-        c.distanceMeters <= 2270,
+        c.distanceMeters >= startMeters &&
+        c.distanceMeters <= lastStopMeters,
     )
     .map((c) => ({
       id: `announcement-${c.line}`,
@@ -543,7 +546,7 @@ export function importRwRoute(
       sourceLine: c.line,
     }));
   const pendingMarkers = commands
-    .filter((c) => c.name === "marker" && c.distanceMeters <= 2270)
+    .filter((c) => c.name === "marker" && c.distanceMeters <= lastStopMeters)
     .map((c) => {
       const distance = Number(c.args[1] || 25);
       const start = Math.max(
@@ -564,12 +567,12 @@ export function importRwRoute(
     });
   return {
     schemaVersion: 2,
-    id: "island-first-service",
-    title: "Island Line · Sheung Wan → Central → Admiralty",
+    id: options.service?.id ?? "island-first-service",
+    title: options.service?.title ?? "Island Line · Sheung Wan → Central → Admiralty",
     route: {
       schemaVersion: 1,
-      id: "island-line",
-      name: "Island Line (source coordinates)",
+      id: options.service?.routeId ?? "island-line",
+      name: options.service?.routeName ?? "Island Line (source coordinates)",
       segments: geometry.map((b) => ({
         id: `block-${b.startMeters}`,
         lengthMeters: b.lengthMeters,
@@ -587,11 +590,11 @@ export function importRwRoute(
     },
     scenario: {
       schemaVersion: 1,
-      id: "island-first-service",
-      routeId: "island-line",
-      trainId: "a246",
-      startPositionMeters: 445,
-      destinationStationId: "admiralty",
+      id: options.service?.id ?? "island-first-service",
+      routeId: options.service?.routeId ?? "island-line",
+      trainId: options.service?.trainId ?? "a246",
+      startPositionMeters: startMeters,
+      destinationStationId: options.service ? stops.at(-1)!.id : "admiralty",
     },
     serviceStops: stops,
     adhesionEvents: commands

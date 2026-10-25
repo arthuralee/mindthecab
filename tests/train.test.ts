@@ -78,7 +78,7 @@ describe("selected A246 BVE2060000 import", () => {
       ),
     ).toThrow(/broken.dat:5/);
     expect(() =>
-      parseTrainDat(a246Characteristics.replace("BVE2060000", "OPENBVE")),
+      parseTrainDat(a246Characteristics.replace("BVE2060000", "OPENBVE99999")),
     ).toThrow(/expected selected/);
     expect(() =>
       parseTrainDat(a246Characteristics.replace("320\n350", "-1\n350")),

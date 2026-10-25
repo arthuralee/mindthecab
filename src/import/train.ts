@@ -15,7 +15,7 @@ export interface MotorEntry {
 export type MotorTableName = "p1" | "p2" | "b1" | "b2";
 export interface ImportedTrain {
   schemaVersion: 1;
-  sourceFormat: "BVE2060000";
+  sourceFormat: "BVE2060000" | "OPENBVE";
   definition: TrainDefinition;
   accelerationCurves: AccelerationCurve[];
   cockpit: { xMeters: number; yMeters: number; zMeters: number };
@@ -91,9 +91,11 @@ export interface ImportedPanel {
 export function parseTrainDat(
   text: string,
   sourceName = "A246/Train.dat",
+  identity?: { id: string; name: string },
 ): ImportedTrain {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
-  if (lines[0]?.trim().toUpperCase() !== "BVE2060000")
+  const sourceFormat = lines[0]?.trim().toUpperCase();
+  if (sourceFormat !== "BVE2060000" && sourceFormat !== "OPENBVE")
     throw new Error(`${sourceName}:1: expected selected BVE2060000 format`);
   const sections: Record<string, { text: string; line: number }[]> = {};
   let section = "";
@@ -193,11 +195,11 @@ export function parseTrainDat(
   );
   return {
     schemaVersion: 1,
-    sourceFormat: "BVE2060000",
+    sourceFormat,
     definition: {
       schemaVersion: 1,
-      id: "a246",
-      name: "MTR A246 · Island Line substitute",
+      id: identity?.id ?? "a246",
+      name: identity?.name ?? "MTR A246 · Island Line substitute",
       massKg: mass,
       maxPowerNotch: powerNotches,
       maxBrakeNotch: brakeNotches,
@@ -289,7 +291,10 @@ export function parseTrainDat(
         Array.from({ length: 10 }, (_, i) => [`motor${i}`, `Motor${i}.wav`]),
       ),
     },
-    diagnostics: [
+    diagnostics: identity ? [
+      "Browser compatibility mode: native plugins, animated cab, external ATS and source panel logic are not executed.",
+      "Train.dat acceleration, delays, brake, car mass and motor tables imported; 120km/h simulation boundary is authored.",
+    ] : [
       "Selected A246 source has five extra/unused acceleration rows; only configured power notches are active.",
       "Explicit repair: source #CAR front motor flag0 with8motor/0trailer creates a massless unpowered front car in OpenBVE; normalized to flag1 for8powered120t/144m. Raw and normalized native trajectories retained separately.",
       "Default ATS-Sn enabled; ATC/EB disabled. No source route operational beacons; training safety is separately authored.",

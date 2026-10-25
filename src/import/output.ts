@@ -27,6 +27,7 @@ export function createContentOutput(
   requested: string,
   sourceLibrary: string,
   repositoryRoot: string,
+  expectedManifestId = "island-line-a246",
 ) {
   const destination = canonical(path.resolve(requested)),
     library = canonical(path.resolve(sourceLibrary)),
@@ -50,7 +51,7 @@ export function createContentOutput(
         `Refusing to replace unrelated nonempty output: ${destination}`,
       );
     }
-    if (manifest.schemaVersion !== 2 || manifest.id !== "island-line-a246")
+    if (manifest.schemaVersion !== 2 || manifest.id !== expectedManifestId)
       throw new Error(
         `Refusing output without matching generated manifest: ${destination}`,
       );

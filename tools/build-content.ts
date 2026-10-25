@@ -1,3 +1,4 @@
+import {routes, trains, selections} from "./library/config";
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,14 @@ const library = path.resolve(process.argv[2] ?? "reference-content/library");
 const requestedOutput = path.resolve(
   process.argv[3] ?? "public/content/island-line",
 );
-const prefix = "/content/island-line/";
+const selection = process.argv[4] ?? "island-line-a246";
+if (!(selection in selections)) throw new Error(`Unsupported service ${selection}; choose an explicit validated library launch.`);
+const config = selections[selection as keyof typeof selections];
+const routeConfig = routes[config.route], trainConfig = trains[config.train];
+const additional = config.route !== "island-line";
+const alternateTrain = config.train !== "a246";
+const baseline = selection === "island-line-a246";
+const prefix = config.prefix;
 const referenceCommit = "7523cdecb9f7fed599d0c0949cb15f6999072dc7";
 const sha = (bytes: Uint8Array | string) =>
   createHash("sha256").update(bytes).digest("hex");
@@ -36,11 +44,11 @@ const read = (file: string) => {
 };
 const railway = path.join(
   library,
-  "Routes/Island Line - Sheung Wan to Quarry Bay/Railway",
+  routeConfig.source,
 );
-const trainRoot = path.join(library, "Trains/Island Line A246");
+const trainRoot = path.join(library, trainConfig.source);
 const resolve = createPathResolver(railway);
-const routeFile = resolve(railway, "Route/HK_MTR/Island Line_up.rw");
+const routeFile = resolve(railway, routeConfig.file);
 if (!routeFile) throw new Error("Missing selected Island Line route");
 const source = read(routeFile),
   decoded = decodeLegacy(source);
@@ -48,7 +56,8 @@ const normalized = importRwRoute(decoded.text, {
   sourceFile: path.relative(library, routeFile),
   sourceSha256: sha(source),
   encoding: decoded.encoding,
-  commandOverrides: ISLAND_COMMAND_OVERRIDES,
+  commandOverrides: additional ? [] : ISLAND_COMMAND_OVERRIDES,
+  ...(!baseline ? {endMeters: routeConfig.end, service: {id: selection, title: routeConfig.title, routeId: config.route, routeName: routeConfig.title, trainId: config.train, startMeters: routeConfig.start, lastStopMeters: routeConfig.last}} : {}),
 });
 if (normalized.report.diagnostics.some((d) => d.severity === "error"))
   throw new Error(
@@ -60,6 +69,7 @@ const transaction = createContentOutput(
   requestedOutput,
   library,
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
+  selection,
 );
 const output = transaction.directory;
 process.once("exit", () => transaction.discard());
@@ -216,25 +226,37 @@ for (const c of tokenizeRw(decoded.text).commands) {
   if (dependency && !resolve(path.join(railway, "Sound"), dependency))
     normalized.report.diagnostics.push({
       severity: "warning",
-      code: "MISSING_OUTSIDE_SOUND",
+      code: additional && c.distanceMeters <= 1560 ? "OMITTED_STATION_DEPARTURE_SOUND" : "MISSING_OUTSIDE_SOUND",
       message: `Unresolved outside-service source sound: ${dependency}`,
       file: path.relative(library, routeFile),
       line: c.line,
-      scope: "outside-service",
+      scope: additional && c.distanceMeters <= 1560 ? "service" : "outside-service",
     });
 }
 for (const file of readdirSync(trainRoot).sort()) {
   const full = path.join(trainRoot, file);
   if (/\.wav$/i.test(file)) audio(full);
-  else if (/\.bmp$/i.test(file)) texture(full, [0, 0, 255]);
+  else if (!alternateTrain && /\.bmp$/i.test(file)) texture(full, [0, 0, 255]);
 }
 const trainFile = path.join(trainRoot, "Train.dat"),
   panelFile = path.join(trainRoot, "Panel.cfg");
 const train = parseTrainDat(
   decodeLegacy(read(trainFile)).text,
   path.relative(library, trainFile),
+  alternateTrain ? { id: config.train, name: trainConfig.title } : undefined,
 );
-const panel = parsePanelCfg(decodeLegacy(read(panelFile)).text);
+if (alternateTrain) {
+  const available = readdirSync(trainRoot).filter((name) => /\.wav$/i.test(name));
+  train.sounds = Object.fromEntries(Object.entries(train.sounds).flatMap(([key, name]) => {
+    const actual = available.find((file) => file.toLowerCase() === name.toLowerCase());
+    return actual ? [[key, actual]] : [];
+  }));
+  for (const file of available) { const match = /^motor(\d+)\.wav$/i.exec(file); if (match) train.sounds[`motor${match[1]}`] = file; }
+  for (const [name, table] of Object.entries(train.motorTables)) for (const entry of table) {
+    if (entry.sampleIndex >= 0 && !train.sounds[`motor${entry.sampleIndex}`]) throw new Error(`Missing required ${name} motor sample ${entry.sampleIndex}`);
+  }
+}
+const panel = alternateTrain ? {schemaVersion: 1, elements: []} : parsePanelCfg(decodeLegacy(read(panelFile)).text);
 write("train.json", JSON.stringify(train));
 write("panel.json", JSON.stringify(panel));
 const {
@@ -252,7 +274,7 @@ const service: ImportedService = {
   runSoundEvents: [{ positionMeters: 0, runIndex: 4 }],
   ...(backgroundAssetId ? { backgroundAssetId } : {}),
 };
-service.report.overrides.push(
+if (baseline) service.report.overrides.push(
   {
     id: "native-parenthesis-path-normalization",
     reason:
@@ -278,11 +300,13 @@ service.report.overrides.push(
     source: { file: path.relative(library, routeFile), line: 0 },
   },
 );
-write(
-  "notices/route-Agreement.txt",
-  read(path.join(railway, "../Agreement.txt")),
-);
+if (!additional) write("notices/route-Agreement.txt", read(path.join(railway, "../Agreement.txt")));
 write("notices/train-Train.txt", read(path.join(trainRoot, "Train.txt")));
+if (!baseline) service.report.overrides.push({id: "browser-compatibility-mode", reason: [
+  `Explicit ${trainConfig.title} route substitution. Authored 15/20s dwells, 105/215s target arrivals and 80km/h ceiling; actual driving time varies by train.`,
+  alternateTrain ? "Native DLLs, animated panel and external ATS unavailable: generic browser cab and authored training safety. Authored eye height 2.4m because source has no cockpit coordinates." : "Source A246 2D panel and dynamics retained.",
+  additional ? "Source station Door_close.wav missing; route departure cue omitted and reported. Train door sounds remain independent." : "Island route station cues retained."
+].join(" "), source: {file: path.relative(library, routeFile), line: 0}});
 write("service.json", JSON.stringify(service));
 const manifestFiles = [...files.entries()]
   .map(([file, bytes]) => ({
@@ -293,11 +317,12 @@ const manifestFiles = [...files.entries()]
   .sort((a, b) => a.url.localeCompare(b.url, "en"));
 const manifest: ContentManifest = {
   schemaVersion: 2,
-  id: "island-line-a246",
+  id: selection,
   buildId: sha(JSON.stringify(manifestFiles)).slice(0, 20),
   serviceUrl: prefix + "service.json",
   trainUrl: prefix + "train.json",
   referenceCommit,
+  ...(!baseline ? {presentation: {cabKind: trainConfig.cabKind, assetSourcePrefix: trainConfig.source + "/", ...(alternateTrain ? {cameraEye: {xMeters: 0, yMeters: 2.4, zMeters: 0}, cameraPitchRadians: 0} : {})}} : {}),
   files: manifestFiles,
   sources: [...sourceHashes]
     .map(([source, hash]) => ({ path: source, sha256: hash }))
