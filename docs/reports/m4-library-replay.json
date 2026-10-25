@@ -8,7 +8,28 @@
       "admiralty"
     ],
     "seconds": 235,
-    "positionMeters": 2271.941940768623
+    "positionMeters": 2271.941940768623,
+    "interventions": 0,
+    "maxOverspeedMps": 0,
+    "departureCues": []
+  },
+  {
+    "id": "nyc-f-r46",
+    "phase": "completed",
+    "completed": [
+      "stillwell-av-coney-island",
+      "west-8th-street---new-york-aquarium",
+      "neptune-avenue"
+    ],
+    "seconds": 255.91666666666666,
+    "positionMeters": 2347.4044512045994,
+    "interventions": 0,
+    "maxOverspeedMps": 0,
+    "departureCues": [
+      "stillwell-av-coney-island",
+      "west-8th-street---new-york-aquarium",
+      "neptune-avenue"
+    ]
   },
   {
     "id": "island-line-a246",
@@ -19,7 +40,10 @@
       "admiralty"
     ],
     "seconds": 235,
-    "positionMeters": 2271.941940768623
+    "positionMeters": 2271.941940768623,
+    "interventions": 0,
+    "maxOverspeedMps": 0,
+    "departureCues": []
   },
   {
     "id": "island-line-a279",
@@ -30,7 +54,10 @@
       "admiralty"
     ],
     "seconds": 306.56666666666666,
-    "positionMeters": 2271.7382142382658
+    "positionMeters": 2271.7382142382658,
+    "interventions": 0,
+    "maxOverspeedMps": 0,
+    "departureCues": []
   },
   {
     "id": "tsuen-wan-a246",
@@ -41,7 +68,10 @@
       "prince-edward"
     ],
     "seconds": 235,
-    "positionMeters": 1561.9823275257486
+    "positionMeters": 1561.9823275257486,
+    "interventions": 0,
+    "maxOverspeedMps": 0,
+    "departureCues": []
   },
   {
     "id": "tsuen-wan-a279",
@@ -52,6 +82,9 @@
       "prince-edward"
     ],
     "seconds": 272.95,
-    "positionMeters": 1561.9797613377464
+    "positionMeters": 1561.9797613377464,
+    "interventions": 0,
+    "maxOverspeedMps": 0,
+    "departureCues": []
   }
 ]

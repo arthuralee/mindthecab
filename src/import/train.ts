@@ -1,3 +1,5 @@
+import type { TrainFormation } from "./formation";
+import type { NormalizedCab } from "../content/cab";
 import type { TrainDefinition } from "../core/contracts";
 
 export interface AccelerationCurve {
@@ -16,6 +18,7 @@ export type MotorTableName = "p1" | "p2" | "b1" | "b2";
 export interface ImportedTrain {
   schemaVersion: 1;
   sourceFormat: "BVE2060000" | "OPENBVE";
+  formation?: TrainFormation;
   definition: TrainDefinition;
   accelerationCurves: AccelerationCurve[];
   cockpit: { xMeters: number; yMeters: number; zMeters: number };
@@ -39,7 +42,8 @@ export interface ImportedTrain {
     brakeDown: number;
   };
   brake: {
-    type: 1;
+    type: 0 | 1;
+    brakePipeNormalPressurePa?: number;
     control: number;
     controlSpeedMps: number;
     servicePressurePa: number;
@@ -85,6 +89,7 @@ export interface PanelElement {
 export interface ImportedPanel {
   schemaVersion: 1;
   elements: PanelElement[];
+  cab?: NormalizedCab;
 }
 
 /** Selected BVE2 subset only. All normalized dynamics values use SI. */
@@ -92,6 +97,7 @@ export function parseTrainDat(
   text: string,
   sourceName = "A246/Train.dat",
   identity?: { id: string; name: string },
+  options: { cabSectionAlias?: boolean } = {},
 ): ImportedTrain {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
   const sourceFormat = lines[0]?.trim().toUpperCase();
@@ -130,9 +136,9 @@ export function parseTrainDat(
     delay = required("#delay", 4),
     move = required("#move", 6),
     device = required("#device", 8);
-  if (handle[0] !== 1 || brake[0] !== 1)
+  if (handle[0] !== 1 || ![0, 1].includes(brake[0]!))
     throw new Error(
-      `${sourceName}: selected combined-handle electric-command brake required`,
+      `${sourceName}: selected combined handle and electromagnetic straight-air or electric-command brake required`,
     );
   for (const value of [
     ...car.slice(0, 5),
@@ -212,9 +218,9 @@ export function parseTrainDat(
     accelerationCurves: curves,
     powerNotchReduceSteps: handle[3]!,
     cockpit: {
-      xMeters: (values("#cockpit")[0] ?? 0) / 1000,
-      yMeters: (values("#cockpit")[1] ?? 0) / 1000,
-      zMeters: (values("#cockpit")[2] ?? 0) / 1000,
+      xMeters: (values(sections["#cockpit"] || !options.cabSectionAlias ? "#cockpit" : "#cab")[0] ?? 0) / 1000,
+      yMeters: (values(sections["#cockpit"] || !options.cabSectionAlias ? "#cockpit" : "#cab")[1] ?? 0) / 1000,
+      zMeters: (values(sections["#cockpit"] || !options.cabSectionAlias ? "#cockpit" : "#cab")[2] ?? 0) / 1000,
     },
     serviceDecelerationMps2: performance[0]! / 3.6,
     staticFriction: performance[1]!,
@@ -235,7 +241,8 @@ export function parseTrainDat(
       brakeDown: move[3]! * 0.01,
     },
     brake: {
-      type: 1,
+      type: brake[0] as 0 | 1,
+      ...(brake[0] === 0 ? { brakePipeNormalPressurePa: (pressure[4] ?? pressure[0]) * 1000 } : {}),
       control: brake[1]!,
       controlSpeedMps: brake[2]! / 3.6,
       servicePressurePa: pressure[0]! * 1000,

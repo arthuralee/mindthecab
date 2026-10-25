@@ -5,6 +5,8 @@ import type {
 } from "./contracts";
 import type { ImportedAnnouncement, ImportedStop } from "../content/imported";
 import { accelerationAt, type ImportedTrain } from "../import/train";
+import { stepRouteSignals, type RouteSignalDefinition, type RouteSignalState } from "./routeSignals";
+import { straightAirBrakeStep } from "./straightAirBrake";
 import { FIXED_DT_SECONDS } from "./simulation";
 
 export type ServiceCommand =
@@ -27,12 +29,14 @@ export interface ServiceConfiguration {
   announcements?: ImportedAnnouncement[];
   speedLimits?: { positionMeters: number; speedMps: number }[];
   trainingSignal?: TrainingSignal;
+  routeSignals?: RouteSignalDefinition[];
   initialSpeedMps?: number;
   /** Demo-only supervisor, absent from the imported historical route. */
   trainingOverspeedProtection?: boolean;
   adhesionEvents?: { positionMeters: number; multiplier: number }[];
 }
 export type ServiceEventType =
+  | "departureCue"
   | "doorsOpened"
   | "doorsClosed"
   | "horn"
@@ -62,6 +66,11 @@ export interface ServiceState extends SimulationState {
   motorAccelerationMps2: number;
   brakeCylinderPressurePa: number;
   mainReservoirPressurePa: number;
+  brakePipePressurePa?: number;
+  equalizingReservoirPressurePa?: number;
+  auxiliaryReservoirPressurePa?: number;
+  straightAirPipePressurePa?: number;
+  routeSignals?: RouteSignalState[];
   emergencyBrake: boolean;
   safetyStatus: "normal" | "signal-warning" | "intervention";
   currentStopIndex: number;
@@ -150,13 +159,15 @@ export function createService(
     );
   const length = route.segments.reduce((sum, s) => sum + s.lengthMeters, 0);
   const carCount = train.car.motorCars + train.car.trailerCars;
-  const trainLength =
+  const trainLength = train.formation?.lengthMeters ??
     carCount * train.car.lengthMeters +
     (carCount - 1) * train.car.couplerGapMeters;
   const limits = [...(configuration.speedLimits ?? [])].sort(
     (a, b) => a.positionMeters - b.positionMeters,
   );
   let state: ServiceState;
+  let routeSignalTimers: Record<string, number> = {};
+  let departureCues = new Set<string>();
   let events: ServiceEvent[] = [],
     eventSerial = 0,
     epoch = 0;
@@ -190,6 +201,8 @@ export function createService(
     eventSerial = 0;
     events = [];
     fired.clear();
+    routeSignalTimers = {};
+    departureCues = new Set();
     motorBrakePreviousNotch = 0;
     motorBrakeTimer = 0;
     lastMotorDeceleration = 0;
@@ -218,6 +231,8 @@ export function createService(
       brakeCylinderPressurePa: train.brake.servicePressurePa,
       mainReservoirPressurePa:
         (train.brake.reservoirMinimumPa + train.brake.reservoirMaximumPa) / 2,
+      ...(train.brake.type === 0 ? { brakePipePressurePa: train.brake.brakePipeNormalPressurePa!, equalizingReservoirPressurePa: train.brake.brakePipeNormalPressurePa! * 1.005, auxiliaryReservoirPressurePa: train.brake.brakePipeNormalPressurePa! * .975, straightAirPipePressurePa: train.brake.servicePressurePa } : {}),
+      ...(configuration.routeSignals?.length ? { routeSignals: stepRouteSignals(configuration.routeSignals, {}, configuration.startPositionMeters, 0).signals } : {}),
       emergencyBrake: false,
       safetyStatus: "normal",
       currentStopIndex: 0,
@@ -238,9 +253,27 @@ export function createService(
       state.brakeNotch = 0;
       state.actualBrakeNotch = 0;
       state.brakeCylinderPressurePa = 0;
+      if (train.brake.type === 0) state.straightAirPipePressurePa = 0;
       stoppedAtStation = false;
     }
+    updateSourceSignals(0);
   };
+  function updateSourceSignals(dt: number) {
+    if (!configuration.routeSignals?.length) return;
+    const updated = stepRouteSignals(configuration.routeSignals, routeSignalTimers, state.positionMeters, dt);
+    routeSignalTimers = updated.timers;
+    state.routeSignals = updated.signals.map(signal => {
+      const definition = configuration.routeSignals!.find(item => item.id === signal.id)!;
+      const nextStop = state.nextStop;
+      const departureHeld = !!nextStop && definition.departureStopId === nextStop.id &&
+        (state.phase === 'boarding' || state.phase === 'arrived') &&
+        !(dwellSatisfied && state.timeSeconds >= nextStop.departureSeconds && !state.doorsOpen);
+      return departureHeld ? { ...signal, aspect: 'stop' as const, visualState: 0 as const, sourceAspect: 0 } : signal;
+    });
+    const next = state.routeSignals.filter(signal => signal.positionMeters >= state.positionMeters).sort((a,b) => a.positionMeters-b.positionMeters)[0];
+    if (!configuration.trainingSignal) state.signalAspect = next?.aspect ?? 'none';
+    if (state.safetyStatus !== 'intervention') state.safetyStatus = next?.aspect === 'stop' && next.positionMeters - state.positionMeters < 180 ? 'signal-warning' : 'normal';
+  }
   reset();
   const commandNotch = (value: number, max: number) =>
     Number.isFinite(value) ? clamp(Math.round(value), 0, max) : 0;
@@ -389,6 +422,16 @@ export function createService(
     const dt = FIXED_DT_SECONDS,
       oldPosition = state.positionMeters,
       oldSpeed = state.speedMps;
+    updateSourceSignals(dt);
+    const stopForCue = state.nextStop;
+    if (stoppedAtStation && stopForCue?.departureAssetId && !departureCues.has(stopForCue.id)) {
+      const remainingDwell = Math.max(0, stopForCue.dwellSeconds - state.dwellSeconds);
+      const earliestDeparture = Math.max(stopForCue.departureSeconds, state.timeSeconds + remainingDwell);
+      if (state.timeSeconds >= earliestDeparture - (stopForCue.departureSoundDurationSeconds ?? 0)) {
+        departureCues.add(stopForCue.id);
+        emit('departureCue', { assetId: stopForCue.departureAssetId, stationId: stopForCue.id });
+      }
+    }
     const signal = configuration.trainingSignal;
     if (
       signal &&
@@ -518,17 +561,23 @@ export function createService(
     )
       targetPressure = 0;
     const oldPressure = state.brakeCylinderPressurePa;
-    state.brakeCylinderPressurePa = electricBrakePressureStep(
-      train,
-      oldPressure,
-      targetPressure,
-      state.emergencyBrake,
+    if (train.brake.type === 0) {
+      Object.assign(state, straightAirBrakeStep(train, {
+        brakeCylinderPressurePa: state.brakeCylinderPressurePa,
+        mainReservoirPressurePa: state.mainReservoirPressurePa,
+        brakePipePressurePa: state.brakePipePressurePa!,
+        equalizingReservoirPressurePa: state.equalizingReservoirPressurePa!,
+        auxiliaryReservoirPressurePa: state.auxiliaryReservoirPressurePa!,
+        straightAirPipePressurePa: state.straightAirPipePressurePa!,
+      }, targetPressure, brakeRatio, state.emergencyBrake, dt));
+    } else state.brakeCylinderPressurePa = electricBrakePressureStep(
+      train, oldPressure, targetPressure, state.emergencyBrake,
     );
     const pressureIncrease = Math.max(
       0,
       state.brakeCylinderPressurePa - oldPressure,
     );
-    state.mainReservoirPressurePa = Math.max(
+    if (train.brake.type === 1) state.mainReservoirPressurePa = Math.max(
       0,
       state.mainReservoirPressurePa -
         ((0.1 * (0.075 / (train.car.motorCars + train.car.trailerCars))) /
@@ -575,14 +624,10 @@ export function createService(
     };
     let gravityAcceleration = 0;
     for (let car = 0; car < carCount; car++) {
-      const center =
-        state.positionMeters -
-        train.car.lengthMeters / 2 -
-        car * (train.car.lengthMeters + train.car.couplerGapMeters);
-      for (const offset of [
-        -train.car.axleOffsetMeters,
-        train.car.axleOffsetMeters,
-      ]) {
+      const unit = train.formation?.units[car];
+      const center = unit ? state.positionMeters - unit.centerFromFrontMeters
+        : state.positionMeters - train.car.lengthMeters / 2 - car * (train.car.lengthMeters + train.car.couplerGapMeters);
+      for (const offset of unit?.axles ?? [-train.car.axleOffsetMeters, train.car.axleOffsetMeters]) {
         const gradient = gradientAt(center + offset);
         gravityAcceleration -=
           (9.80665 * gradient) / Math.sqrt(1 + gradient ** 2) / (2 * carCount);
@@ -634,6 +679,11 @@ export function createService(
         fired.add(announcement.id);
         emit("announcement", { assetId: announcement.assetId });
       }
+    for (const sourceSignal of state.routeSignals ?? []) {
+      if (sourceSignal.aspect === 'stop' && oldPosition < sourceSignal.positionMeters && state.positionMeters >= sourceSignal.positionMeters) {
+        intervene('Source route stop signal passed');
+      }
+    }
     if (signal) {
       if (
         state.signalAspect === "stop" &&
