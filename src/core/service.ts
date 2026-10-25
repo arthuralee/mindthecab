@@ -265,9 +265,10 @@ export function createService(
     if (!configuration.routeSignals?.length) return;
     const heldSignals = new Set(configuration.routeSignals.filter(definition => {
       const nextStop = state.nextStop;
-      return !!nextStop && definition.departureStopId === nextStop.id &&
-        (state.phase === 'boarding' || state.phase === 'arrived') &&
-        !(dwellSatisfied && state.timeSeconds >= nextStop.departureSeconds && !state.doorsOpen);
+      if(!definition.departureStopId||state.completedStopIds.includes(definition.departureStopId))return false;
+      const departure=stops.find(stop=>stop.id===definition.departureStopId);
+      if(!departure)return false;
+      return departure.id!==nextStop?.id||!(dwellSatisfied && state.timeSeconds >= departure.departureSeconds && !state.doorsOpen);
     }).map(definition=>definition.id));
     const updated = stepRouteSignals(configuration.routeSignals, routeSignalTimers, state.positionMeters, dt, state.timeSeconds, heldSignals);
     routeSignalTimers = updated.timers;

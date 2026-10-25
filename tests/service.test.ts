@@ -350,3 +350,18 @@ describe("authored operations and event boundaries", () => {
     expect(results[0]!.events.filter((e) => e.type === "horn")).toHaveLength(1);
   });
 });
+
+
+describe('source station departure sections',()=>{
+ it('keeps an upcoming skipped stop exit restrictive and trips a train crossing it',()=>{
+  const sim=rolling({startPositionMeters:1419,initialSpeedMps:10,routeSignals:[{id:'exit',positionMeters:1421,clearAspect:4,departureStopId:'central'}]});
+  expect(sim.state.routeSignals![0].aspect).toBe('stop');
+  step(sim,30);expect(sim.state.routeSignals![0].aspect).toBe('stop');expect(sim.state.safetyStatus).toBe('intervention');
+ });
+ it('releases the completed current departure while keeping later exits held',()=>{
+  const sim=createService(route,train,{...config,routeSignals:[{id:'origin-exit',positionMeters:460,clearAspect:4,departureStopId:'origin'},{id:'central-exit',positionMeters:1440,clearAspect:4,departureStopId:'central'}]});
+  expect(sim.state.routeSignals!.map(item=>item.aspect)).toEqual(['stop','stop']);
+  step(sim,900);sim.dispatch({type:'toggleDoors'});sim.dispatch({type:'setBrake',notch:0});sim.dispatch({type:'setPower',notch:3});step(sim,180);
+  expect(sim.state.completedStopIds).toContain('origin');expect(sim.state.routeSignals!.map(item=>item.aspect)).toEqual(['clear','stop']);
+ });
+});
