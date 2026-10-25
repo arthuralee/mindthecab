@@ -1,0 +1,25 @@
+# Piccadilly source rail recovery
+
+25 October 2026. The reported gap a few hundred metres beyond Baron's Court matches missing optional curved rail meshes, rather than missing operational track alignment. Source rail type 26 (`OS-800L.csv`) begins at 68,500 m; type 14 (`LUL_U_700L_OL.csv`) begins on the running tracks at 68,700 m. Their source 25 m blocks through 68,750 m were omitted from the prepared packages. The source straight rail before that point already bound successfully.
+
+The curved source objects contain literal `.` vertex coordinates, for example `AddVertex,.001,.05,.`. The strict object parser rejected the entire mesh. OpenBVE's saved source at `reference-content/OpenBVE/source/Plugins/Formats.OpenBve/CSVB3D/CSVB3DFile.cs` (`GetNextVertex`, `GetVector3`, lines 363 and 678) and `OpenBveApi/Math/Math.cs` (`TryParseDoubleVb6`) show the native behavior: log the malformed component and retain zero for that component while preserving the vertex and builder. This is optional visual source recovery under the existing authorization, with no newly unsupported operational behavior or compatibility substitution.
+
+`parseB3dRecovering` now uses that zero default for invalid vertex/normal components, retaining face indices and all valid source values. Strict `parseB3d`, route number parsing and malformed object transforms remain strict. Route conversion records `OBJECT_VERTEX_DEFAULTED`; publication recognizes it as the already authorized optional scenery recovery. No artwork is generated and no generic rail is substituted.
+
+`node --import tsx tools/content/repairPiccadillyRails.ts <new-private-stage> [batch-root]` reconverts the source batch, checks the complete normalized route documents against the saved originals, then copies the current Piccadilly family and adds only its previously absent, now successfully bound rail placements and source asset closures. It retains every other service field and every existing placement, checks their order, verifies family pins and refuses staging if the live input manifest changed during the operation. The output report records the live input manifest SHA256 for a later guarded activation. The command does not change the live tree, catalog or any train family. Choose a fresh stage directory each run.
+
+Private staging at `reference-content/piccadilly-import/rail-family-stage-v2/` restores:
+
+| Variant | Restored rail placements | Recovered source binding types |
+| --- | ---: | ---: |
+| Barons Ct to Arnos Peak (`route-271185886551b137`) | 725 | 13 |
+| Barons Ct to Arnos (`route-9b87780711d458fa`) | 725 | 13 |
+| Barons Ct to Wood Green (`route-a368af6e90c8a22e`) | 222 | 12 |
+
+Each variant gains 44 rail placements in the first reported gap: 38 instances of type 26 over 68,500–68,750 m and six of type 14 over 68,700–68,750 m. The final blocks continue through 68,775 m. Fourteen distinct source meshes supply the restored rail types across the playable variants. Per-source identities and every affected position are saved in each variant's `RAIL-RECOVERY.json`, and in the private staging report. Existing blank `Nothing.csv` declarations and unrelated malformed decorative resources retain their prior limitations.
+
+Mechanical verification: 33 focused tests passed, including strict-versus-recovering parser behavior and a fixture staging integration test checking unchanged operational fields, source geometry, stops, live bytes and catalog absence. Typechecking passed. A family-scoped canonical verifier passed all three variants and 928 pinned files (60,150,680 bytes). Browser appearance and activation are separate checks; this report does not claim driving or visual acceptance.
+
+The saved conversion intermediates have also been refreshed for all five discovered source definitions, so ordinary later package publication consumes the recovered rail meshes. Fresh staged results replaced the batch's route JSON and added 30 immutable asset files; all existing asset bytes, all batch train intermediates and the source snapshot stayed unchanged. Batch `report.json`, `output-files.json` and `verification.json` were updated after preserving originals in `reference-content/piccadilly-import/rail-intermediate-backups/1792958520374/`. Batch verification passed 1,547 source files, 1,146 outputs, five route results and one train result.
+
+`node --import tsx tools/bulk/append.ts reference-content/piccadilly-import --refresh` then refreshed the installed saved conversion and audit without publishing. Its backup is `reference-content/bulk-conversion/import-batches/piccadilly-import-1792958543597/`. Combined verification passed 19,280 source files, 12,921 outputs, 69 route results and 15 train results. The source snapshot and existing train outputs were compared with that backup, rather than accepting a newly overwritten source audit as proof of immutability. The private `intermediate-refresh.json` and `canonical-intermediate-refresh.json` records under `rail-family-stage-v2/` retain these results and changed-file inventories.

@@ -3,6 +3,16 @@ import {parseB3d,parseB3dRecovering} from '../src/import/b3d';
 import {parsePanel2Cfg,bindPanelImages} from '../src/import/panel2';
 import {acceptedRecoveryCategory,trainMatchesRoute,flangeCompatibilityMessage} from '../tools/bulk/publish';
 describe('authorized optional content recovery',()=>{
+ it('recovers native invalid vertex defaults without dropping source rail builders or weakening other numbers',()=>{
+  const source='CreateMeshBuilder\nAddVertex,.001,.05,.\nAddVertex,.001,-.1,.\nAddVertex,.1,.05,25\nAddFace,0,1,2';
+  const notes:string[]=[];const mesh=parseB3dRecovering(source,'rail.csv',message=>notes.push(message))[0];
+  expect(mesh.vertices.map(vertex=>vertex.position)).toEqual([[.001,.05,0],[.001,-.1,0],[.1,.05,25]]);
+  expect(mesh.faces[0].indices).toEqual([0,1,2]);expect(notes).toHaveLength(2);
+  expect(acceptedRecoveryCategory('OBJECT_VERTEX_DEFAULTED: '+notes[0])).toBe('scenery');
+  expect(acceptedRecoveryCategory(notes[0])).toBe('scenery');
+  expect(()=>parseB3d(source,'rail.csv')).toThrow('Invalid VB6');
+  expect(()=>parseB3dRecovering('CreateMeshBuilder\nScale,.,1,1','rail.csv',()=>{})).toThrow('Invalid VB6');
+ });
  it('retains valid object faces and vertex identities after an invalid face',()=>{
   const notes:string[]=[];const mesh=parseB3dRecovering('CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nAddFace,0,1,99\nAddFace,0,1,2','object.csv',m=>notes.push(m))[0];
   expect(mesh.vertices).toHaveLength(3);expect(mesh.faces).toHaveLength(1);expect(notes).toHaveLength(1);

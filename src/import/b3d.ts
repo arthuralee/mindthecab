@@ -31,6 +31,7 @@ export function parseB3d(
   text: string,
   sourceName = "object.b3d",
   onCoercion?: (line: number, value: string, parsed: number) => void,
+  onInvalidVertexCoordinate?: (line: number, argument: number, value: string) => void,
 ): LegacyMesh[] {
   const meshes: LegacyMesh[] = [];
   let mesh: LegacyMesh = { vertices: [], faces: [] };
@@ -60,10 +61,19 @@ export function parseB3d(
     if (/\.csv$/i.test(sourceName)) while (args.length && args.at(-1) === "") args.pop();
     const targets = command.endsWith("all") ? [...meshes, mesh] : [mesh];
     const n = (i: number, fallback = 0) => {
-      const x =
+      let x: number;
+      try { x =
         args[i] === "" || args[i] === undefined
           ? fallback
           : parseVb6Number(args[i]);
+      } catch (error) {
+        // Native CSVB3DFile.GetVector3 retains zero for invalid vertex/normal
+        // components. Optional mesh recovery reports this without dropping the
+        // builder or changing vertex indices; operational numbers stay strict.
+        if (command !== 'vertex' || i >= 6 || !onInvalidVertexCoordinate) throw error;
+        onInvalidVertexCoordinate(line + 1, i + 1, args[i]);
+        x = 0;
+      }
       if (args[i] && Number(args[i]) !== x) onCoercion?.(line + 1, args[i], x);
       if (!Number.isFinite(x))
         throw new Error(
@@ -301,8 +311,10 @@ export function combineLegacyMeshes(meshes: readonly LegacyMesh[]): LegacyMesh[]
 /** Optional scenery recovery: discard an isolated malformed face, preserving vertex numbering. */
 export function parseB3dRecovering(text: string, sourceName: string, onRecovery: (message: string) => void): LegacyMesh[] {
   const lines = text.split(/\r?\n/);
+  const reported = new Set<string>();
+  const recover = (message: string) => { if (!reported.has(message)) { reported.add(message); onRecovery(message); } };
   for (let attempt = 0; attempt <= lines.length; attempt++) {
-    try { return parseB3d(lines.join('\n'), sourceName); }
+    try { return parseB3d(lines.join('\n'), sourceName, undefined, (line, argument, value) => recover(`${sourceName}:${line}: invalid vertex component ${argument} ${JSON.stringify(value)} defaulted to zero, matching native object parsing`)); }
     catch (error) {
       const match = /:(\d+): face vertex out of range/.exec(String(error));
       const index = match ? Number(match[1]) - 1 : -1;

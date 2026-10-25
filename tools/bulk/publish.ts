@@ -24,6 +24,7 @@ export interface PendingFeature {featureId:string;sourceId:string;message:string
 export interface PublishReport {schemaVersion:1;launches:string[];pending:PendingFeature[];dryRun:boolean;summary:{runnableServices:number;pendingSources:number;requiredConverterOrCoreRepairs:number}}
 /** User authorization: optional scenery/media recovery, generic cab and native ATS disclosure. */
 export function acceptedRecoveryCategory(message:string):string|undefined {
+ if (/:\d+: invalid vertex component [1-6] .* defaulted to zero, matching native object parsing$/.test(message))return 'scenery';
  if (/^SOURCE_EXPRESSION_OMITTED:/.test(message)&&/unmatched parentheses.*omitted from partial normalization: @(?:freeobj\(0,76|fog\(100,200,0,0,00)\s*$/.test(message))return 'source-syntax-defects';
  if (/^SOURCE_EXPRESSION_OMITTED:/.test(message)&&(/malformed expression (?:\.|[+\-\d.; ]+); rejected expression/.test(message)||/malformed command at @@\w+.*omitted from partial normalization: @$/.test(message)))return 'source-syntax-defects';
  if (/^SOURCE_NATIVE_SIGNAL_PRESENTATION:/i.test(message))return 'generic-native-signal-heads';
@@ -31,7 +32,7 @@ export function acceptedRecoveryCategory(message:string):string|undefined {
  if (/^SOURCE_STRUCTURE_RAIL_MISSING:.*(?:crack|form) references inactive rail/i.test(message))return 'scenery';
  if (/^(?:Formation geometry fallback:|Extensions formation unsupported:)/i.test(message))return 'formation-geometry';
  if (/^UNDEFINED_OBJECT:.*@(?:freeobj|crack|wall|rail|ground) references undeclared (?:freeobj|crackl|crackr|walll|wallr|rail|ground):/i.test(message))return 'scenery';
- if (/^(?:TEXTURE_FALLBACK|NIGHT_TEXTURE_DAYTIME_FALLBACK|OBJECT_FACE_OMITTED|MARKER_CONVERSION_FAILED):/i.test(message))return 'scenery';
+ if (/^(?:TEXTURE_FALLBACK|NIGHT_TEXTURE_DAYTIME_FALLBACK|OBJECT_FACE_OMITTED|OBJECT_VERTEX_DEFAULTED|MARKER_CONVERSION_FAILED):/i.test(message))return 'scenery';
  if (/^(?:AUDIO_CONVERSION_FAILED|STATION_AUDIO_CONVERSION_FAILED):/i.test(message))return 'audio';
  if (/^SOURCE_FOG_APPROXIMATION:|^SOURCE_INLINE_CHAINAGE_RESET:/i.test(message))return 'source-presentation-and-order';
  if (/^(?:TIMETABLE_REPAIR|INVALID_SOURCE_TIME):/i.test(message))return 'estimated-timetable';
