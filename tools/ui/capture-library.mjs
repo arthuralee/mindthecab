@@ -11,7 +11,7 @@ for (const route of requestedRoutes) {
 for(const [route,query] of routes.filter(([id]) => !requestedRoutes.length || requestedRoutes.includes(id))) {
  const page=await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1});
  await page.goto(`${process.env.BASE_URL ?? 'http://127.0.0.1:4173'}/?${query}`);
- await page.getByRole('heading',{name:'Your cab is ready'}).waitFor({timeout:120000});
+ await page.getByRole('heading',{name:'Start service'}).waitFor({timeout:120000});
  await page.evaluate(()=>document.querySelectorAll('dialog').forEach(dialog=>dialog.close()));
  if(route === 'nyc-f-remastered') {
   const developer=page.locator('details').filter({has:page.locator('#reference-view')});

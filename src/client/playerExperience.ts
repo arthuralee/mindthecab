@@ -180,10 +180,9 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     dialog.append(kicker);
     if (next === 'ready') {
       dialog.append(
-        heading('Your cab is ready'),
+        heading('Start service'),
         paragraph(options.trainName),
         paragraph('Watch the departure message. Close the doors with O, release the brake with C, then add power with D.'),
-        paragraph('Brake early with K. Press Esc to pause or change your settings.'),
         button('Begin service', () => void resume(), true),
         button('View driving controls', () => show('help')),
       );

@@ -3,7 +3,7 @@ import {chromium} from '@playwright/test';
 const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
- await page.goto(process.env.BASE_URL??'http://127.0.0.1:5173');await page.getByRole('heading',{name:'Take the driving seat.'}).waitFor();
+ await page.goto(process.env.BASE_URL??'http://127.0.0.1:5173');await page.getByRole('heading',{name:'Routes'}).waitFor();
  const catalog=await(await page.request.get(new URL('/content/catalog.json',page.url()).href)).json();
  const routes=catalog.routes.filter(route=>route.id.startsWith('route-')&&route.sourcePath.includes('/Route/NYCT-F'));
  assert.equal(routes.length,36);const labels=[];

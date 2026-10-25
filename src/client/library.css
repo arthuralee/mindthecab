@@ -41,7 +41,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   inset:0;
   background:linear-gradient(90deg,#10171ef2 0%,#10171e91 40%,#10171e30 75%),linear-gradient(0deg,#10171e 0%,#10171e70 45%,#10171e30 100%);
 }
-.library-header,.library-layout,.library-footer {
+.library-header,.library-layout {
   position:relative;
 }
 .library-header {
@@ -64,21 +64,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 .library-header a span {
   color:var(--lime);
 }
-.library-header-section {
-  height:100%;
-  display:flex;
-  align-items:center;
-  border-bottom:3px solid var(--lime);
-  font-size:12px;
-  letter-spacing:1.7px;
-  font-weight:700;
-}
-.library-header-note {
-  margin-left:auto;
-  font-size:9px;
-  letter-spacing:1.7px;
-  color:#d0d8dd;
-}
+
 .library-layout {
   display:grid;
   grid-template-columns:340px minmax(0,1fr);
@@ -151,13 +137,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   inset:0;
   background:linear-gradient(0deg,#09141e80,transparent 60%);
 }
-.service-number {
-  font-size:13px;
-  font-weight:bold;
-  background:#14212bcc;
-  padding:4px 6px;
-  z-index:1;
-}
+
 .library-card-selected {
   font-size:8px;
   font-weight:bold;
@@ -187,19 +167,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   font-size:11px;
   line-height:1.4;
 }
-.library-card-label>span {
-  display:block;
-  margin-top:15px;
-  font-size:9px;
-  letter-spacing:1px;
-  color:var(--muted);
-}
-.library-card-label b {
-  float:right;
-  font-size:18px;
-  color:var(--lime);
-  line-height:9px;
-}
+
 .library-briefing {
   display:flex;
   flex-direction:column;
@@ -210,13 +178,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 .library-route-heading {
   padding:15px 0 60px;
 }
-.library-kicker {
-  font-size:10px;
-  letter-spacing:2px;
-  font-weight:bold;
-  color:var(--lime);
-  margin:0 0 16px;
-}
+
 .library-briefing h2 {
   font-family:inherit;
   font-size:clamp(38px,5.5vw,78px);
@@ -362,22 +324,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   font-size:22px;
   line-height:15px;
 }
-.library-footnote {
-  margin:11px 0 0;
-  font-size:8px;
-  letter-spacing:1.3px;
-  color:var(--muted);
-  text-align:center;
-}
-.library-footer {
-  display:flex;
-  justify-content:space-between;
-  border-top:1px solid #ffffff25;
-  padding-top:15px;
-  color:#8f9ca8;
-  font-size:8px;
-  letter-spacing:1.2px;
-}
+
 .rail-library :focus-visible {
   outline:3px solid #e6ffaf;
   outline-offset:4px;
@@ -408,9 +355,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-card-label strong {
     font-size:19px;
   }
-  .library-card-label>span {
-    margin-top:10px;
-  }
+
   .library-route-heading {
     padding:0 0 25px;
   }
@@ -435,9 +380,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     grid-template-columns:275px minmax(0,1fr);
     gap:25px;
   }
-  .library-header-note {
-    display:none;
-  }
+
   .library-configuration {
     grid-template-columns:1fr;
   }
@@ -470,9 +413,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     left:-7px;
     top:0;
   }
-  .library-footer span:last-child {
-    display:none;
-  }
 }
 @media(max-width:620px) {
   .rail-library {
@@ -486,9 +426,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-header a {
     font-size:clamp(20px, 6vw, 25px);
   }
-  .library-header-section {
-    font-size:10px;
-  }
+
   .library-layout {
     display:block;
     margin:23px auto;
@@ -501,9 +439,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     height:95px;
     padding:7px;
   }
-  .service-number {
-    font-size:10px;
-  }
+
   .library-card-selected {
     font-size:6px;
     padding:5px;
@@ -514,16 +450,13 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-card-label strong {
     font-size:17px;
     line-height:1.1;
-    min-height:37px;
+    min-height:0;
   }
   .library-card-label small {
     font-size:9px;
-    min-height:38px;
+    min-height:0;
   }
-  .library-card-label>span {
-    font-size:8px;
-    margin-top:9px;
-  }
+
   .rail-library h1 {
     font-size:16px;
   }
@@ -542,10 +475,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-destination {
     font-size:13px;
   }
-  .library-kicker {
-    font-size:9px;
-    margin-bottom:10px;
-  }
+
   .library-backdrop {
     background-position:60% top;
     background-size:auto 650px;
@@ -571,41 +501,25 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-configuration {
     margin-top:25px;
   }
-  .library-footer {
-    margin-top:25px;
-  }
 }
-.library-preview-note {
-  display:inline-block;
-  background:#101c28b8;
-  padding:5px 8px;
-  font-size:8px;
-  letter-spacing:1.2px;
-  color:#b4c4cf;
-  margin:0 0 12px;
-}
+
 .rail-library {
   font-family:"Helvetica Neue",Helvetica,sans-serif;
 }
-.library-header a,.library-header-section,.library-section-heading h1,.library-card-label strong,.library-briefing h2 {
+.library-header a,.library-section-heading h1,.library-card-label strong,.library-briefing h2 {
   font-family:"Bahnschrift","DIN Condensed","Arial Narrow",sans-serif;
 }
 .library-layout {
   min-height:calc(100dvh - 195px);
 }
-.library-header-note,.library-section-heading>span,.library-kicker,.library-badge,.library-preview-note,.library-briefing label,.library-footnote,.library-footer,.library-card-selected,.library-card-label>span {
+.library-section-heading>span,.library-badge,.library-briefing label,.library-card-selected {
   font-size:10px;
 }
 .library-briefing select {
   font-family:"Helvetica Neue",Helvetica,sans-serif;
   font-size:12px;
 }
-.library-header-note {
-  font-size:9px;
-}
-.library-footer,.library-footnote {
-  font-size:9px;
-}
+
 .library-service-list {
   gap:16px;
 }
@@ -618,15 +532,13 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-card-selected {
     font-size:7px;
   }
-  .library-card-label>span,.library-section-heading>span,.library-footnote,.library-footer {
+  .library-section-heading>span {
     font-size:8px;
   }
   .library-card-label small {
     font-size:10px;
   }
-  .library-preview-note {
-    font-size:8px;
-  }
+
   .library-layout {
     min-height:0;
   }
@@ -649,9 +561,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-card-label strong {
     font-size: 18px;
   }
-  .library-card-label > span {
-    margin-top: 8px;
-  }
+
   .library-service-list {
     gap: 12px;
   }
@@ -666,7 +576,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   }
   .library-card-label strong {
     font-size: 15px;
-    min-height: 50px;
+    min-height: 0;
   }
   .library-card-label small {
     font-size: 9px;
@@ -713,9 +623,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-card-label strong {
     font-size: 17px;
   }
-  .library-card-label > span {
-    margin-top: 6px;
-  }
+
   .library-service-list {
     gap: 10px;
   }
@@ -729,7 +637,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   }
   .library-card-image {
     height: 100%;
-    min-height: 125px;
+    min-height: 96px;
     border-bottom: 0;
     border-right: 3px solid var(--route);
     padding: 8px;
@@ -743,9 +651,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-card-label {
     padding: 12px;
   }
-  .library-card-label > span {
-    margin-top: 9px;
-  }
+
   .library-briefing {
     justify-content: flex-start;
   }
@@ -755,7 +661,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 }
 @media (max-height: 800px) and (min-width: 901px) {
   .library-card-image {
-    min-height: 96px;
+    min-height: 76px;
   }
   .library-card-label {
     padding: 7px 10px;
@@ -766,15 +672,14 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-card-label small {
     margin-top: 4px;
   }
-  .library-card-label > span {
-    margin-top: 6px;
-  }
+
   .library-route-heading {
     padding-bottom: 25px;
   }
 }
 
 .library-service.library-pending {
+  display: block;
   cursor: default;
   opacity: .72;
 }

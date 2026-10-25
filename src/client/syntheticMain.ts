@@ -32,7 +32,7 @@ app.innerHTML = `
     <button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button>
     <details><summary>Developer</summary><div class="dev"><button id="assist">Run assisted service</button><button id="report">Copy report</button><pre id="metrics"></pre></div></details>
   </section>
-  <div id="overlay"><div class="intro"><p class="eyebrow">Mind The Cab · M1 PROTOTYPE</p><h1>Harbour to Hill Gardens</h1><p>Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.</p><button id="start">Enter cab <span>→</span></button><small>Keyboard or on-screen controls · ${(serviceLength / 1000).toFixed(2)} km</small></div></div>
+  <div id="overlay"><div class="intro"><h1>Harbour to Hill Gardens</h1><p>Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.</p><button id="start">Enter cab <span>→</span></button></div></div>
 </main>`;
 const sim = createSimulation(route, train, scenario);
 sim.dispatch({ type: 'pause' });
@@ -89,14 +89,14 @@ function renderUi() {
     if (started) {
         byId('start').innerHTML = 'Resume service <span>→</span>';
         document.querySelector('h1')!.innerHTML = 'Service paused.';
-        document.querySelector('.intro > p:not(.eyebrow)')!.textContent = 'Your train is held. Resume when you are ready.';
+        document.querySelector('.intro > p')!.textContent = 'Simulation paused.';
     }
     else {
         byId('start').innerHTML = 'Enter cab <span>→</span>';
         document.querySelector('h1')!.innerHTML = 'Harbour to Hill Gardens';
-        document.querySelector('.intro > p:not(.eyebrow)')!.innerHTML = 'Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.';
+        document.querySelector('.intro > p')!.innerHTML = 'Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.';
     }
-    byId('status').textContent = s.phase === 'completed' ? 'Service complete. Welcome to Hill Gardens. Reset to drive again.' : s.phase === 'arrived' ? 'At Hill Gardens. Open doors and allow passengers to alight.' : s.doorsOpen ? 'Doors open · traction interlocked. Close doors to depart.' : s.paused ? 'Service paused.' : s.brakeNotch > 0 ? 'Braking · power handle is interlocked with the brake.' : s.positionMeters > destination.stopPositionMeters + 5 ? 'Stop marker passed · this service cannot reverse. Reset to try again.' : s.speedMps > .1 ? (s.powerNotch > 0 ? 'Under power · watch your speed and prepare to coast.' : 'Coasting · allow room to brake for Hill Gardens.') : 'Doors closed · ready to drive.';
+    byId('status').textContent = s.phase === 'completed' ? 'Service complete. Reset to drive again.' : s.phase === 'arrived' ? 'At Hill Gardens. Open doors and allow passengers to alight.' : s.doorsOpen ? 'Doors open · traction interlocked. Close doors to depart.' : s.paused ? 'Service paused.' : s.brakeNotch > 0 ? 'Braking · power handle is interlocked with the brake.' : s.positionMeters > destination.stopPositionMeters + 5 ? 'Stop marker passed · this service cannot reverse. Reset to try again.' : s.speedMps > .1 ? (s.powerNotch > 0 ? 'Under power · watch your speed and prepare to coast.' : 'Coasting · allow room to brake for Hill Gardens.') : 'Doors closed · ready to drive.';
 }
 byId('start').addEventListener('click', resume);
 byId('pause').addEventListener('click', () => sim.state.paused ? resume() : pause());

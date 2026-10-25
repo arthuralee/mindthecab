@@ -78,7 +78,7 @@ try {
         assert.deepEqual(errors,[]);
         await page.screenshot({path:`${out}/completed.png`});
         await page.getByRole('button',{name:'Drive this service again',exact:true}).click();
-        await page.getByRole('heading',{name:'Your cab is ready',exact:true}).waitFor();
+        await page.getByRole('heading',{name:'Start service',exact:true}).waitFor();
         const replay=await page.evaluate(()=>window.mindthecabDebug.report());
         assert.equal(replay.snapshot.timeSeconds,0);
         assert.equal(replay.snapshot.completedStopIds.length,0);

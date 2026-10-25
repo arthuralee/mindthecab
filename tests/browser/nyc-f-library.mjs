@@ -9,7 +9,7 @@ try {
  const page = await browser.newPage({viewport:{width:1440,height:1000}});
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto(base);
- await page.getByRole('heading',{name:'Take the driving seat.'}).waitFor();
+ await page.getByRole('heading',{name:'Routes'}).waitFor();
  const catalog=await(await page.request.get(`${base}/content/library/catalog.json`)).json();
  assert.equal(catalog.defaultLaunchId,'island-line-remastered-a246-remastered');
  assert.equal(catalog.launches.length,7);
@@ -43,7 +43,7 @@ try {
   await page.screenshot({path:`${out}/selector-${viewport.width}x${viewport.height}.png`,fullPage:true});
  }
  await page.getByRole('button',{name:'Prepare this service'}).click();
- await page.getByRole('heading',{name:'Your cab is ready',exact:true}).waitFor({timeout:120000});
+ await page.getByRole('heading',{name:'Start service',exact:true}).waitFor({timeout:120000});
  assert.equal(new URL(page.url()).searchParams.get('service'),'nyc-f-remastered-r46');
  const report=await page.evaluate(()=>window.mindthecabDebug.report());
  assert.equal(report.trainId,'r46');assert.equal(report.cab.format,'normalized-cab');

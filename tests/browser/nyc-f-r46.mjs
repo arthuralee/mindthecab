@@ -58,7 +58,7 @@ try {
   assert.equal(completed.snapshot.completedStopIds.length, 3); assert.equal(completed.snapshot.paused, true);
   await page.screenshot({ path: `${out}/results.png` });
   await page.getByRole('button', { name: 'Drive this service again', exact: true }).click();
-  await page.getByRole('heading', { name: 'Your cab is ready', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Start service', exact: true }).waitFor();
   const replay = await page.evaluate(() => window.mindthecabDebug.snapshot());
   assert.equal(replay.timeSeconds, 0); assert.equal(replay.speedMps, 0); assert.equal(replay.completedStopIds.length, 0);
   assert.deepEqual(errors, []);

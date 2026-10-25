@@ -12,13 +12,13 @@ await page.addInitScript(() => {
   };
 });
 await page.goto(`${process.env.BASE_URL ?? 'http://127.0.0.1:5173'}/?service=island-line-a246`);
-await page.getByRole('heading',{name:'Your cab is ready'}).waitFor({timeout:120000});
+await page.getByRole('heading',{name:'Start service'}).waitFor({timeout:120000});
 await page.getByRole('button',{name:'Begin service'}).click();
 await page.waitForFunction(()=>window.__resumeEntered);
 await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.__releaseAudio();});
 await page.waitForTimeout(300);
 assert.equal(await page.locator('dialog[open]').count(),1);
-assert.equal(await page.getByRole('heading',{name:'Your cab is ready'}).isVisible(),true);
+assert.equal(await page.getByRole('heading',{name:'Start service'}).isVisible(),true);
 await page.evaluate(()=>{window.__resumeEntered=false;window.__failAudio=true;});
 await page.getByRole('button',{name:'Begin service'}).click();
 await page.waitForFunction(()=>window.__resumeEntered);

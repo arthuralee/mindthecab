@@ -65,12 +65,10 @@ summary::-webkit-details-marker { display: none; }
 .dev pre { font: 10px/1.5 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 #overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #0a1d2838; pointer-events: none; }
 .intro { pointer-events: auto; width: 350px; padding: 24px; border-radius: 5px; background: #14232bf5; border: 1px solid #b4ccd044; box-shadow: 0 8px 35px #06141d55; }
-.eyebrow { color: #a9c4cd; font-size: 9px; letter-spacing: .8px; margin: 0 0 12px; }
 h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
-.intro>p:not(.eyebrow) { font-size: 12px; line-height: 1.6; color: #c9d7db; margin: 0 0 20px; }
+.intro>p { font-size: 12px; line-height: 1.6; color: #c9d7db; margin: 0 0 20px; }
 .intro button { display: block; width: 100%; background: #438894; border-color: #72bdc7; text-align: left; font-size: 13px; padding: 12px 14px; }
 .intro button span { float: right; }
-.intro>small { display: block; margin-top: 12px; font-size: 9px; color: #9fb7c0; }
 .hidden { display: none !important; }
 @media(max-width:1100px) { .instruments { bottom: 122px; } .controls { right: 28px; justify-content: flex-start; } }
 @media(max-width:760px) {
@@ -97,7 +95,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
   .dev { left: auto; right: -9px; width: min(350px,85vw); max-height: 55vh; }
   .intro { width: 310px; padding: 19px; margin-bottom: 20px; }
   h1 { font-size: 20px; }
-  .intro>p:not(.eyebrow) { font-size: 11px; margin-bottom: 14px; }
+  .intro>p { font-size: 11px; margin-bottom: 14px; }
   .cab-left,.cab-right { width: 21px; border-width: 4px; }
 }
 @media(max-width:580px) {
@@ -131,7 +129,6 @@ a { color: #9fd7e0; }
   .imported .utility { max-width: 160px; justify-content: flex-end; flex-wrap: wrap; }
   .imported #overlay { padding-top: 195px; }
   .imported .intro { width: 300px; padding: 14px; }
-  .imported .intro>small { font-size: 8px; }
   #cab { width: 100vw; }
 }
 .dev select { display: block; width: 100%; background: #203a46; color: white; border: 1px solid #88a9b5; padding: 8px; margin: 6px 0 12px; }
@@ -154,7 +151,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 /* The isolated visual study keeps driving feedback quiet around the windshield. */
 .study-strip { position: absolute; top: 20px; left: 22px; z-index: 2; display: flex; align-items: center; gap: 22px; padding: 10px 12px 10px 14px; background: #17231fe8; border: 1px solid #c9d3b638; border-left: 3px solid #d09a56; box-shadow: 0 4px 18px #0003; }
 .study-strip>div:first-child { display: flex; flex-direction: column; gap: 5px; }
-.study-kicker { font: 9px/1.2 "Helvetica Neue", sans-serif; letter-spacing: 1.7px; color: #cebc97; }
 #study-status { font: 12px/1.2 "Helvetica Neue", sans-serif; color: #e2e6d8; }
 .look-switch { display: flex; gap: 2px; padding: 2px; background: #0a120f; border: 1px solid #7b8d743b; }
 .look-switch button { border: 0; border-radius: 0; padding: 7px 10px; background: transparent; font-size: 11px; color: #9fae9e; }
@@ -179,7 +175,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .art-prototype .dev { bottom: 41px; }
 .art-study .instruments { display: none; }
 .art-prototype .intro { width: 330px; padding: 21px; background: #19251ff2; border-color: #bbc7a73b; box-shadow: 0 8px 40px #0005; }
-.art-prototype .intro .eyebrow { color: #cfb58c; }
 .art-prototype .intro button { background: #6c775b; border-color: #a1af87; }
 .art-prototype #route-markers { top: 90px; }
 @media(max-width:1100px) {
@@ -199,7 +194,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   .art-prototype #route-markers { top: 158px; }
 }
 @media(max-width:500px) {
-  .study-kicker { font-size: 7px; letter-spacing: 1px; }
   #study-status { font-size: 10px; }
   .look-switch button { padding: 7px; font-size: 10px; }
   .art-prototype .objective { width: 200px; }
