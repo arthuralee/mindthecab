@@ -3,9 +3,10 @@ import { Color3, PBRMaterial, SceneLoader, type Scene, type Camera, type AssetCo
 import type { CabDeliveryManifest, RemasteredResource } from '../content/remastered';
 import type { CabState } from './cab';
 import { artCabReadings, artCabNeedleRadians } from './cabReadings';
+import { savedCabControlValue, validateSavedCabControls } from './savedCabControls';
 
 /** Attach a saved dimensional cab to an existing route renderer without replacing its scenery. */
-export async function createSavedCab(scene: Scene, camera: Camera, manifest: CabDeliveryManifest) {
+export async function createSavedCab(scene: Scene, camera: Camera, manifest: CabDeliveryManifest, maxBrake = manifest.cab.maxBrakeNotch ?? 3) {
   const resource = manifest.resources[manifest.cab.resourceId];
   if (!resource) throw new Error('Selected delivery is missing its cab resource.');
   async function verified(file: RemasteredResource) {
@@ -41,9 +42,25 @@ export async function createSavedCab(scene: Scene, camera: Camera, manifest: Cab
     if (node?.rotationQuaternion) { node.rotation.copyFrom(node.rotationQuaternion.toEulerAngles()); node.rotationQuaternion = null; }
     return node;
   }
+  const nodes = new Map([...cab.transformNodes, ...cab.meshes].map(node => [node.name, node]));
+  const controls = manifest.cab.controls ?? [];
+  validateSavedCabControls(controls, new Set(nodes.keys()));
+  for (const control of controls) {
+    const node = nodes.get(control.node)!;
+    if (node.rotationQuaternion) { node.rotation.copyFrom(node.rotationQuaternion.toEulerAngles()); node.rotationQuaternion = null; }
+  }
   return {
     setEnabled(enabled: boolean) { for (const root of cab.rootNodes) root.setEnabled(enabled); },
     render(state: CabState) {
+      if (controls.length) {
+        for (const control of controls) {
+          const node = nodes.get(control.node)!;
+          const value = savedCabControlValue(control, state, maxBrake);
+          if (control.kind === 'rotation') node.rotation[control.axis] = value as number;
+          else node.setEnabled(value as boolean);
+        }
+        return;
+      }
       const reading = artCabReadings(state);
       const speed = binding('speedNeedle'); if (speed) speed.rotation.z = -artCabNeedleRadians(reading.speedKmh, 120);
       for (const [key, pressure] of [['brakeNeedle', reading.brakeCylinderKpa], ['reservoirNeedle', reading.mainReservoirKpa]] as const) {
@@ -62,6 +79,6 @@ export async function createSavedCab(scene: Scene, camera: Camera, manifest: Cab
       if (left) left.position.x = -halfWidth + .018;
       if (right) right.position.x = halfWidth - .018;
     },
-    resources: () => ({ format: 'saved-dimensional-cab', buildId: manifest.buildId, meshes: cab.meshes.length, images: cab.textures.length }),
+    resources: () => ({ format: 'saved-dimensional-cab', buildId: manifest.buildId, meshes: cab.meshes.length, images: cab.textures.length, controls: controls.length }),
   };
 }
