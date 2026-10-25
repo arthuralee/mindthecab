@@ -58,6 +58,8 @@ Remastering is an agent-assisted creative authoring workflow, guided by a reposi
 
 The builder consumes saved approved replacements, applies overrides, validates references, converts visual assets to standard browser formats, and produces versioned runtime content. It does not invoke generative tools during normal builds or play. Use glTF/GLB for models and appropriate compressed texture formats. The custom format carries railway semantics, scenario data, asset references, live presentation bindings, and delivery metadata rather than inventing a new mesh format.
 
+For playable library content, publish each remastered route and train under separate identities with its own manifests and asset namespace. A remaster can include copied original assets wherever work remains incomplete; report that coverage explicitly. The selected package declares its delivery manifest and cab, so ordinary service selection needs no appearance flag or runtime inheritance from the original package. Authoring may still use source mappings and legacy matching-state comparison tools. Keep source provenance and operating data intact while assigning the new published identities.
+
 Given identical source hashes, approved replacement files, tool versions and build options, packaging must produce equivalent semantic output and stable asset hashes where the asset toolchain supports reproducibility. This requirement applies to building accepted inputs, not creative generation. Record any nondeterministic export tools instead of claiming byte-for-byte reproducibility universally.
 
 ### Railway model and simulation

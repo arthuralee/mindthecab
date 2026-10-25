@@ -4,13 +4,13 @@ A browser train simulation built in TypeScript, with selected BVE content conver
 
 The service library uses in-game route previews, with compact driving overlays and pause menus inspired by leading simulation interfaces. See [design references and scope](docs/reports/ui-redesign-direction.md).
 
-The start page now offers two three-stop services: Island Line (Sheung Wan → Central → Admiralty) and Tsuen Wan Line (Yau Ma Tei → Mong Kok → Prince Edward). Either can use A246 with its source 2D cab or A279–A262 with generic instruments and its own imported handling and sounds. These are four explicitly prepared combinations, not unrestricted BVE compatibility. The library explains unsupported content and substitutions. See [M4 content and player handoff](docs/reports/m4-content-player-handoff.md).
+The start page offers original Island Line and Tsuen Wan Line services with A246 or A279–A262, plus a separate **Island Line — Remastered** route with **A246 — Remastered cab**. The remastered route covers the same three-stop journey, with upgraded scenery at 390–870 m and original scenery beyond it. It has its own route/train identities, manifests and copied assets; selecting it does not toggle the original package's appearance. These are five prepared combinations, not unrestricted BVE compatibility. See [M4 content and player handoff](docs/reports/m4-content-player-handoff.md).
 
 The M2 Island/A246 checkpoint remains at `?demo=imported`; the M1 synthetic demo remains at `?demo=synthetic`. M3 visual/listening acceptance is still pending; Arthur authorized this M4 increment before being available to test it.
 
 A separate pre-M3 [playable art study](http://127.0.0.1:4173/?look=study) explores a dimensional cab and a reference-inspired platform/tunnel from chainage 400–850 m. Use **Original / Art study** to compare the same route camera and simulation state. The root URL opens the service library. This study is a bounded art-direction experiment, not completion of M3 or a historically surveyed station reconstruction. See [the study handoff](docs/reports/art-study-handoff.md) and [asset provenance](docs/reports/art-study-provenance.md).
 
-The [M3 candidate](http://127.0.0.1:4173/?look=remastered) loads saved glTF assets, streams scenery chunks, and adds revised train acoustics. Its remastered sample covers 390–870 m; original scenery continues beyond it. **Original / Remastered** compares the same operational state. See [M3 progress and review](docs/reports/milestone-3-handoff.md), [saved-content evidence](docs/reports/m3-content.md), and [audio evidence](docs/reports/m3-audio-review.md). Three representative platform screen-door bays now have sliding leaves; the candidate awaits user visual/listening review.
+The [separate remastered service](http://127.0.0.1:4173/?service=island-line-remastered-a246-remastered) loads saved glTF assets, streams scenery chunks, and uses the revised train acoustics. The older [M3 comparison checkpoint](http://127.0.0.1:4173/?look=remastered) retains **Original / Remastered** switching for matching-state review. See [M3 progress and review](docs/reports/milestone-3-handoff.md), [saved-content evidence](docs/reports/m3-content.md), and [audio evidence](docs/reports/m3-audio-review.md). Three representative platform screen-door bays have sliding leaves; the candidate still awaits user visual/listening review.
 
 The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. It does not regenerate accepted art during ordinary builds. With the saved local export available, run `REMASTER_APPROVED_DIRECTORY=reference-content/remaster/candidates/psd-v1 npm run build:remaster` and `npm run verify:remaster` before the production build. Omitting that directory selects the earlier saved static-door export. `npm run export:remaster` is a separate, explicit authoring step requiring the development server and local reference assets; see [authoring and packaging commands](tools/remaster/README.md). Neither original nor generated content is committed.
 
@@ -20,12 +20,14 @@ Development was verified with Node 22.15.0 and npm 10.9.2. Players only need a d
 
 ```sh
 npm ci
+npm run build:content -- "$HOME/Downloads/bve"
+REMASTER_APPROVED_DIRECTORY=reference-content/remaster/candidates/psd-v1 npm run build:remaster
 npm run build:library
 npm run verify:library
 npm run dev
 ```
 
-Content preparation requires the selected extracted library at `~/Downloads/bve`, exposed locally through `reference-content/library`. Create that symlink to your extracted source directory before building the library. `npm run build:content -- "$HOME/Downloads/bve"` builds only the original Island/A246 checkpoint. Generated assets are ignored by Git; they are not distributed with this repository. See [the content report](docs/reports/m2-importer-assets.md) for provenance and diagnostics. Open [the development demo](http://127.0.0.1:5173/). For the production build:
+Content preparation requires the selected extracted library at `~/Downloads/bve`, exposed locally through `reference-content/library`, and the saved local remaster candidate. Create that symlink to your extracted source directory before building the library. `build:library` mechanically copies the published remaster into its independent route/train package; it never generates artwork. The first two content commands above are only needed to prepare that input or explicitly update it. Generated assets are ignored by Git; they are not distributed with this repository. See [the content report](docs/reports/m2-importer-assets.md) for provenance and diagnostics. Open [the development demo](http://127.0.0.1:5173/). For the production build:
 
 ```sh
 npm run build
