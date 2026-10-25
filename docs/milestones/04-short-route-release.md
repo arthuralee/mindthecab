@@ -2,7 +2,9 @@
 
 Turn the accepted driving, import, remastering, and delivery systems into a coherent short-route experience that a new player can open and complete without developer assistance.
 
-Status: not started. Prerequisites: accepted [M3](03-remastering-and-delivery.md), agreed final route extent, resolved visual direction, and recorded release budgets/browser matrix. Governing plan: [architecture and delivery](../architecture-and-plan.md).
+Status: areas A and B authorized on 24 October 2026, prioritizing loading additional routes and trains. M3 is technically verified; Arthur has authorized continued work before being able to perform the listening/gameplay review. This does not record that pending review as completed. Areas C–E remain the later release gate. Governing plan: [architecture and delivery](../architecture-and-plan.md).
+
+Current increment: replace hard-coded Island/A246 startup with an explicit local content catalog, verify an additional route slice and train, and build the route/train selector plus player guidance, settings, results and replay. Preserve M1–M3 checkpoints. Train choice must select real operating/audio data; unsupported original cab/plugin features must be visible limitations. Existing remaster assets remain separate; a side agent is authoring further remasters, so this increment must not overwrite its outputs or claim the full route has been visually finished.
 
 ## Demo outcome
 

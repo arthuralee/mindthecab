@@ -2,11 +2,11 @@
 
 Build a high-quality train driving game that runs entirely in the browser. Use selected BVE routes and trains as source material, convert supported features into an explicit internal format, and modernize their presentation. Use OpenBVE as a reference for compatibility while keeping the new runtime independent.
 
-Status: 24 October 2026. Milestone 1 was reviewed by Arthur; [handoff and verification evidence](reports/milestone-1-handoff.md). Milestone 2 is a [review candidate](reports/milestone-2-handoff.md) using Island Line Sheung Wan → Central → Admiralty and A246. Automated/reference/browser checks pass; perceptual listening and Arthur's acceptance remain pending. Implementation was delegated to Sol agents with independent integration review by the coordinating agent. Milestones 3–4 have not started. This plan authorizes no automatic progression past a user review gate.
+Status: 24 October 2026. M1 and M2 established the playable/imported baseline. [M3](reports/milestone-3-handoff.md) is technically verified with streamed saved assets and revised audio; Arthur’s listening/gameplay review remains pending. Arthur authorized M4 areas A/B, prioritizing loading other routes and trains, before that review. Implementation remains delegated to Sol agents with independent integration review. The current increment adds a curated local route/train catalog and player flow; it does not authorize public release or claim complete remaster coverage.
 
 ## Product boundaries
 
-The first release covers one selected train, one short route, one complete service, one time and weather setting, and desktop browsers on a recorded reference machine. The core experience includes power and brake controls, convincing handling and audio, doors, station stops, timetable feedback, and the signaling and safety behavior required by that service.
+The original first-release baseline covers one selected train and short service. The authorized M4 A/B increment expands this to a curated set of verified local route/train combinations, each with an explicit bounded service and compatibility status. One time/weather setting per service and desktop browsers on a recorded reference machine remain the target. The core experience includes power and brake controls, convincing handling and audio, doors, station stops, timetable feedback, and the signaling and safety behavior required by that service.
 
 The game runs in JavaScript with optional browser-compatible WebAssembly. Players never install .NET, native helpers, or a desktop launcher. The importer also defaults to TypeScript; useful OpenBVE C# algorithms can be ported without retaining a required C# executable. Node.js is development and build tooling, not a player prerequisite.
 
