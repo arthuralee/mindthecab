@@ -1,0 +1,42 @@
+import {test,expect} from 'vitest';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,readdirSync,rmSync} from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {convertRoutes} from '../tools/bulk/routes';
+test('bulk preserves full source chainage and assets despite unsupported route commands',async()=>{
+ const temp=mkdtempSync(path.join(os.tmpdir(),'bulk-route-'));
+ try{
+  const library=path.join(temp,'library'),output=path.join(temp,'output');mkdirSync(path.join(library,'Object'),{recursive:true});
+  writeFileSync(path.join(library,'Object','rail.b3d'),'[MeshBuilder]\nVertex 0,0,0\nVertex 1,0,0\nVertex 0,0,1\nFace 0,1,2');
+  const source='[Object]\nRail(0)=rail.b3d\n[Railway]\n0 @station(Origin) @stop(0)\n2500 @station(Far) @stop(0)\n5000 @unsupported(1)\n5500 @announce(missing.wav)\n6000';
+  writeFileSync(path.join(library,'route.rw'),source);
+  writeFileSync(path.join(library,'broken.csv'),'With Track\n$Include(missing.csv)');
+  const results=await convertRoutes({library,output,variants:[{id:'whole',sourceFile:'route.rw',railwayRoot:'.'},{id:'broken',sourceFile:'broken.csv',railwayRoot:'.'}]});
+  const route=results.find(r=>r.id==='whole')!;expect(route.status).toBe('partial');expect(route.extent).toEqual({startMeters:0,endMeters:6000,lastStopMeters:2500});expect(route.playable).toBe(false);expect(route.assets.some(a=>a.kind==='mesh')).toBe(true);
+  const normalized=JSON.parse(readFileSync(path.join(output,route.normalizedPath!),'utf8'));expect(normalized.normalized.geometry.at(-1).startMeters).toBe(5975);expect(normalized.normalized.serviceStops).toHaveLength(2);expect(normalized.normalized.pendingAnnouncements.map((a:any)=>a.positionMeters)).toContain(5500);expect(route.diagnostics.some(d=>d.code==='UNSUPPORTED_COMMAND'&&d.line===6)).toBe(true);
+  expect(results.find(r=>r.id==='broken')!.diagnostics[0].code).toBe('SOURCE_EXPRESSION_OMITTED');
+  const before=readdirSync(path.join(output,'assets','meshes'));await convertRoutes({library,output,variants:[{id:'again',sourceFile:'route.rw',railwayRoot:'.'}]});expect(readdirSync(path.join(output,'assets','meshes'))).toEqual(before);
+ }finally{rmSync(temp,{recursive:true,force:true});}
+});
+
+test('bulk omits malformed CSV expressions without guessing values or losing later route extent',async()=>{
+ const temp=mkdtempSync(path.join(os.tmpdir(),'bulk-tolerant-'));
+ try{
+ const library=path.join(temp,'library'),output=path.join(temp,'output');mkdirSync(path.join(library,'Object'),{recursive:true});
+ const source='With Track\n0,.Sta Origin;0.0000;0.0010;0;0;0;0;0;0;0;0,.Stop 0\n2500,.FreeObj 0;571-0.08;0;0,.\n5000,.Sta Far;0.0100;0.0110;0;0;0;0;0;0;0;0,.Stop 0\n6000,.';writeFileSync(path.join(library,'bad.csv'),source);
+ const [result]=await convertRoutes({library,output,variants:[{id:'bad',sourceFile:'bad.csv',railwayRoot:'.'}]});
+ expect(result.normalizedPath).toBeTruthy();expect(result.extent?.endMeters).toBe(6000);expect(result.normalizedCoverage?.stopCount).toBe(2);expect(result.diagnostics.filter(d=>d.code==='SOURCE_EXPRESSION_OMITTED')).toHaveLength(3);
+ const ir=JSON.parse(readFileSync(path.join(output,result.sourceIrPath!),'utf8'));expect(ir.originalSourceText).toBe(source);expect(ir.rejectedExpressions.map((e:any)=>e.line)).toEqual([3,5,3]);expect(ir.operations.some((op:any)=>op.args.includes('571-0.08'))).toBe(true);
+ }finally{rmSync(temp,{recursive:true,force:true});}
+});
+test('CSV station cues use source arrival and departure fields',async()=>{
+ const temp=mkdtempSync(path.join(os.tmpdir(),'bulk-cues-'));
+ try{
+ const library=path.join(temp,'library'),output=path.join(temp,'output');mkdirSync(path.join(library,'Sound'),{recursive:true});mkdirSync(path.join(library,'Object'));
+ const wav=Buffer.alloc(46);wav.write('RIFF',0);wav.writeUInt32LE(38,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(2,40);
+ for(const name of ['arrive.wav','depart.wav'])writeFileSync(path.join(library,'Sound',name),wav);
+ writeFileSync(path.join(library,'route.csv'),'With Track\n0,.Sta Origin;0.0000;0.0010;0;0;0;0;\\arrive.wav;10;0;\\depart.wav;0;100,.Stop 0\n100,.Sta End;0.0100;0.0110;0;0;0;0;;10;0;;0;100,.Stop 0');
+ const [result]=await convertRoutes({library,output,variants:[{id:'cues',sourceFile:'route.csv',railwayRoot:'.'}]});
+ expect(result.assets.filter(a=>a.kind==='audio').map(a=>a.sourceFile).sort()).toEqual(['Sound/arrive.wav','Sound/depart.wav']);expect(result.diagnostics.some(d=>d.code==='STATION_AUDIO_CONVERSION_FAILED')).toBe(false);
+ }finally{rmSync(temp,{recursive:true,force:true});}
+});

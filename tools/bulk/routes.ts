@@ -1,0 +1,139 @@
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {decodeLegacy,tokenizeRw} from '../../src/import/text';
+import {tokenizeCsvRoute,importCsvRoute} from '../../src/import/csvRoute';
+import {importRwRoute,type NormalizedRoute} from '../../src/import/route';
+import {createPathResolver} from '../../src/import/files';
+import {parseB3d} from '../../src/import/b3d';
+import {toGltf} from '../../src/import/gltf';
+import {decodePng} from '../../src/import/png';
+import {decodeBmp,encodePng} from '../../src/import/image';
+import {normalizeBrowserWav,wavDurationSeconds} from '../../src/import/audio';
+
+export interface RouteVariant {id:string;sourceFile:string;railwayRoot?:string;title?:string}
+export interface BulkRouteDiagnostic {file:string;line:number;severity:'error'|'warning'|'info';code:string;message:string}
+export interface BulkRouteAsset {id:string;kind:'mesh'|'texture'|'audio';sourceFile:string;sourceSha256:string;files:{path:string;sha256:string;bytes:number}[];dependencies:string[]}
+export interface BulkRouteResult {id:string;sourceFile:string;sourceSha256?:string;status:'converted'|'partial'|'blocked';playable:false;normalizedPath?:string;sourceIrPath?:string;extent?:{startMeters:number;endMeters:number;lastStopMeters:number};assets:BulkRouteAsset[];diagnostics:BulkRouteDiagnostic[];sourceCoverage?:{commandCount:number;stopCommandCount:number;maxChainageMeters:number};normalizedCoverage?:{geometryBlockCount:number;geometryEndMeters:number;stopCount:number;placementCount:number}}
+const hash=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
+
+interface RejectedExpression {line:number;expression:string;reason:string;phase:'tokenization'|'normalization'}
+/** Omit only an expression which the strict adapter rejected. Never repair its values. */
+function omitRejectedExpression(text:string,csv:boolean,message:string):{text:string;line:number;expression:string}|undefined {
+ const line=Number(/(?:line |:)(\d+)(?::|\b)/i.exec(message)?.[1]??0),lines=text.split(/\r?\n/),raw=lines[line-1];
+ if(!line||raw===undefined)return undefined;
+ let expression:string|undefined;
+ if(csv){
+  const malformed=/malformed expression (.*)$/.exec(message)?.[1],command=/@(\w+) argument/.exec(message)?.[1],value=/not finite: (.*)$/.exec(message)?.[1];
+  const tokens=raw.split(',');
+  const tokenIndex=tokens.findIndex(token=>malformed!==undefined?token.trim()===malformed:command?(/^(?:track\.)?\.?(\w+)/i.exec(token.trim())?.[1].toLowerCase()===command)&&(!value||token.split(';').some(arg=>arg.trim()===value)||token.includes(value)):message.includes('unsupported macro')&&token.includes('$'));
+  if(tokenIndex<0)return undefined;expression=tokens[tokenIndex];
+  const index=tokens.slice(0,tokenIndex).join(',').length+(tokenIndex?1:0);lines[line-1]=raw.slice(0,index)+' '.repeat(expression.length)+raw.slice(index+expression.length);
+ }else{
+  const command=/@(\w+) argument/.exec(message)?.[1],value=/not finite: (.*)$/.exec(message)?.[1];
+  const parts=[...raw.matchAll(/@[^@]*/g)];
+  if(message.includes('malformed command at')){
+   const suffix=message.split('malformed command at ')[1],index=raw.indexOf(suffix);if(index<0)return undefined;
+   const next=raw.indexOf('@',index+1),finish=next<0?raw.length:next;expression=raw.slice(index,finish);lines[line-1]=raw.slice(0,index)+' '.repeat(expression.length)+raw.slice(finish);
+  }else{
+   const part=parts.find(part=>command?(/^@(\w+)\s*\(/i.exec(part[0])?.[1].toLowerCase()===command)&&(!value||part[0].includes(value)):message.includes('unmatched parentheses')&&((part[0].replace(/;.*/,'').match(/\(/g)?.length??0)!==(part[0].replace(/;.*/,'').match(/\)/g)?.length??0)));
+   if(!part)return undefined;expression=part[0];lines[line-1]=raw.slice(0,part.index)+' '.repeat(expression.length)+raw.slice(part.index!+expression.length);
+  }
+ }
+ const changed=lines.join('\n');return changed===text?undefined:{text:changed,line,expression:expression!};
+}
+
+function sourceChainages(text:string,csv:boolean):{positionMeters:number;line:number}[]{
+ const chainages:{positionMeters:number;line:number}[]=[];let section='';
+ for(const [index,raw]of text.split(/\r?\n/).entries()){
+  if(csv){if(raw.trim().startsWith(';'))continue;for(const token of raw.split(','))if(/^[+]?(?:\d+\.?\d*|\.\d+)$/.test(token.trim()))chainages.push({positionMeters:Number(token.trim()),line:index+1});}
+  else{const header=/^\s*\[([^\]]+)\]/.exec(raw);if(header)section=header[1].toLowerCase();if(section==='railway'){const position=/^\s*(\d+(?:\.\d+)?)/.exec(raw);if(position)chainages.push({positionMeters:Number(position[1]),line:index+1});}}
+ }return chainages;
+}
+/** Offline source-only conversion. Outputs are deliberately not launchable services. */
+export async function convertRoutes(options:{library:string;output:string;variants:RouteVariant[]}):Promise<BulkRouteResult[]> {
+ const library=path.resolve(options.library),output=path.resolve(options.output);
+ const relative=(file:string)=>path.relative(library,file).split(path.sep).join('/');
+ const save=(name:string,bytes:Uint8Array|string)=>{const target=path.join(output,name);mkdirSync(path.dirname(target),{recursive:true});if(!existsSync(target)||!name.startsWith('assets/'))writeFileSync(target,bytes);return {path:name,sha256:hash(bytes),bytes:typeof bytes==='string'?Buffer.byteLength(bytes):bytes.length};};
+ const resolvers=new Map<string,ReturnType<typeof createPathResolver>>();
+ const cache=new Map<string,BulkRouteAsset>();
+ const failures=new Map<string,string>();
+ const byId=new Map<string,BulkRouteAsset>();
+ const alpha=new Map<string,'MASK'|'BLEND'|undefined>();
+ const results:BulkRouteResult[]=[];
+ for(const variant of [...options.variants].sort((a,b)=>a.sourceFile.localeCompare(b.sourceFile,'en'))){
+  const source=path.resolve(library,variant.sourceFile),result:BulkRouteResult={id:variant.id,sourceFile:relative(source),status:'blocked',playable:false,assets:[],diagnostics:[]};results.push(result);
+  const note=(file:string,line:number,code:string,message:string,severity:BulkRouteDiagnostic['severity']='error')=>result.diagnostics.push({file:relative(file),line,code,message,severity});
+  const used=new Map<string,BulkRouteAsset>();
+  try {
+   if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(variant.id))throw new Error('Unsafe route output id');
+   if(relative(source).startsWith('../')||path.isAbsolute(relative(source)))throw new Error('Route source escapes library');
+   const bytes=readFileSync(source);result.sourceSha256=hash(bytes);const decoded=decodeLegacy(bytes);
+   let root=variant.railwayRoot?path.resolve(library,variant.railwayRoot):path.dirname(source);
+   if(!variant.railwayRoot){while(path.dirname(root)!==root&&!existsSync(path.join(root,'Object')))root=path.dirname(root);if(!existsSync(path.join(root,'Object')))root=path.dirname(source);}
+   let resolve=resolvers.get(root);if(!resolve){resolve=createPathResolver(root);resolvers.set(root,resolve);}
+   const required=(base:string,value:string)=>{const found=resolve!(base,value);if(!found)throw new Error(`Missing source dependency ${value} relative to ${relative(base)}`);return found;};
+   const convert=(file:string,kind:BulkRouteAsset['kind'],key?:readonly number[]):BulkRouteAsset=>{
+    const original=readFileSync(file),sourceHash=hash(original),cacheKey=kind+':'+relative(file)+':'+sourceHash+':'+JSON.stringify(key??null);
+    if(failures.has(cacheKey))throw new Error(failures.get(cacheKey));
+    const cached=cache.get(cacheKey);if(cached){used.set(cached.id,cached);for(const id of cached.dependencies){const dep=byId.get(id);if(dep)used.set(id,dep);}return cached;}
+    try{
+     const asset:BulkRouteAsset={id:`${kind}-${hash(cacheKey).slice(0,24)}`,kind,sourceFile:relative(file),sourceSha256:sourceHash,files:[],dependencies:[]};
+     if(kind==='texture'){const image=original[0]===137&&original[1]===80?decodePng(original):decodeBmp(original),png=encodePng(image,key);asset.files.push(save(`assets/textures/${hash(png)}.png`,png));const pixels=decodePng(png).pixels;alpha.set(asset.id,pixels.some((v,i)=>i%4===3&&v<255)?pixels.some((v,i)=>i%4===3&&v>0&&v<255)?'BLEND':'MASK':undefined);}
+     else if(kind==='audio'){const audio=normalizeBrowserWav(original);wavDurationSeconds(audio.bytes);asset.files.push(save(`assets/audio/${hash(audio.bytes)}.wav`,audio.bytes));}
+     else {
+      if(/\.animated$/i.test(file))throw new Error('Animated object requires runtime state/expression preservation; static flattening intentionally refused');
+      const meshes=parseB3d(decodeLegacy(original).text,relative(file));if(!meshes.some(m=>m.faces.length))throw new Error('Source object has no renderable faces');
+      const gltf=toGltf(meshes,material=>{if(!material.texture)return undefined;const texture=convert(required(path.dirname(file),material.texture),'texture',material.transparent);asset.dependencies.push(texture.id);if(alpha.get(texture.id))material.alphaMode=alpha.get(texture.id);return `/content/bulk/${texture.files[0].path}`;});
+      const binary=save(`assets/meshes/${hash(gltf.binary)}.bin`,gltf.binary);(gltf.json.buffers as {uri:string}[])[0].uri=path.basename(binary.path);const json=JSON.stringify(gltf.json);asset.files.push(binary,save(`assets/meshes/${hash(json)}.gltf`,json));
+     }
+     asset.dependencies=[...new Set(asset.dependencies)].sort();cache.set(cacheKey,asset);byId.set(asset.id,asset);used.set(asset.id,asset);return asset;
+    }catch(error){failures.set(cacheKey,String(error));throw error;}
+   };
+   const csv=/\.csv$/i.test(source);
+   let parsed:ReturnType<typeof tokenizeRw>|undefined;
+   let operations:{name:string;args:string[];distanceMeters:number;line:number}[]=[];
+   let conversionText=decoded.text;const chainages=sourceChainages(decoded.text,csv);
+   result.sourceIrPath=`routes/${variant.id}/source-ir.json`;
+   const rejected:RejectedExpression[]=[];
+   let sourceIr:Record<string,unknown>|undefined;
+   const omit=(error:unknown,phase:RejectedExpression['phase'])=>{const omitted=omitRejectedExpression(conversionText,csv,String(error));if(!omitted)return false;conversionText=omitted.text;rejected.push({line:omitted.line,expression:omitted.expression,reason:String(error),phase});note(source,omitted.line,'SOURCE_EXPRESSION_OMITTED',`${phase}: ${String(error)}; rejected expression retained in source IR and omitted from partial normalization: ${omitted.expression}`);return true;};
+   for(let attempt=0;attempt<1000;attempt++){
+    try{
+     if(csv){const csvParsed=tokenizeCsvRoute(conversionText);operations=csvParsed.operations;parsed={commands:operations,declarations:[...csvParsed.declarations,...Object.entries(csvParsed.signals).map(([index,value])=>({section:'object',name:'signal',index:Number(index),value:value.path,line:value.line}))]};sourceIr={...csvParsed};}
+     else{parsed=tokenizeRw(conversionText);operations=parsed.commands;sourceIr={...parsed};}
+     result.sourceIrPath=`routes/${variant.id}/source-ir.json`;break;
+    }catch(error){if(omit(error,'tokenization'))continue;note(source,Number(/line (\d+)/i.exec(String(error))?.[1]??0),'ROUTE_TOKENIZATION_FAILED',String(error));break;}
+   }
+   if(!parsed&&!result.diagnostics.some(d=>d.code==='ROUTE_TOKENIZATION_FAILED'))note(source,0,'TOKENIZATION_RETRY_LIMIT','Stopped after 1000 rejected expressions; source retained without further normalization.');
+   if(parsed){
+    const end=Math.max(0,...operations.map(c=>c.distanceMeters),...chainages.map(c=>c.positionMeters)),stops=operations.filter(c=>c.name==='stop').map(c=>c.distanceMeters),extent={startMeters:0,endMeters:end,lastStopMeters:Math.max(0,...stops)};result.extent=extent;result.sourceCoverage={commandCount:operations.length,stopCommandCount:stops.length,maxChainageMeters:end};
+    let normalized:NormalizedRoute|undefined;
+    for(let attempt=0;attempt<1000;attempt++)try{
+     if(end<=0)throw new Error('Source has no positive route extent');
+     if(!stops.length)throw new Error('Source has no stop commands; cannot construct source-derived destination');
+     normalized=(csv?importCsvRoute:importRwRoute)(conversionText,{sourceFile:relative(source),sourceSha256:result.sourceSha256,encoding:decoded.encoding,endMeters:end,service:{id:variant.id,title:variant.title??path.basename(source),routeId:variant.id,routeName:variant.title??path.basename(source),trainId:'unbound',startMeters:0,lastStopMeters:end}});
+     result.diagnostics.push(...normalized.report.diagnostics.map(d=>({file:d.file,line:d.line,code:d.code,message:d.message,severity:d.severity})));
+     if(!csv)note(source,operations.find(c=>c.name==='station')?.line??0,'RW_OPERATIONAL_DEFAULTS','Existing RW adapter substitutes baseline timetable and door data; source command IR retains authored fields. Operational conversion remains incomplete.');
+     break;
+    }catch(error){if(omit(error,'normalization'))continue;note(source,Number(/(?:line |:)(\d+)/i.exec(String(error))?.[1]??0),'ROUTE_NORMALIZATION_FAILED',String(error));break;}
+    if(!normalized&&!result.diagnostics.some(d=>d.code==='ROUTE_NORMALIZATION_FAILED'))note(source,0,'NORMALIZATION_RETRY_LIMIT','Stopped after 1000 rejected expressions; source retained without further normalization.');
+    const bindings:Record<string,string>={};
+    for(const declaration of parsed.declarations.filter(d=>d.section==='object').sort((a,b)=>a.line-b.line)){
+     let objectFile:string|undefined;
+     try{const file=required(path.join(root,'Object'),declaration.value);objectFile=file;const kind=declaration.name==='back'?'texture':'mesh';bindings[`${declaration.name}:${declaration.index}`]=convert(file,kind).id;}
+     catch(error){const line=Number(/:(\d+):/.exec(String(error))?.[1]??0);note(objectFile&&line?objectFile:source,objectFile&&line?line:declaration.line,'OBJECT_CONVERSION_FAILED',`${relative(source)}:${declaration.line} declares ${declaration.value}: ${String(error)}`);}
+    }
+    for(const command of operations.filter(c=>c.name==='sta'))for(const sound of [command.args[7],command.args[10]].filter(Boolean)){try{convert(required(path.join(root,'Sound'),sound.replace(/^[/\\]+/,'')),'audio');}catch(error){note(source,command.line,'STATION_AUDIO_CONVERSION_FAILED',String(error));}}
+    for(const command of operations.filter(c=>c.name==='marker')){try{convert(required(path.join(root,'Object'),command.args[0]),'texture');}catch(error){note(source,command.line,'MARKER_CONVERSION_FAILED',String(error));}}
+    for(const command of operations.filter(c=>c.name==='announce')){try{convert(required(path.join(root,'Sound'),command.args[0]),'audio');}catch(error){note(source,command.line,'AUDIO_CONVERSION_FAILED',String(error));}}
+    if(normalized){result.normalizedCoverage={geometryBlockCount:normalized.geometry.length,geometryEndMeters:normalized.geometry.at(-1)?normalized.geometry.at(-1)!.startMeters+normalized.geometry.at(-1)!.lengthMeters:0,stopCount:normalized.serviceStops.length,placementCount:normalized.placements.length};result.normalizedPath=`routes/${variant.id}/route.json`;const {scenario,...route}=normalized;save(result.normalizedPath,JSON.stringify({schemaVersion:1,kind:'bulk-normalized-route',playable:false,sourceFile:relative(source),sourceSha256:result.sourceSha256,extent,normalized:route,assetBindings:bindings,unboundScenario:scenario,diagnostics:result.diagnostics},null,2));result.status=result.diagnostics.some(d=>d.severity==='error')?'partial':'converted';}
+    else if(used.size)result.status='partial';
+   }
+   save(result.sourceIrPath!,JSON.stringify({schemaVersion:1,format:csv?'csv':'rw',sourceFile:relative(source),sourceSha256:result.sourceSha256,...sourceIr,chainages,rejectedExpressions:rejected,...(rejected.length||!parsed?{originalSourceText:decoded.text}:{})},null,2));
+  }catch(error){note(source,0,'ROUTE_CONVERSION_FAILED',String(error));}
+  result.assets=[...used.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'));
+  if(/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(variant.id))save(`routes/${variant.id}/result.json`,JSON.stringify(result,null,2));
+ }
+ return results;
+}
