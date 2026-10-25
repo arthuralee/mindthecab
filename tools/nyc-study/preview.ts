@@ -1,10 +1,12 @@
 import { Engine, Scene, Color3, Color4, FreeCamera, HemisphericLight, DirectionalLight, PointLight, SpotLight, ShadowGenerator, MeshBuilder, Mesh, PBRMaterial, StandardMaterial, Texture, DynamicTexture, TransformNode, Vector3, Vector4 } from '@babylonjs/core';
+import { createSurfaceStudy } from './surfaceStudy';
 
 // A standalone visual inspection scene. No simulation imports or catalog writes.
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
 canvas.style.visibility='hidden';
 const engine = new Engine(canvas, true, {preserveDrawingBuffer:true, stencil:true});
-engine.setHardwareScalingLevel(Math.max(1, window.devicePixelRatio / 1.5));
+// Render at CSS resolution or modest supersampling, never below CSS resolution.
+engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio, 1.5));
 const scene = new Scene(engine);
 scene.imageProcessingConfiguration.toneMappingEnabled = true;
 scene.imageProcessingConfiguration.exposure = 1.15;
@@ -101,22 +103,28 @@ sun.position.set(18,35,-8);
 const shadows=new ShadowGenerator(1024,sun);shadows.usePercentageCloserFiltering=true;shadows.bias=.001;shadows.normalBias=.025;
 for(const mesh of outdoors.getChildMeshes())if(mesh.material!==roof)shadows.addShadowCaster(mesh);
 for(const mesh of scene.meshes)if(!mesh.isDescendantOf(cabRoot))mesh.receiveShadows=true;
-let day=false,detail=true,cab=true,playing=false,distance=0;
+const surfaceStudy=createSurfaceStudy(scene,camera,{tile,slab,concrete,green,blue,dark,rust,rail,sleepers,steel},indoors,outdoors,failTexture);
+for(const mesh of outdoors.getChildMeshes())if(mesh.material!==roof)shadows.addShadowCaster(mesh);
+let day=false,cab=false,playing=false,distance=0,closeup=true,surfacePass=true;
+cabRoot.setEnabled(false);
 const button=(id:string)=>document.querySelector<HTMLButtonElement>('#'+id)!;
 const slider=document.querySelector<HTMLInputElement>('#distance')!;
-function mode(isDay:boolean){day=isDay;outdoors.setEnabled(day);indoors.setEnabled(!day);sun.setEnabled(day);hemi.intensity=day?.85:.2;practicals.forEach(l=>l.setEnabled(!day));headlight.intensity=day?3:18;cabLight.intensity=day?1.2:.65;scene.clearColor=day?new Color4(.51,.62,.67,1):new Color4(.02,.028,.024,1);scene.fogMode=Scene.FOGMODE_EXP2;scene.fogDensity=day?.004:.013;scene.fogColor=day?new Color3(.51,.62,.67):new Color3(.025,.033,.029);button('day').setAttribute('aria-pressed',String(day));button('underground').setAttribute('aria-pressed',String(!day));}
+function mode(isDay:boolean){day=isDay;outdoors.setEnabled(day);indoors.setEnabled(!day);sun.setEnabled(day);hemi.intensity=day?.85:.2;practicals.forEach(l=>l.setEnabled(!day));headlight.intensity=day?3:18;cabLight.intensity=day?1.2:.65;scene.clearColor=day?new Color4(.51,.62,.67,1):new Color4(.02,.028,.024,1);scene.fogMode=Scene.FOGMODE_EXP2;scene.fogDensity=day?.004:.013;scene.fogColor=day?new Color3(.51,.62,.67):new Color3(.025,.033,.029);button('day').setAttribute('aria-pressed',String(day));button('underground').setAttribute('aria-pressed',String(!day));surfaceStudy.setDay(day);}
 function stop(){playing=false;button('motion').textContent='Play camera';button('motion').setAttribute('aria-pressed','false');}
+function view(){stop();slider.max=closeup?'16':'90';distance=Math.min(distance,Number(slider.max));slider.value=String(distance);button('closeup').setAttribute('aria-pressed',String(closeup));if(closeup){cab=false;cabRoot.setEnabled(false);button('cab').setAttribute('aria-pressed','false');}}
 button('day').onclick=()=>mode(true);button('underground').onclick=()=>mode(false);
-button('detail').onclick=()=>{detail=!detail;tile.albedoTexture=detail?tileTexture:null;button('detail').setAttribute('aria-pressed',String(detail));};
-button('cab').onclick=()=>{cab=!cab;cabRoot.setEnabled(cab);button('cab').setAttribute('aria-pressed',String(cab));};
-button('motion').onclick=()=>{playing=!playing;if(distance>=90)distance=0;button('motion').textContent=playing?'Pause camera':'Play camera';button('motion').setAttribute('aria-pressed',String(playing));};
+button('cab').onclick=()=>{cab=!cab;if(cab){closeup=false;view();}cabRoot.setEnabled(cab);button('cab').setAttribute('aria-pressed',String(cab));};
+button('closeup').onclick=()=>{closeup=!closeup;view();};
+button('surface').onclick=()=>{surfacePass=!surfacePass;surfaceStudy.setEnabled(surfacePass);button('surface').setAttribute('aria-pressed',String(surfacePass));};
+button('motion').onclick=()=>{playing=!playing;if(distance>=Number(slider.max))distance=0;button('motion').textContent=playing?'Pause camera':'Play camera';button('motion').setAttribute('aria-pressed',String(playing));};
 button('reset').onclick=()=>{stop();distance=0;slider.value='0';};
-button('capture').onclick=()=>{stop();scene.render();canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`nyc-study-${day?'daylight':'underground'}-${distance.toFixed(0)}m.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');};
+button('capture').onclick=()=>{stop();scene.render();canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`nyc-study-v2-${surfacePass?'after':'before'}-${day?'daylight':'underground'}-${distance.toFixed(0)}m.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');};
 slider.oninput=()=>{stop();distance=Number(slider.value);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 mode(false);
+view();
 scene.executeWhenReady(()=>{canvas.style.visibility='visible';document.querySelector('#loading')!.textContent='';});
 let samples:number[]=[],lastReport=0,lastTime=performance.now();
-engine.runRenderLoop(()=>{const now=performance.now(),dt=Math.min((now-lastTime)/1000,.05);lastTime=now;if(playing){distance=Math.min(90,distance+dt*5);slider.value=String(distance);if(distance===90)stop();}camera.position.z=distance;headlight.position.set(0,1.4,distance+.8);scene.render();samples.push(engine.getDeltaTime());if(samples.length>300)samples.shift();if(now-lastReport>500){const sorted=[...samples].sort((a,b)=>a-b);document.querySelector('#readout')!.textContent=`${distance.toFixed(1)} m · ${day?'Daylight':'Underground'}\n${engine.getFps().toFixed(0)} fps · frame p95 ${(sorted[Math.floor(sorted.length*.95)]??0).toFixed(1)} ms`;lastReport=now;}});
+engine.runRenderLoop(()=>{const now=performance.now(),dt=Math.min((now-lastTime)/1000,.05);lastTime=now;if(playing){distance=Math.min(Number(slider.max),distance+dt*(closeup?1:5));slider.value=String(distance);if(distance===Number(slider.max))stop();}if(closeup){camera.position.set(1.1,2.45,distance+1.5);camera.setTarget(new Vector3(4.5,1.8,distance+8.5));camera.fov=.9;}else{camera.position.set(0,2.15,distance);camera.rotation.set(.015,0,0);camera.fov=1;}headlight.position.set(0,1.4,distance+.8);scene.render();samples.push(engine.getDeltaTime());if(samples.length>300)samples.shift();if(now-lastReport>500){const sorted=[...samples].sort((a,b)=>a-b);document.querySelector('#readout')!.textContent=`${distance.toFixed(1)} m · ${surfacePass?'Surface pass':'Baseline'}\n${engine.getFps().toFixed(0)} fps · frame p95 ${(sorted[Math.floor(sorted.length*.95)]??0).toFixed(1)} ms`;lastReport=now;}});
 window.addEventListener('resize',()=>engine.resize());
 window.addEventListener('pagehide',()=>{engine.stopRenderLoop();scene.dispose();engine.dispose();},{once:true});
