@@ -20,7 +20,7 @@ The NYC substitute is the already saved, pinned OpenBVE Uchibo background, not a
 
 Per user feedback, commit `01159f7` bounds the shared world/cab/HUD frame to 4:3–16:9 with black bars. Small views scale one compact logical plane; the library remains responsive. Root browser review confirmed a 627 × 713 window gives a centered 627 × 470 frame with approximately 121 px bars and compact controls. Final K-Train review shows the forward rail/signal through the recovered pane, retained window tint and complete speed/pressure artwork.
 
-Private before/after screenshots are under `reference-content/visual-audit/`: Island A246, NYC R46, Tsuen Wan/Kwun Tong A279 and Tseung Kwan O K-Train, including Hang Hau and southbound samples. Final cab proofs are `ktrain-source-final.png` and `ktrain-bounded-root-final.png`. These are representative views, not exhaustive variant acceptance.
+Private before/after screenshots are under `reference-content/visual-audit/`: Island A246, NYC R46, Tsuen Wan/Kwun Tong A279 and Tseung Kwan O K-Train. Final cab proofs are `ktrain-source-final.png` and `ktrain-bounded-root-final.png`. The attempted Hang Hau/southbound reference captures (`tseung-kwan-o-hang-hau-before.png` and `tseung-south-11200-before.png`) must not be used as proof of a successful location change: hidden previews could update the selection without rendering the new world position. The final southbound 11200 m view is a tunnel location; the authored outdoor interval is 10275–10600 m. This audit does not establish a visual check inside that interval. These are representative views, not exhaustive variant acceptance.
 
 ## Verification and delivery
 
