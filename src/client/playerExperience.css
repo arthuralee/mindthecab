@@ -1,3 +1,12 @@
+/* Only the driving session is letterboxed; the service library keeps its own layout. */
+body:has(main.player-session),body:has(main.player-session) #app {
+  background: #000;
+}
+main.imported.player-session {
+  container-type: inline-size;
+  container-name: game-frame;
+  overflow: hidden;
+}
 /* Selected sessions share one restrained game HUD;
 source checkpoints keep their layouts. */
 .imported.player-session {
@@ -324,12 +333,12 @@ source checkpoints keep their layouts. */
 .player-dialog {
   --game-lime: #c6ed66;
   color: #f0f4f6;
-  inset: 0 auto 0 0;
+  inset: var(--frame-top,0px) auto auto var(--frame-left,0px);
   margin: 0;
-  width: min(460px,100%);
+  width: min(460px,var(--frame-width,100vw));
   max-width: 100%;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: var(--frame-height,100dvh);
+  max-height: var(--frame-height,100dvh);
   overflow: auto;
   padding: clamp(28px,6vh,64px) 36px;
   border: 0;
@@ -431,7 +440,7 @@ source checkpoints keep their layouts. */
   margin: 0;
   color: #b8cbd7
 }
-@media(max-width:1100px) {
+@container game-frame (max-width:1100px) {
   .player-hud {
     padding-right: 182px;
     gap: 14px
@@ -460,7 +469,7 @@ source checkpoints keep their layouts. */
     flex-basis: 214px
   }
 }
-@media(max-width:760px) {
+@container game-frame (max-width:760px) {
   .player-hud {
     top: 10px;
     left: 10px;
@@ -647,7 +656,7 @@ source checkpoints keep their layouts. */
   }
 }
 
-@media(max-width:760px) {
+@container game-frame (max-width:760px) {
   .imported.player-session .speed>div:first-child {
     grid-template-columns: 1fr;
     gap: 2px;

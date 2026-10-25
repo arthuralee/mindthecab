@@ -1,4 +1,5 @@
 import './playerExperience.css';
+import {mountGameFrame} from './gameFrame';
 
 export interface PlayerSettings {
   volume: number;
@@ -50,6 +51,7 @@ export function readPlayerSettings(): PlayerSettings {
 export function mountPlayerExperience(options: PlayerExperienceOptions) {
   const host = options.root ?? document.querySelector<HTMLElement>('main')!;
   host.classList.add('player-session');
+  const disposeGameFrame=mountGameFrame(host);
   const previousRoute = host.dataset.route;
   if (options.routeId) host.dataset.route = options.routeId;
 
@@ -294,6 +296,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       show('results');
     },
     dispose() {
+      disposeGameFrame();
       dialog.close();
       dialog.remove();
       toolbar.remove();
