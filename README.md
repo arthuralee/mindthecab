@@ -2,6 +2,8 @@
 
 A browser train simulation built in TypeScript, with selected BVE content converted into a modern format. Remastering uses an iterative agentic authoring workflow; saved reviewed assets are packaged reproducibly for the browser.
 
+The service library uses in-game route previews, with compact driving overlays and pause menus inspired by leading simulation interfaces. See [design references and scope](docs/reports/ui-redesign-direction.md).
+
 The start page now offers two three-stop services: Island Line (Sheung Wan → Central → Admiralty) and Tsuen Wan Line (Yau Ma Tei → Mong Kok → Prince Edward). Either can use A246 with its source 2D cab or A279–A262 with generic instruments and its own imported handling and sounds. These are four explicitly prepared combinations, not unrestricted BVE compatibility. The library explains unsupported content and substitutions. See [M4 content and player handoff](docs/reports/m4-content-player-handoff.md).
 
 The M2 Island/A246 checkpoint remains at `?demo=imported`; the M1 synthetic demo remains at `?demo=synthetic`. M3 visual/listening acceptance is still pending; Arthur authorized this M4 increment before being available to test it.
