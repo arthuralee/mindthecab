@@ -2,9 +2,10 @@ import {itemBaseFamily, libraryFamilies, selectLibraryRoute} from './libraryGrou
 import {libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
 import {availabilitySummary} from './libraryAvailability';
 import './library.css';
-import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, type ContentLibrary } from '../content/library';
+import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, withCompatibleRemasteredTrains, type ContentLibrary } from '../content/library';
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
 export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
+    catalog = withCompatibleRemasteredTrains(catalog);
     let selected = catalog.launches.find(launch => launch.id === catalog.defaultLaunchId) ?? catalog.launches[0];
     const paint = () => {
         const shortTitle = (id: string) => {const route=catalog.routes.find(route=>route.id===id);return route?libraryRouteLabel(route):id;};

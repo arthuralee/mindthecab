@@ -16,3 +16,4 @@ export interface RemasteredManifest {
   provenance: { sourceBuildId: string; tool: string; approvedStudy: string; sourceHashes: Record<string,string> };
 }
 export const REMASTERED_MANIFEST_URL = '/content/remastered/manifest.json';
+export type CabDeliveryManifest = Pick<RemasteredManifest, 'schemaVersion' | 'id' | 'buildId' | 'resources' | 'cab' | 'provenance'>;

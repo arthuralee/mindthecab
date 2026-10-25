@@ -5,7 +5,7 @@ import {
 import type { ContentManifest, ImportedService } from '../content/imported';
 import type { ImportedTrain, ImportedPanel } from '../import/train';
 import type { RoutePackage, TrainPackage, RouteService, RouteFamilyPackage, TrainFamilyPackage } from '../content/packages';
-import type { RemasteredManifest } from '../content/remastered';
+import type { RemasteredManifest, CabDeliveryManifest } from '../content/remastered';
 
 export async function readContentJson<T>(url: string, sha256?: string): Promise<T> {
   const response = await fetch(url);
@@ -118,7 +118,7 @@ export async function loadSessionContent(search = location.search) {
       throw new Error('Selected delivery is missing its cab resource.');
     }
   }
-  return { manifest, service, train, panel, launch, deliveryManifest };
+  return { manifest, service, train, panel, launch, deliveryManifest, cabDeliveryManifest: null as CabDeliveryManifest | null };
 }
 
 
@@ -169,15 +169,15 @@ async function loadOwnedPackages(launch: LibraryLaunch) {
   const service: ImportedService = { ...source, ...launch.scenarioOverride, trainUrl: trainPackage.trainUrl, panelUrl: trainPackage.panelUrl, assets: { ...source.assets, ...trainPackage.assets }, scenario: { ...(launch.scenarioOverride?.scenario ?? source.scenario), routeId: route.id, trainId: trainPackage.id } };
   if (!service.serviceStops.length) throw new Error('Selected service has no playable stops.');
   type RouteDelivery = Omit<RemasteredManifest, 'cab' | 'serviceUrl' | 'trainUrl'>;
-  type CabDelivery = Pick<RemasteredManifest, 'schemaVersion' | 'id' | 'buildId' | 'resources' | 'cab' | 'provenance'>;
   const scenery = route.deliveryManifestUrl ? await routeReader.json<RouteDelivery>(route.deliveryManifestUrl) : null;
-  const cab = trainPackage.cabDeliveryManifestUrl ? await trainReader.json<CabDelivery>(trainPackage.cabDeliveryManifestUrl) : null;
+  const cab = trainPackage.cabDeliveryManifestUrl ? await trainReader.json<CabDeliveryManifest>(trainPackage.cabDeliveryManifestUrl) : null;
   for (const [delivery, reader, owner] of [[scenery, routeReader, route], [cab, trainReader, trainPackage]] as const) {
     if (!delivery) continue;
     if (delivery.schemaVersion !== 3 || delivery.id !== owner.id) throw new Error('Delivery identity does not match its owner.');
     for (const resource of Object.values(delivery.resources)) if (reader.own(resource.url).sha256 !== resource.sha256) throw new Error(`Delivery resource is not pinned consistently: ${resource.url}`);
   }
   let deliveryManifest: RemasteredManifest | null = null;
+  if (cab && !cab.resources[cab.cab.resourceId]) throw new Error('Selected delivery is missing its cab resource.');
   if (scenery && cab) {
     const resources = { ...scenery.resources };
     for (const [id, resource] of Object.entries(cab.resources)) {
@@ -186,7 +186,7 @@ async function loadOwnedPackages(launch: LibraryLaunch) {
     }
     if (!resources[cab.cab.resourceId]) throw new Error('Selected delivery is missing its cab resource.');
     deliveryManifest = { ...scenery, id: launch.id, serviceUrl: route.serviceUrl, trainUrl: trainPackage.trainUrl, resources, cab: cab.cab };
-  } else if (scenery || cab) throw new Error('This combination requires both route scenery and dimensional cab delivery.');
+  } else if (scenery) throw new Error('This streamed scenery package requires a dimensional cab delivery.');
   const manifest: ContentManifest = { schemaVersion: 2, id: launch.id, buildId: `${route.buildId}/${trainPackage.buildId}`, serviceUrl: route.serviceUrl, trainUrl: trainPackage.trainUrl, files: [...route.files, ...trainPackage.files], sources: [...route.sources, ...trainPackage.sources], referenceCommit: route.referenceCommit, presentation: { ...route.presentation, ...trainPackage.presentation } as ContentManifest['presentation'] };
-  return { manifest, service, train, panel, launch, deliveryManifest };
+  return { manifest, service, train, panel, launch, deliveryManifest, cabDeliveryManifest: cab && !scenery ? cab : null };
 }

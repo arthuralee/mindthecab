@@ -6,6 +6,8 @@ export interface LibraryItem {
   familyTitle?: string;
   baseFamilyId?: string;
   edition?: "original" | "remastered";
+  /** Explicit source configurations whose route compatibility this visual remaster inherits. */
+  remasterOfTrainIds?: string[];
   title: string;
   availability: "supported" | "experimental" | "unsupported";
   reason?: string;
@@ -43,9 +45,30 @@ export interface ContentLibrary {
   launches: LibraryLaunch[];
 }
 export const CONTENT_LIBRARY_URL = "/content/catalog.json";
+/** Derive additional pairings without replacing authored defaults or changing route data. */
+export function withCompatibleRemasteredTrains(catalog: ContentLibrary): ContentLibrary {
+  const launches = [...catalog.launches];
+  const pairs = new Set(launches.map(launch => JSON.stringify([launch.routeId, launch.trainId])));
+  for (const train of catalog.trains) {
+    if (!train.remasterOfTrainIds?.length || train.availability === 'unsupported' || !train.manifestUrl) continue;
+    for (const source of catalog.launches) {
+      if (!train.remasterOfTrainIds.includes(source.trainId) || !source.routeManifestUrl || !source.trainManifestUrl) continue;
+      const sourceTrain = catalog.trains.find(item => item.id === source.trainId);
+      if (!sourceTrain || sourceTrain.availability === 'unsupported') continue;
+      const pair = JSON.stringify([source.routeId, train.id]);
+      if (pairs.has(pair)) continue;
+      const id = `compatible:${encodeURIComponent(source.routeId)}:${encodeURIComponent(train.id)}`;
+      if (launches.some(launch => launch.id === id)) throw new Error('Conflicting compatible train launch identity.');
+      launches.push({ ...source, id, title: `${catalog.routes.find(route => route.id === source.routeId)?.title ?? source.routeId} · ${train.title}`,
+        trainId: train.id, trainFamilyId: train.familyId, trainManifestUrl: train.manifestUrl });
+      pairs.add(pair);
+    }
+  }
+  return { ...catalog, launches };
+}
 export function resolveLibraryLaunch(catalog: ContentLibrary, id: string): LibraryLaunch {
   if (catalog.schemaVersion !== 1) throw new Error("Unsupported content library version; rebuild the content library.");
-  const launch = catalog.launches.find((entry) => entry.id === id);
+  const launch = withCompatibleRemasteredTrains(catalog).launches.find((entry) => entry.id === id);
   if (!launch) throw new Error(`Service '${id}' is unavailable. Choose a validated service from the content library.`);
   for (const [items, key] of [[catalog.routes, launch.routeId], [catalog.trains, launch.trainId]] as const) {
     const item = items.find((entry) => entry.id === key);
