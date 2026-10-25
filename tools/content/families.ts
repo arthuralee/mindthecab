@@ -7,15 +7,17 @@ const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const read=(root:string,url:string)=>readFileSync(path.join(root,url));
 export function familyIdentity(kind:'route'|'train',item:{id:string;title?:string;familyId?:string;familyTitle?:string;baseFamilyId?:string;edition?:string}) {
+ // Repair the known legacy Coney Island misclassification before honoring saved metadata.
+ if(kind==='route'&&item.id==='nyc-f'&&item.familyId==='island-line')return{familyId:'nyc-f',familyTitle:'NYC Subway F',baseFamilyId:'nyc-f',edition:'original'};
  if(item.familyId&&item.baseFamilyId&&item.edition)return{familyId:item.familyId,familyTitle:item.familyTitle??item.title??item.familyId,baseFamilyId:item.baseFamilyId,edition:item.edition};
  const label=`${item.id} ${item.title??''}`.toLowerCase(),edition=item.id.endsWith('-remastered')?'remastered':'original';
  let baseFamilyId:string,title:string;
  if(kind==='route') {
-  if(/island/.test(label)){baseFamilyId='island-line';title='Island Line';}
+  if(/nyc|nyct|^nyc-f/.test(label)){baseFamilyId='nyc-f';title='NYC Subway F';}
+  else if(/island[ -]line/.test(label)){baseFamilyId='island-line';title='Island Line';}
   else if(/kwun tong/.test(label)){baseFamilyId='kwun-tong';title='Kwun Tong Line';}
   else if(/tsuen/.test(label)){baseFamilyId='tsuen-wan';title='Tsuen Wan Line';}
   else if(/tseung|tks lf2/.test(label)){baseFamilyId='tseung-kwan-o';title='Tseung Kwan O Line';}
-  else if(/nyc|nyct|^nyc-f/.test(label)){baseFamilyId='nyc-f';title='NYC Subway F';}
   else {baseFamilyId=item.id.replace(/-remastered$/,'');title=item.title??item.id;}
  }else {
   if(/r46/.test(label)){baseFamilyId='r46';title='NYCT R46';}
