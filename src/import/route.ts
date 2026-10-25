@@ -29,6 +29,8 @@ interface Rail {
 }
 interface BlockState {
   radiusMeters: number;
+  turnRatio: number;
+  cantMeters: number;
   gradient: number;
   heightMeters: number;
   ground: number;
@@ -43,7 +45,7 @@ export interface NormalizedRoute extends Omit<
   ImportedService,
   "assets" | "trainUrl"
 > {
-  objectDefinitions: Record<string, { path: string; line: number }>;
+  objectDefinitions: Record<string, { path: string; line: number; lateralTransform?: {nearMeters:number;farMeters:number} }>;
   pendingAnnouncements: {
     id: string;
     positionMeters: number;
@@ -64,6 +66,13 @@ const SUPPORTED = [
   "sta",
   "stop",
   "curve",
+  "turn",
+  "form",
+  "crack",
+  "fog",
+  "poleend",
+  "signal",
+  "sig",
   "height",
   "pitch",
   "railtype",
@@ -86,7 +95,9 @@ export function importRwRoute(
   text: string,
   options: RouteImportOptions,
 ): NormalizedRoute {
-  return importRouteCommands(tokenizeRw(text), options);
+  const parsed=tokenizeRw(text);
+  for(const command of parsed.commands)if(command.name==="form"){if(command.args[1]==="-9")command.args[1]="L";else if(command.args[1]==="9")command.args[1]="R";else if(command.args[1]?.toUpperCase()==="9X")command.args[1]="9";}
+  return importRouteCommands(parsed, options);
 }
 /** Shared normalized command IR used by RW and CSV source adapters. */
 export function importRouteCommands(parsed: {commands: RouteCommand[]; declarations: RouteDeclaration[]; maxChainageMeters?: number}, options: RouteImportOptions): NormalizedRoute {
@@ -121,7 +132,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
   for (const d of declarations) {
     const allowed =
       d.section === "object"
-        ? ["rail", "walll", "wallr", "dikel", "diker", "freeobj", "ground", "back"].includes(
+        ? ["rail", "walll", "wallr", "dikel", "diker", "freeobj", "ground", "back", "forml", "formr", "formcl", "formcr", "roofl", "roofr", "roofcl", "roofcr", "crackl", "crackr"].includes(
             d.name,
           )
         : d.section === "train"
@@ -133,6 +144,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
               "interval",
               "gauge",
               "rail",
+              "flange",
             ].includes(d.name)
           : d.section === "cycle" && d.name === "0" && d.value === "0";
     if (!allowed)
@@ -163,6 +175,8 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
   const states: BlockState[] = [];
   let state: BlockState = {
     radiusMeters: 0,
+    turnRatio: 0,
+    cantMeters: 0,
     gradient: 0,
     heightMeters: 0,
     ground: 0,
@@ -192,6 +206,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
   for (let index = 0; index < blockCount; index++) {
     state = structuredClone(state);
     state.commands = [];
+    state.turnRatio = 0;
     for (const rail of Object.values(state.rails)) {
       rail.endX = rail.x;
       rail.endY = rail.y;
@@ -210,6 +225,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
       };
       const numericCommands = [
         "curve",
+        "turn",
         "height",
         "pitch",
         "railtype",
@@ -250,14 +266,15 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
       switch (c.name) {
         case "curve":
           state.radiusMeters = n(0);
-          if (n(1) !== 0)
-            diagnostic(
-              c,
-              "UNSUPPORTED_CANT",
-              "Nonzero cant is not supported",
-              "error",
-            );
+          state.cantMeters=Math.abs(n(1))*.001*Math.sign(n(0));
+          if (n(1)!==0)diagnostic(c,"SOURCE_CANT_METADATA","Source cant retained in normalized geometry; lateral suspension forces remain an explicit approximation.","info");
           break;
+        case "turn":
+          state.turnRatio=n(0);break;
+        case "fog":
+          diagnostic(c,"SOURCE_FOG_APPROXIMATION",`Source fog ${c.args.join(",")} retained as source evidence; browser atmospheric rendering uses route presentation defaults.`,"info");break;
+        case "poleend":
+          diagnostic(c,"SOURCE_POLE_END", "Source pole termination retained; no active pole instance is created by this command.","info");break;
         case "pitch":
           state.gradient = n(0) / 1000;
           break;
@@ -329,6 +346,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
     states.push(state);
   }
   const geometry = buildTrackBlocks(states);
+  for(const [index,block] of geometry.entries())if(states[index].cantMeters)block.cantMeters=states[index].cantMeters;
   const placements: ImportedPlacement[] = [];
   const missingDefinitions = new Set<string>();
   const identityOccurrences = new Map<string, number>();
@@ -482,6 +500,28 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
             );
         }
       }
+    for (const c of s.commands) {
+      if(c.name!=="form"&&c.name!=="crack")continue;
+      const primary=Number(c.args[0]||0),rawSecondary=(c.args[1]||"0").toUpperCase();
+      const secondary=rawSecondary==="L"?-1:rawSecondary==="R"?-2:Number(rawSecondary);
+      const first=s.rails[primary],second=s.rails[secondary];
+      if(!first?.active || (secondary>0&&!second?.active)){diagnostic(c,"SOURCE_STRUCTURE_RAIL_MISSING",`${c.name} references inactive rail ${primary}/${rawSecondary}; native parser omits this structure.`);continue;}
+      const near=secondary>0?second.x-first.x:0;
+      const next=states[i+1]??s;
+      const far=secondary>0?(next.rails[secondary]?.endX??second.x)-(next.rails[primary]?.endX??first.x):0;
+      const side=secondary===-1||secondary===0||near<0?"l":"r";
+      const add=(kind:string,type:number,rail=primary,transform=false)=>{
+        let asset=object(kind,type,c);if(!asset)return;
+        if(transform){const derived=`${kind}:${type}-span-${near}-${far}`;objectDefinitions[derived]={...objectDefinitions[asset],lateralTransform:{nearMeters:near,farMeters:far}};asset=derived;}
+        place(asset,i,rail,"wall",c.line);
+      };
+      if(c.name==="crack"){if(near!==0)add(`crack${side}`,Number(c.args[2]||0),primary,true);continue;}
+      const roof=Number(c.args[2]||0),form=Number(c.args[3]||0);
+      add(`form${side}`,form);
+      if(secondary!==0)add(`formc${side}`,form,primary,secondary>0);
+      if(roof>0){add(`roof${side}`,roof);if(secondary!==0)add(`roofc${side}`,roof,primary,secondary>0);}
+      if(secondary>0){const other=near>0?"l":"r";add(`form${other}`,form,secondary);if(roof>0)add(`roof${other}`,roof,secondary);}
+    }
     for (const c of s.commands)
       if (c.name === "freeobj") {
         const n = (i: number) => {
@@ -512,6 +552,19 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
   const routeId=options.service?.routeId??`route-${options.sourceSha256.slice(0,16)}`;
   const serviceId=options.service?.id??`${routeId}-service`;
   const serviceStart=options.service?.startMeters??stops[0]?.positionMeters??0;
+  const routeSignals: NonNullable<ImportedService["routeSignals"]> = [];
+  let departureStation: RouteCommand|undefined, departureStop: typeof stops[number]|undefined;
+  for(const command of commands){
+    if(command.name==="station"||command.name==="sta"){departureStation=command;departureStop=undefined;}
+    if(command.name==="stop"&&departureStation)departureStop=stops.find(stop=>stop.sourceLine===departureStation!.line);
+    if((command.name!=="signal"&&command.name!=="sig")||command.distanceMeters>endMeters)continue;
+    const aspects=Number(command.args[0]||-2);
+    const clear=aspects===1?3:aspects===2?2:aspects===-5||aspects===6?5:4;
+    const forceRed=Number(departureStation?.args[departureStation.name==="sta"?5:3]||0)===1;
+    routeSignals.push({id:`source-native-signal-${command.line}-${routeSignals.length}`,positionMeters:command.distanceMeters,clearAspect:clear,sourceLine:command.line,...(forceRed&&departureStop?{departureStopId:departureStop.id}:{})});
+    if(forceRed&&departureStop)departureStop=undefined;
+    diagnostic(command,"SOURCE_NATIVE_SIGNAL_PRESENTATION", "Native compatibility signal section preserved operationally with source clear aspect and station departure hold; built-in native signal mesh is unavailable in the source package.","warning");
+  }
   const pendingAnnouncements = commands
     .filter(
       (c) =>
@@ -577,6 +630,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
       destinationStationId: stops.at(-1)?.id ?? "",
     },
     serviceStops: stops,
+    ...(routeSignals.length?{routeSignals}:{}),
     adhesionEvents: commands
       .filter((c) => c.name === "adhesion" && c.distanceMeters <= endMeters)
       .map((c) => {

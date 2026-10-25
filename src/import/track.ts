@@ -6,12 +6,13 @@ import type { ImportedTrackBlock } from "../content/imported";
 /** Port of the prescribed 25m block geometry in CsvRw.ApplyRouteData and
  * OpenBveApi TrackFollower, pinned OpenBVE 1.14.1.2. No renderer dependencies. */
 export function buildTrackBlocks(
-  states: { radiusMeters: number; gradient: number; heightMeters: number }[],
+  states: { radiusMeters: number; gradient: number; heightMeters: number; turnRatio?: number }[],
   lengthMeters = 25,
 ): ImportedTrackBlock[] {
   let position: Vector3 = { x: 0, y: 0, z: 0 };
   let heading = 0;
   return states.map((state, index) => {
+    heading += Math.atan(state.turnRatio??0);
     const horizontal = lengthMeters / Math.hypot(1, state.gradient);
     const turn = state.radiusMeters === 0 ? 0 : horizontal / state.radiusMeters;
     const chord =

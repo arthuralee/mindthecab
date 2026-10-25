@@ -3,7 +3,7 @@ import type { RouteCommand } from './text';
 
 /** BVE times are hours.minutesseconds, not decimal hours. */
 export function parseSourceTime(value: string): number | undefined {
-  const text=value.trim().replace(/^[SBTC]:/i,'');
+  const text=value.replace(/\s/g,'').replace(/^[SBTC]:/i,'');
   if(!text || /^(?:P|L|B|S|T|C|D|=|\.)$/i.test(text))return undefined;
   const match=/^(\d{1,3})(?:[.:](\d{1,2})(?:(?::)?(\d{2}))?)?$/.exec(text);
   if(!match)return undefined;

@@ -43,7 +43,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  const extra:ImportDiagnostic[]=[];
  const note=(operation:CsvSourceOperation,code:string,message:string,severity:ImportDiagnostic['severity']='warning')=>extra.push({file:options.sourceFile,line:operation.line,scope:operation.distanceMeters<=end?'service':'outside-service',severity,code,message});
  const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[];
- const objectKinds=new Set(['rail','walll','wallr','dikel','diker','ground','back','freeobj']);
+ const objectKinds=new Set(['rail','walll','wallr','dikel','diker','ground','back','freeobj','forml','formr','formcl','formcr','roofl','roofr','roofcl','roofcr','crackl','crackr']);
  const declarations=parsed.declarations.filter(d=>objectKinds.has(d.name));
  const exactSource=options.sourceSha256==='fd4c76b49dde06c079c646c4a5b79d5a213d7fc4e695ed8941c2f7e6313cc3a2';
  const aliases:Record<string,string>={

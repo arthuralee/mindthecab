@@ -1,3 +1,4 @@
+import {transformStructure,type LateralTransform} from '../../src/import/structureTransform';
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -11,7 +12,7 @@ import {parseB3dRecovering} from '../../src/import/b3d';
 import {toGltf} from '../../src/import/gltf';
 import {decodePng} from '../../src/import/png';
 import {decodeBmp,encodePng} from '../../src/import/image';
-import {normalizeBrowserWav,wavDurationSeconds} from '../../src/import/audio';
+import {normalizeBrowserWav,browserAudioDurationSeconds} from '../../src/import/audio';
 
 export interface RouteVariant {id:string;sourceFile:string;railwayRoot?:string;title?:string}
 export interface BulkRouteDiagnostic {file:string;line:number;severity:'error'|'warning'|'info';code:string;message:string}
@@ -75,14 +76,14 @@ export async function convertRoutes(options:{library:string;output:string;varian
    if(!variant.railwayRoot){while(path.dirname(root)!==root&&!existsSync(path.join(root,'Object')))root=path.dirname(root);if(!existsSync(path.join(root,'Object')))root=path.dirname(source);}
    let resolve=resolvers.get(root);if(!resolve){resolve=createPathResolver(root);resolvers.set(root,resolve);}
    const required=(base:string,value:string)=>{const found=resolve!(base,value);if(!found)throw new Error(`Missing source dependency ${value} relative to ${relative(base)}`);return found;};
-   const convert=(file:string,kind:BulkRouteAsset['kind'],key?:readonly number[]):BulkRouteAsset=>{
-    const original=readFileSync(file),sourceHash=hash(original),cacheKey=kind+':'+relative(file)+':'+sourceHash+':'+JSON.stringify(key??null);
+   const convert=(file:string,kind:BulkRouteAsset['kind'],key?:readonly number[],lateralTransform?:LateralTransform):BulkRouteAsset=>{
+    const original=readFileSync(file),sourceHash=hash(original),cacheKey=kind+':'+relative(file)+':'+sourceHash+':'+JSON.stringify(key??null)+':'+JSON.stringify(lateralTransform??null);
     if(failures.has(cacheKey))throw new Error(failures.get(cacheKey));
     const cached=cache.get(cacheKey);if(cached){used.set(cached.id,cached);for(const id of cached.dependencies){const dep=byId.get(id);if(dep)used.set(id,dep);}return cached;}
     try{
      const asset:BulkRouteAsset={id:`${kind}-${hash(cacheKey).slice(0,24)}`,kind,sourceFile:relative(file),sourceSha256:sourceHash,files:[],dependencies:[]};
      if(kind==='texture'){const image=original[0]===137&&original[1]===80?decodePng(original):decodeBmp(original),png=encodePng(image,key);asset.files.push(save(`assets/textures/${hash(png)}.png`,png));const pixels=decodePng(png).pixels;alpha.set(asset.id,pixels.some((v,i)=>i%4===3&&v<255)?pixels.some((v,i)=>i%4===3&&v>0&&v<255)?'BLEND':'MASK':undefined);}
-     else if(kind==='audio'){const audio=normalizeBrowserWav(original);wavDurationSeconds(audio.bytes);asset.files.push(save(`assets/audio/${hash(audio.bytes)}.wav`,audio.bytes));}
+     else if(kind==='audio'){const audio=normalizeBrowserWav(original);browserAudioDurationSeconds(audio.bytes);const signature=Buffer.from(audio.bytes).toString('ascii',0,4),extension=signature==='fLaC'?'flac':signature==='RIFF'?'wav':'mp3';asset.files.push(save(`assets/audio/${hash(audio.bytes)}.${extension}`,audio.bytes));}
      else {
       const loadMeshes=(objectFile:string,states?:readonly number[],depth=0):LegacyMesh[]=>{
        if(depth>16)throw new Error('Animated object nesting exceeds 16 levels');
@@ -100,7 +101,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
         return meshes;
        });
       };
-      const meshes=loadMeshes(file,key);if(!meshes.some(m=>m.faces.length))throw new Error('Source object has no renderable faces');
+      const meshes=loadMeshes(file,key);if(lateralTransform)transformStructure(meshes,lateralTransform);if(!meshes.some(m=>m.faces.length))throw new Error('Source object has no renderable faces');
       const gltf=toGltf(meshes,material=>{if(!material.texture)return undefined;let texture:BulkRouteAsset;try{texture=convert(path.isAbsolute(material.texture)?material.texture:required(path.dirname(file),material.texture),'texture',material.transparent)}catch(error){note(file,0,'TEXTURE_FALLBACK',`${material.texture}: ${String(error)}; geometry retained with neutral material.`,'warning');material.color=[0.65,0.65,0.65,1];return undefined;}asset.dependencies.push(texture.id);if(alpha.get(texture.id))material.alphaMode=alpha.get(texture.id);return `converted:/${texture.files[0].path}`;});
       const binary=save(`assets/meshes/${hash(gltf.binary)}.bin`,gltf.binary);(gltf.json.buffers as {uri:string}[])[0].uri=path.basename(binary.path);const json=JSON.stringify(gltf.json);asset.files.push(binary,save(`assets/meshes/${hash(json)}.gltf`,json));
      }
@@ -136,10 +137,10 @@ export async function convertRoutes(options:{library:string;output:string;varian
     }catch(error){if(omit(error,'normalization'))continue;note(source,Number(/(?:line |:)(\d+)/i.exec(String(error))?.[1]??0),'ROUTE_NORMALIZATION_FAILED',String(error));break;}
     if(!normalized&&!result.diagnostics.some(d=>d.code==='ROUTE_NORMALIZATION_FAILED'))note(source,0,'NORMALIZATION_RETRY_LIMIT','Stopped after 1000 rejected expressions; source retained without further normalization.');
     const bindings:Record<string,string>={};
-    const objectDeclarations=normalized?Object.entries(normalized.objectDefinitions).map(([key,value])=>({section:'object',name:key.split(':')[0],index:Number(key.split(':')[1]),value:value.path,line:value.line})):parsed.declarations.filter(d=>d.section==='object');
+    const objectDeclarations=normalized?Object.entries(normalized.objectDefinitions).map(([key,value])=>({section:'object',name:key.split(':')[0],index:Number(key.split(':')[1]),value:value.path,line:value.line,bindingKey:key,lateralTransform:value.lateralTransform})):parsed.declarations.filter(d=>d.section==='object').map(d=>({...d,bindingKey:`${d.name}:${d.index}`,lateralTransform:undefined as LateralTransform|undefined}));
     for(const declaration of objectDeclarations.sort((a,b)=>a.line-b.line)){
      let objectFile:string|undefined;
-     try{const file=required(path.join(root,'Object'),declaration.value);objectFile=file;const kind=declaration.name==='back'?'texture':'mesh';bindings[`${declaration.name}:${declaration.index}`]=convert(file,kind).id;}
+     try{const file=required(path.join(root,'Object'),declaration.value);objectFile=file;const kind=declaration.name==='back'?'texture':'mesh';bindings[declaration.bindingKey]=convert(file,kind,undefined,declaration.lateralTransform).id;}
      catch(error){const line=Number(/:(\d+):/.exec(String(error))?.[1]??0);note(objectFile&&line?objectFile:source,objectFile&&line?line:declaration.line,'OBJECT_CONVERSION_FAILED',`${relative(source)}:${declaration.line} declares ${declaration.value}: ${String(error)}`);}
     }
     if(normalized){

@@ -35,3 +35,21 @@ it('uses native CSV named doors, blank both doors, zero none and skips dummy sta
  const stops=buildSourceStops(['','L','R','B','0'].flatMap((side,i)=>[{name:'sta',args:[`Stop ${i}`,'','','',side],distanceMeters:i*100,line:i*2+1},{name:'stop',args:['0'],distanceMeters:i*100+5,line:i*2+2}]),0,1000,()=>{});
  expect(stops.map(s=>s.doorSide)).toEqual(['both','left','right','both','none']);
 });
+
+it('drives all twelve normalized stops to completion through ordinary service controls',async()=>{
+ const {createService}=await import('../src/core/service');
+ const {serviceDrivingCommands}=await import('../src/core/serviceReplay');
+ const {parseTrainDat}=await import('../src/import/train');
+ const {a246Characteristics}=await import('./fixtures/a246-characteristics');
+ const source='[Railway]\n'+Array.from({length:12},(_,i)=>`${i*500} @station(Station ${i},,)\n${i*500+5} @stop(0)`).join('\n')+'\n6000';
+ const route=importRwRoute(source,options),train=parseTrainDat(a246Characteristics);
+ const config={startPositionMeters:route.scenario.startPositionMeters,stops:route.serviceStops};
+ const sim=createService(route.route,train,config);
+ for(let tick=0;tick<120000&&sim.state.phase!=='completed';tick++){
+  for(const command of serviceDrivingCommands(sim.state,train,config))sim.dispatch(command);
+  sim.step();sim.drainEvents();
+ }
+ expect(sim.state.phase).toBe('completed');
+ expect(sim.state.completedStopIds).toEqual(route.serviceStops.map(s=>s.id));
+ expect(sim.state.speedMps).toBe(0);
+});
