@@ -1,3 +1,4 @@
+import {backgroundAtDistance} from '../content/background';
 import {createGenericSignalHead} from './genericSignal';
 import {SceneryWindow} from './sceneryWindow';
 import '@babylonjs/loaders/glTF';
@@ -19,21 +20,36 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     camera.maxZ = 800;
     camera.fov = Math.PI / 4;
     let background: Mesh | undefined;
-    if (sourceBackground && service.backgroundAssetId) {
-        const asset = service.assets[service.backgroundAssetId];
-        if (!asset) throw new Error('Source background asset is absent');
-        const texture = new Texture(asset.url, scene);
-        texture.uScale = sourceBackground.repeatX;
-        const material = new StandardMaterial('source background', scene);
-        material.disableLighting = true;
-        material.emissiveTexture = texture;
-        material.diffuseColor = Color3.Black();
-        material.disableDepthWrite = true;
+    const backgroundTextures = new Map<string, Texture>();
+    let backgroundMaterial: StandardMaterial | undefined;
+    let activeBackgroundAssetId: string | undefined;
+    if (sourceBackground && (service.backgroundAssetId || service.backgroundEvents?.length)) {
+        for (const assetId of new Set([service.backgroundAssetId, ...(service.backgroundEvents ?? []).map(event => event.assetId)])) {
+            if (!assetId) continue;
+            const asset = service.assets[assetId];
+            if (!asset) throw new Error('Source background asset is absent');
+            const texture = new Texture(asset.url, scene);
+            texture.uScale = sourceBackground.repeatX;
+            backgroundTextures.set(assetId, texture);
+        }
+        backgroundMaterial = new StandardMaterial('source background', scene);
+        backgroundMaterial.disableLighting = true;
+        backgroundMaterial.diffuseColor = Color3.Black();
+        backgroundMaterial.disableDepthWrite = true;
         background = MeshBuilder.CreateCylinder('source panorama', {diameter:1200,height:800,tessellation:64,cap:Mesh.NO_CAP,sideOrientation:Mesh.BACKSIDE}, scene);
-        background.material = material;
+        background.material = backgroundMaterial;
         background.isPickable = false;
         background.infiniteDistance = true;
     }
+    function updateBackground(distance: number) {
+        if (!backgroundMaterial) return;
+        const assetId = backgroundAtDistance(service, distance);
+        if (assetId !== activeBackgroundAssetId) {
+            backgroundMaterial.emissiveTexture = assetId ? backgroundTextures.get(assetId)! : null;
+            activeBackgroundAssetId = assetId;
+        }
+    }
+    updateBackground(service.scenario.startPositionMeters);
     const light = new HemisphericLight('legacy diffuse', new Vector3(0, 1, 0), scene);
     light.intensity = 1;
     // The daylight rig is restricted to saved PBR assets. Source materials, signals,
@@ -168,14 +184,14 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             baselineEnabled = enabled;
             baselineRoots.forEach((node, index) => {if(!node.isDisposed())node.setEnabled(enabled && baselineRootEnabled[index]);});
             for(const id of placementNodes.keys())updatePlacementVisibility(id);
-        }, render(distance: number, beforeSceneRender?: () => void) { const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians - pose.pitchRadians, pose.headingRadians, 0); beforeSceneRender?.();
+        }, render(distance: number, beforeSceneRender?: () => void) { updateBackground(distance); const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians - pose.pitchRadians, pose.headingRadians, 0); beforeSceneRender?.();
             for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}
             for (const glow of glowMaterials) {
                 const distance = Vector3.Distance(camera.position, glow.node.getBoundingInfo().boundingSphere.centerWorld);
                 const value = distance ** glow.exponent;
                 glow.material.alpha = value / (value + glow.halfDistanceMeters ** glow.exponent);
             }
-            scene.render(); }, resize: () => engine.resize(), resources: () => ({ genericNativeSignalHeads:genericSignals.size, delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
+            scene.render(); }, resize: () => engine.resize(), resources: () => ({ genericNativeSignalHeads:genericSignals.size, delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, activeBackgroundAssetId, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
 }
 
 /** A tiny analytic daylight cube, applied per saved material rather than globally. */

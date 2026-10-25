@@ -263,18 +263,19 @@ for (const entry of normalized.pendingMarkers) {
         sourceLine: entry.sourceLine,
     });
 }
-let backgroundAssetId: string | undefined;
-if (normalized.backgroundPath) {
-    let file = resolve(path.join(railway, "Object"), normalized.backgroundPath);
-    if (!file && csvRoute && sha(source) === "fd4c76b49dde06c079c646c4a5b79d5a213d7fc4e695ed8941c2f7e6313cc3a2" && normalized.backgroundPath.replaceAll("\\", "/").toLowerCase() === "8thave/back_mt.bmp") {
+function bindBackground(backgroundPath: string) {
+    let file = resolve(path.join(railway, "Object"), backgroundPath);
+    if (!file && csvRoute && sha(source) === "fd4c76b49dde06c079c646c4a5b79d5a213d7fc4e695ed8941c2f7e6313cc3a2" && backgroundPath.replaceAll("\\", "/").toLowerCase() === "8thave/back_mt.bmp") {
         const compatibilityFile=path.resolve(library,"../OpenBVE/assets/Compatibility/Uchibo/Back_Mt.png");
         if(sha(read(compatibilityFile))!=="91433531814ac31d27b35343de9c30edfec0a7b718b2934713dc1213c0261ae7")throw new Error("Pinned official compatibility background changed");
         file=compatibilityFile;
         normalized.report.overrides.push({id:"nyc-f-official-compatibility-background",reason:"Source 8thAve/Back_Mt.bmp is missing. Explicit pinned same-basename OpenBVE Uchibo Back_Mt.png compatibility background is used; not verified-identical original scenery or a real NYC skyline.",source:{file:path.relative(library,routeFile),line:1811}});
     }
     if (!file) throw new Error("Missing route background");
-    backgroundAssetId = texture(file);
+    return texture(file);
 }
+const backgroundAssetId = normalized.backgroundPath ? bindBackground(normalized.backgroundPath) : undefined;
+const backgroundEvents = normalized.pendingBackgrounds?.map(({path, ...event}) => ({...event, assetId: bindBackground(path)}));
 for (const c of csvRoute ? [] : tokenizeRw(decoded.text).commands) {
     const dependency = c.name === "announce"
         ? c.args[0]
@@ -354,7 +355,7 @@ if (sourcePanel2) {
 }
 write("train.json", JSON.stringify(train));
 write("panel.json", JSON.stringify(panel));
-const { objectDefinitions, pendingAnnouncements, pendingMarkers, backgroundPath, ...imported } = normalized;
+const { objectDefinitions, pendingAnnouncements, pendingMarkers, pendingBackgrounds, backgroundPath, ...imported } = normalized;
 // Source adapter operations are build-time evidence; only typed normalized fields enter the browser.
 if ("sourceOperations" in imported)
     delete imported.sourceOperations;
@@ -366,6 +367,7 @@ const service: ImportedService = {
     panelUrl: prefix + "panel.json",
     ...(!csvRoute ? { runSoundEvents: [{ positionMeters: 0, runIndex: 4 }] } : {}),
     ...(backgroundAssetId ? { backgroundAssetId } : {}),
+    ...(backgroundEvents?.length ? { backgroundEvents } : {}),
 };
 if (baseline)
     service.report.overrides.push({

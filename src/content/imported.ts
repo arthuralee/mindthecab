@@ -104,6 +104,7 @@ export interface ImportedService {
   adhesionEvents?: { positionMeters: number; multiplier: number }[];
   runSoundEvents?: { positionMeters: number; runIndex: number }[];
   backgroundAssetId?: string;
+  backgroundEvents?: {positionMeters: number; assetId: string; sourceLine: number}[];
   speedLimitEvents?: {positionMeters: number; speedMps: number}[];
   routeSignals?: import("../core/routeSignals").RouteSignalDefinition[];
   signalVisualBindings?: {signalId: string; states: {visualState: number; placementIds: string[]}[]}[];

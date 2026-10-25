@@ -60,6 +60,20 @@ export interface NormalizedRoute extends Omit<
     sourceLine: number;
   }[];
   backgroundPath?: string;
+  pendingBackgrounds?: {positionMeters: number; path: string; sourceLine: number}[];
+}
+/** Preserve normalized native block transitions without rerunning route geometry conversion. */
+export function sourceBackgroundEvents(commands: readonly RouteCommand[], definitions: NormalizedRoute['objectDefinitions'], endMeters: number) {
+  const events: NonNullable<NormalizedRoute['pendingBackgrounds']> = [];
+  const changes = [{positionMeters: 0, index: 0, line: definitions['back:0']?.line ?? 0}, ...commands.filter(command => command.name === 'back' && command.distanceMeters < endMeters).map(command => ({positionMeters: Math.max(0, Math.floor(command.distanceMeters / 25) * 25), index: Number(command.args[0] || 0), line: command.line}))].sort((a,b) => a.positionMeters-b.positionMeters);
+  for (const change of changes) {
+    const definition = definitions[`back:${change.index}`];
+    if (!definition) continue;
+    const event = {positionMeters: change.positionMeters, path: definition.path, sourceLine: change.line};
+    if (events.at(-1)?.positionMeters === event.positionMeters) events.pop();
+    if (events.at(-1)?.path !== event.path) events.push(event);
+  }
+  return events;
 }
 const SUPPORTED = [
   "station",
@@ -657,6 +671,9 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
     objectDefinitions,
     pendingAnnouncements,
     pendingMarkers,
-    backgroundPath: objectDefinitions[`back:${states.at(-1)?.back}`]?.path,
+    // A route may switch from outdoor sky to black in tunnels and back again.
+    // Keep source block positions instead of freezing the final route state.
+    pendingBackgrounds: sourceBackgroundEvents(commands, objectDefinitions, endMeters),
+    backgroundPath: objectDefinitions[`back:${states[Math.min(states.length - 1, Math.max(0, Math.floor(serviceStart / 25)))]?.back}`]?.path,
   };
 }
