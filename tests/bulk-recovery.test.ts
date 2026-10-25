@@ -1,11 +1,15 @@
 import {describe,it,expect} from 'vitest';
-import {parseB3dRecovering} from '../src/import/b3d';
+import {parseB3d,parseB3dRecovering} from '../src/import/b3d';
 import {parsePanel2Cfg,bindPanelImages} from '../src/import/panel2';
 import {acceptedRecoveryCategory,trainMatchesRoute} from '../tools/bulk/publish';
 describe('authorized optional content recovery',()=>{
  it('retains valid object faces and vertex identities after an invalid face',()=>{
   const notes:string[]=[];const mesh=parseB3dRecovering('CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nAddFace,0,1,99\nAddFace,0,1,2','object.csv',m=>notes.push(m))[0];
   expect(mesh.vertices).toHaveLength(3);expect(mesh.faces).toHaveLength(1);expect(notes).toHaveLength(1);
+ });
+ it('preserves day and night source texture identities while rendering the authored day material',()=>{
+  const mesh=parseB3d('CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nAddFace,0,1,2\nLoadTexture,signal.png,signal-night.png','signal.csv')[0];
+  expect(mesh.faces[0].material).toMatchObject({texture:'signal.png',nightTexture:'signal-night.png'});
  });
  it('keeps good cab instruments when another image is absent and falls back if background is absent',()=>{
   const p=parsePanel2Cfg('[This]\nDaytimeImage=bg.png\nResolution=1024\nBottom=720\n[PilotLamp]\nSubject=door\nDaytimeImage=bad.png\n[PilotLamp]\nSubject=power\nDaytimeImage=good.png');

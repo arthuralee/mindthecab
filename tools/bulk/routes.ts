@@ -68,6 +68,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
   const source=path.resolve(library,variant.sourceFile),result:BulkRouteResult={id:variant.id,sourceFile:relative(source),status:'blocked',playable:false,assets:[],diagnostics:[]};results.push(result);
   const note=(file:string,line:number,code:string,message:string,severity:BulkRouteDiagnostic['severity']='error')=>result.diagnostics.push({file:relative(file),line,code,message,severity});
   const used=new Map<string,BulkRouteAsset>();
+  const nightTextureNotes=new Set<string>();
   try {
    if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(variant.id))throw new Error('Unsafe route output id');
    if(relative(source).startsWith('../')||path.isAbsolute(relative(source)))throw new Error('Route source escapes library');
@@ -89,6 +90,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
        if(depth>16)throw new Error('Animated object nesting exceeds 16 levels');
        if(!/\.animated$/i.test(objectFile)){
         const meshes=parseB3dRecovering(decodeLegacy(readFileSync(objectFile)).text,relative(objectFile),message=>note(objectFile,0,'OBJECT_FACE_OMITTED',message,'warning'));
+        for(const mesh of meshes)for(const face of mesh.faces){const material=face.material;if(material.nightTexture&&material.nightTexture.replace(/\\/g,'/').toLowerCase()!==material.texture?.replace(/\\/g,'/').toLowerCase()){const key=objectFile+':'+material.texture+':'+material.nightTexture;if(!nightTextureNotes.has(key)){nightTextureNotes.add(key);note(objectFile,0,'NIGHT_TEXTURE_DAYTIME_FALLBACK',`Source day/night pair ${material.texture} / ${material.nightTexture}: daytime texture retained in current lighting; native brightness blending is a visual approximation.`,'warning');}}}
         const resolvedMaterials=new Set<object>();
         for(const mesh of meshes)for(const face of mesh.faces)if(face.material.texture&&!resolvedMaterials.has(face.material)){try{face.material.texture=required(path.dirname(objectFile),face.material.texture);}catch(error){note(objectFile,0,'TEXTURE_FALLBACK',`${face.material.texture}: ${String(error)}; geometry retained with neutral material.`,'warning');delete face.material.texture;face.material.color=[0.65,0.65,0.65,1];}resolvedMaterials.add(face.material);}
         return meshes;

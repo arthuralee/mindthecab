@@ -46,7 +46,7 @@ test('bulk saves source-derived timed signal model and every multihead visual st
  const temp=mkdtempSync(path.join(os.tmpdir(),'bulk-signals-'));
  try{
  const library=path.join(temp,'library'),output=path.join(temp,'output');mkdirSync(path.join(library,'Object'),{recursive:true});
- for(const name of ['red','yellow','green'])writeFileSync(path.join(library,'Object',`${name}.csv`),'CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nAddFace,0,1,2\nAddFace,2,1,0\nLoadTexture,shared.png');
+ for(const name of ['red','yellow','green'])writeFileSync(path.join(library,'Object',`${name}.csv`),'CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nAddFace,0,1,2\nAddFace,2,1,0\nLoadTexture,shared.png,night.png');
  writeFileSync(path.join(library,'Object','shared.png'),encodePng({width:1,height:1,pixels:new Uint8Array([255,255,255,255])}));
  writeFileSync(path.join(library,'Object','custom.animated'),'[Object]\nPosition=1,2,3\nStates=red.csv,yellow.csv,green.csv\nStateFunction=if[trackDistance>60 | section==0,0,min[value+0.5*delta/1.49,2]]\n[Object]\nStates=red.csv,green.csv\nStateFunction=section/4');
  writeFileSync(path.join(library,'route.csv'),'Signal(9).Load custom.animated\nWith Track\n0,.Sta Origin;0.0000;0.0010;0;-1;0;;;;,.Stop 0\n50,.Section 0;2;4,.SigF 9;0;0;0\n100,.Sta End;0.0100;0.0110;0;1;0;;;;,.Stop 0\n150');
@@ -57,6 +57,7 @@ test('bulk saves source-derived timed signal model and every multihead visual st
  expect(saved.normalized.signalVisualBindings[0].states.map((item:any)=>item.visualState)).toEqual([0,1,2,3,4,5]);
  for(const state of saved.normalized.signalVisualBindings[0].states){const placement=saved.normalized.placements.find((item:any)=>item.id===state.placementIds[0]);expect(saved.assetBindings[placement.assetId]).toBeTruthy();}
  expect(result.diagnostics.filter(item=>item.code==='SIGNAL_STATE_CONVERSION_FAILED')).toEqual([]);
+ expect(result.diagnostics.filter(item=>item.code==='NIGHT_TEXTURE_DAYTIME_FALLBACK')).toHaveLength(3);
  }finally{rmSync(temp,{recursive:true,force:true});}
 });
 

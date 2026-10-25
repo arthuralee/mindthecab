@@ -9,6 +9,7 @@ export interface MeshVertex {
 export interface MeshMaterial {
   color: [number, number, number, number];
   texture?: string;
+  nightTexture?: string;
   transparent?: [number, number, number];
   alphaMode?: "MASK" | "BLEND";
   emissive?: [number, number, number];
@@ -178,11 +179,7 @@ export function parseB3d(
         break;
       }
       case "load":
-        if (args[1])
-          throw new Error(
-            `${sourceName}:${line + 1}: nighttime texture unsupported`,
-          );
-        for (const mat of materials) mat.texture = args[0];
+        for (const mat of materials) {mat.texture=args[0];if(args[1])mat.nightTexture=args[1];else delete mat.nightTexture;}
         break;
       case "transparent":
         for (const mat of materials) mat.transparent = [n(0), n(1), n(2)];
