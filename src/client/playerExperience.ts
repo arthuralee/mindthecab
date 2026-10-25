@@ -84,13 +84,19 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   driving.setAttribute('aria-label', 'Train controls and state');
   const diagnostics = ['schedule', 'signal'].map(id => host.querySelector<HTMLElement>(`#${id}`))
     .filter((element): element is HTMLElement => element !== null);
-  const originalPositions = [objective, instruments, controls, readouts, ...diagnostics].map(element => ({
+  const routeMarkers = host.querySelector<HTMLElement>('#route-markers');
+  const instrumentRail = document.createElement('aside');
+  instrumentRail.className = 'player-instrument-rail';
+  instrumentRail.setAttribute('aria-label', 'Speed and route markers');
+  const originalPositions = [objective, instruments, controls, readouts, ...diagnostics, ...(routeMarkers ? [routeMarkers] : [])].map(element => ({
     element, parent: element.parentNode!, next: element.nextSibling,
   }));
   hud.append(objective);
   instruments.classList.add('player-speed');
+  instrumentRail.append(instruments);
+  if (routeMarkers) instrumentRail.append(routeMarkers);
   driving.append(controls, readouts);
-  host.append(hud, instruments, driving);
+  host.append(hud, instrumentRail, driving);
   const developer = controls.querySelector('.dev')!;
   const developerSummary = controls.querySelector('summary')!;
   const previousSummaryText = developerSummary.textContent;
@@ -387,6 +393,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       developerSummary.removeAttribute('aria-label');
       developerSummary.removeAttribute('title');
       instruments.classList.remove('player-speed');
+      instrumentRail.remove();
       hud.remove();
       driving.remove();
       if (previousRoute === undefined) delete host.dataset.route;

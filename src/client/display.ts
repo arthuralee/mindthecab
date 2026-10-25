@@ -14,7 +14,7 @@ export function stoppingValues(positionMeters: number, targetPositionMeters: num
   };
 }
 
-export const stoppingPanel = `<section class="stopping-panel" aria-labelledby="station"><h2 id="station"></h2><strong><span id="distance">—</span><small> m</small></strong><div id="stop-guide" aria-hidden="true" hidden><div class="stop-scale"><span class="stop-target"></span><span id="stop-marker"></span></div></div></section>`;
+export const stoppingPanel = `<div class="stopping-hud"><section class="stopping-panel" aria-labelledby="station"><h2 id="station"></h2><strong><span id="distance">—</span><small> m</small></strong></section><div id="stop-guide" aria-hidden="true" hidden><div class="stop-scale"><span class="stop-target"></span><span id="stop-marker"></span></div></div></div>`;
 
 export function updateStoppingPanel(positionMeters: number, targetPositionMeters: number, stationName: string) {
   const values = stoppingValues(positionMeters, targetPositionMeters);

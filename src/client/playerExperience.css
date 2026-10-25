@@ -11,7 +11,7 @@ main.imported.player-session {
 source checkpoints keep their layouts. */
 .imported.player-session {
   --game-ink: #111820;
-  --game-panel: #111a24df;
+  --game-panel: #111a2466;
   --game-line: #d5e0e51f;
   --game-lime: #c6ed66;
   --route-color: #63a9ea;
@@ -25,7 +25,7 @@ source checkpoints keep their layouts. */
 }
 .imported.player-session button {
   border-radius: 0;
-  background: #18232dde;
+  background: #18232d66;
   border: 1px solid #c5d7e52b;
   box-shadow: none;
   font-family: inherit
@@ -57,7 +57,7 @@ source checkpoints keep their layouts. */
   align-items: center;
   gap: 24px;
   padding: 13px 212px 13px 18px;
-  background: linear-gradient(90deg,#111a24ee,#111a24c4);
+  background: linear-gradient(90deg,#111a247a,#111a244d);
   border-top: 2px solid var(--route-color);
   min-height: 86px
 }
@@ -672,9 +672,11 @@ source checkpoints keep their layouts. */
 .imported.player-session #status:empty { display:none; }
 .imported.player-session .objective { display:block; }
 .imported.player-session #status { border:0; padding-left:0; margin-top:7px; max-width:none; }
+.imported.player-session .stopping-hud { top:82px; left:16px; }
 .imported.player-session .stopping-panel {
-  top:120px; left:16px; width:186px; padding:11px 13px;
-  background:var(--game-panel); border-color:var(--game-line); border-left-color:var(--route-color);
+  padding:6px 8px;
+  background:var(--game-panel); border-left-color:var(--route-color);
+  text-shadow:0 1px 3px #0009;
 }
 .imported.player-session .stopping-panel>strong { font-size:32px; }
 .imported.player-session .readouts { flex-basis:172px; grid-template-columns:repeat(3,1fr); }
@@ -695,7 +697,7 @@ source checkpoints keep their layouts. */
   .imported.player-session .readouts { flex-basis:156px; gap:7px; padding:9px; }
 }
 @container game-frame (max-width:760px) {
-  .imported.player-session .stopping-panel { top:164px; left:10px; width:174px; padding:9px 11px; }
+  .imported.player-session .stopping-hud { left:10px; max-width:174px; }
   .imported.player-session .stopping-panel>strong { font-size:27px; }
   .imported.player-session .controls .handle { grid-column:span 3; padding:0; margin:0; border:0; }
   .imported.player-session .controls .handle button { min-width:0; padding:5px 7px; font-size:10px; }
@@ -707,23 +709,37 @@ source checkpoints keep their layouts. */
 /* Separate corner instruments leave a shallow rail for route and departure status. */
 .player-hud {
   display:block;
-  right:220px;
+  right:16px;
   min-height:52px;
-  padding:9px 12px;
+  padding:9px 190px 9px 12px;
+  text-shadow:0 1px 3px #0009;
 }
 .imported.player-session .objective-title { margin:0; }
 .imported.player-session #status { margin-top:5px; }
 .player-toolbar { top:24px; right:16px; }
-.imported.player-session .instruments.player-speed {
+.player-instrument-rail {
   position:absolute;
   z-index:5;
   top:82px;
   right:16px;
-  bottom:auto;
-  width:186px;
-  padding:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  width:96px;
+}
+.imported.player-session .instruments.player-speed {
+  position:static;
+  width:100%;
+  padding:10px 6px;
   background:var(--game-panel);
+  text-shadow:0 1px 3px #0009;
   border:1px solid var(--game-line);
   border-top:2px solid var(--route-color);
 }
-.imported.player-session .stopping-panel { top:82px; }
+.imported.player-session .player-speed .speed { flex-direction:column; gap:10px; align-items:center; }
+.imported.player-session .player-speed .speed>div:first-child { display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; }
+.imported.player-session .player-speed .speed strong { font-size:36px; }
+.imported.player-session .player-speed .limit { width:auto; }
+.imported.player-session .player-speed .limit b { margin:0 auto 4px; }
+.imported.player-session .player-instrument-rail #route-markers { position:static; align-items:center; }
