@@ -26,13 +26,13 @@ app.innerHTML = `
     <div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b>${Math.round(route.speedLimitMps * 3.6)}</b><small>LIMIT</small></div></div>
     <div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B0</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div><div><label>STOP ERROR</label><b id="error">—</b></div></div>
   </section>
-  <section class="controls" aria-label="Driving controls">
+  <section class="controls" aria-label="Controls">
     <div class="handle"><label>POWER</label><div><button data-action="powerDown" aria-label="Decrease power">− <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power">+ <kbd>D</kbd></button></div></div>
     <div class="handle"><label>BRAKE</label><div><button data-action="brakeDown" aria-label="Release brake">− <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake">+ <kbd>K</kbd></button></div></div>
     <button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button>
     <details><summary>Developer</summary><div class="dev"><button id="assist">Run assisted service</button><button id="report">Copy report</button><pre id="metrics"></pre></div></details>
   </section>
-  <div id="overlay"><div class="intro"><h1>Harbour to Hill Gardens</h1><p>Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.</p><button id="start">Enter cab <span>→</span></button></div></div>
+  <div id="overlay"><div class="intro"><h1>Harbour to Hill Gardens</h1><p>Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.</p><button id="start">Play <span>→</span></button></div></div>
 </main>`;
 const sim = createSimulation(route, train, scenario);
 sim.dispatch({ type: 'pause' });
@@ -87,16 +87,16 @@ function renderUi() {
     byId('pause').innerHTML = `${s.paused ? 'Resume' : 'Pause'} <kbd>Space</kbd>`;
     byId('overlay').classList.toggle('hidden', started && !s.paused);
     if (started) {
-        byId('start').innerHTML = 'Resume service <span>→</span>';
-        document.querySelector('h1')!.innerHTML = 'Service paused.';
+        byId('start').innerHTML = 'Resume <span>→</span>';
+        document.querySelector('h1')!.innerHTML = 'Paused.';
         document.querySelector('.intro > p')!.textContent = 'Simulation paused.';
     }
     else {
-        byId('start').innerHTML = 'Enter cab <span>→</span>';
+        byId('start').innerHTML = 'Play <span>→</span>';
         document.querySelector('h1')!.innerHTML = 'Harbour to Hill Gardens';
         document.querySelector('.intro > p')!.innerHTML = 'Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.';
     }
-    byId('status').textContent = s.phase === 'completed' ? 'Service complete. Reset to drive again.' : s.phase === 'arrived' ? 'At Hill Gardens. Open doors and allow passengers to alight.' : s.doorsOpen ? 'Doors open · traction interlocked. Close doors to depart.' : s.paused ? 'Service paused.' : s.brakeNotch > 0 ? 'Braking · power handle is interlocked with the brake.' : s.positionMeters > destination.stopPositionMeters + 5 ? 'Stop marker passed · this service cannot reverse. Reset to try again.' : s.speedMps > .1 ? (s.powerNotch > 0 ? 'Under power · watch your speed and prepare to coast.' : 'Coasting · allow room to brake for Hill Gardens.') : 'Doors closed · ready to drive.';
+    byId('status').textContent = s.phase === 'completed' ? 'Service complete. Reset to drive again.' : s.phase === 'arrived' ? 'At Hill Gardens. Open doors and allow passengers to alight.' : s.doorsOpen ? 'Doors open · traction interlocked. Close doors to depart.' : s.paused ? 'Paused.' : s.brakeNotch > 0 ? 'Braking · power handle is interlocked with the brake.' : s.positionMeters > destination.stopPositionMeters + 5 ? 'Stop marker passed · this service cannot reverse. Reset to try again.' : s.speedMps > .1 ? (s.powerNotch > 0 ? 'Under power · watch your speed and prepare to coast.' : 'Coasting · allow room to brake for Hill Gardens.') : 'Doors closed · ready to drive.';
 }
 byId('start').addEventListener('click', resume);
 byId('pause').addEventListener('click', () => sim.state.paused ? resume() : pause());

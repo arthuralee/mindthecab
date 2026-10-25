@@ -10,8 +10,8 @@ try {
   page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto(`${base}/?service=tsuen-wan-a279`);
-  await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
-  await page.getByRole('button', { name: 'Begin service', exact: true }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor({ timeout: 120000 });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.locator('details').evaluate(element => { element.open = true; });
   await page.locator('#assist').click();
   await page.locator('details').evaluate(element => { element.open = false; });
@@ -20,8 +20,8 @@ try {
   const completed = await page.evaluate(() => window.mindthecabDebug.report());
   assert.equal(completed.snapshot.completedStopIds.length, 3); assert.equal(completed.snapshot.paused, true);
   await page.screenshot({ path: `${out}/results.png` });
-  await page.getByRole('button', { name: 'Drive this service again', exact: true }).click();
-  await page.getByRole('heading', { name: 'Start service', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Restart', exact: true }).click();
+  await page.getByRole('heading', { name: 'Start', exact: true }).waitFor();
   const replay = await page.evaluate(() => window.mindthecabDebug.snapshot());
   assert.equal(replay.timeSeconds, 0); assert.equal(replay.speedMps, 0); assert.equal(replay.completedStopIds.length, 0);
   assert.deepEqual(errors, []);

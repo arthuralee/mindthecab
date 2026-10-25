@@ -12,8 +12,8 @@ try {
   page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto(`${base}/?service=${launchId}`);
-  await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
-  await page.getByRole('button', { name: 'Begin service', exact: true }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor({ timeout: 120000 });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   const ready=await page.evaluate(()=>window.mindthecabDebug.report());
   assert.equal(ready.cab.format,'normalized-cab');
   assert.ok(ready.world.sourceBackground);assert.equal(ready.world.glowMaterialAssignmentsValid,true);assert.ok(ready.world.glowAlphaRange[0]<.5);assert.ok(ready.world.additiveMaterials>0);assert.ok(ready.world.attenuatedGlowMaterials>0);
@@ -27,9 +27,9 @@ try {
   await page.keyboard.press('k');assert.ok(await page.evaluate(()=>window.mindthecabDebug.snapshot().brakeNotch)>0);
   await page.keyboard.press('c');assert.equal(await page.evaluate(()=>window.mindthecabDebug.snapshot().powerNotch),0);
   await page.screenshot({path:`${out}/manual-departure.png`});
-  await page.keyboard.press('Escape');await page.getByRole('button',{name:'Restart service',exact:true}).click();
+  await page.keyboard.press('Escape');await page.getByRole('button',{name:'Restart',exact:true}).click();
   assert.equal(await page.evaluate(()=>window.mindthecabDebug.snapshot().timeSeconds),0);
-  await page.getByRole('button',{name:'Begin service',exact:true}).click();
+  await page.getByRole('button',{name:'Play',exact:true}).click();
   await page.locator('details').evaluate(element => { element.open = true; });
   await page.locator('#assist').click();
   await page.locator('details').evaluate(element => { element.open = false; });
@@ -57,8 +57,8 @@ try {
   assert.ok(heardLoops.has(train.sounds.loop));
   assert.equal(completed.snapshot.completedStopIds.length, 3); assert.equal(completed.snapshot.paused, true);
   await page.screenshot({ path: `${out}/results.png` });
-  await page.getByRole('button', { name: 'Drive this service again', exact: true }).click();
-  await page.getByRole('heading', { name: 'Start service', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Restart', exact: true }).click();
+  await page.getByRole('heading', { name: 'Start', exact: true }).waitFor();
   const replay = await page.evaluate(() => window.mindthecabDebug.snapshot());
   assert.equal(replay.timeSeconds, 0); assert.equal(replay.speedMps, 0); assert.equal(replay.completedStopIds.length, 0);
   assert.deepEqual(errors, []);

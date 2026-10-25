@@ -14,7 +14,7 @@ try {
     page.on('response',response=>{if(response.status()>=400)errors.push(`${response.status()} ${response.url()}`);});
     page.on('request',request=>{const url=new URL(request.url());if(url.pathname.startsWith('/content/'))requests.push(url.pathname);});
     await page.goto(`${base}/?service=${process.env.REVIEW_LAUNCH??'island-line-remastered-a246-remastered'}`);
-    await page.getByRole('button',{name:'Begin service',exact:true}).waitFor({timeout:120000});
+    await page.getByRole('button',{name:'Play',exact:true}).waitFor({timeout:120000});
     const ready=await page.evaluate(()=>window.mindthecabDebug.report());
     const views=[];
     if(process.env.KEEP_CAB!=='1')await page.evaluate(()=>document.querySelector('#cab-toggle').click());
@@ -55,7 +55,7 @@ try {
     if(mode!=='after'||process.env.VIEWS_ONLY==='1'){console.log(`PASS ${mode} fixed viewpoints`);process.exitCode=0;}
     else {
         await page.goto(`${base}/?service=${process.env.REVIEW_LAUNCH??'island-line-remastered-a246-remastered'}`);
-        await page.getByRole('button',{name:'Begin service',exact:true}).click({timeout:120000});
+        await page.getByRole('button',{name:'Play',exact:true}).click({timeout:120000});
         await page.locator('details').evaluate(element=>{element.open=true;});
         await page.locator('#assist').click();
         await page.locator('details').evaluate(element=>{element.open=false;});
@@ -77,8 +77,8 @@ try {
         assert.ok(completed.world.delivery.requested.every(id=>id.startsWith('remastered/')));
         assert.deepEqual(errors,[]);
         await page.screenshot({path:`${out}/completed.png`});
-        await page.getByRole('button',{name:'Drive this service again',exact:true}).click();
-        await page.getByRole('heading',{name:'Start service',exact:true}).waitFor();
+        await page.getByRole('button',{name:'Restart',exact:true}).click();
+        await page.getByRole('heading',{name:'Start',exact:true}).waitFor();
         const replay=await page.evaluate(()=>window.mindthecabDebug.report());
         assert.equal(replay.snapshot.timeSeconds,0);
         assert.equal(replay.snapshot.completedStopIds.length,0);

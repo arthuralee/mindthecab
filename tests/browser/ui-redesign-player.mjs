@@ -17,9 +17,9 @@ try {
   ]) {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`${base}/${query}`);
-    await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
+    await page.getByRole('button', { name: 'Play', exact: true }).waitFor({ timeout: 120000 });
     await page.screenshot({ path: `${out}/${name}-ready.png` });
-    await page.getByRole('button', { name: 'Begin service', exact: true }).click();
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
     await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
     for (const [size, viewport] of [['desktop', { width: 1280, height: 720 }], ['mobile', { width: 390, height: 844 }], ['compact', { width: 320, height: 720 }]]) {
       await page.setViewportSize(viewport);

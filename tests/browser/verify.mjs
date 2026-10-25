@@ -15,7 +15,7 @@ assert.equal(layout.scrollWidth,layout.width);assert.equal(layout.scrollHeight,l
 for(const r of layout.rects)assert.ok(r.left>=0&&r.top>=0&&r.right<=layout.width&&r.bottom<=layout.height,`Critical UI clipped: ${r.element}`);
 await page.screenshot({path:`${evidenceDir}/screenshots/m1-entry.png`});
 assert.equal(await page.locator('#doors').textContent(),'OPEN');
-await page.getByRole('button',{name:'Enter cab'}).click();
+await page.getByRole('button',{name:'Play'}).click();
 await page.keyboard.press('d');assert.equal(await page.locator('#power').textContent(),'P0');
 await page.waitForTimeout(300);assert.equal((await page.evaluate(()=>window.mindthecabDebug.snapshot())).speedMps,0);
 await page.keyboard.press('o');await page.keyboard.press('c');

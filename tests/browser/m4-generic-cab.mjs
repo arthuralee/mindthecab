@@ -8,8 +8,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto(`${base}/?service=tsuen-wan-a279`);
-  await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
-  await page.getByRole('button', { name: 'Begin service', exact: true }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor({ timeout: 120000 });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.waitForFunction(() => window.mindthecabDebug.snapshot().dwellSeconds >= 15 - 1e-9);
   await page.keyboard.press('o'); await page.keyboard.press('c'); await page.keyboard.press('d');
   await page.waitForFunction(() => window.mindthecabDebug.snapshot().speedMps > .1);

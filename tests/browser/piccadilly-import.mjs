@@ -13,8 +13,8 @@ try{
  for(const launch of launches){
   assert.equal(launch.routeFamilyId,'piccadilly-line');assert.equal(launch.trainFamilyId,'lt1973');
   await page.goto(`${base}/?service=${launch.id}`);
-  await page.getByRole('button',{name:'Begin service',exact:true}).waitFor({timeout:120000});
-  await page.getByRole('button',{name:'Begin service',exact:true}).click();
+  await page.getByRole('button',{name:'Play',exact:true}).waitFor({timeout:120000});
+  await page.getByRole('button',{name:'Play',exact:true}).click();
   await page.waitForFunction(()=>window.mindthecabDebug&&!window.mindthecabDebug.snapshot().paused,{},{timeout:120000});
   const report=await page.evaluate(()=>window.mindthecabDebug.report());
   assert.equal(report.trainId,'train-lt1973');assert.equal(report.cabKind,'source');assert.equal(report.snapshot.positionMeters,68294);assert.equal(report.errors.length,0);

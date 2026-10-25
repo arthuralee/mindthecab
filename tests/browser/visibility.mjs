@@ -24,9 +24,9 @@ const targetUrl=new URL(process.env.BASE_URL ?? 'http://127.0.0.1:4173');if(!tar
 await page.goto(targetUrl.href);
 await page.waitForFunction(()=>window.mindthecabDebug);
 await page.bringToFront();await page.waitForTimeout(1500);
-await page.getByRole('button',{name:'Enter cab'}).click();
+await page.getByRole('button',{name:'Play'}).click();
 await page.keyboard.press('o');await page.keyboard.press('d');
-for(let attempt=0;attempt<10;attempt++){const state=await page.evaluate(()=>window.mindthecabDebug.snapshot());if(state.speedMps>.3)break;if(state.paused)await page.getByRole('button',{name:'Resume service'}).click();await page.waitForTimeout(300);}
+for(let attempt=0;attempt<10;attempt++){const state=await page.evaluate(()=>window.mindthecabDebug.snapshot());if(state.speedMps>.3)break;if(state.paused)await page.getByRole('button',{name:'Resume'}).click();await page.waitForTimeout(300);}
 assert.ok((await page.evaluate(()=>window.mindthecabDebug.snapshot())).speedMps>.3,'Train should move before visibility test');
 const before=await page.evaluate(()=>({visibility:document.visibilityState,state:window.mindthecabDebug.snapshot()}));
 assert.equal(before.visibility,'visible');assert.equal(before.state.paused,false);
@@ -41,7 +41,7 @@ await page.bringToFront();await page.waitForFunction(()=>document.visibilityStat
 await page.waitForTimeout(500);
 const returned=await page.evaluate(()=>({visibility:document.visibilityState,state:window.mindthecabDebug.snapshot()}));
 assert.equal(returned.state.paused,true);assert.equal(returned.state.tick,hidden.state.tick);assert.equal(returned.state.positionMeters,hidden.state.positionMeters);
-await page.getByRole('button',{name:'Resume service'}).click();await page.waitForTimeout(500);
+await page.getByRole('button',{name:'Resume'}).click();await page.waitForTimeout(500);
 const resumed=await page.evaluate(()=>({visibility:document.visibilityState,state:window.mindthecabDebug.snapshot()}));
 assert.equal(resumed.state.paused,false);assert.ok(resumed.state.tick>returned.state.tick);assert.ok(resumed.state.tick-returned.state.tick<40);
 await page.screenshot({path:'docs/reports/screenshots/m1-visibility-resumed.png'});

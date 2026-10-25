@@ -11,17 +11,17 @@ try{
   window.startCalls=0;window.resumeError='Audio output permission denied';
   window.player=mountPlayerExperience({serviceName:'Source service',trainName:'Selected train',setPaused:paused=>paused?undefined:new Promise((resolve,reject)=>{window.startCalls++;window.finishStart=resolve;window.failStart=reject;}),getResumeError:()=>window.resumeError,setVolume:()=>{},setQuality:()=>{},replay:()=>{},returnToLibrary:()=>{}});
  });
- await page.getByRole('button',{name:'Begin service'}).click();
- assert.equal(await page.getByRole('button',{name:'Preparing audio…'}).isDisabled(),true);
+ await page.getByRole('button',{name:'Play'}).click();
+ assert.equal(await page.getByRole('button',{name:'Loading…'}).isDisabled(),true);
  assert.equal(await page.locator('dialog').getAttribute('aria-busy'),'true');
- assert.match(await page.getByRole('status').textContent(),/train and timetable are held/);
+ assert.match(await page.getByRole('status').textContent(),/Simulation paused/);
  await page.keyboard.press('Escape');assert.equal(await page.locator('dialog').getAttribute('open'),'');assert.equal(await page.evaluate(()=>window.startCalls),1);
  await page.evaluate(()=>window.finishStart(false));
  await page.getByRole('alert').waitFor();assert.match(await page.getByRole('alert').textContent(),/Audio output permission denied/);
- assert.equal(await page.getByRole('button',{name:'Retry service'}).isEnabled(),true);
- await page.getByRole('button',{name:'Retry service'}).click();await page.evaluate(()=>window.failStart(new Error('Device disconnected')));
+ assert.equal(await page.getByRole('button',{name:'Retry'}).isEnabled(),true);
+ await page.getByRole('button',{name:'Retry'}).click();await page.evaluate(()=>window.failStart(new Error('Device disconnected')));
  await page.getByRole('alert').waitFor();assert.match(await page.getByRole('alert').textContent(),/Device disconnected/);
- await page.getByRole('button',{name:'Retry service'}).click();await page.evaluate(()=>window.finishStart(true));
+ await page.getByRole('button',{name:'Retry'}).click();await page.evaluate(()=>window.finishStart(true));
  await page.locator('dialog').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>window.startCalls),3);
  console.log('PASS player startup preparation, duplicate lock, returned-false detail, rejected output, retry');
 }finally{await browser.close();}

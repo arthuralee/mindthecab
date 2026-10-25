@@ -27,7 +27,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${process.env.BASE_URL ?? 'http://127.0.0.1:4173'}/?look=study`);
     await page.waitForFunction(() => window.mindthecabDebug && window.mindthecabDebug.report().firstFrameSinceNavigationMs !== null, undefined, { timeout: 90000 });
-    await page.getByRole('button', { name: 'Enter cab' }).click();
+    await page.getByRole('button', { name: 'Play' }).click();
     await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
     await page.waitForTimeout(700);
     const report = () => page.evaluate(() => window.mindthecabDebug.report());

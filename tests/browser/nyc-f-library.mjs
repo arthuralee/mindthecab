@@ -42,8 +42,8 @@ try {
   layouts.push(layout);
   await page.screenshot({path:`${out}/selector-${viewport.width}x${viewport.height}.png`,fullPage:true});
  }
- await page.getByRole('button',{name:'Prepare this service'}).click();
- await page.getByRole('heading',{name:'Start service',exact:true}).waitFor({timeout:120000});
+ await page.getByRole('button',{name:'Play'}).click();
+ await page.getByRole('heading',{name:'Start',exact:true}).waitFor({timeout:120000});
  assert.equal(new URL(page.url()).searchParams.get('service'),'nyc-f-remastered-r46');
  const report=await page.evaluate(()=>window.mindthecabDebug.report());
  assert.equal(report.trainId,'r46');assert.equal(report.cab.format,'normalized-cab');

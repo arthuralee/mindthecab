@@ -81,7 +81,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         <summary>Controls</summary>
         <p>Wait for boarding. Close doors with O, select Coast with C, then add power with D. Brake early with K.</p>
       </details>
-      <button class="library-start" id="library-start">Prepare this service <span aria-hidden="true">→</span>
+      <button class="library-start" id="library-start">Play <span aria-hidden="true">→</span>
       </button>
       </div>` : `<h2>No services available</h2>
       <p>Prepare the local content, then reload the library.</p>`}

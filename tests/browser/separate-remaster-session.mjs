@@ -22,7 +22,7 @@ try {
     if (trackRequests && path.startsWith('/content/')) requests.push(path);
   });
   await page.goto(`${base}/?service=${launchId}`);
-  await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor({ timeout: 120000 });
   const ready = await page.evaluate(() => window.mindthecabDebug.report());
   assert.equal(ready.launchId, launchId);
   assert.equal(ready.serviceId, launchId);
@@ -35,7 +35,7 @@ try {
   assert.ok(ready.world.cabBindings.brakeNeedle);
   assert.equal(await page.locator('.study-strip').count(), 0);
   assert.equal(await page.locator('#look-original').count(), 0);
-  await page.getByRole('button', { name: 'Begin service', exact: true }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.waitForFunction(() => window.mindthecabDebug.snapshot().dwellSeconds >= 15 - 1e-9, {}, { timeout: 30000 });
   await page.keyboard.press('o');
   await page.keyboard.press('c');
@@ -78,7 +78,7 @@ try {
 
   // A stale look flag cannot change the independently selectable original package.
   await page.goto(`${base}/?service=island-line-a246&look=remastered`);
-  await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor({ timeout: 120000 });
   const original = await page.evaluate(() => window.mindthecabDebug.report());
   assert.equal(original.routeId, 'island-line');
   assert.equal(original.trainId, 'a246');

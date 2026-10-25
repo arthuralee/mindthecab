@@ -13,11 +13,11 @@ try {
   for (const [id, trainId, cabKind] of [['island-line-a246', 'a246', 'source'], ['island-line-a279', 'a279', 'generic'], ['tsuen-wan-a246', 'a246', 'source'], ['tsuen-wan-a279', 'a279', 'generic']]) {
     console.log(`Loading ${id}`);
     await page.goto(`${base}/?service=${id}`);
-    await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
+    await page.getByRole('button', { name: 'Play', exact: true }).waitFor({ timeout: 120000 });
     const ready = await page.evaluate(() => window.mindthecabDebug.report());
     assert.equal(ready.launchId, id); assert.equal(ready.trainId, trainId); assert.equal(ready.cabKind, cabKind);
     assert.equal(ready.snapshot.paused, true); assert.equal(ready.appearance, 'original');
-    await page.getByRole('button', { name: 'Begin service', exact: true }).click();
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
     await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused, {}, { timeout: 60000 });
     console.log(`Started ${id}`);
     await page.keyboard.press('o');
@@ -31,22 +31,22 @@ try {
     await page.keyboard.press('k');
     assert.ok(await page.evaluate(() => window.mindthecabDebug.snapshot().brakeNotch) > 0);
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Restart service', exact: true }).click();
+    await page.getByRole('button', { name: 'Restart', exact: true }).click();
     const reset = await page.evaluate(() => window.mindthecabDebug.snapshot());
     assert.equal(reset.speedMps, 0); assert.equal(reset.doorsOpen, true); assert.equal(reset.paused, true);
     await page.screenshot({ path: `${out}/${id}.png` });
-    await page.getByRole('button', { name: 'View driving controls', exact: true }).click();
-    await page.getByRole('button', { name: 'Back to menu', exact: true }).click();
-    await page.getByRole('button', { name: 'Return to library', exact: true }).click();
-    await page.getByRole('button', { name: 'Prepare this service', exact: false }).waitFor();
+    await page.getByRole('button', { name: 'Controls', exact: true }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Routes', exact: true }).click();
+    await page.getByRole('button', { name: 'Play', exact: false }).waitFor();
     results.push({ id, ready, departure, reset });
     console.log(`Verified ${id}`);
   }
   await page.goto(`${base}/?service=unknown-service`);
   await page.getByRole('heading', { name: 'Service could not load' }).waitFor();
   assert.match(await page.locator('#load-error').innerText(), /unavailable/);
-  await page.getByRole('link', { name: 'Return to library' }).click();
-  await page.getByRole('button', { name: 'Prepare this service', exact: false }).waitFor();
+  await page.getByRole('link', { name: 'Routes' }).click();
+  await page.getByRole('button', { name: 'Play', exact: false }).waitFor();
   assert.deepEqual(errors, []);
   await writeFile(`${out}/results.json`, JSON.stringify({ results, errors }, null, 2));
   console.log('PASS all four route/train combinations, selected cabs/audio, manual driving, replay, library return, invalid selection');

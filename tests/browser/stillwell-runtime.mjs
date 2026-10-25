@@ -11,7 +11,7 @@ const reports={};
 try {
  for(const launch of ['nyc-f-r46','nyc-f-remastered-r46']) {
   await page.goto(`${base}/?service=${launch}`);
-  await page.getByRole('button',{name:'Begin service',exact:true}).waitFor({timeout:120000});
+  await page.getByRole('button',{name:'Play',exact:true}).waitFor({timeout:120000});
   reports[launch]={ready:await page.evaluate(()=>window.mindthecabDebug.report()),views:{}};
   await page.locator('#overlay').evaluate(e=>e.style.visibility='hidden');
   await page.locator('.player-dialog').evaluate(e=>e.close());

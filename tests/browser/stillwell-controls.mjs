@@ -6,7 +6,7 @@ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 try {
  await page.goto(`${process.env.BASE_URL??'http://127.0.0.1:4173'}/?service=nyc-f-remastered-r46`);
- await page.getByRole('button',{name:'Begin service',exact:true}).click({timeout:120000});
+ await page.getByRole('button',{name:'Play',exact:true}).click({timeout:120000});
  await page.locator('summary').click();
  await page.locator('#reference-view').selectOption('1000');
  await page.locator('#cab-toggle').click();
@@ -24,7 +24,7 @@ try {
  await page.locator('#reference-view').selectOption('live');
  await page.locator('summary').click();
  await page.getByRole('button',{name:'Open paused service menu',exact:true}).click();
- await page.getByRole('button',{name:'Resume service',exact:true}).click();
+ await page.getByRole('button',{name:'Resume',exact:true}).click();
  await page.waitForFunction(()=>!window.mindthecabDebug.snapshot().paused);
  const resumed=await page.evaluate(()=>window.mindthecabDebug.report());
  assert.equal(resumed.comparisonDistance,null);assert.equal(await page.locator('#cab').evaluate(e=>e.classList.contains('hidden')),false);

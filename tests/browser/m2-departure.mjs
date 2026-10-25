@@ -9,8 +9,8 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(process.env.BASE_URL ?? 'http://127.0.0.1:4173/?demo=imported');
-    await page.getByRole('button', { name: 'Enter cab' }).waitFor({ timeout: 90000 });
-    await page.getByRole('button', { name: 'Enter cab' }).click();
+    await page.getByRole('button', { name: 'Play' }).waitFor({ timeout: 90000 });
+    await page.getByRole('button', { name: 'Play' }).click();
     await page.waitForFunction(() => window.mindthecabDebug?.snapshot().paused === false);
     await page.getByText('Developer', { exact: true }).click();
     await page.getByRole('button', { name: 'Record audio output' }).click();

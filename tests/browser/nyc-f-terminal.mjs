@@ -8,8 +8,8 @@ try {
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto(`${process.env.BASE_URL??'http://127.0.0.1:4173'}/?service=nyc-f-r46`);
- await page.getByRole('button',{name:'Begin service',exact:true}).waitFor({timeout:120000});
- await page.getByRole('button',{name:'Begin service',exact:true}).click();
+ await page.getByRole('button',{name:'Play',exact:true}).waitFor({timeout:120000});
+ await page.getByRole('button',{name:'Play',exact:true}).click();
  await page.locator('details').evaluate(e=>e.open=true);
  await page.locator('#reference-view').evaluate(select=>select.add(new Option('Neptune terminal review','2347.4044512045994')));
  await page.locator('#reference-view').selectOption('2347.4044512045994');
