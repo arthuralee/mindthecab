@@ -51,7 +51,7 @@ export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrain
  const extFile=resolve(path.dirname(path.join(library,v.sourcePath)),'extensions.cfg')??lookup('extensions.cfg');
  const units=train.car.motorCars+train.car.trailerCars;const set=/Car Lengths\/(4|8) Car Set\//i.exec(v.sourcePath),folderCount=/R46 2014 \((4|8) Car\)/i.exec(v.assetRoot);
  const physical=set?Number(set[1]):folderCount?Number(folderCount[1]):units;
- if(extFile)try{train=applyExtensionsFormation(train,text(extFile),physical)}catch(e){diagnostics.push(`Extensions formation unsupported: ${String(e)}; declared Train.dat physics retained.`)}
+ if(extFile)try{train=applyExtensionsFormation(train,text(extFile),physical,message=>diagnostics.push(`Formation geometry fallback: ${message}`))}catch(e){diagnostics.push(`Extensions formation unsupported: ${String(e)}; declared Train.dat physics retained.`)}
  result.physicalCarCount=physical;result.physicsUnitCount=units;result.massKg=train.definition.massKg;
  const soundFile=lookup('sound.cfg');let sounds=train.sounds;if(soundFile)try{sounds={...sounds,...parseSoundCfg(text(soundFile),message=>diagnostics.push(`Sound role omitted: ${message}`))}}catch(e){diagnostics.push(`Sound configuration malformed: ${String(e)}; valid Train.dat roles retained.`)}train.sounds={};
  for(const [role,p]of Object.entries(sounds)){const f=lookup(p);if(f)try{train.sounds[role]=asset(f)}catch(e){diagnostics.push(`Sound ${role}: ${String(e)}`)}else diagnostics.push(`Missing sound ${role}: ${p}`)}

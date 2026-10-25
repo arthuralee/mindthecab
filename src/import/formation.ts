@@ -6,7 +6,7 @@ export interface TrainFormation {
   couplerDistancesMeters: number[];
 }
 /** Extensions override geometry, not the masses declared for the source physics units. */
-export function applyExtensionsFormation(train: ImportedTrain, text: string, physicalCarCount: number): ImportedTrain {
+export function applyExtensionsFormation(train: ImportedTrain, text: string, physicalCarCount: number, onRecovery?: (message:string)=>void): ImportedTrain {
   const sections = new Map<string, Record<string, string>>();
   let current: Record<string, string> | undefined;
   for (const raw of text.split(/\r?\n/)) {
@@ -21,14 +21,23 @@ export function applyExtensionsFormation(train: ImportedTrain, text: string, phy
   let front = 0;
   for (let index = 0; index < count; index++) {
     const source = sections.get(`car${index}`);
-    const length = Number(source?.length ?? train.car.lengthMeters);
-    const axles = (source?.axles ?? `${-train.car.axleOffsetMeters},${train.car.axleOffsetMeters}`).split(',').map(Number);
-    if (!(length > 0) || axles.length !== 2 || !axles.every(Number.isFinite)) throw new Error(`Extensions: invalid car${index} geometry`);
+    let length = Number(source?.length ?? train.car.lengthMeters);
+    let axles = (source?.axles ?? `${-train.car.axleOffsetMeters},${train.car.axleOffsetMeters}`).split(',').map(Number);
+    if (!(length > 0) || !Number.isFinite(length) || axles.length !== 2 || !axles.every(Number.isFinite)) {
+      const message=`Extensions: invalid car${index} geometry`;
+      if(!onRecovery)throw new Error(message);
+      onRecovery(message+'; valid fields retained and invalid fields use Train.dat geometry.');
+      if(!(length>0)||!Number.isFinite(length))length=train.car.lengthMeters;
+      if(axles.length!==2||!axles.every(Number.isFinite))axles=[-train.car.axleOffsetMeters,train.car.axleOffsetMeters];
+    }
     units.push({ lengthMeters: length, centerFromFrontMeters: front + length / 2, axles: [axles[0], axles[1]] });
     front += length;
     if (index < count - 1) {
-      const limits = (sections.get(`coupler${index}`)?.distances ?? `${train.car.couplerGapMeters},${train.car.couplerGapMeters}`).split(',').map(Number);
-      if (limits.length !== 2 || !limits.every(Number.isFinite) || limits[1] < limits[0]) throw new Error(`Extensions: invalid coupler${index}`);
+      let limits = (sections.get(`coupler${index}`)?.distances ?? `${train.car.couplerGapMeters},${train.car.couplerGapMeters}`).split(',').map(Number);
+      if (limits.length !== 2 || !limits.every(Number.isFinite) || limits[1] < limits[0]) {
+        const message=`Extensions: invalid coupler${index}`;if(!onRecovery)throw new Error(message);
+        onRecovery(message+'; Train.dat coupler gap retained.');limits=[train.car.couplerGapMeters,train.car.couplerGapMeters];
+      }
       const distance = (limits[0] + limits[1]) / 2;
       distances.push(distance); front += distance;
     }

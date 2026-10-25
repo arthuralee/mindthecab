@@ -21,6 +21,6 @@ describe('authorized optional content recovery',()=>{
   expect(acceptedRecoveryCategory('TEXTURE_FALLBACK: geometry retained with neutral material.')).toBe('scenery');
   expect(acceptedRecoveryCategory('Missing sound doorClose: door.wav')).toBe('audio');
   expect(acceptedRecoveryCategory('Source cab has no normalized implementation; use the runtime generic cab.')).toBe('cab-and-native-plugins');
-  expect(acceptedRecoveryCategory('SOURCE_EXPRESSION_OMITTED: invalid geometry')).toBeUndefined();expect(acceptedRecoveryCategory('unsupported signal')).toBeUndefined();expect(acceptedRecoveryCategory('SOURCE_CHANGE_ENDS')).toBeUndefined();
+  expect(acceptedRecoveryCategory('SOURCE_EXPRESSION_OMITTED: invalid geometry')).toBeUndefined();expect(acceptedRecoveryCategory('unsupported signal')).toBeUndefined();expect(acceptedRecoveryCategory('SOURCE_CHANGE_ENDS')).toBeUndefined();expect(acceptedRecoveryCategory('SOURCE_EXPRESSION_OMITTED: file:1: tokenization: Error: CSV line 1: malformed expression .; rejected expression retained in source IR and omitted from partial normalization: .')).toBe('source-syntax-defects');expect(acceptedRecoveryCategory('SOURCE_EXPRESSION_OMITTED: file:1: tokenization: Error: RW line 1: malformed command at @@freeobj(2,131); rejected expression retained in source IR and omitted from partial normalization: @')).toBe('source-syntax-defects');
  });
 });
