@@ -31,6 +31,8 @@ export interface ImportedStop {
   dwellSeconds: number;
   doorSide: "left" | "right" | "both" | "none";
   sourceLine: number;
+  departureAssetId?: string;
+  departureSoundDurationSeconds?: number;
 }
 /** OpenBVE 25m construction block. position is block-start main-rail origin;
  * headingRadians is the chord heading used to place block-local structures. */
@@ -43,6 +45,7 @@ export interface ImportedTrackBlock {
   radiusMeters: number;
   gradient: number;
   heightMeters: number;
+  cantMeters?: number;
 }
 export interface ImportedPlacement {
   id: string;
@@ -98,6 +101,9 @@ export interface ImportedService {
   adhesionEvents?: { positionMeters: number; multiplier: number }[];
   runSoundEvents?: { positionMeters: number; runIndex: number }[];
   backgroundAssetId?: string;
+  speedLimitEvents?: {positionMeters: number; speedMps: number}[];
+  routeSignals?: import("../core/routeSignals").RouteSignalDefinition[];
+  signalVisualBindings?: {signalId: string; states: {visualState: 0|2; placementIds: string[]}[]}[];
 }
 export interface ContentManifest {
   schemaVersion: 2;

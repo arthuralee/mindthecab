@@ -1,0 +1,141 @@
+import {importRouteCommands,type RouteImportOptions,type NormalizedRoute} from './route';
+import type {RouteCommand,RouteDeclaration} from './text';
+import type {ImportDiagnostic} from '../content/imported';
+export interface CsvSourceOperation {
+ name:string;args:string[];distanceMeters:number;line:number;
+}
+export interface CsvNormalizedRoute extends NormalizedRoute {
+ sourceOperations: {
+  sections:{positionMeters:number;aspects:number[];sourceLine:number}[];
+  signals:{positionMeters:number;modelIndex:number;sectionOffset:number;xMeters:number;yMeters:number;sourceLine:number;objectPath:string;placementId:string}[];
+  stationSounds:{stopId:string;arrivalPath?:string;departurePath?:string;sourceLine:number}[];
+ };
+}
+/** CSV is a source syntax adapter only; geometry and placements use the same IR as RW. */
+export function tokenizeCsvRoute(text:string) {
+ const operations:CsvSourceOperation[]=[],declarations:RouteDeclaration[]=[],metadata:RouteDeclaration[]=[],signals:Record<number,{path:string;line:number}>={};
+ let section='',distance=0;
+ const diagnostics:{line:number;message:string}[]=[];
+ for(const [lineIndex,raw]of text.replace(/^\uFEFF/,'').split(/\r?\n/).entries()) {
+  const line=lineIndex+1;
+  if(raw.trim().startsWith(';')||!raw.trim())continue;
+  if(raw.includes('$'))throw new Error(`CSV line ${line}: unsupported macro; expand and review source before import`);
+  for(const expression of raw.split(',')) {
+   const token=expression.trim();if(!token||token.startsWith(';'))continue;
+   const withSection=/^with\s+(\w+)$/i.exec(token);if(withSection){section=withSection[1].toLowerCase();continue;}
+   if(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(token)) {const next=Number(token);if(next<0)throw new Error(`CSV line ${line}: negative chainage`);if(next<distance&&raw.indexOf(expression)>0)diagnostics.push({line,message:`Inline chainage ${distance}→${next} preserved using native expression semantics; source contains a backwards position token.`});distance=next;continue;}
+   const match=/^(?:(\w+)\.)?\.?([a-z][\w]*)(?:\((\d+)\))?(?:\.load)?(?:\s+(.*))?$/i.exec(token);
+   if(!match) {if(section==='track')throw new Error(`CSV line ${line}: malformed expression ${token}`);continue;}
+   const namespace=(match[1]??section).toLowerCase(),name=match[2].toLowerCase(),index=Number(match[3]??0),value=(match[4]??'').trim();
+   if(namespace==='track')operations.push({name,args:value.split(';').map(x=>x.trim()),distanceMeters:distance,line});
+   else if(name==='signal'||namespace==='signal')signals[index]={path:value.split(';')[0],line};
+   else if(namespace==='structure')declarations.push({section:'object',name,index,value:value.split(';')[0],line});
+   else metadata.push({section:namespace,name,index,value:value.split(';')[0],line});
+  }
+ }
+ return {operations,declarations,metadata,signals,diagnostics};
+}
+const NUMERIC_NAMES=new Set(['curve','pitch','height','rail','railstart','railend','railtype','wall','wallend','dike','dikeend','adhesion','ground','back','freeobj','stop','marker','announce']);
+function sourceTime(value:string):number|undefined {
+ if(!value)return undefined;
+ if(!/^\d{1,2}\.\d{2}(?:\d{2})?$/.test(value))throw new Error(`Unsupported CSV station time ${value}`);
+ const [h,fraction]=value.split('.');const minutes=Number(fraction.slice(0,2)),seconds=Number(fraction.slice(2)||0);if(minutes>59||seconds>59)throw new Error(`Invalid CSV station time ${value}`);return Number(h)*3600+minutes*60+seconds;
+}
+export function importCsvRoute(text:string,options:RouteImportOptions):CsvNormalizedRoute {
+ const parsed=tokenizeCsvRoute(text),end=options.endMeters??2350;
+ const extra:ImportDiagnostic[]=[];
+ const note=(operation:CsvSourceOperation,code:string,message:string,severity:ImportDiagnostic['severity']='warning')=>extra.push({file:options.sourceFile,line:operation.line,scope:operation.distanceMeters<=end?'service':'outside-service',severity,code,message});
+ const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[];
+ const objectKinds=new Set(['rail','walll','wallr','dikel','diker','ground','back','freeobj']);
+ const declarations=parsed.declarations.filter(d=>objectKinds.has(d.name));
+ const exactSource=options.sourceSha256==='fd4c76b49dde06c079c646c4a5b79d5a213d7fc4e695ed8941c2f7e6313cc3a2';
+ const aliases:Record<string,string>={
+  '6thave/nothing.b3d':'LefShut1/Nothing.b3d',
+  'lefshut1/null.b3d':'LefShut1/Nothing.b3d',
+  'lisaraye2/trescrgr2.b3d':'IND Valley Stream1/TresCrGr2.b3d',
+  'lisaraye2/elevated curves/el705l3l.csv':'IND Valley Stream1/EL705L3L.csv',
+  'lisaraye2/elevated curves/el705l3r.csv':'IND Valley Stream1/El705L3R.csv',
+  'lisaraye2/eltiegre4.b3d':'Octavia1/ElTieGre4.b3d',
+  'nyctcommon/dne.b3d':'LefShut1/DNE.b3d',
+  'nyctcommon/dnebk.b3d':'LefShut1/DNEBK.b3d',
+  'lisaraye2/sea beach/conductorsboard.b3d':'LefShut1/conductorsboard.b3d',
+ };
+ const decorativeOmissions=new Set(['8thave/elsignpole3.b3d','6thave/garbage can/garbage_can.csv','8thave/railing03s.b3d']);
+ const compatibilityChanges:{key:string;line:number;original:string;replacement:string}[]=[];
+ const normalizePath=(value:string)=>value.replace(/\\/g,'/').toLowerCase();
+ if(exactSource)for(const declaration of declarations){const replacement=aliases[normalizePath(declaration.value)];if(replacement){compatibilityChanges.push({key:`${declaration.name}:${declaration.index}`,line:declaration.line,original:declaration.value,replacement});declaration.value=replacement;}}
+ let unitOfSpeed=1/3.6;
+ const unit=parsed.metadata.find(d=>d.section==='options'&&d.name==='unitofspeed');if(unit){unitOfSpeed=Number(unit.value);if(!Number.isFinite(unitOfSpeed)||unitOfSpeed<=0)throw new Error('Invalid CSV Options.UnitOfSpeed');}
+ const runMap=new Map(parsed.metadata.filter(d=>d.section==='train'&&d.name==='run').map(d=>[d.index,Number(d.value)]));
+ const speedLimitEvents:{positionMeters:number;speedMps:number}[]=[],runSoundEvents:{positionMeters:number;runIndex:number}[]=[];
+ for(const operation of parsed.operations) {
+  const {name,args,distanceMeters,line}=operation;
+  if(name==='sta') {stationData.set(line,operation);commands.push({name:'station',args:[args[0],args[1],args[2],'0',args[6],args[10]],distanceMeters,line});continue;}
+  if(name==='limit') {if(distanceMeters<=end){const speed=Number(args[0]);if(!Number.isFinite(speed)||speed<0)throw new Error(`CSV line ${line}: invalid speed limit`);speedLimitEvents.push({positionMeters:distanceMeters,speedMps:speed===0?120/3.6:speed*unitOfSpeed});if(speed===0)note(operation,'UNLIMITED_SPEED_BOUNDARY','Source unlimited speed uses authored finite120km/h simulation boundary.','info');}continue;}
+  if(name==='section') {if(distanceMeters<=end){const aspects=args.map(Number);if(!aspects.length||!aspects.every(Number.isFinite))throw new Error(`CSV line ${line}: invalid section aspects`);sections.push({positionMeters:distanceMeters,aspects,sourceLine:line});}continue;}
+  if(name==='sigf') {
+   if(distanceMeters<=end){const model=Number(args[0]),sectionOffset=Number(args[1]||0);if(!Number.isInteger(model)||model<0||!Number.isInteger(sectionOffset)||sectionOffset<0||!args.slice(2).every(value=>Number.isFinite(Number(value||0))))throw new Error(`CSV line ${line}: invalid signal index, section offset or coordinates`);const definition=parsed.signals[model];if(!definition)throw new Error(`CSV line ${line}: missing signal definition ${model}`);
+    const key=100000000+model;declarations.push({section:'object',name:'freeobj',index:key,value:definition.path,line:definition.line});
+    commands.push({name:'freeobj',args:['0',String(key),args[2]||'0',args[3]||'0',args[4]||'0',args[5]||'0',args[6]||'0'],distanceMeters,line});signalData.push(operation);
+   }continue;
+  }
+  if(name==='brightness'||name==='accuracy'){if(distanceMeters<=end)note(operation,'SOURCE_PRESENTATION_APPROXIMATION',`${name} ${args.join(';')} retained as source evidence; browser lighting/track irregularity is an explicit visual approximation.`,'info');continue;}
+  if(NUMERIC_NAMES.has(name)) {
+   if(name==='curve' && Number(args[1]||0)!==0) {
+    commands.push({...operation,args:[args[0],'0']});
+    if(distanceMeters<=end)note(operation,'SOURCE_CANT_METADATA',`Source cant ${args[1]}mm retained as normalized track metadata; lateral suspension/cant forces remain an explicit simulation approximation.`,'info');
+   } else commands.push(operation);
+   if(name==='railtype'&&Number(args[0])===0&&runMap.has(Number(args[1])))runSoundEvents.push({positionMeters:distanceMeters,runIndex:runMap.get(Number(args[1]))!});
+   continue;
+  }
+  commands.push(operation);
+ }
+ const normalized=importRouteCommands({commands,declarations},options) as CsvNormalizedRoute;
+ const curves=parsed.operations.filter(operation=>operation.name==='curve').sort((a,b)=>a.distanceMeters-b.distanceMeters);
+ for(const block of normalized.geometry){let cant=0;for(const curve of curves)if(curve.distanceMeters<=block.startMeters) cant=Math.abs(Number(curve.args[1]||0))*.001*Math.sign(Number(curve.args[0]||0));if(cant!==0)block.cantMeters=cant;}
+ const signalOperations:CsvNormalizedRoute['sourceOperations']['signals']=[];
+ normalized.routeSignals=[];
+ for(const signal of signalData){
+  const modelIndex=Number(signal.args[0]),assetId=`freeobj:${100000000+modelIndex}`;
+  const placement=normalized.placements.find(p=>p.assetId===assetId&&p.sourceLine===signal.line&&p.positionMeters===signal.distanceMeters);
+  if(!placement)throw new Error(`CSV signal at line ${signal.line} has no normalized placement`);
+  const objectPath=parsed.signals[modelIndex].path;
+  const timer = /(?:1_ShotST__20Miles|1_ShotST__20MilesNoL)\.animated$/i.test(objectPath) ? {distanceMeters:55,secondsToClear:4.53} : /1_ShotGT_15Miles\.animated$/i.test(objectPath)?{distanceMeters:40,secondsToClear:4.53}:undefined;
+  if(!timer&&!/El_Signal(?:Single[GY]|Double_PoleYGMain)\.animated$/i.test(objectPath))throw new Error(`CSV line ${signal.line}: signal model ${objectPath} needs explicit state semantics`);
+  const id=`source-signal-${signal.line}-${modelIndex}`;
+  normalized.routeSignals.push({id,positionMeters:signal.distanceMeters,clearAspect:4,...(timer?{approachTimer:timer}:{}),sourceLine:signal.line,modelIndex,placementId:placement.id});
+  signalOperations.push({positionMeters:signal.distanceMeters,modelIndex,sectionOffset:Number(signal.args[1]||0),xMeters:Number(signal.args[2]||0),yMeters:Number(signal.args[3]||0),sourceLine:signal.line,objectPath,placementId:placement.id});
+ }
+ const stationSounds:CsvNormalizedRoute['sourceOperations']['stationSounds']=[];
+ let baseTime:number|undefined;
+ for(const stop of normalized.serviceStops){
+  const data=stationData.get(stop.sourceLine);if(!data)continue;
+  const arrival=sourceTime(data.args[1]),departure=sourceTime(data.args[2]);baseTime??=arrival??departure;
+  const dwell=Number(data.args[8]||15);if(!Number.isFinite(dwell)||dwell<0)throw new Error(`CSV line ${data.line}: invalid dwell`);
+  stop.dwellSeconds=dwell;stop.arrivalSeconds=arrival!==undefined&&baseTime!==undefined?arrival-baseTime:stop.arrivalSeconds;
+  stop.departureSeconds=departure!==undefined&&baseTime!==undefined?departure-baseTime:stop.arrivalSeconds+dwell;
+  const side=data.args[4]?Number(data.args[4]):2;if(![-1,0,1,2].includes(side))throw new Error(`CSV line ${data.line}: invalid station door side`);stop.doorSide=side===2?'both':side<0?'left':side>0?'right':'none';
+  const station=normalized.route.stations.find(s=>s.id===stop.id)!;station.platformSide=stop.doorSide==='right'?'right':'left';station.dwellSeconds=dwell;
+  let departurePath=data.args[10]?.replace(/^[/\\]+/,'');
+  if(exactSource&&departurePath?.toLowerCase()==='culvers\\f6\\ci_dep.wav'){
+   departurePath='CulverS/F6/Coney Island_dep.wav';
+   normalized.report.overrides.push({id:'nyc-f-coney-departure-sound-alias',reason:'Missing CulverS/F6/CI_dep.wav explicitly mapped to bundled same-station Coney Island_dep.wav. Compatibility substitute, not verified byte-identical to missing source.',source:{file:options.sourceFile,line:data.line}});
+  }
+  stationSounds.push({stopId:stop.id,...(data.args[7]?{arrivalPath:data.args[7].replace(/^[/\\]+/,'')} :{}),...(departurePath?{departurePath}:{}),sourceLine:data.line});
+ }
+ for(const stop of normalized.serviceStops){const data=stationData.get(stop.sourceLine);if(Number(data?.args[5]||0)===1){const exit=normalized.routeSignals?.filter(signal=>signal.positionMeters>=stop.positionMeters).sort((a,b)=>a.positionMeters-b.positionMeters)[0];if(exit)exit.departureStopId=stop.id;}}
+ normalized.pendingAnnouncements=normalized.pendingAnnouncements.map(a=>({...a,path:a.path.replace(/^[/\\]+/,'')}));
+ normalized.speedLimitEvents=speedLimitEvents.sort((a,b)=>a.positionMeters-b.positionMeters);
+ normalized.runSoundEvents=runSoundEvents.filter(e=>e.positionMeters<=end).sort((a,b)=>a.positionMeters-b.positionMeters);
+ normalized.sourceOperations={sections,signals:signalOperations,stationSounds};
+ if(exactSource){
+  for(const change of compatibilityChanges){const count=normalized.placements.filter(p=>p.assetId===change.key).length;if(!count)continue;const empty=normalizePath(change.original).endsWith('/nothing.b3d')||normalizePath(change.original).endsWith('/null.b3d');normalized.report.overrides.push({id:empty&&change.key==='rail:0'?'nyc-f-missing-null-rail':`nyc-f-compatibility-${change.key}`,reason:`${count} placements: missing ${change.original} → ${change.replacement}. ${empty?'Verified bundled empty geometry, four coincident vertices and no faces.':'Bundled same-name compatibility substitute of inspected intended object type; not verified identical to missing original.'}`,source:{file:options.sourceFile,line:change.line}});}
+  const omitted=new Map<string,number>();
+  normalized.placements=normalized.placements.filter(placement=>{const definition=normalized.objectDefinitions[placement.assetId];if(!definition||!decorativeOmissions.has(normalizePath(definition.path)))return true;omitted.set(definition.path,(omitted.get(definition.path)??0)+1);return false;});
+  for(const [objectPath,count]of omitted){const definition=Object.values(normalized.objectDefinitions).find(d=>d.path===objectPath)!;normalized.report.diagnostics.push({file:options.sourceFile,line:definition.line,severity:'warning',scope:'service',code:'MISSING_DECORATIVE_OBJECT',message:`Explicit compatibility omission: ${objectPath}, ${count} placements. Missing decorative pole, railing or garbage-can geometry; operational signal heads, track and station geometry are retained.`});}
+ }
+ normalized.report.importerVersion='csv-adapter-1/shared-route-ir-1';
+ normalized.report.diagnostics.push(...extra,...parsed.diagnostics.map(d=>({file:options.sourceFile,line:d.line,scope:'source' as const,severity:'warning' as const,code:'SOURCE_INLINE_CHAINAGE_RESET',message:d.message})));
+ normalized.report.overrides.push({id:'single-player-source-section-scope',reason:'Source sections/aspects and timed signal visuals normalized. Ahead sections are clear in this single-player compatibility service; preceding AI train and native train plugins are not executed. Blank later source station times retain explicitly authored target arrivals.',source:{file:options.sourceFile,line:0}});
+ return normalized;
+}

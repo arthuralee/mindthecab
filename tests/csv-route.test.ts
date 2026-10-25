@@ -1,0 +1,60 @@
+import {describe,it,expect} from 'vitest';
+import {existsSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {importCsvRoute,tokenizeCsvRoute} from '../src/import/csvRoute';
+const options={sourceFile:'fixture.csv',sourceSha256:'fixture',encoding:'utf8',endMeters:200,service:{id:'fixture',title:'Fixture',routeId:'csv-fixture',routeName:'Fixture',trainId:'r46',startMeters:25,lastStopMeters:150}};
+const source=`Route.Gauge 1435
+Train.Folder R46
+Train.Run(0) 2
+With Structure
+.Rail(0) rail.csv
+.Ground(0) ground.b3d
+.DikeL(1) left.csv
+.DikeR(1) right.csv
+Signal(31).Load Culver\\Elevated\\El_SignalSingleG.animated
+With Cycle
+.Ground(0) 0
+With Track
+0,.railtype 0;0,.dike 0;0;1,.pitch 10
+20,.sta Origin;11.0430;11.0500;0;-1;1;ats;;30;50;origin.wav
+25,.stop 0,.limit 36
+50,.curve -100;-80,.SigF 31;1;2;3,.Section 0;2;4
+100,.sta Destination;;;0;1;1;ats;;11;50;destination.wav
+150,.stop 0,.dikeend 0,.announce arrival.wav
+`;
+describe('CSV source adapter to shared route IR',()=>{
+ it('normalizes source station times/doors/stopbounds, geometry, run and speed events',()=>{
+  const route=importCsvRoute(source,options);
+  expect(route.serviceStops.map(s=>[s.positionMeters,s.doorSide,s.arrivalSeconds,s.departureSeconds,s.dwellSeconds])).toEqual([[25,'left',0,30,30],[150,'right',105,116,11]]);
+  expect(route.speedLimitEvents).toEqual([{positionMeters:25,speedMps:10}]);expect(route.runSoundEvents).toEqual([{positionMeters:0,runIndex:2}]);
+  expect(route.geometry.find(b=>b.startMeters===50)?.cantMeters).toBe(-.08);
+  expect(route.placements.some(p=>p.assetId==='dikel:1')).toBe(true);expect(route.placements.some(p=>p.assetId==='diker:1')).toBe(true);
+  expect(route.routeSignals?.[0]).toMatchObject({positionMeters:50,clearAspect:4});
+  expect(route.sourceOperations.stationSounds[0].departurePath).toBe('origin.wav');
+  expect(route.routeSignals?.[0].departureStopId).toBe('origin');
+  expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);
+ });
+ it('preserves backwards inline source chainage and records it instead of inventing a repair',()=>{
+  const tokens=tokenizeCsvRoute('With Track\n100,.stop 0,6,.pitch 20');expect(tokens.operations[1]).toMatchObject({name:'pitch',distanceMeters:6});expect(tokens.diagnostics).toHaveLength(1);
+ });
+ it('rejects invalid source clock minutes/seconds and nonfinite signal metadata',()=>{
+  expect(()=>importCsvRoute(source.replace('11.0430','11.6030'),options)).toThrow('Invalid CSV station time');
+  expect(()=>importCsvRoute(source.replace('11.0430','11.0460'),options)).toThrow('Invalid CSV station time');
+  expect(()=>importCsvRoute(source.replace('.SigF 31;1;2;3','.SigF 31;NaN;2;3'),options)).toThrow('invalid signal index');
+  expect(()=>importCsvRoute(source.replace('.SigF 31;1;2;3','.SigF 31;1;Infinity;3'),options)).toThrow('invalid signal index');
+  expect(importCsvRoute(source.replace('.stop 0,.limit 36','.stop 0,.limit 0'),options).speedLimitEvents?.[0].speedMps).toBe(120/3.6);
+  expect(importCsvRoute(source.replace('0;-1;1;ats','0;0;1;ats'),options).serviceStops[0].doorSide).toBe('none');
+ });
+ it('rejects macros, unsupported operational commands and unknown source signal semantics',()=>{
+  expect(()=>tokenizeCsvRoute('$Include(path)')).toThrow('unsupported macro');
+  const route=importCsvRoute(source+'175,.beacon 21;0;0\n',options);expect(route.report.diagnostics.some(d=>d.code==='UNSUPPORTED_COMMAND'&&d.severity==='error')).toBe(true);
+  expect(()=>importCsvRoute(source.replace('El_SignalSingleG.animated','Unknown.animated'),options)).toThrow('needs explicit state semantics');
+ });
+ const actual='reference-content/library/Routes/NYC Subway F Line - v5.0 RC/Route/NYCT-F [v5.0]/SMEE/F [CI To 179 - Culver LCL - 6 Av LCL - Queens EXP].csv';
+ it.skipIf(!existsSync(actual))('imports the real first three F-line stops and source timer restrictions',()=>{
+  const bytes=readFileSync(actual);const route=importCsvRoute(bytes.toString(),{...options,sourceFile:actual,sourceSha256:createHash('sha256').update(bytes).digest('hex'),endMeters:2350,service:{...options.service,startMeters:1145,lastStopMeters:2349}});
+  expect(route.serviceStops.map(s=>[s.name,s.positionMeters])).toEqual([['Stillwell Av-Coney Island',1145],['West 8th Street - New York Aquarium',1723],['Neptune Avenue',2349]]);
+  expect(route.routeSignals).toHaveLength(11);expect(route.routeSignals?.filter(s=>s.approachTimer).map(s=>[s.positionMeters,s.approachTimer?.distanceMeters,s.approachTimer?.secondsToClear])).toEqual([[1297,55,4.53],[1297,55,4.53],[1872,40,4.53]]);
+  expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);expect(route.report.overrides.some(o=>o.id==='nyc-f-missing-null-rail')).toBe(true);
+ });
+});

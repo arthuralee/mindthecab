@@ -4,7 +4,7 @@ import type {
   ImportDiagnostic,
 } from "../content/imported";
 import type { Vector3 } from "../core/contracts";
-import { tokenizeRw, type RouteCommand } from "./text";
+import { tokenizeRw, type RouteCommand, type RouteDeclaration } from "./text";
 import { buildTrackBlocks } from "./track";
 import { applyCommandOverrides, type CommandOverride } from "./overrides";
 
@@ -35,6 +35,7 @@ interface BlockState {
   back: number;
   rails: Record<number, Rail>;
   walls: Record<number, { direction: number; type: number; line: number }>;
+  dikes: Record<number, { direction: number; type: number; line: number }>;
   commands: RouteCommand[];
 }
 export interface NormalizedRoute extends Omit<
@@ -69,6 +70,8 @@ const SUPPORTED = [
   "railend",
   "wall",
   "wallend",
+  "dike",
+  "dikeend",
   "adhesion",
   "back",
   "ground",
@@ -81,8 +84,12 @@ export function importRwRoute(
   text: string,
   options: RouteImportOptions,
 ): NormalizedRoute {
-  const { commands: sourceCommands, declarations } = tokenizeRw(text),
-    endMeters = options.endMeters ?? 2350;
+  return importRouteCommands(tokenizeRw(text), options);
+}
+/** Shared normalized command IR used by RW and CSV source adapters. */
+export function importRouteCommands(parsed: {commands: RouteCommand[]; declarations: RouteDeclaration[]}, options: RouteImportOptions): NormalizedRoute {
+  const {commands: sourceCommands,declarations}=parsed;
+  const endMeters=options.endMeters??2350;
   const commands = applyCommandOverrides(
     sourceCommands,
     options.sourceSha256,
@@ -112,7 +119,7 @@ export function importRwRoute(
   for (const d of declarations) {
     const allowed =
       d.section === "object"
-        ? ["rail", "walll", "wallr", "freeobj", "ground", "back"].includes(
+        ? ["rail", "walll", "wallr", "dikel", "diker", "freeobj", "ground", "back"].includes(
             d.name,
           )
         : d.section === "train"
@@ -171,6 +178,7 @@ export function importRwRoute(
       },
     },
     walls: {},
+    dikes: {},
     commands: [],
   };
   for (let index = 0; index < blockCount; index++) {
@@ -204,6 +212,8 @@ export function importRwRoute(
         "railend",
         "wall",
         "wallend",
+        "dike",
+        "dikeend",
         "adhesion",
         "back",
         "ground",
@@ -222,6 +232,8 @@ export function importRwRoute(
           "railend",
           "wall",
           "wallend",
+          "dike",
+          "dikeend",
           "freeobj",
         ].includes(c.name) &&
         !Number.isInteger(railIndex)
@@ -302,6 +314,10 @@ export function importRwRoute(
         case "wallend":
           delete state.walls[railIndex];
           break;
+        case "dike":
+          state.dikes[railIndex]={direction:n(1),type:n(2),line:c.line};break;
+        case "dikeend":
+          delete state.dikes[railIndex];break;
       }
     }
     states.push(state);
@@ -435,6 +451,11 @@ export function importRwRoute(
           "rail",
           rail.line,
         );
+        const dike = s.dikes[j];
+        if(dike){
+          if(dike.direction<=0)place(object("dikel",dike.type,location("dike",dike.line)),i,j,"wall",dike.line);
+          if(dike.direction>=0)place(object("diker",dike.type,location("dike",dike.line)),i,j,"wall",dike.line);
+        }
         const wall = s.walls[j];
         if (wall) {
           if (wall.direction <= 0)
@@ -617,7 +638,7 @@ export function importRwRoute(
       sourceSha256: options.sourceSha256,
       sourceEncoding: options.encoding,
       diagnostics,
-      supportedCommands: SUPPORTED,
+      supportedCommands: commands.some(c=>c.name === "dike" || c.name === "dikeend") ? SUPPORTED : SUPPORTED.filter(name=>name !== "dike" && name !== "dikeend"),
       overrides: central
         ? [
             {
