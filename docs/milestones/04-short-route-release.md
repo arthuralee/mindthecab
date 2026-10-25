@@ -20,6 +20,8 @@ Agent verification: validate the full dependency graph and all station/track eve
 
 This A/B increment expands original imported content; extending the approved visual treatment across the full route remains outstanding. Existing remasters can be integrated separately after the side agent’s saved outputs are reviewed.
 
+25 October integration increment: **F — Remastered** is a separate route using the existing R46 train. Its saved Stillwell platform, canopy and retaining-wall replacements retain all 61 source placements; the rest of the route and the source cab/audio remain original. Most canopy geometry is behind the starting cab, so paused station reference views supplement the departure demo. This is a candidate for user review, not completion of area A or approval of the full F/R46 remaster. See the [package report](../reports/stillwell-package.md), [runtime review](../reports/stillwell-runtime.md) and [library review](../reports/stillwell-library.md).
+
 ### B Player experience
 
 Implement the start flow, concise control guidance, pause/resume, input settings, audio levels, quality settings, loading/retry feedback, and end-of-service results. Prioritize readable controls and keyboard operation. Separate development overlays from the normal interface.
