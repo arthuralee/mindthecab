@@ -278,7 +278,7 @@ export class TrainAudio {
         for (const voice of voices) {
             const key = `motor-${voice.table}`;
             keys.add(key);
-            this.loop(key, `Motor${voice.sampleIndex}.wav`, voice.pitch, voice.gain, 'motor');
+            this.loop(key, this.train.sounds[`motor${voice.sampleIndex}`] ?? `Motor${voice.sampleIndex}.wav`, voice.pitch, voice.gain, 'motor');
         }
         for (const key of this.loops.keys())
             if (key.startsWith('motor-') && !keys.has(key))
@@ -301,7 +301,7 @@ export class TrainAudio {
                 const sound = this.train.sounds[event.sound ?? 'brake'];
                 if (sound) this.shot(sound, 'effects');
             }
-            if (event.type === 'announcement' && event.assetId)
+            if ((event.type === 'announcement' || event.type === 'departureCue') && event.assetId)
                 this.shot(event.assetId, 'announcements');
         }
     }

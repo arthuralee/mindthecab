@@ -54,6 +54,33 @@ const service = { assets: Object.fromEntries(['Motor0.wav', 'Motor1.wav', 'Loop.
 const state = { speedMps: 5, motorAccelerationMps2: 1, actualBrakeNotch: 0, paused: false, phase: 'driving', brakeCylinderPressurePa: 0, rollingSoundIndex: 4 };
 afterEach(() => { vi.unstubAllGlobals(); });
 describe('WebAudio lifecycle', () => {
+    it('uses canonical motor asset IDs from normalized source sound.cfg roles', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const selectedTrain = { ...train, sounds: {...train.sounds, motor0: 'r46-motor-zero'} };
+        const selectedService = { assets: {...service.assets, 'r46-motor-zero': {id:'r46-motor-zero',kind:'audio',url:'motor-zero',sourcePath:'Trains/R46/sounds/traction-zero.wav'}} } as unknown as ImportedService;
+        const audio = new TrainAudio(selectedTrain, selectedService, 'Trains/R46/');
+        await audio.start();audio.update(state, []);
+        expect(Object.values(audio.resources().loopSamples)).toContain('r46-motor-zero');
+        expect(Object.values(audio.resources().loopSamples)).not.toContain('Motor0.wav');
+        expect(audio.resources().errors).toEqual([]);
+    });
+    it('plays a normalized station departure cue once independently of train door/pilot sounds', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const selectedService = { assets: {...service.assets, stationCue: {id:'stationCue',kind:'audio',url:'cue',sourcePath:'Routes/F/departure.wav'}} } as unknown as ImportedService;
+        const audio = new TrainAudio(train, selectedService, 'A246/');
+        await audio.start();
+        const cue={id:'1:departure-cue',type:'departureCue',assetId:'stationCue'};
+        audio.update({...state,phase:'boarding'},[cue]);audio.update({...state,phase:'boarding'},[cue]);
+        expect(audio.resources().playCounts.stationCue).toBe(1);
+        expect(audio.resources().playCounts['Leave.wav']).toBeUndefined();
+        audio.update(state,[{id:'1:doors',type:'doorsClosed'}]);
+        expect(audio.resources().playCounts['DoorCls.wav']).toBe(1);
+        expect(audio.resources().playCounts['Leave.wav']).toBe(1);
+        expect(audio.resources().errors).toEqual([]);
+    });
+
     it('allows source trains without optional departure or equipment sounds', async () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
