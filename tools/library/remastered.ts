@@ -32,6 +32,11 @@ export async function buildIndependentRemaster(publicRoot=path.resolve('public')
   if(!resource.url.startsWith(oldBase))throw new Error(`Resource outside saved package: ${resource.url}`);
   const bytes=readFileSync(local(resource.url));
   if(bytes.length!==resource.bytes||sha(bytes)!==resource.sha256)throw new Error(`Saved remaster hash mismatch: ${id}`);
+  if(resource.url===input.serviceUrl) {
+   const sourceService=JSON.parse(bytes.toString()) as ImportedService;
+   if(sourceService.route.id!=='island-line'||sourceService.scenario.routeId!=='island-line'||sourceService.scenario.trainId!=='a246')throw new Error('Saved Island remaster requires source route island-line and train a246; other remaster targets need a dedicated package configuration.');
+  }
+  if(resource.url===input.trainUrl && (JSON.parse(bytes.toString()) as ImportedTrain).definition.id!=='a246')throw new Error('Saved Island remaster requires source train a246.');
   for(const dependency of resource.dependencies)if(!input.resources[dependency])throw new Error(`Missing saved resource dependency ${dependency}`);
   let output:Uint8Array=bytes;
   if(/\.(json|gltf)$/.test(resource.url)) {

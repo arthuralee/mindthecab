@@ -1,3 +1,6 @@
+import {publishSavedIslandRemaster} from './publish';
+import path from 'node:path';
+const publicRoot=path.resolve(process.env.CONTENT_PUBLIC_ROOT??'reference-content/staging/public');
 import { readFile, readdir } from 'node:fs/promises';
 import { publishImmutable } from '../../src/remaster/publish';
 import { validateRangeOverrides } from '../../src/remaster/overrides';
@@ -6,8 +9,8 @@ const saved:Record<string,Uint8Array>={};
 const approved=process.env.REMASTER_APPROVED_DIRECTORY??'reference-content/remaster/candidates/island-softened-v1';
 for(const file of (await readdir(approved,{recursive:true})).sort()) if(/\.(gltf|bin|png|json)$/.test(file)&&!['ranges.json','provenance.json','approval.json','runtime-review.json'].includes(file)) saved[file]=await readFile(`${approved}/${file}`);
 saved['approval.json']=await readFile(`${approved}/approval.json`);
-const source=JSON.parse(await readFile('public/content/island-line/manifest.json','utf8'));
-const service=JSON.parse(await readFile('public/content/island-line/service.json','utf8'));
+const source=JSON.parse(await readFile(path.join(publicRoot,'content/island-line/manifest.json'),'utf8'));
+const service=JSON.parse(await readFile(path.join(publicRoot,'content/island-line/service.json'),'utf8'));
 const ranges=JSON.parse(await readFile(`${approved}/ranges.json`,'utf8'));
 const conflicts=validateRangeOverrides(service,ranges,Object.keys(saved),saved['route.json']?JSON.parse(Buffer.from(saved['route.json']).toString()):undefined);
 if(conflicts.length)throw Error(conflicts.join('\n'));
@@ -30,7 +33,7 @@ manifest.serviceUrl=source.serviceUrl.replace('/content/island-line/',sourcePref
 manifest.trainUrl=source.trainUrl.replace('/content/island-line/',sourcePrefix);
 for(const entry of source.files) {
  const relative=entry.url.replace('/content/island-line/','');
- let bytes=await readFile(`public${entry.url}`);
+ let bytes=await readFile(path.join(publicRoot,entry.url));
  if(sha256(bytes)!==entry.sha256) throw Error(`Changed source file ${entry.url}: rebuild imported content before packaging`);
  if(/\.(json|gltf)$/.test(relative)) bytes=Buffer.from(bytes.toString('utf8').replaceAll('/content/island-line/',sourcePrefix));
  files.set(`source/${relative}`,bytes);
@@ -46,5 +49,7 @@ for(const resource of Object.values(manifest.resources)) {
  resource.dependencies=[...new Set(references.map(url=>Object.values(manifest.resources).find(r=>r.url===url)?.id).filter((id):id is string=>!!id&&id!==resource.id))];
 }
 const json=JSON.stringify(manifest,null,2)+'\n';
-await publishImmutable('public/content/remastered',manifest.buildId,files,json);
+await publishImmutable(path.join(publicRoot,'content/remastered'),manifest.buildId,files,json);
 console.log(JSON.stringify({buildId:manifest.buildId,files:files.size,bytes:[...files.values()].reduce((s,b)=>s+b.length,0),manifestSha256:sha256(json)}));
+
+await publishSavedIslandRemaster(publicRoot, '/content/remastered/manifest.json', path.resolve('public'));

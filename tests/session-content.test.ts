@@ -9,7 +9,7 @@ const files = {
 const manifest = { id: 'second', schemaVersion: 2, serviceUrl: '/content/test/service.json', trainUrl: '/content/test/train.json', files: Object.entries(files).map(([url, value]) => ({ url, sha256: createHash('sha256').update(JSON.stringify(value)).digest('hex') })) };
 const catalog = { schemaVersion: 1, defaultLaunchId: 'second', launches: [{ id: 'second', routeId: 'r2', trainId: 'train-two', manifestUrl: '/content/test/manifest.json' }], routes: [{ id: 'r2', availability: 'supported' }], trains: [{ id: 'train-two', availability: 'supported' }] };
 function mockContent(overrides: Record<string, unknown> = {}) {
-  const content: Record<string, unknown> = { ...files, '/content/test/manifest.json': manifest, '/content/library/catalog.json': catalog, ...overrides };
+  const content: Record<string, unknown> = { ...files, '/content/test/manifest.json': manifest, '/content/catalog.json': catalog, ...overrides };
   vi.stubGlobal('crypto', webcrypto);
   const fetcher = vi.fn(async (url: string) => new Response(JSON.stringify(content[url]), { status: url in content ? 200 : 404 }));
   vi.stubGlobal('fetch', fetcher);
@@ -151,4 +151,62 @@ describe('package-owned appearance', () => {
     expect(sessionAppearance({ launch: null, deliveryManifest: null }, '?look=study')).toBe('study');
     expect(sessionAppearance({ launch: null, deliveryManifest: null }, '?look=remastered')).toBe('remastered');
   });
+});
+
+
+describe('separate route and train owners', () => {
+  function ownedFixture(escape = false) {
+    const routeRoot = '/content/routes/r2/', trainRoot = '/content/trains/train-two/';
+    const documents: Record<string, unknown> = {
+      [routeRoot + 'service.json']: { ...files['/content/test/service.json'], assets: {}, trainUrl: undefined, panelUrl: undefined },
+      [trainRoot + 'train.json']: files['/content/test/train.json'],
+      [trainRoot + 'panel.json']: files['/content/test/panel.json'],
+    };
+    const pins = (prefix: string) => Object.entries(documents).filter(([url]) => url.startsWith(prefix)).map(([url, value]) => ({ url, sha256: createHash('sha256').update(JSON.stringify(value)).digest('hex'), bytes: 1 }));
+    const base = { schemaVersion: 1, buildId: 'owned-build', sources: [], referenceCommit: 'test' };
+    const routePackage = { ...base, kind: 'route', id: 'r2', serviceUrl: escape ? trainRoot + 'service.json' : routeRoot + 'service.json', files: pins(routeRoot) };
+    const trainPackage = { ...base, kind: 'train', id: 'train-two', trainUrl: trainRoot + 'train.json', panelUrl: trainRoot + 'panel.json', assets: {}, files: pins(trainRoot) };
+    const selected = { ...catalog, launches: [{ ...catalog.launches[0], manifestUrl: routeRoot + 'manifest.json', routeManifestUrl: routeRoot + 'manifest.json', trainManifestUrl: trainRoot + 'manifest.json' }] };
+    return { ...documents, [routeRoot + 'manifest.json']: routePackage, [trainRoot + 'manifest.json']: trainPackage, '/content/catalog.json': selected };
+  }
+  it('combines independently pinned owners without fetching the old service package', async () => {
+    const fetcher = mockContent(ownedFixture());
+    const session = await loadSessionContent('?service=second');
+    expect(session.service.trainUrl).toBe('/content/trains/train-two/train.json');
+    expect(session.service.panelUrl).toBe('/content/trains/train-two/panel.json');
+    expect(session.service.scenario.trainId).toBe('train-two');
+    expect(session.service.route.id).toBe('r2');
+    expect(fetcher.mock.calls.every(([url]) => !url.startsWith('/content/test/'))).toBe(true);
+  });
+  it('rejects cross-owner metadata before reading it', async () => {
+    mockContent(ownedFixture(true));
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('escapes the selected package');
+  });
+  it('composes route scenery and train cab delivery while preserving owner pins', async () => {
+    const content = ownedFixture() as Record<string, any>;
+    const route = content['/content/routes/r2/manifest.json'];
+    const train = content['/content/trains/train-two/manifest.json'];
+    const cabUrl = '/content/trains/train-two/cab.gltf';
+    const cabModel = { asset: { version: '2.0' } };
+    const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+    content[cabUrl] = cabModel;
+    train.files.push({ url: cabUrl, sha256: hash(cabModel), bytes: 1 });
+    const common = { schemaVersion: 3, buildId: 'delivery', provenance: {} };
+    const scenery = { ...common, id: 'r2', resources: {}, chunks: [], originalChunks: [], sampleBounds: { startMeters: 0, endMeters: 10, platformEndMeters: 5 } };
+    const cab = { ...common, id: 'train-two', resources: { cab: { id: 'cab', url: cabUrl, sha256: hash(cabModel), bytes: 1, kind: 'gltf', dependencies: [] } }, cab: { resourceId: 'cab', bindings: {} } };
+    for (const [owner, field, url, document] of [
+      [route, 'deliveryManifestUrl', '/content/routes/r2/delivery.json', scenery],
+      [train, 'cabDeliveryManifestUrl', '/content/trains/train-two/delivery.json', cab],
+    ] as const) {
+      owner[field] = url; content[url] = document;
+      owner.files.push({ url, sha256: hash(document), bytes: 1 });
+    }
+    mockContent(content);
+    const session = await loadSessionContent('?service=second');
+    expect(session.deliveryManifest?.cab.resourceId).toBe('cab');
+    expect(session.deliveryManifest?.serviceUrl).toBe('/content/routes/r2/service.json');
+    expect(session.deliveryManifest?.trainUrl).toBe('/content/trains/train-two/train.json');
+    expect(session.deliveryManifest?.resources.cab.url).toBe(cabUrl);
+  });
+
 });

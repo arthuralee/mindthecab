@@ -1,3 +1,4 @@
+import {migrateCurrentContent} from '../content/migrate';
 import {buildStillwell, STILLWELL_LAUNCH_ID, STILLWELL_ROUTE_ID, STILLWELL_PREFIX} from './stillwell';
 import { buildIndependentRemaster, REMASTERED_LAUNCH_ID, REMASTERED_ROUTE_ID, REMASTERED_TRAIN_ID, REMASTERED_LIBRARY_PREFIX } from "./remastered";
 import { spawnSync } from "node:child_process";
@@ -6,7 +7,7 @@ import path from "node:path";
 import { routes, trains, selections } from "./config";
 import type { ContentLibrary, LibraryItem } from "../../src/content/library";
 const library = path.resolve(process.argv[2] ?? "reference-content/library");
-const root = path.resolve("public");
+const root = path.resolve(process.env.CONTENT_PUBLIC_ROOT ?? "reference-content/staging/public");
 for (const [id, config] of Object.entries(selections)) {
     for (const args of [["tools/build-content.ts", library, path.join(root, config.prefix), id], ["tools/verify-content.ts", path.join(root, config.prefix), config.prefix]]) {
         const result = spawnSync(process.execPath, ["--import", "tsx", ...args], { encoding: "utf8" });
@@ -57,3 +58,5 @@ catalog.launches.push({...originalF,id:STILLWELL_LAUNCH_ID,title:'F — Remaster
 mkdirSync(path.join(root, "content/library"), { recursive: true });
 writeFileSync(path.join(root, "content/library/catalog.json"), JSON.stringify(catalog, null, 2));
 console.log(`Published ${catalog.launches.length} validated launches; ${catalog.routes.length} routes and ${catalog.trains.length} trains inventoried.`);
+
+migrateCurrentContent(root, '/content/library/catalog.json', path.resolve('public'));

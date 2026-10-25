@@ -22,7 +22,7 @@ import { parseSoundCfg } from "../src/import/trainSounds";
 import { applyExtensionsFormation } from "../src/import/formation";
 import type { ImportedAsset, ImportedService, ContentManifest, } from "../src/content/imported";
 const library = path.resolve(process.argv[2] ?? "reference-content/library");
-const requestedOutput = path.resolve(process.argv[3] ?? "public/content/island-line");
+const requestedOutput = path.resolve(process.argv[3] ?? path.join(process.env.CONTENT_PUBLIC_ROOT ?? "reference-content/staging/public", "content/island-line"));
 const selection = process.argv[4] ?? "island-line-a246";
 if (!(selection in selections))
     throw new Error(`Unsupported service ${selection}; choose an explicit validated library launch.`);
@@ -333,7 +333,7 @@ if (alternateTrain)
         }
 let panel = sourcePanel2
     ? parsePanel2Cfg(trainText(requiredTrainFile("Panel2.cfg")))
-    : alternateTrain ? { schemaVersion: 1, elements: [] }
+    : alternateTrain ? { schemaVersion: 1 as const, elements: [] }
         : parsePanelCfg(trainText(requiredTrainFile("Panel.cfg")));
 if (sourcePanel2) {
     const imageIds = new Map(panelImagePaths(panel).map(imagePath => [imagePath, texture(requiredTrainFile(imagePath))]));

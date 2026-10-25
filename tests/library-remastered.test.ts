@@ -1,3 +1,5 @@
+import {publishSavedIslandRemaster} from '../tools/remaster/publish';
+import {resolveLibraryLaunch, type ContentLibrary} from '../src/content/library';
 import {describe,it,expect} from 'vitest';
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -24,6 +26,24 @@ function fixture(){
  return {root,put,delivery};
 }
 describe('independent saved remastered route/train package',()=>{
+ it('publishes and registers the separate saved remaster without changing original content', async()=>{
+  const f=fixture();try{
+   const originalService=f.put('/content/island-line/service.json',{id:'original-service',untouched:true,route:{id:'island-line'},scenario:{id:'original',routeId:'island-line',trainId:'a246'},assets:{},serviceStops:[]});
+   f.put('/content/island-line/train.json',{definition:{id:'a246'}});
+   f.put('/content/island-line/manifest.json',{schemaVersion:2,id:'original',buildId:'original1',referenceCommit:'pinned-reference',serviceUrl:'/content/island-line/service.json',trainUrl:'/content/island-line/train.json',files:[],sources:[]});
+   const originalManifest=readFileSync(path.join(f.root,'content/island-line/manifest.json'));
+   const existing:ContentLibrary={schemaVersion:1,defaultLaunchId:'original',routes:[{id:'island-line',title:'Original Island',availability:'supported',sourcePath:'original'}],trains:[{id:'a246',title:'Original A246',availability:'supported',sourcePath:'original'}],launches:[{id:'original',title:'Original',routeId:'island-line',trainId:'a246',manifestUrl:'/content/island-line/manifest.json',description:'Original'}]};
+   f.put('/content/library/catalog.json',existing);
+   const first=await publishSavedIslandRemaster(f.root);
+   expect(first.catalog.defaultLaunchId).toBe('original');
+   expect(first.catalog.routes.find(route=>route.id==='island-line')).toMatchObject(existing.routes[0]);
+   expect(first.catalog.launches.find(launch=>launch.id==='original')).toMatchObject({id:'original',routeId:'island-line',trainId:'a246',routeManifestUrl:'/content/routes/island-line/manifest.json'});
+   expect(resolveLibraryLaunch(first.catalog,REMASTERED_LAUNCH_ID)).toMatchObject({routeId:'island-line-remastered',trainId:'a246-remastered'});
+   expect(readFileSync(path.join(f.root,'content/island-line/manifest.json'))).toEqual(originalManifest);
+   expect(readFileSync(path.join(f.root,'content/island-line/service.json'))).toEqual(originalService);
+   const second=await publishSavedIslandRemaster(f.root);expect(second).toEqual(first);
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+ });
  it('verifies input hashes, rewrites identities and relocates all delivery and continuation resources',async()=>{
   const f=fixture();try{
    const manifest=await buildIndependentRemaster(f.root);
@@ -39,6 +59,15 @@ describe('independent saved remastered route/train package',()=>{
    f.delivery.provenance.approvedStudy='second saved metadata revision';f.put('/content/remastered/manifest.json',f.delivery);
    const changed=await buildIndependentRemaster(f.root);expect(changed.buildId).not.toBe(manifest.buildId);
    for(const old of oldFiles)expect(readFileSync(path.join(f.root,old.url))).toEqual(old.bytes);
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+ });
+ it('rejects a hash-valid saved delivery for a different source identity',async()=>{
+  const f=fixture();try{
+   const bytes=f.put('/content/remastered/saved1/source/train.json',{definition:{id:'other-train'}});
+   Object.assign(f.delivery.resources['source/train.json'],{bytes:bytes.length,sha256:hash(bytes)});
+   f.put('/content/remastered/manifest.json',f.delivery);
+   await expect(buildIndependentRemaster(f.root)).rejects.toThrow('requires source train a246');
+   expect(existsSync(path.join(f.root,REMASTERED_LIBRARY_PREFIX,'manifest.json'))).toBe(false);
   }finally{rmSync(f.root,{recursive:true,force:true});}
  });
  it('refuses changed source bytes before publishing an incomplete package',async()=>{

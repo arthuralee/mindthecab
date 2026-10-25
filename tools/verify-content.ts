@@ -2,7 +2,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import type { ContentManifest, ImportedService } from "../src/content/imported";
-const output = path.resolve(process.argv[2] ?? "public/content/island-line");
+const output = path.resolve(process.argv[2] ?? path.join(process.env.CONTENT_PUBLIC_ROOT ?? "reference-content/staging/public", "content/island-line"));
 const prefix = process.argv[3] ?? "/content/island-line/";
 const manifest: ContentManifest = JSON.parse(readFileSync(path.join(output, "manifest.json"), "utf8"));
 const disk = (url: string) => {

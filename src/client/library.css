@@ -770,3 +770,12 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     padding-bottom: 25px;
   }
 }
+
+.library-service.library-pending {
+  cursor: default;
+  opacity: .72;
+}
+.library-pending .library-card-label small {
+  white-space: normal;
+  line-height: 1.5;
+}
