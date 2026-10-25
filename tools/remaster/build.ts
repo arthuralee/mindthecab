@@ -1,17 +1,28 @@
-import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { publishImmutable } from '../../src/remaster/publish';
 import { validateRangeOverrides } from '../../src/remaster/overrides';
 import { packageRemaster, sha256 } from '../../src/remaster/package';
 const saved:Record<string,Uint8Array>={};
-const approved=process.env.REMASTER_APPROVED_DIRECTORY??'reference-content/remaster/approved';
-for(const group of ['station','tunnel-near','tunnel-later','cab']) for(const file of (await readdir(`${approved}/${group}`)).sort()) saved[`${group}/${file}`]=await readFile(`${approved}/${group}/${file}`);
+const approved=process.env.REMASTER_APPROVED_DIRECTORY??'reference-content/remaster/candidates/island-source-v1';
+for(const file of (await readdir(approved,{recursive:true})).sort()) if(/\.(gltf|bin|png|json)$/.test(file)&&!['ranges.json','provenance.json','approval.json','runtime-review.json'].includes(file)) saved[file]=await readFile(`${approved}/${file}`);
 saved['approval.json']=await readFile(`${approved}/approval.json`);
 const source=JSON.parse(await readFile('public/content/island-line/manifest.json','utf8'));
 const service=JSON.parse(await readFile('public/content/island-line/service.json','utf8'));
 const ranges=JSON.parse(await readFile(`${approved}/ranges.json`,'utf8'));
-const conflicts=validateRangeOverrides(service,ranges,Object.keys(saved));
+const conflicts=validateRangeOverrides(service,ranges,Object.keys(saved),saved['route.json']?JSON.parse(Buffer.from(saved['route.json']).toString()):undefined);
 if(conflicts.length)throw Error(conflicts.join('\n'));
-const sourceHashes=JSON.parse(await readFile(`${approved}/provenance.json`,'utf8'));
+const provenanceBytes=await readFile(`${approved}/provenance.json`);
+const provenance=JSON.parse(provenanceBytes.toString());
+const sourceHashes=Object.fromEntries(Object.entries(provenance).filter(([,value])=>typeof value==='string'));
+if(saved['route.json']) {
+ saved['provenance.json']=provenanceBytes;
+ const approval=JSON.parse(Buffer.from(saved['approval.json']).toString());
+ for(const output of approval.outputs??[]) {
+  const bytes=await readFile(`${approved}/${output.path}`);
+  if(bytes.length!==output.bytes||sha256(bytes)!==output.sha256)throw Error(`Saved candidate output changed: ${output.path}; review and author a new candidate before packaging`);
+ }
+ if(!approval.outputs?.length)throw Error('Complete route candidate requires saved output hashes');
+}
 
 const {manifest,files}=packageRemaster(saved,service,source,{...sourceHashes,currentSourceManifest:sha256(JSON.stringify(source)),packagerSha256:sha256(await readFile('src/remaster/package.ts')),builderSha256:sha256(await readFile('tools/remaster/build.ts')),validatorSha256:sha256(await readFile('src/remaster/overrides.ts')),publisherSha256:sha256(await readFile('src/remaster/publish.ts'))},ranges);
 const sourcePrefix=`/content/remastered/${manifest.buildId}/source/`;

@@ -14,6 +14,7 @@
     "prepare:reference": "node --import tsx tools/prepare-reference.ts",
     "build:remaster": "node --import tsx tools/remaster/build.ts",
     "verify:remaster": "node --import tsx tools/remaster/verify.ts",
+    "export:island-remaster": "node --import tsx tools/remaster/export-island.ts",
     "export:remaster": "node --import tsx tools/remaster/export.ts",
     "build:library": "node --import tsx tools/library/build.ts",
     "verify:library": "node --import tsx tools/library/verify.ts"

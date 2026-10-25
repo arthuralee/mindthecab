@@ -38,6 +38,9 @@ export function packageRemaster(saved: Record<string,Uint8Array>, service: Impor
  const manifest:RemasteredManifest={schemaVersion:3,id:'island-line-a246-remastered',buildId:'',serviceUrl:source.serviceUrl,trainUrl:source.trainUrl,resources,chunks,originalChunks,
   cab:{resourceId:'cab/cab.gltf',bindings:{root:'art cab / camera-local assembly',speedNeedle:'art cab / speed primary needle',brakeNeedle:'art cab / pressure primary needle',reservoirNeedle:'art cab / main reservoir needle',handle:'art cab / combined power brake handle',leftFrame:'art cab / left window jamb',rightFrame:'art cab / right window jamb',doorsMaterial:'art cab / doors proved lens',emergencyMaterial:'art cab / emergency lens'}},
   sampleBounds:{startMeters:390,endMeters:870,platformEndMeters:520},provenance:{sourceBuildId:source.buildId,tool:'mtrsim offline study export 1 / Babylon 8.56.2',approvedStudy:'docs/reports/art-study-handoff.md',sourceHashes}};
+ const route = saved['route.json'] ? JSON.parse(new TextDecoder().decode(saved['route.json'])) : null;
+ if(route) manifest.sampleBounds={startMeters:route.startMeters,endMeters:route.endMeters,platformEndMeters:route.stations[0].endMeters};
+ if(saved['world-bindings.json']) manifest.worldBindings=JSON.parse(new TextDecoder().decode(saved['world-bindings.json']));
  if(saved['station/world-bindings.json']) manifest.worldBindings=JSON.parse(new TextDecoder().decode(saved['station/world-bindings.json']));
  manifest.buildId=sha256(JSON.stringify(manifest)).slice(0,24);
  for(const resource of Object.values(resources)) resource.url=`/content/remastered/${manifest.buildId}/${resource.url}`;
