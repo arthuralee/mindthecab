@@ -122,7 +122,16 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   }
   stationSounds.push({stopId:stop.id,...(data.args[7]?{arrivalPath:data.args[7].replace(/^[/\\]+/,'')} :{}),...(departurePath?{departurePath}:{}),sourceLine:data.line});
  }
- for(const stop of normalized.serviceStops){const data=stationData.get(stop.sourceLine);if(Number(data?.args[5]||0)===1){const exit=normalized.routeSignals?.filter(signal=>signal.positionMeters>=stop.positionMeters).sort((a,b)=>a.positionMeters-b.positionMeters)[0];if(exit)exit.departureStopId=stop.id;}}
+ for(const stop of normalized.serviceStops){
+  const data=stationData.get(stop.sourceLine);if(Number(data?.args[5]||0)!==1)continue;
+  const stationOrder=parsed.operations.findIndex(operation=>operation.line===stop.sourceLine&&operation.name==='sta');
+  const stopOrder=parsed.operations.findIndex((operation,index)=>index>stationOrder&&operation.name==='stop'&&operation.distanceMeters===stop.positionMeters);
+  const sectionOrder=parsed.operations.findIndex((operation,index)=>index>stopOrder&&operation.name==='section');
+  if(stopOrder<0||sectionOrder<0)continue;
+  const sectionIndex=parsed.operations.slice(0,sectionOrder+1).filter(operation=>operation.name==='section').length;
+  for(const signal of normalized.routeSignals??[])if(signal.sectionIndex===sectionIndex)signal.departureStopId=stop.id;
+ }
+
  normalized.pendingAnnouncements=normalized.pendingAnnouncements.map(a=>({...a,path:a.path.replace(/^[/\\]+/,'')}));
  normalized.speedLimitEvents=speedLimitEvents.sort((a,b)=>a.positionMeters-b.positionMeters);
  normalized.runSoundEvents=runSoundEvents.filter(e=>e.positionMeters<=end).sort((a,b)=>a.positionMeters-b.positionMeters);

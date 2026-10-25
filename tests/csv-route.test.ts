@@ -59,6 +59,11 @@ describe('CSV source adapter to shared route IR',()=>{
   expect(importCsvRoute(source.replace('.stop 0,.limit 36','.stop 0,.limit 0'),options).speedLimitEvents?.[0].speedMps).toBe(120/3.6);
   expect(importCsvRoute(source.replace('0;-1;1;ats','0;0;1;ats'),options).serviceStops[0].doorSide).toBe('none');
  });
+ it('holds every head bound to the station departure section',()=>{
+  const route=importCsvRoute(source.replace('.SigF 31;1;2;3,.Section 0;2;4','.SigF 31;1;2;3,.SigF 31;1;-2;3,.Section 0;2;4'),options);
+  expect(route.routeSignals).toHaveLength(2);
+  expect(route.routeSignals!.every(signal=>signal.departureStopId===route.serviceStops[0].id)).toBe(true);
+ });
  it('binds section offsets in source expression order, including implicit and invalid sections',()=>{
   const before=importCsvRoute(source,options).routeSignals![0];expect(before.sectionIndex).toBe(1);expect(before.clearAspect).toBe(4);
   const implicit=importCsvRoute(source.replace('.SigF 31;1;2;3','.SigF 31;0;2;3'),options).routeSignals![0];expect(implicit.sectionIndex).toBe(0);expect(implicit.clearAspect).toBe(4);
