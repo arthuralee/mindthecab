@@ -6,14 +6,18 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
     const paint = () => {
         const routeTitle = (id: string) => catalog.routes.find(route => route.id === id)?.title ?? id;
         const shortTitle = (id: string) => routeTitle(id).split(' · ')[0];
-        const routeClass = selected?.routeId === 'nyc-f' ? 'nyc' : selected?.routeId.includes('tsuen') ? 'tsuen' : 'island';
+        const presentation = (id: string) => catalog.routes.find(route => route.id === id)?.presentation;
+        const theme = (id: string) => presentation(id)?.theme ?? (id.startsWith('nyc-f') ? 'nyc' : id.includes('tsuen') ? 'tsuen' : 'island');
+        const remasterNote = (id: string) => presentation(id)?.remasterNote ?? (id === 'island-line-remastered' ? '390–870 m remastered · rest original' : '');
+        const routeClass = selected ? theme(selected.routeId) : 'island';
         const previews: Record<string, { image: string; caption: string }> = {
             'island-line': { image: '/content/ui/library-island-original.png', caption: 'SHEUNG WAN · ORIGINAL PREVIEW' },
             'island-line-remastered': { image: '/content/ui/library-island.png', caption: 'SHEUNG WAN · REMASTERED PREVIEW' },
             'nyc-f': { image: '/content/ui/library-nyc-f.png', caption: 'CONEY ISLAND · ORIGINAL IN-GAME PREVIEW' },
             'tsuen-wan': { image: '/content/ui/library-tsuen.png', caption: 'TSUEN WAN · IN-GAME PREVIEW' },
         };
-        const routeImage = (id: string) => previews[id]?.image ?? '';
+        const routeImage = (id: string) => presentation(id)?.previewImage ?? previews[id]?.image ?? '';
+        const previewCaption = (id: string) => presentation(id)?.previewCaption ?? previews[id]?.caption ?? '';
         const routeCount = new Set(catalog.launches.map(launch => launch.routeId)).size;
         root.innerHTML = `<main class="rail-library ${routeClass}">
       <div class="library-backdrop" style="background-image:url('${selected ? routeImage(selected.routeId) : ''}')" aria-hidden="true">
@@ -30,14 +34,14 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <h1 id="library-heading">Take the driving seat.</h1>
       <span>${String(routeCount).padStart(2, '0')} ROUTES</span>
       </div>
-      <div class="library-service-list">${catalog.launches.filter((launch, index, list) => list.findIndex(item => item.routeId === launch.routeId) === index).map((launch, index) => `<button class="library-service ${launch.routeId === 'nyc-f' ? 'nyc' : launch.routeId.includes('tsuen') ? 'tsuen' : 'island'}${launch.routeId === 'island-line-remastered' ? ' library-remastered-service' : ''}${selected?.routeId === launch.routeId ? ' selected' : ''}" data-launch="${escapeHtml(launch.id)}" aria-pressed="${selected?.routeId === launch.routeId}">
+      <div class="library-service-list">${catalog.launches.filter((launch, index, list) => list.findIndex(item => item.routeId === launch.routeId) === index).map((launch, index) => `<button class="library-service ${theme(launch.routeId)}${remasterNote(launch.routeId) ? ' library-remastered-service' : ''}${selected?.routeId === launch.routeId ? ' selected' : ''}" data-launch="${escapeHtml(launch.id)}" aria-pressed="${selected?.routeId === launch.routeId}">
       <div class="library-card-image" style="background-image:url('${routeImage(launch.routeId)}')">
       <span class="service-number">${String(index + 1).padStart(2, '0')}</span>
       <span class="library-card-selected">${selected?.routeId === launch.routeId ? 'SELECTED' : 'SELECT ROUTE'}</span>
       </div>
       <div class="library-card-label">
       <strong>${escapeHtml(shortTitle(launch.routeId))}</strong>
-      ${launch.routeId === 'island-line-remastered' ? '<em class="library-card-remaster-note">390–870 m remastered · rest original</em>' : ''}
+      ${remasterNote(launch.routeId) ? `<em class="library-card-remaster-note">${escapeHtml(remasterNote(launch.routeId))}</em>` : ''}
       <small>${escapeHtml((launch.stops ?? []).filter((_, i, list) => i === 0 || i === list.length - 1).join(' → '))}</small>
       <span>${catalog.launches.filter(item => item.routeId === launch.routeId).length} ${catalog.launches.filter(item => item.routeId === launch.routeId).length === 1 ? 'TRAIN' : 'TRAINS'} <b aria-hidden="true">→</b>
       </span>
@@ -53,12 +57,12 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <section class="library-briefing" aria-labelledby="briefing-heading">${selected ? `<div class="library-route-heading">
       <p class="library-kicker">YOUR NEXT SERVICE</p>
       <h2 id="briefing-heading">${escapeHtml(shortTitle(selected.routeId))}</h2>
-      ${previews[selected.routeId] ? `<p class="library-preview-note">${previews[selected.routeId].caption}</p>` : ''}
+      ${previewCaption(selected.routeId) ? `<p class="library-preview-note">${escapeHtml(previewCaption(selected.routeId))}</p>` : ''}
       <p class="library-destination">${escapeHtml((selected.stops ?? []).filter((_, i, list) => i === 0 || i === list.length - 1).join(' → '))}</p>
       </div>
       <div class="library-service-panel">
       <div class="library-service-meta">
-      <span class="library-badge">${selected.routeId === 'island-line-remastered' ? 'Partial remaster · 390–870 m' : 'Original'}</span>
+      <span class="library-badge">${escapeHtml(presentation(selected.routeId)?.badge ?? (selected.routeId === 'island-line-remastered' ? 'Partial remaster · 390–870 m' : 'Original'))}</span>
       <span class="library-extent">${selected.distanceMeters !== undefined ? `${(selected.distanceMeters / 1000).toFixed(2)} KM` : ''}${selected.durationSeconds !== undefined ? ` / ${Math.ceil(selected.durationSeconds / 60)} MIN` : ''}</span>
       </div>${selected.stops?.length ? `<ol class="library-stops">${selected.stops.map(stop => `<li>${escapeHtml(stop)}</li>`).join('')}</ol>` : ''}<div class="library-configuration">
       <div>

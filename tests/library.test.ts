@@ -34,7 +34,11 @@ describe("content library selection", () => {
  });
  it.skipIf(!existsSync("public/content/library/catalog.json"))("resolves original, remastered and CSV-backed route/train choices with distinct identities and correct asset namespaces", () => {
    const catalog=JSON.parse(readFileSync("public/content/library/catalog.json","utf8")) as ContentLibrary;
-   expect(catalog.launches).toHaveLength(6);
+   expect(catalog.launches).toHaveLength(7);
+   expect(catalog.defaultLaunchId).toBe("island-line-remastered-a246-remastered");
+   expect(new Set(catalog.launches.map(launch=>launch.routeId)).size).toBe(5);
+   expect(resolveLibraryLaunch(catalog,"nyc-f-remastered-r46")).toMatchObject({routeId:"nyc-f-remastered",trainId:"r46"});
+   expect(resolveLibraryLaunch(catalog,"nyc-f-r46")).toMatchObject({routeId:"nyc-f",trainId:"r46"});
    for(const id of Object.keys(selections)) {
      const launch=resolveLibraryLaunch(catalog,id);
      const manifest=JSON.parse(readFileSync(`public${launch.manifestUrl}`,"utf8"));

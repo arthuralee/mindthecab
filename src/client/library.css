@@ -717,3 +717,56 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     gap: 10px;
   }
 }
+
+/* Keep the five-service catalog and its briefing together on desktop. */
+@media (min-width: 901px) {
+  .library-service {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+  .library-card-image {
+    height: 100%;
+    min-height: 125px;
+    border-bottom: 0;
+    border-right: 3px solid var(--route);
+    padding: 8px;
+  }
+  .library-card-selected {
+    display: none;
+  }
+  .library-card-label strong {
+    font-size: 19px;
+  }
+  .library-card-label {
+    padding: 12px;
+  }
+  .library-card-label > span {
+    margin-top: 9px;
+  }
+  .library-briefing {
+    justify-content: flex-start;
+  }
+  .library-route-heading {
+    padding-bottom: 45px;
+  }
+}
+@media (max-height: 800px) and (min-width: 901px) {
+  .library-card-image {
+    min-height: 96px;
+  }
+  .library-card-label {
+    padding: 7px 10px;
+  }
+  .library-card-label strong {
+    font-size: 17px;
+  }
+  .library-card-label small {
+    margin-top: 4px;
+  }
+  .library-card-label > span {
+    margin-top: 6px;
+  }
+  .library-route-heading {
+    padding-bottom: 25px;
+  }
+}
