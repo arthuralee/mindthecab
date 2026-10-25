@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {Matrix, Vector3, Viewport} from '@babylonjs/core';
 import {parsePanel2Cfg, bindPanelImages} from '../src/import/panel2';
-import {sourcePanelCamera} from '../src/client/cabLayout';
+import {applyCabLayout, sourcePanelCamera} from '../src/client/cabLayout';
 
 const source = '[This]\nDaytimeImage=panel.bmp\nResolution=1024\nLeft=0\nRight=1024\nTop=0\nBottom=1024\nCenter=480,275\nOrigin=480,275';
 const cab = parsePanel2Cfg(source).cab!;
@@ -49,5 +49,30 @@ describe('source Panel2 optical projection', () => {
   it('rejects invalid panel bounds',()=>{
     expect(()=>parsePanel2Cfg(source+'\nLeft=1024')).toThrow('horizontal bounds');
     expect(()=>parsePanel2Cfg(source+'\nTop=1024')).toThrow('viewport');
+  });
+});
+
+
+describe('outpainted cab canvas and optical frame agreement',()=>{
+  it.each([[960,720],[1280,720]])('shares width scale and cropped image top at %sx%s', (width,height)=>{
+    const wideCab = {...cab,fit:'width-bottom' as const,viewport:{width:1536,height:1152},sourcePanel:{resolution:1536,center:[768,650] as [number,number],origin:[768,650] as [number,number],bounds:{left:0,right:1536,top:0,bottom:1152}}};
+    const canvas={parentElement:{clientWidth:width,clientHeight:height},style:{}} as unknown as HTMLCanvasElement;
+    const layout=applyCabLayout(canvas,1536,1152,wideCab.fit);
+    layout();
+    const renderedWidth=parseFloat(canvas.style.width),renderedHeight=parseFloat(canvas.style.height);
+    expect(renderedWidth).toBe(width);
+    expect(canvas.style.bottom).toBe('0');
+    const top=height-renderedHeight;
+    expect(top).toBeLessThanOrEqual(0); // No upper image boundary floating in the viewport.
+    const lens=sourcePanelCamera(wideCab,width,height)!;
+    expect(lens.centerX).toBeCloseTo(768*renderedWidth/1536);
+    expect(lens.centerY).toBeCloseTo(top+650*renderedWidth/1536);
+    const matrix=Matrix.PerspectiveFovLH(lens.verticalFov,width/height,.08,800);
+    matrix.setRowFromFloats(2,lens.offsetX,lens.offsetY,matrix.m[10],matrix.m[11]);
+    const horizon=Vector3.Project(new Vector3(0,0,100),Matrix.Identity(),matrix,new Viewport(0,0,width,height));
+    expect(horizon.y).toBeCloseTo(top+650*renderedWidth/1536,4);
+    const controlsY=top+1100*renderedWidth/1536;
+    expect(controlsY).toBeLessThan(height);
+    expect(controlsY).toBeGreaterThan(height*.8);
   });
 });

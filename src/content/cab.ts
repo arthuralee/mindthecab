@@ -35,6 +35,8 @@ export interface NormalizedCab {
   schemaVersion: 1;
   viewport: { width: number; height: number };
   projection: 'width-bottom';
+  /** Default contain preserves legacy art; width-bottom fills width and crops only above the frame. */
+  fit?: 'contain' | 'width-bottom';
   sourcePanel?: SourcePanelProjection;
   elements: CabPrimitive[];
   limitations: string[];

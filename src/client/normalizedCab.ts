@@ -27,7 +27,7 @@ export function cabSubjectValue(subject: CabSubject, state: CabState, maxBrake =
 export async function createNormalizedCab(canvas: HTMLCanvasElement, service: ImportedService, cab: NormalizedCab, maxBrake: number) {
   canvas.width = cab.viewport.width;
   canvas.height = cab.viewport.height;
-  const layout = applyCabLayout(canvas, canvas.width, canvas.height);
+  const layout = applyCabLayout(canvas, canvas.width, canvas.height, cab.fit);
   layout();
   const ctx = canvas.getContext('2d')!;
   const raw = new Map<string, HTMLImageElement>();
