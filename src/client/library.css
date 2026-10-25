@@ -799,3 +799,8 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 }
 .library-stops.library-stops-many li:before { left: 0; top: -7px; }
 .library-stop-scroll-hint { font-size: 11px; color: #c4cdd4; margin: 0 0 22px; }
+
+/* Route variants use the full panel width for long source service names. */
+.library-route-configuration,.library-train-configuration {
+  grid-column: 1 / -1;
+}

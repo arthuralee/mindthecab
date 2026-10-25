@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {libraryRouteLabel} from '../src/client/libraryLabels';
+import {libraryRouteLabel, libraryVariantLabel} from '../src/client/libraryLabels';
 import type {ContentLibrary,LibraryItem} from '../src/content/library';
 it('keeps source operation, formation family, start and year visible for all full F variants',()=>{
  const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
@@ -18,4 +18,11 @@ it('preserves curated compact labels and full generic bulk titles',()=>{
  const route={id:'nyc-f',title:'NYC Subway F · Coney Island → Neptune Avenue',sourcePath:'source',availability:'experimental'} as LibraryItem;
  expect(libraryRouteLabel(route)).toBe('NYC Subway F');
  expect(libraryRouteLabel({...route,id:'route-example',title:'Island Line · Quarry Bay bound'})).toBe('Island Line · Quarry Bay bound');
+});
+
+it('marks remastered variants without repeating the edition in their names',()=>{
+ const item={id:'island-line-remastered',title:'Island Line — Remastered · Sheung Wan → Admiralty',sourcePath:'source',availability:'supported',edition:'remastered'} as LibraryItem;
+ expect(libraryVariantLabel(item,libraryRouteLabel(item))).toBe('[Remastered] Island Line');
+ expect(libraryVariantLabel({...item,title:'MTR A246 — Remastered cab'})).toBe('[Remastered] MTR A246 cab');
+ expect(libraryVariantLabel({...item,id:'original',title:'Full source',edition:'original'})).toBe('Full source');
 });

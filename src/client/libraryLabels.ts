@@ -8,3 +8,11 @@ export function libraryRouteLabel(route:LibraryItem):string{
  const variant=parts.at(-1)!.replace(/\.(?:csv|rw)$/i,'');
  return `${variant} · ${qualifiers.join(' · ')}`;
 }
+
+/** Editions are variants in one visible route group, with a compact remaster marker. */
+export function libraryVariantLabel(item: LibraryItem, label = item.title): string {
+ const remastered = item.edition === 'remastered' || (!item.edition && item.id.includes('remastered'));
+ if (!remastered) return label;
+ const name = label.replace(/\s*[—–-]\s*Remastered\b/i, '').replace(/^Remastered\s+/i, '');
+ return `[Remastered] ${name}`;
+}

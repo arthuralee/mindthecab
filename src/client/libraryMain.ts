@@ -1,5 +1,5 @@
-import {itemBaseFamily, itemEdition, libraryFamilies, selectLibraryRoute} from './libraryGroups';
-import {libraryRouteLabel} from './libraryLabels';
+import {itemBaseFamily, libraryFamilies, selectLibraryRoute} from './libraryGroups';
+import {libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
 import {availabilitySummary} from './libraryAvailability';
 import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, type ContentLibrary } from '../content/library';
@@ -24,8 +24,6 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         const selectedRoute = catalog.routes.find(route => route.id === selected?.routeId);
         const selectedFamily = families.find(family => family.id === (selectedRoute && itemBaseFamily(selectedRoute)));
         const playableFamilies = families.filter(family => family.items.some(route => catalog.launches.some(launch => launch.routeId === route.id)));
-        const editionRoutes = selectedFamily?.items.filter(route => itemEdition(route) === itemEdition(selectedRoute!)) ?? [];
-        const editions = [...new Set(selectedFamily?.items.map(itemEdition))];
         const blockedRoutes = catalog.routes.filter(route => !catalog.launches.some(launch => launch.routeId === route.id));
         const pendingFamilies = families.filter(family => !playableFamilies.includes(family));
         const routeCount = playableFamilies.length;
@@ -49,7 +47,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         const active = selectedFamily?.id === family.id;
         return `<button class="library-service ${theme(launch.routeId)}${active ? ' selected' : ''}" data-family="${escapeHtml(family.id)}" aria-pressed="${active}">
         <div class="library-card-image" style="background-image:url('${routeImage(launch.routeId)}')"><span class="service-number">${String(index+1).padStart(2,'0')}</span></div>
-        <div class="library-card-label"><strong>${escapeHtml(family.title)}</strong><small>${family.items.length} service ${family.items.length === 1 ? 'variant' : 'variants'} · ${[...new Set(family.items.map(itemEdition))].map(edition => edition === 'original' ? 'Original' : 'Remastered').join(' / ')}</small><span>${active ? 'SELECTED' : 'SELECT ROUTE'} <b aria-hidden="true">→</b></span></div></button>`;
+        <div class="library-card-label"><strong>${escapeHtml(family.title)}</strong><small>${family.items.length} service ${family.items.length === 1 ? 'variant' : 'variants'}</small><span>${active ? 'SELECTED' : 'SELECT ROUTE'} <b aria-hidden="true">→</b></span></div></button>`;
       }).join('')}${pendingFamilies.map(family=>`<article class="library-service library-pending ${theme(family.items[0].id)}" aria-label="${escapeHtml(family.title)} — pending compatibility decision"><div class="library-card-label"><strong>${escapeHtml(family.title)}</strong><em class="library-card-remaster-note">${family.items.length} variants · Pending compatibility decision</em><details class="library-inventory"><summary>View pending variants</summary>${family.items.map(route=>`<div><strong>${escapeHtml(libraryRouteLabel(route))}</strong><p>${escapeHtml(availabilitySummary(route.reason))}</p>${route.reason?`<details><summary>Technical details</summary><p>${escapeHtml(route.reason)}</p></details>`:''}</div>`).join('')}</details><span>NOT READY TO DRIVE</span></div></article>`).join('')}</div>
       <section class="library-inventory" aria-label="Train source inventory">
       <strong>Train families · ${libraryFamilies(catalog.trains).length}</strong>
@@ -68,13 +66,11 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <span class="library-badge">${escapeHtml(presentation(selected.routeId)?.badge ?? (selected.routeId === 'island-line-remastered' ? 'Remaster candidate' : isExperimental(selected.routeId) ? 'Experimental · full source route' : 'Original'))}</span>
       <span class="library-extent">${selected.distanceMeters !== undefined ? `${(selected.distanceMeters / 1000).toFixed(2)} KM` : ''}${selected.durationSeconds !== undefined ? ` / ${Math.ceil(selected.durationSeconds / 60)} MIN` : ''}</span>
       </div>${selected.stops?.length ? `<ol class="library-stops${selected.stops.length>4?' library-stops-many':''}"${selected.stops.length>4?' tabindex="0" aria-label="Route stops, scroll horizontally to view all"':''}>${selected.stops.map(stop => `<li>${escapeHtml(stop)}</li>`).join('')}</ol>${selected.stops.length>4?`<p class="library-stop-scroll-hint">${selected.stops.length} stops · Scroll to view all</p>`:''}` : ''}<div class="library-configuration">
-      <div>
-      <label for="library-edition">EDITION</label>
-      <select id="library-edition">${editions.map(edition => `<option value="${edition}" ${edition === itemEdition(selectedRoute!) ? 'selected' : ''} ${selectedFamily!.items.some(route => itemEdition(route) === edition && catalog.launches.some(launch => launch.routeId === route.id)) ? '' : 'disabled'}>${edition === 'original' ? 'Original' : 'Remastered'}</option>`).join('')}</select>
-      </div><div><label for="library-variant">SERVICE VARIANT</label>
-      <select id="library-variant">${editionRoutes.map(route => `<option value="${escapeHtml(route.id)}" ${route.id === selected.routeId ? 'selected' : ''} ${catalog.launches.some(launch => launch.routeId === route.id) ? '' : 'disabled'}>${escapeHtml(libraryRouteLabel(route))}${route.availability === 'unsupported' ? ' · Pending' : catalog.launches.some(launch => launch.routeId === route.id && launch.id.startsWith('bulk-')) ? ' · Full source · Experimental' : ' · Prepared demo'}</option>`).join('')}</select>
+      <div class="library-route-configuration">
+      <label for="library-variant">ROUTE VARIANT</label>
+      <select id="library-variant">${(selectedFamily?.items ?? []).map(route => `<option value="${escapeHtml(route.id)}" ${route.id === selected.routeId ? 'selected' : ''} ${catalog.launches.some(launch => launch.routeId === route.id) ? '' : 'disabled'}>${escapeHtml(libraryVariantLabel(route, libraryRouteLabel(route)))}${route.availability === 'unsupported' ? ' · Pending' : catalog.launches.some(launch => launch.routeId === route.id && launch.id.startsWith('bulk-')) ? ' · Full source · Experimental' : ' · Prepared demo'}</option>`).join('')}</select>
       </div><div class="library-train-configuration"><label for="library-train">TRAIN / CONFIGURATION</label>
-      <select id="library-train">${libraryFamilies(catalog.trains.filter(train => catalog.launches.some(launch => launch.routeId === selected.routeId && launch.trainId === train.id))).map(family => `<optgroup label="${escapeHtml(family.title)}">${catalog.launches.filter(launch => launch.routeId === selected.routeId && family.items.some(train => train.id === launch.trainId)).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.id === selected.id ? 'selected' : ''}>${escapeHtml(catalog.trains.find(train => train.id === launch.trainId)?.title ?? launch.trainId)}${catalog.trains.find(train => train.id === launch.trainId)?.availability === 'experimental' ? ' · Experimental' : ''}</option>`).join('')}</optgroup>`).join('')}</select>
+      <select id="library-train">${libraryFamilies(catalog.trains.filter(train => catalog.launches.some(launch => launch.routeId === selected.routeId && launch.trainId === train.id))).map(family => `<optgroup label="${escapeHtml(family.title)}">${catalog.launches.filter(launch => launch.routeId === selected.routeId && family.items.some(train => train.id === launch.trainId)).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.id === selected.id ? 'selected' : ''}>${escapeHtml(libraryVariantLabel(catalog.trains.find(train => train.id === launch.trainId)!))}${catalog.trains.find(train => train.id === launch.trainId)?.availability === 'experimental' ? ' · Experimental' : ''}</option>`).join('')}</optgroup>`).join('')}</select>
       </div>
       </div>
       ${isExperimental(selected.routeId) && !selected.notes ? '<p class="library-availability">Full source route test drive. Some scenery and native train features are unavailable.</p>' : ''}
@@ -105,11 +101,6 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
           const familyId = family.id; paint();
           [...root.querySelectorAll<HTMLButtonElement>('[data-family]')].find(button => button.dataset.family === familyId)?.focus();
         }));
-        root.querySelector<HTMLSelectElement>('#library-edition')?.addEventListener('change', event => {
-          const edition = (event.target as HTMLSelectElement).value;
-          selected = selectLibraryRoute(catalog, selectedFamily!.items.filter(item => itemEdition(item) === edition).map(item => item.id), selected)!;
-          paint(); root.querySelector<HTMLElement>('#library-edition')?.focus();
-        });
         root.querySelector<HTMLSelectElement>('#library-variant')?.addEventListener('change', event => {
           selected = selectLibraryRoute(catalog, [(event.target as HTMLSelectElement).value], selected)!;
           paint(); root.querySelector<HTMLElement>('#library-variant')?.focus();
