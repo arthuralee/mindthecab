@@ -1,6 +1,7 @@
 /** Prepared services can be verified releases or explicitly experimental imports. */
 export interface LibraryItem {
   id: string;
+  manifestUrl?: string;
   familyId?: string;
   familyTitle?: string;
   baseFamilyId?: string;

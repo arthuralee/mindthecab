@@ -202,6 +202,22 @@ describe('separate route and train owners', () => {
     mockContent(content);
     await expect(loadSessionContent('?service=second')).rejects.toThrow('absent from its package family');
   });
+  it('rejects ambiguous duplicate union pins', async () => {
+    const content = familyFixture();
+    const owner = content['/content/routes/r2/manifest.json'];
+    owner.files.push({ ...owner.files[0] });
+    mockContent(content);
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('Duplicate file URL');
+  });
+  it('keeps family pins authoritative when variant metadata attempts to replace them', async () => {
+    const content = familyFixture();
+    const owner = content['/content/routes/r2/manifest.json'];
+    Object.assign(owner.variants.r2, { files: [], schemaVersion: 99, buildId: 'injected' });
+    mockContent(content);
+    const session = await loadSessionContent('?service=second');
+    expect(session.manifest.files.length).toBeGreaterThan(0);
+    expect(session.manifest.buildId).not.toContain('injected');
+  });
   it('uses family shared assets and rejects cross-family assets', async () => {
     const content = familyFixture();
     const url = '/content/routes/r2/assets/shared.gltf';

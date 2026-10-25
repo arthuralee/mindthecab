@@ -134,15 +134,22 @@ async function loadOwnedPackages(launch: LibraryLaunch) {
     if (owner.schemaVersion !== 2 || !familyId || owner.id !== familyId || !owner.baseFamilyId || !['original', 'remastered'].includes(owner.edition)) throw new Error('Selected variant does not match its package family.');
     const variant = owner.variants?.[id];
     if (!variant || variant.id !== id) throw new Error('Selected variant is absent from its package family.');
-    return { ...owner, ...variant, presentation: { ...owner.presentation, ...variant.presentation } };
+    if (kind === 'route') {
+      if (!('serviceUrl' in variant) || typeof variant.serviceUrl !== 'string') throw new Error('Selected route variant is missing its service.');
+      return { ...owner, id: variant.id, serviceUrl: variant.serviceUrl, deliveryManifestUrl: 'deliveryManifestUrl' in variant ? variant.deliveryManifestUrl : undefined, presentation: { ...owner.presentation, ...variant.presentation } };
+    }
+    if (!('trainUrl' in variant) || typeof variant.trainUrl !== 'string' || !variant.assets || typeof variant.assets !== 'object') throw new Error('Selected train variant is incomplete.');
+    return { ...owner, id: variant.id, trainUrl: variant.trainUrl, panelUrl: variant.panelUrl, assets: variant.assets, cabDeliveryManifestUrl: variant.cabDeliveryManifestUrl, presentation: { ...owner.presentation, ...variant.presentation } };
   }
   const route = selectVariant(routeOwner, 'route', launch.routeId, launch.routeFamilyId) as RoutePackage;
   const trainPackage = selectVariant(trainOwner, 'train', launch.trainId, launch.trainFamilyId) as TrainPackage;
   function ownerReader(owner: RoutePackage | TrainPackage, manifestUrl: string) {
     const root = manifestUrl.slice(0, manifestUrl.lastIndexOf('/') + 1);
+    const pins = new Map(owner.files.map(file => [file.url, file]));
+    if (pins.size !== owner.files.length) throw new Error('Duplicate file URL in selected package manifest.');
     const own = (url: string) => {
       if (!url.startsWith(root) || new URL(url, 'https://content.invalid').pathname !== url) throw new Error(`Resource escapes the selected package: ${url}`);
-      const file = owner.files.find(file => file.url === url);
+      const file = pins.get(url);
       if (!file || !/^[a-f0-9]{64}$/.test(file.sha256)) throw new Error(`Content file is absent from the selected manifest or lacks a valid hash: ${url}`);
       return file;
     };
