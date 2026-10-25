@@ -3,13 +3,13 @@ import type { SimulationSnapshot } from '../core/contracts';
 /** Chainage stays signed after passing the marker; simulation stopError is a sampled result. */
 export function stoppingValues(positionMeters: number, targetPositionMeters: number) {
   const remaining = targetPositionMeters - positionMeters;
-  const rounded = Math.abs(remaining) <= 10 ? remaining.toFixed(1) : remaining.toFixed(0);
-  const distance = Number(rounded) === 0 ? (Math.abs(remaining) <= 10 ? '0.0' : '0') : rounded;
+  const rounded = remaining.toFixed(0);
+  const distance = Number(rounded) === 0 ? '0' : rounded;
   return {
     remaining,
     distance,
     near: Math.abs(remaining) <= 10,
-    markerPercent: 50 - Math.max(-10, Math.min(10, remaining)) * 5,
+    markerPercent: 50 + Math.max(-10, Math.min(10, remaining)) * 5,
     direction: Math.abs(remaining) < .05 ? 'ON TARGET' : remaining > 0 ? 'SHORT OF STOP' : 'OVERRUN',
   };
 }
