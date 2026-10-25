@@ -4,7 +4,7 @@ Turn the accepted driving, import, remastering, and delivery systems into a cohe
 
 Status: areas A and B authorized on 24 October 2026, prioritizing loading additional routes and trains. M3 is technically verified; Arthur has authorized continued work before being able to perform the listening/gameplay review. This does not record that pending review as completed. Areas C–E remain the later release gate. Governing plan: [architecture and delivery](../architecture-and-plan.md).
 
-Current increment: replace hard-coded Island/A246 startup with an explicit local content catalog, verify an additional route slice and train, and build the route/train selector plus player guidance, settings, results and replay. Preserve M1–M3 checkpoints. Train choice must select real operating/audio data; unsupported original cab/plugin features must be visible limitations. Existing remaster assets remain separate; a side agent is authoring further remasters, so this increment must not overwrite its outputs or claim the full route has been visually finished.
+Current increment: a local content catalog now offers Island Line and Tsuen Wan Line three-stop services with A246/A279 train choices. It adds the route/train selector, player guidance, settings, results and replay. See [content and player handoff](../reports/m4-content-player-handoff.md) for verification and explicit limits. Preserve M1–M3 checkpoints. Train choice must select real operating/audio data; unsupported original cab/plugin features must be visible limitations. Existing remaster assets remain separate; a side agent is authoring further remasters, so this increment must not overwrite its outputs or claim the full route has been visually finished.
 
 ## Demo outcome
 
@@ -18,6 +18,8 @@ Extend the approved remastering treatment across the agreed short route. Finish 
 
 Agent verification: validate the full dependency graph and all station/track events; run the complete service replay; inspect representative views at every station and each distinct environment. Check actual audio transitions throughout the journey. Required assets have source/provenance records; public distribution remains a separate decision if permissions or hosting are unresolved.
 
+This A/B increment expands original imported content; extending the approved visual treatment across the full route remains outstanding. Existing remasters can be integrated separately after the side agent’s saved outputs are reviewed.
+
 ### B Player experience
 
 Implement the start flow, concise control guidance, pause/resume, input settings, audio levels, quality settings, loading/retry feedback, and end-of-service results. Prioritize readable controls and keyboard operation. Separate development overlays from the normal interface.
@@ -25,6 +27,8 @@ Implement the start flow, concise control guidance, pause/resume, input settings
 Agent verification: exercise the full first-run journey in a clean browser profile; verify keyboard focus, key release, settings behavior, pause, reset, and replay. Test that audio starts after user interaction and follows mute/volume settings. At the agreed viewport, menus and cab information remain readable with no clipped controls. A user can recover from an asset error without knowing implementation details.
 
 Audio acceptance includes a complete listening pass of the actual release candidate: launch, acceleration, coasting, braking, station dwell, doors, announcements and completion. Check master/train/environment/announcement levels, clipping, loop seams, unintended silence, pause/background/resume and reset. Repeated services must not accumulate voices or decoded buffers. Record browser-specific failures and provide an audible playthrough for Arthur's final review; screenshots or passing event tests alone cannot close this criterion.
+
+The current player increment includes master sound volume and high/low rendering resolution. Input remapping, detailed stopping/punctuality scoring and release-candidate listening acceptance remain outstanding.
 
 ### C Performance and browser reliability
 
