@@ -1,22 +1,123 @@
 import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, type ContentLibrary } from '../content/library';
-
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
 export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
-  let selected = catalog.launches.find(launch => launch.id === catalog.defaultLaunchId) ?? catalog.launches[0];
-  const paint = () => {
-    root.innerHTML = `<main class="rail-library"><header class="library-header"><a href="/" aria-label="Railway simulator home">MTR<span>SIM</span></a><span>LOCAL RAILWAY SIMULATOR</span></header><div class="library-layout"><section class="library-services" aria-labelledby="library-heading"><p class="library-kicker">SERVICE LIBRARY</p><h1 id="library-heading">Take the driving seat.</h1><p class="library-intro">Choose a service and its available train, then prepare your cab.</p><div class="library-service-list">${catalog.launches.filter((launch, index, list) => list.findIndex(item => item.routeId === launch.routeId) === index).map((launch, index) => `<button class="library-service${selected?.routeId === launch.routeId ? ' selected' : ''}" data-launch="${escapeHtml(launch.id)}" aria-pressed="${selected?.routeId === launch.routeId}"><span class="service-number">${String(index + 1).padStart(2, '0')}</span><span><strong>${escapeHtml(catalog.routes.find(route => route.id === launch.routeId)?.title ?? launch.title)}</strong><small>${catalog.launches.filter(item => item.routeId === launch.routeId).length} trains available</small></span><span aria-hidden="true">→</span></button>`).join('')}</div><details class="library-inventory"><summary>Other routes and trains</summary><p>Only prepared services can be driven.</p>${[...catalog.routes, ...catalog.trains].filter(item => item.availability === 'unsupported').map(item => `<div><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.reason ?? 'This content is not available to drive yet.')}</p></div>`).join('') || '<p>All prepared content is listed above.</p>'}</details></section><section class="library-briefing" aria-labelledby="briefing-heading">${selected ? `<p class="library-kicker">SERVICE BRIEFING</p><h2 id="briefing-heading">${escapeHtml(catalog.routes.find(route => route.id === selected.routeId)?.title ?? selected.title)}</h2><span class="library-badge">${selected.appearance === 'remastered' ? 'Remastered' : 'Original'}</span>${selected.stops?.length ? `<ol class="library-stops">${selected.stops.map(stop => `<li>${escapeHtml(stop)}</li>`).join('')}</ol>` : ''}${selected.distanceMeters !== undefined || selected.durationSeconds !== undefined ? `<p class="library-extent">${selected.distanceMeters !== undefined ? `${(selected.distanceMeters / 1000).toFixed(2)} km` : ''}${selected.durationSeconds !== undefined ? ` · about ${Math.ceil(selected.durationSeconds / 60)} min` : ''}</p>` : ''}${selected.notes ? `<p class="library-availability">${escapeHtml(selected.notes)}</p>` : ''}<label for="library-train">YOUR TRAIN</label><select id="library-train">${catalog.launches.filter(launch => launch.routeId === selected.routeId).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.id === selected.id ? 'selected' : ''}>${escapeHtml(catalog.trains.find(train => train.id === launch.trainId)?.title ?? launch.trainId)}</option>`).join('')}</select>${selected.id === 'island-line-a246' ? '<label for="library-appearance">APPEARANCE</label><select id="library-appearance"><option value="original">Original</option><option value="remastered">Remastered · Sheung Wan visual sample</option></select>' : ''}<details class="library-inventory"><summary>Compatibility notes</summary><p>${escapeHtml(selected.description)}</p></details><div class="library-guidance"><h3>Your first departure</h3><ol><li>Keep the doors open until boarding is complete.</li><li>Close the doors, select Coast to release the brake, then add power.</li><li>Watch your speed and brake early for the next stop.</li></ol><p>Driving controls and a keyboard guide are available in the cab.</p></div><button class="library-start" id="library-start">Prepare this service <span aria-hidden="true">→</span></button><p class="library-footnote">The service begins paused, giving you time to get ready.</p>` : '<h2>No services available</h2><p>Prepare the local content, then reload the library.</p>'}</section></div><footer class="library-footer">Original railway content · Browser driving simulation</footer></main>`;
-    root.querySelectorAll<HTMLButtonElement>('[data-launch]').forEach(button => button.addEventListener('click', () => { selected = catalog.launches.find(launch => launch.id === button.dataset.launch)!; paint(); root.querySelector<HTMLButtonElement>(`[data-launch="${catalog.launches.find(item => item.routeId === selected.routeId)!.id}"]`)?.focus(); }));
-    root.querySelector<HTMLSelectElement>('#library-train')?.addEventListener('change', event => { selected = catalog.launches.find(launch => launch.id === (event.target as HTMLSelectElement).value)!; paint(); root.querySelector<HTMLElement>('#library-train')?.focus(); });
-    root.querySelector<HTMLSelectElement>('#library-appearance')?.addEventListener('change', event => { root.querySelector('.library-badge')!.textContent = (event.target as HTMLSelectElement).value === 'remastered' ? 'Remastered sample' : 'Original'; });
-    root.querySelector('#library-start')?.addEventListener('click', () => { const launch = resolveLibraryLaunch(catalog, selected.id); location.assign(`?service=${encodeURIComponent(launch.id)}${root.querySelector<HTMLSelectElement>('#library-appearance')?.value === 'remastered' ? '&look=remastered' : ''}`); });
-  };
-  paint();
+    let selected = catalog.launches.find(launch => launch.id === catalog.defaultLaunchId) ?? catalog.launches[0];
+    const paint = () => {
+        const routeTitle = (id: string) => catalog.routes.find(route => route.id === id)?.title ?? id;
+        const shortTitle = (id: string) => routeTitle(id).split(' · ')[0];
+        const routeClass = selected?.routeId.includes('tsuen') ? 'tsuen' : 'island';
+        const previews: Record<string, { image: string; caption: string }> = {
+            'island-line': { image: '/content/ui/library-island.png', caption: 'SHEUNG WAN · REMASTERED PREVIEW' },
+            'tsuen-wan': { image: '/content/ui/library-tsuen.png', caption: 'TSUEN WAN · IN-GAME PREVIEW' },
+        };
+        const routeImage = (id: string) => previews[id]?.image ?? '';
+        const routeCount = new Set(catalog.launches.map(launch => launch.routeId)).size;
+        root.innerHTML = `<main class="rail-library ${routeClass}">
+      <div class="library-backdrop" style="background-image:url('${selected ? routeImage(selected.routeId) : ''}')" aria-hidden="true">
+      </div>
+      <header class="library-header">
+      <a href="/" aria-label="Railway simulator home">MTR<span>SIM</span>
+      </a>
+      <span class="library-header-section">SELECT SERVICE</span>
+      <span class="library-header-note">HONG KONG RAILWAY SIMULATOR</span>
+      </header>
+      <div class="library-layout">
+      <section class="library-services" aria-labelledby="library-heading">
+      <div class="library-section-heading">
+      <h1 id="library-heading">Take the driving seat.</h1>
+      <span>${String(routeCount).padStart(2, '0')} ROUTES</span>
+      </div>
+      <div class="library-service-list">${catalog.launches.filter((launch, index, list) => list.findIndex(item => item.routeId === launch.routeId) === index).map((launch, index) => `<button class="library-service ${launch.routeId.includes('tsuen') ? 'tsuen' : 'island'}${selected?.routeId === launch.routeId ? ' selected' : ''}" data-launch="${escapeHtml(launch.id)}" aria-pressed="${selected?.routeId === launch.routeId}">
+      <div class="library-card-image" style="background-image:url('${routeImage(launch.routeId)}')">
+      <span class="service-number">${String(index + 1).padStart(2, '0')}</span>
+      <span class="library-card-selected">${selected?.routeId === launch.routeId ? 'SELECTED' : 'SELECT ROUTE'}</span>
+      </div>
+      <div class="library-card-label">
+      <strong>${escapeHtml(shortTitle(launch.routeId))}</strong>
+      <small>${escapeHtml((launch.stops ?? []).filter((_, i, list) => i === 0 || i === list.length - 1).join(' → '))}</small>
+      <span>${catalog.launches.filter(item => item.routeId === launch.routeId).length} TRAINS <b aria-hidden="true">→</b>
+      </span>
+      </div>
+      </button>`).join('')}</div>
+      <details class="library-inventory">
+      <summary>Other routes and trains</summary>
+      <p>Only prepared services can be driven.</p>${[...catalog.routes, ...catalog.trains].filter(item => item.availability === 'unsupported').map(item => `<div>
+      <strong>${escapeHtml(item.title)}</strong>
+      <p>${escapeHtml(item.reason ?? 'This content is not available to drive yet.')}</p>
+      </div>`).join('') || '<p>All prepared content is listed above.</p>'}</details>
+      </section>
+      <section class="library-briefing" aria-labelledby="briefing-heading">${selected ? `<div class="library-route-heading">
+      <p class="library-kicker">YOUR NEXT SERVICE</p>
+      <h2 id="briefing-heading">${escapeHtml(shortTitle(selected.routeId))}</h2>
+      ${previews[selected.routeId] ? `<p class="library-preview-note">${previews[selected.routeId].caption}</p>` : ''}
+      <p class="library-destination">${escapeHtml((selected.stops ?? []).filter((_, i, list) => i === 0 || i === list.length - 1).join(' → '))}</p>
+      </div>
+      <div class="library-service-panel">
+      <div class="library-service-meta">
+      <span class="library-badge">${selected.appearance === 'remastered' ? 'Remastered' : 'Original'}</span>
+      <span class="library-extent">${selected.distanceMeters !== undefined ? `${(selected.distanceMeters / 1000).toFixed(2)} KM` : ''}${selected.durationSeconds !== undefined ? ` / ${Math.ceil(selected.durationSeconds / 60)} MIN` : ''}</span>
+      </div>${selected.stops?.length ? `<ol class="library-stops">${selected.stops.map(stop => `<li>${escapeHtml(stop)}</li>`).join('')}</ol>` : ''}<div class="library-configuration">
+      <div>
+      <label for="library-train">YOUR TRAIN</label>
+      <select id="library-train">${catalog.launches.filter(launch => launch.routeId === selected.routeId).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.id === selected.id ? 'selected' : ''}>${escapeHtml(catalog.trains.find(train => train.id === launch.trainId)?.title ?? launch.trainId)}</option>`).join('')}</select>
+      </div>${selected.id === 'island-line-a246' ? `
+        <div>
+          <label for="library-appearance">APPEARANCE</label>
+          <select id="library-appearance">
+            <option value="original">Original</option>
+            <option value="remastered">Remastered · Sheung Wan sample</option>
+          </select>
+        </div>` : ''}
+      </div>
+      ${selected.notes ? `<p class="library-availability">${escapeHtml(selected.notes)}</p>` : ''}
+      <details class="library-inventory">
+        <summary>Compatibility notes</summary>
+        <p>${escapeHtml(selected.description)}</p>
+      </details>
+      <details class="library-guidance">
+        <summary>First time driving?</summary>
+        <p>Wait for boarding. Close doors with O, select Coast with C, then add power with D. Brake early with K. The cab includes a full controls guide.</p>
+      </details>
+      <button class="library-start" id="library-start">Prepare this service <span aria-hidden="true">→</span>
+      </button>
+      <p class="library-footnote">STARTS PAUSED · CONTROLS GUIDE IN CAB</p>
+      </div>` : `<h2>No services available</h2>
+      <p>Prepare the local content, then reload the library.</p>`}
+      </section>
+      </div>
+      <footer class="library-footer">
+        <span>LOCAL CONTENT LIBRARY</span>
+        <span>SELECT A ROUTE · CHOOSE YOUR TRAIN · DRIVE</span>
+      </footer>
+      </main>`;
+        root.querySelectorAll<HTMLButtonElement>('[data-launch]').forEach(button => button.addEventListener('click', () => { selected = catalog.launches.find(launch => launch.id === button.dataset.launch)!; paint(); root.querySelector<HTMLButtonElement>(`[data-launch="${catalog.launches.find(item => item.routeId === selected.routeId)!.id}"]`)?.focus(); }));
+        root.querySelector<HTMLSelectElement>('#library-train')?.addEventListener('change', event => { selected = catalog.launches.find(launch => launch.id === (event.target as HTMLSelectElement).value)!; paint(); root.querySelector<HTMLElement>('#library-train')?.focus(); });
+        root.querySelector<HTMLSelectElement>('#library-appearance')?.addEventListener('change', event => { root.querySelector('.library-badge')!.textContent = (event.target as HTMLSelectElement).value === 'remastered' ? 'Remastered sample' : 'Original'; });
+        root.querySelector('#library-start')?.addEventListener('click', () => { const launch = resolveLibraryLaunch(catalog, selected.id); location.assign(`?service=${encodeURIComponent(launch.id)}${root.querySelector<HTMLSelectElement>('#library-appearance')?.value === 'remastered' ? '&look=remastered' : ''}`); });
+    };
+    paint();
 }
 async function bootLibrary() {
-  const root = document.querySelector<HTMLElement>('#app')!;
-  root.innerHTML = '<main class="rail-library"><p role="status">Opening the service library…</p></main>';
-  try { const response = await fetch(CONTENT_LIBRARY_URL); if (!response.ok) throw new Error('The service library could not be loaded.'); const catalog = await response.json() as ContentLibrary; if (catalog.schemaVersion !== 1) throw new Error('The service library needs an update.'); renderLibrary(root, catalog); }
-  catch (error) { root.innerHTML = `<main class="rail-library"><h1>Library unavailable</h1><p role="alert">${escapeHtml(error instanceof Error ? error.message : 'Unable to open the library.')}</p><button onclick="location.reload()">Try again</button></main>`; }
+    const root = document.querySelector<HTMLElement>('#app')!;
+    root.innerHTML = `<main class="rail-library">
+      <p role="status">Opening the service library…</p>
+      </main>`;
+    try {
+        const response = await fetch(CONTENT_LIBRARY_URL);
+        if (!response.ok)
+            throw new Error('The service library could not be loaded.');
+        const catalog = await response.json() as ContentLibrary;
+        if (catalog.schemaVersion !== 1)
+            throw new Error('The service library needs an update.');
+        renderLibrary(root, catalog);
+    }
+    catch (error) {
+        root.innerHTML = `<main class="rail-library">
+      <h1>Library unavailable</h1>
+      <p role="alert">${escapeHtml(error instanceof Error ? error.message : 'Unable to open the library.')}</p>
+      <button onclick="location.reload()">Try again</button>
+      </main>`;
+    }
 }
 void bootLibrary();
