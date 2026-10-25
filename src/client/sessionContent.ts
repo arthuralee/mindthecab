@@ -4,7 +4,7 @@ import {
 } from '../content/library';
 import type { ContentManifest, ImportedService } from '../content/imported';
 import type { ImportedTrain, ImportedPanel } from '../import/train';
-import type { RoutePackage, TrainPackage, RouteService } from '../content/packages';
+import type { RoutePackage, TrainPackage, RouteService, RouteFamilyPackage, TrainFamilyPackage } from '../content/packages';
 import type { RemasteredManifest } from '../content/remastered';
 
 export async function readContentJson<T>(url: string, sha256?: string): Promise<T> {
@@ -123,9 +123,21 @@ export async function loadSessionContent(search = location.search) {
 
 
 async function loadOwnedPackages(launch: LibraryLaunch) {
-  const route = await readContentJson<RoutePackage>(launch.routeManifestUrl!);
-  const trainPackage = await readContentJson<TrainPackage>(launch.trainManifestUrl!);
-  if (route.schemaVersion !== 1 || route.kind !== 'route' || route.id !== launch.routeId || trainPackage.schemaVersion !== 1 || trainPackage.kind !== 'train' || trainPackage.id !== launch.trainId) throw new Error('Selected route and train do not match the library entry.');
+  const routeOwner = await readContentJson<RoutePackage | RouteFamilyPackage>(launch.routeManifestUrl!);
+  const trainOwner = await readContentJson<TrainPackage | TrainFamilyPackage>(launch.trainManifestUrl!);
+  function selectVariant(owner: RoutePackage | TrainPackage | RouteFamilyPackage | TrainFamilyPackage, kind: 'route' | 'train', id: string, familyId?: string) {
+    if (owner.kind !== kind || !Array.isArray(owner.files)) throw new Error('Selected route and train do not match the library entry.');
+    if (owner.schemaVersion === 1) {
+      if (owner.id !== id || (familyId && familyId !== owner.id)) throw new Error('Selected variant does not match its package family.');
+      return owner;
+    }
+    if (owner.schemaVersion !== 2 || !familyId || owner.id !== familyId || !owner.baseFamilyId || !['original', 'remastered'].includes(owner.edition)) throw new Error('Selected variant does not match its package family.');
+    const variant = owner.variants?.[id];
+    if (!variant || variant.id !== id) throw new Error('Selected variant is absent from its package family.');
+    return { ...owner, ...variant, presentation: { ...owner.presentation, ...variant.presentation } };
+  }
+  const route = selectVariant(routeOwner, 'route', launch.routeId, launch.routeFamilyId) as RoutePackage;
+  const trainPackage = selectVariant(trainOwner, 'train', launch.trainId, launch.trainFamilyId) as TrainPackage;
   function ownerReader(owner: RoutePackage | TrainPackage, manifestUrl: string) {
     const root = manifestUrl.slice(0, manifestUrl.lastIndexOf('/') + 1);
     const own = (url: string) => {

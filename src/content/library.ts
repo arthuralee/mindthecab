@@ -1,6 +1,10 @@
 /** Prepared services can be verified releases or explicitly experimental imports. */
 export interface LibraryItem {
   id: string;
+  familyId?: string;
+  familyTitle?: string;
+  baseFamilyId?: string;
+  edition?: "original" | "remastered";
   title: string;
   availability: "supported" | "experimental" | "unsupported";
   reason?: string;
@@ -16,6 +20,8 @@ export interface LibraryItem {
 export interface LibraryLaunch {
   id: string;
   title: string;
+  routeFamilyId?: string;
+  trainFamilyId?: string;
   routeId: string;
   trainId: string;
   manifestUrl: string;
@@ -42,6 +48,8 @@ export function resolveLibraryLaunch(catalog: ContentLibrary, id: string): Libra
   if (!launch) throw new Error(`Service '${id}' is unavailable. Choose a validated service from the content library.`);
   for (const [items, key] of [[catalog.routes, launch.routeId], [catalog.trains, launch.trainId]] as const) {
     const item = items.find((entry) => entry.id === key);
+    const familyId = items === catalog.routes ? launch.routeFamilyId : launch.trainFamilyId;
+    if (familyId && item?.familyId !== familyId) throw new Error("Selected variant does not match its library family.");
     if (!item || (item.availability !== "supported" && item.availability !== "experimental")) throw new Error(item?.reason ?? `Missing content '${key}'; rebuild the content library.`);
   }
   for (const url of [launch.manifestUrl, launch.routeManifestUrl, launch.trainManifestUrl].filter((url): url is string => !!url)) {

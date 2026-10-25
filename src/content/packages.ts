@@ -14,3 +14,26 @@ export interface TrainPackage extends PackageBase {
 }
 export interface ScenarioOverride { scenario?: ScenarioDefinition; serviceStops?: ImportedStop[] }
 export type RouteService = Omit<ImportedService, 'trainUrl' | 'panelUrl'> & { trainUrl?: string; panelUrl?: string };
+
+/** Schema 2 owns one self-contained family and pins the union of all variant files. */
+export interface FamilyPackageBase extends Omit<PackageBase, 'schemaVersion'> {
+  schemaVersion: 2;
+  title?: string;
+  baseFamilyId: string;
+  edition: 'original' | 'remastered';
+}
+export interface RouteVariant {
+  id: string; title?: string; serviceUrl: string;
+  presentation?: ContentManifest['presentation']; deliveryManifestUrl?: string;
+}
+export interface TrainVariant {
+  id: string; title?: string; trainUrl: string; panelUrl?: string;
+  assets: Record<string, ImportedAsset>;
+  presentation?: ContentManifest['presentation']; cabDeliveryManifestUrl?: string;
+}
+export interface RouteFamilyPackage extends FamilyPackageBase {
+  kind: 'route'; variants: Record<string, RouteVariant>;
+}
+export interface TrainFamilyPackage extends FamilyPackageBase {
+  kind: 'train'; variants: Record<string, TrainVariant>;
+}

@@ -169,6 +169,56 @@ describe('separate route and train owners', () => {
     const selected = { ...catalog, launches: [{ ...catalog.launches[0], manifestUrl: routeRoot + 'manifest.json', routeManifestUrl: routeRoot + 'manifest.json', trainManifestUrl: trainRoot + 'manifest.json' }] };
     return { ...documents, [routeRoot + 'manifest.json']: routePackage, [trainRoot + 'manifest.json']: trainPackage, '/content/catalog.json': selected };
   }
+  function familyFixture(content = ownedFixture() as Record<string, any>) {
+    const selected = content['/content/catalog.json'];
+    selected.launches[0].routeFamilyId = 'route-family';
+    selected.launches[0].trainFamilyId = 'train-family';
+    selected.routes = selected.routes.map((item: any) => ({ ...item, familyId: 'route-family' }));
+    selected.trains = selected.trains.map((item: any) => ({ ...item, familyId: 'train-family' }));
+    for (const [url, familyId] of [['/content/routes/r2/manifest.json', 'route-family'], ['/content/trains/train-two/manifest.json', 'train-family']]) {
+      const owner = content[url];
+      const { serviceUrl, trainUrl, panelUrl, assets, deliveryManifestUrl, cabDeliveryManifestUrl, ...base } = owner;
+      content[url] = { ...base, schemaVersion: 2, id: familyId, baseFamilyId: familyId, edition: 'original', variants: { [owner.id]: { id: owner.id, serviceUrl, trainUrl, panelUrl, assets, deliveryManifestUrl, cabDeliveryManifestUrl } } };
+    }
+    return content;
+  }
+  it('selects original family variants while preserving runtime identities and scenario overrides', async () => {
+    const content = familyFixture();
+    content['/content/catalog.json'].launches[0].scenarioOverride = { serviceStops: [{ id: 'override' }] };
+    mockContent(content);
+    const session = await loadSessionContent('?service=second');
+    expect(session.service.route.id).toBe('r2');
+    expect(session.train.definition.id).toBe('train-two');
+    expect(session.service.scenario.routeId).toBe('r2');
+    expect(session.service.serviceStops[0].id).toBe('override');
+  });
+  it('rejects a family mismatch and an absent variant', async () => {
+    const content = familyFixture();
+    content['/content/routes/r2/manifest.json'].id = 'wrong-family';
+    mockContent(content);
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('package family');
+    content['/content/routes/r2/manifest.json'].id = 'route-family';
+    content['/content/routes/r2/manifest.json'].variants = {};
+    mockContent(content);
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('absent from its package family');
+  });
+  it('uses family shared assets and rejects cross-family assets', async () => {
+    const content = familyFixture();
+    const url = '/content/routes/r2/assets/shared.gltf';
+    const value = { shared: true };
+    const owner = content['/content/routes/r2/manifest.json'];
+    const service = content['/content/routes/r2/service.json'];
+    service.assets = { shared: { id: 'shared', url } };
+    content[url] = value;
+    owner.files.push({ url, sha256: createHash('sha256').update(JSON.stringify(value)).digest('hex'), bytes: 1 });
+    owner.files.find((file: any) => file.url.endsWith('/service.json')).sha256 = createHash('sha256').update(JSON.stringify(service)).digest('hex');
+    mockContent(content);
+    expect((await loadSessionContent('?service=second')).service.assets.shared.url).toBe(url);
+    service.assets.shared.url = '/content/routes/other/assets/shared.gltf';
+    owner.files.find((file: any) => file.url.endsWith('/service.json')).sha256 = createHash('sha256').update(JSON.stringify(service)).digest('hex');
+    mockContent(content);
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('escapes the selected package');
+  });
   it('combines independently pinned owners without fetching the old service package', async () => {
     const fetcher = mockContent(ownedFixture());
     const session = await loadSessionContent('?service=second');
@@ -182,7 +232,7 @@ describe('separate route and train owners', () => {
     mockContent(ownedFixture(true));
     await expect(loadSessionContent('?service=second')).rejects.toThrow('escapes the selected package');
   });
-  it('composes route scenery and train cab delivery while preserving owner pins', async () => {
+  it.each([false, true])('composes route scenery and train cab delivery while preserving owner pins (family=%s)', async (family) => {
     const content = ownedFixture() as Record<string, any>;
     const route = content['/content/routes/r2/manifest.json'];
     const train = content['/content/trains/train-two/manifest.json'];
@@ -200,6 +250,10 @@ describe('separate route and train owners', () => {
     ] as const) {
       owner[field] = url; content[url] = document;
       owner.files.push({ url, sha256: hash(document), bytes: 1 });
+    }
+    if (family) {
+      familyFixture(content);
+      for (const url of ['/content/routes/r2/manifest.json', '/content/trains/train-two/manifest.json']) content[url].edition = 'remastered';
     }
     mockContent(content);
     const session = await loadSessionContent('?service=second');
