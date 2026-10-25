@@ -81,18 +81,23 @@ export class TrainAudio {
             const assets = Object.values(this.service.assets).filter(a => a.kind === 'audio');
             const decodedBuffers = new Map<string, AudioBuffer>();
             const decodedNames = new Map<string, string>();
-            await Promise.all(assets.map(async (asset) => {
-                const response = await fetch(asset.url);
-                if (!response.ok)
-                    throw new Error(`Audio ${response.status}: ${asset.sourcePath}`);
-                let buffer: AudioBuffer;
-                try { buffer = await ctx.decodeAudioData(await response.arrayBuffer()); }
-                catch (error) { throw new Error(`${asset.sourcePath}: ${error}`); }
-                decodedBuffers.set(asset.id, buffer);
-                const source = asset.sourcePath.replaceAll('\\', '/').toLowerCase();
-                if (!this.assetSourcePrefix || source.startsWith(this.assetSourcePrefix.replaceAll('\\', '/').toLowerCase()))
-                    decodedNames.set(source.split('/').at(-1)!, asset.id);
-            }));
+            let nextAsset=0;
+            const worker=async()=>{
+                while(nextAsset<assets.length){
+                    const asset=assets[nextAsset++];
+                    try{
+                        const response=await fetch(asset.url);
+                        if(!response.ok)throw new Error(`HTTP ${response.status}`);
+                        decodedBuffers.set(asset.id,await ctx.decodeAudioData(await response.arrayBuffer()));
+                    }catch(error){this.errors.push(`Audio recording muted: ${asset.sourcePath}: ${String(error)}`);}
+                }
+            };
+            await Promise.all(Array.from({length:Math.min(6,assets.length)},worker));
+            for(const asset of assets){
+                if(!decodedBuffers.has(asset.id))continue;
+                const source=asset.sourcePath.replaceAll('\\','/').toLowerCase();
+                if(!this.assetSourcePrefix||source.startsWith(this.assetSourcePrefix.replaceAll('\\','/').toLowerCase()))decodedNames.set(source.split('/').at(-1)!,asset.id);
+            }
             this.buffers = decodedBuffers;
             this.names = decodedNames;
         }
@@ -111,11 +116,11 @@ export class TrainAudio {
                 this.initialization = null;
                 if (ctx && ctx.state !== 'closed')
                     await ctx.close();
-                throw new Error(`Required train audio could not decode; retry after checking the content build. ${error}`);
+                throw new Error(`Audio output could not initialize; retry to enable sound. ${error}`);
             });
         await this.initialization;
+        try{await this.context!.resume();}catch(error){this.enabled=false;throw error;}
         this.enabled = true;
-        await this.context!.resume();
         this.applyMaster();
         this.applyEnvironment();
         this.syncTransport();

@@ -177,10 +177,21 @@ describe('WebAudio lifecycle', () => {
         audio.update(state, [{ id: '1:4', type: 'brakeRelease', sound: 'airHigh' }]);
         expect(audio.resources().errors).toEqual([]);
     });
-    it('clears partial initialization after failed decode and retries required assets', async () => { let fail = true; vi.stubGlobal('AudioContext', class extends Context {
-        override async decodeAudioData() { if (fail) {
-            fail = false;
-            throw new Error('bad sample');
-        } return super.decodeAudioData(); }
-    }); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }))); const audio = new TrainAudio(train, service); await expect(audio.start()).rejects.toThrow('Required train audio'); expect(audio.resources().buffers).toBe(0); await audio.start(); expect(audio.resources().buffers).toBe(10); });
+    it('mutes a corrupt recording while retaining valid audio and pause/resume behavior',async()=>{
+        let fail=true;vi.stubGlobal('AudioContext',class extends Context{override async decodeAudioData(){if(fail){fail=false;throw new Error('bad sample');}return super.decodeAudioData();}});
+        vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})));
+        const audio=new TrainAudio(train,service);await audio.start();expect(audio.resources().buffers).toBe(9);expect(audio.resources().errors).toEqual([expect.stringContaining('Audio recording muted: A246/Motor0.wav')]);
+        audio.update(state,[{id:'1:valid',type:'doorsClosed'}]);expect(audio.resources().playCounts['DoorCls.wav']).toBe(1);
+        audio.pause();expect(audio.resources().enabled).toBe(false);await audio.start();expect(audio.resources().buffers).toBe(9);expect(fetch).toHaveBeenCalledTimes(10);
+    });
+    it('bounds audio requests and isolates a missing recording without cancelling peers',async()=>{
+        vi.stubGlobal('AudioContext',Context);let active=0,max=0;
+        vi.stubGlobal('fetch',vi.fn(async(url:string)=>{active++;max=Math.max(max,active);await new Promise(resolve=>setTimeout(resolve,1));active--;return {ok:url!=='Motor1.wav',status:404,arrayBuffer:async()=>new ArrayBuffer(1)};}));
+        const audio=new TrainAudio(train,service);await audio.start();expect(max).toBe(6);expect(audio.resources().buffers).toBe(9);expect(audio.resources().errors[0]).toContain('HTTP 404');
+    });
+    it('exposes genuine AudioContext resume failures and allows retry with decoded buffers intact',async()=>{
+        let fail=true;vi.stubGlobal('AudioContext',class extends Context{override async resume(){if(fail){fail=false;throw new Error('output permission denied');}return super.resume();}});
+        vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})));const audio=new TrainAudio(train,service);
+        await expect(audio.start()).rejects.toThrow('output permission denied');expect(audio.resources().buffers).toBe(10);await audio.start();expect(audio.resources().context).toBe('running');expect(fetch).toHaveBeenCalledTimes(10);
+    });
 });

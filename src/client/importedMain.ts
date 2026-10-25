@@ -160,7 +160,11 @@ async function boot() {
             drive();
     });
     function pause() { resumeEpoch++; command({ type: 'pause' }); runner.reset(); audio.pause(); last = performance.now(); renderUi(); }
+    let preparingAudio=false;
+    let audioStartError='';
     async function resume() {
+        if(preparingAudio)return false;
+        preparingAudio=true;audioStartError='';
         comparisonDistance = null;
         document.querySelector('main')!.classList.remove('comparison');
         (byId('reference-view') as HTMLSelectElement).value = 'live';
@@ -169,6 +173,7 @@ async function boot() {
         byId('start').textContent = 'Preparing audio…';
         try {
             await audio.start();
+            if(audio.errors.length)byId('audio-message').textContent=`${audio.errors.length} unavailable audio recordings are muted; available recordings remain active. Details are in the session report.`;
             (byId('capture') as HTMLButtonElement).disabled = false;
             if (intent !== resumeEpoch) {
                 if (latestResumeIntent === intent) audio.pause();
@@ -184,11 +189,11 @@ async function boot() {
         }
         catch (error) {
             errors.push(String(error));
-            byId('intro-text').textContent = `Audio could not initialize: ${error}`;
+            audioStartError=`Audio could not initialize: ${error}`;
+            byId('intro-text').textContent = audioStartError;
             byId('start').textContent = 'Retry start';
-            if (selected) throw error;
             return false;
-        }
+        }finally{preparingAudio=false;renderUi();}
     }
     function reset() {
         const recordedPlayer = byId('audio-recording') as HTMLAudioElement;
@@ -287,6 +292,10 @@ async function boot() {
         byId('start').textContent = started ? 'Resume service' : 'Enter cab · enable audio';
         document.querySelector('h1')!.textContent = started ? 'Service paused' : service.title;
         byId('intro-text').textContent = started ? 'The train is held. Resume when ready; audio will resume from the current state.' : remastered ? `Keep doors open for 15 seconds, then O to close. C releases the brake; D adds power. ${completeRemaster ? 'Remastered scenery continues through Central to Admiralty.' : 'The remastered sample continues to 870 m.'} Scenery loads on approach.` : studyAvailable ? 'Keep doors open for 15 seconds, then O to close. C releases the brake; D adds power. The visual sample continues into the tunnel.' : `Board at ${first.name}, then continue to ${lastStop.name}. Keep doors open for dwell; close and depart when the timetable permits.${genericCab ? ' Generic instruments are used because this train’s animated source cab is unsupported.' : ''}`;
+        (byId('start') as HTMLButtonElement).disabled=preparingAudio;
+        if(preparingAudio){byId('start').textContent='Preparing audio…';byId('intro-text').textContent='Preparing the selected recordings. Your train and timetable are held.';}
+        else if(audioStartError){byId('overlay').classList.remove('hidden');byId('intro-text').textContent=audioStartError;byId('start').textContent='Retry audio';}
+
     }
     byId('reference-view').addEventListener('change', () => {
         const value = (byId('reference-view') as HTMLSelectElement).value;
