@@ -25,6 +25,7 @@ export interface PlayerExperienceOptions {
   trainName: string;
   routeId?: string;
   setPaused(paused: boolean): boolean | void | Promise<boolean | void>;
+  getResumeError?(): string | undefined;
   setVolume(volume: number): void;
   setQuality(quality: 'low' | 'high'): void;
   replay(): void | Promise<void>;
@@ -94,6 +95,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   let results: PlayerResults = {};
   let openedAt = 0;
   let dialogEpoch = 0;
+  let preparing=false;
 
   function apply() {
     options.setVolume(settings.volume);
@@ -125,15 +127,31 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     return element;
   }
   async function resume() {
+    if(preparing)return;
+    preparing=true;
     const intent = dialogEpoch;
+    const buttons=[...dialog.querySelectorAll('button')];
+    for(const item of buttons)item.disabled=true;
+    const primary=dialog.querySelector<HTMLButtonElement>('.player-primary');
+    const previousLabel=primary?.textContent;
+    if(primary)primary.textContent='Preparing audio…';
+    dialog.setAttribute('aria-busy','true');
+    dialog.querySelector('[data-player-status]')?.remove();
+    const status=paragraph('Preparing the selected recordings. Your train and timetable are held.');
+    status.dataset.playerStatus='';status.setAttribute('role','status');dialog.append(status);
     try {
       const resumed = await options.setPaused(false);
-      if (resumed === false || intent !== dialogEpoch) return;
+      if(intent!==dialogEpoch)return;
+      if(resumed===false)throw new Error(options.getResumeError?.()||'The service could not start. Please try again.');
       paused = false;
       mode = null;
       dialog.close();
-    } catch {
-      dialog.append(paragraph('Sound could not start. Try resuming again.'));
+    } catch(error) {
+      if(intent===dialogEpoch){status.textContent=String(error);status.setAttribute('role','alert');if(primary)primary.textContent='Retry service';}
+    } finally {
+      preparing=false;dialog.removeAttribute('aria-busy');
+      for(const item of buttons)item.disabled=false;
+      if(intent===dialogEpoch&&status.getAttribute('role')!=='alert'){status.remove();if(primary)primary.textContent=previousLabel??'Resume service';}
     }
   }
 
@@ -234,6 +252,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   }
 
   async function openMenu(next: 'pause' | 'help') {
+    if(preparing)return;
     await options.setPaused(true);
     paused = true;
     show(next);
@@ -242,6 +261,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   toolbar.querySelector('[data-player="help"]')!.addEventListener('click', () => void openMenu('help'));
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
+    if(preparing)return;
     if (performance.now() - openedAt < 250) return;
     if (mode === 'pause') void resume();
     else show('pause');

@@ -373,6 +373,7 @@ async function boot() {
     if (selected) player = mountPlayerExperience({
         serviceName: service.title, trainName: train.definition.name, routeId: service.route.id,
         setPaused: value => value ? pause() : resume(),
+        getResumeError:()=>audioStartError||undefined,
         setVolume: value => audio.setMasterVolume(value),
         setQuality: value => { world.engine.setHardwareScalingLevel(value === 'low' ? 2 : 1); world.resize(); },
         replay: reset, returnToLibrary: () => { pause(); location.assign('/'); },
