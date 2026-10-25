@@ -1,3 +1,4 @@
+import {verifyStillwell, STILLWELL_LAUNCH_ID} from './stillwell';
 import { verifyIndependentRemaster, REMASTERED_LAUNCH_ID } from "./remastered";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -6,6 +7,7 @@ import { resolveLibraryLaunch, type ContentLibrary } from "../../src/content/lib
 const catalog: ContentLibrary = JSON.parse(readFileSync("public/content/library/catalog.json", "utf8"));
 for (const entry of catalog.launches) {
     const launch = resolveLibraryLaunch(catalog, entry.id);
+    if(entry.id===STILLWELL_LAUNCH_ID) verifyStillwell();
     const prefix = path.posix.dirname(launch.manifestUrl) + "/";
     if (entry.id === REMASTERED_LAUNCH_ID) {
         verifyIndependentRemaster();

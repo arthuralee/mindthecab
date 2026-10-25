@@ -1,3 +1,4 @@
+import {buildStillwell, STILLWELL_LAUNCH_ID, STILLWELL_ROUTE_ID, STILLWELL_PREFIX} from './stillwell';
 import { buildIndependentRemaster, REMASTERED_LAUNCH_ID, REMASTERED_ROUTE_ID, REMASTERED_TRAIN_ID, REMASTERED_LIBRARY_PREFIX } from "./remastered";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync, readdirSync, readFileSync } from "node:fs";
@@ -15,6 +16,7 @@ for (const [id, config] of Object.entries(selections)) {
     }
 }
 await buildIndependentRemaster(root);
+await buildStillwell(root, undefined, library);
 const items = (kind: "Routes" | "Trains", supported: Record<string, {
     source: string;
     title: string;
@@ -47,6 +49,9 @@ const catalog: ContentLibrary = {
 catalog.routes.unshift({ id: REMASTERED_ROUTE_ID, title: "Island Line — Remastered · Sheung Wan → Central → Admiralty", availability: "supported", sourcePath: "Saved published M3 package" });
 catalog.trains.unshift({ id: REMASTERED_TRAIN_ID, title: "MTR A246 — Remastered cab", availability: "supported", sourcePath: "Saved published M3 package" });
 catalog.launches.unshift({ id: REMASTERED_LAUNCH_ID, title: "Island Line Remastered · A246 Remastered", routeId: REMASTERED_ROUTE_ID, trainId: REMASTERED_TRAIN_ID, manifestUrl: REMASTERED_LIBRARY_PREFIX + "manifest.json", description: "Separate saved route and train package. Remastered scenery covers 390–870m; the rest of the three-stop route uses original scenery. The dimensional cab is retained throughout. Source operating data and recordings retained; timetable and training safety authored.", notes: "Saved exported candidate: runtime integrity reviewed; user gameplay/listening review remains pending. This is a partial route remaster.", stops: routes["island-line"].stops, distanceMeters: 1825, durationSeconds: 235 });
+catalog.routes.push({id:STILLWELL_ROUTE_ID,title:'F — Remastered · Stillwell Avenue → Neptune Avenue',availability:'supported',sourcePath:'Saved NYC source candidate: three Stillwell scenery modules',presentation:{theme:'nyc',previewImage:'/content/ui/library-nyc-f-remastered.png',previewCaption:'STILLWELL REMASTERED SCENERY · PAUSED INSPECTION VIEW',remasterNote:'Stillwell scenery · rest original',badge:'Partial remaster · candidate'}});
+const originalF=catalog.launches.find(launch=>launch.id==='nyc-f-r46')!;
+catalog.launches.push({...originalF,id:STILLWELL_LAUNCH_ID,title:'F — Remastered · R46',routeId:STILLWELL_ROUTE_ID,manifestUrl:STILLWELL_PREFIX+'manifest.json',description:'Saved Stillwell platform, canopy and retaining-wall scenery substitutions at the original source placements. Remaining F scenery, source R46 cab, operating data and recordings retained. Seven saved train exterior candidates are not integrated.',notes:'Three Stillwell scenery modules; original route continuation, source R46 cab and audio. Candidate awaiting user visual review.'});
 mkdirSync(path.join(root, "content/library"), { recursive: true });
 writeFileSync(path.join(root, "content/library/catalog.json"), JSON.stringify(catalog, null, 2));
 console.log(`Published ${catalog.launches.length} validated launches; ${catalog.routes.length} routes and ${catalog.trains.length} trains inventoried.`);

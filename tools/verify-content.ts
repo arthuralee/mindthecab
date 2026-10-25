@@ -100,5 +100,12 @@ if (panel.cab) {
 }
 assert(!service.report.diagnostics.some((d) => d.severity === "error"), "Required import error remains");
 const count = (root: string): number => readdirSync(root, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(path.join(root, e.name)) : 1), 0);
-assert(count(output) === manifest.files.length + 1, "Generated output has unmanifested files");
+// Immutable packages may retain older sibling versions. Count only this pinned version.
+const serviceRelative=manifest.serviceUrl.slice(prefix.length);
+const versionDirectory=serviceRelative.includes('/')?serviceRelative.split('/')[0]:undefined;
+if(versionDirectory && /^[a-f0-9]{24}$/.test(versionDirectory)) {
+    assert(manifest.files.every(file=>file.url.startsWith(prefix+versionDirectory+'/')), 'Manifest mixes immutable versions');
+    assert(count(path.join(output,versionDirectory)) === manifest.files.length + 1, 'Immutable version has unmanifested files');
+    assert(readFileSync(path.join(output,versionDirectory,'manifest.json'),'utf8') === readFileSync(path.join(output,'manifest.json'),'utf8'), 'Immutable manifest alias differs');
+} else assert(count(output) === manifest.files.length + 1, "Generated output has unmanifested files");
 console.log(`PASS build${manifest.buildId}: ${manifest.files.length} file hashes, ${Object.keys(service.assets).length} assets, ${service.placements.length} placements, all glTF/event/dependency references resolve; no required import errors.`);

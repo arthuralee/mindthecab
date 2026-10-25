@@ -5,6 +5,13 @@ export interface LibraryItem {
   availability: "supported" | "unsupported";
   reason?: string;
   sourcePath: string;
+  presentation?: {
+    theme?: "island" | "tsuen" | "nyc";
+    previewImage?: string;
+    previewCaption?: string;
+    remasterNote?: string;
+    badge?: string;
+  };
 }
 export interface LibraryLaunch {
   id: string;

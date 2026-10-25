@@ -66,6 +66,8 @@ export interface ImportedAsset {
   sourceSha256: string;
   bytes: number;
   dependencies: string[];
+  /** Preserve saved glTF PBR materials instead of legacy source unlit rendering. */
+  materialMode?: "pbr";
   width?: number;
   height?: number;
   conversion?: import("../import/audio").AudioConversion;
@@ -114,5 +116,5 @@ export interface ContentManifest {
   files: { url: string; sha256: string; bytes: number }[];
   sources: { path: string; sha256: string }[];
   referenceCommit: string;
-  presentation?: { cabKind: "source" | "generic"; assetSourcePrefix: string; deliveryManifestUrl?: string; sourceBackground?: { repeatX: number; keepAspectRatio: boolean }; cameraPitchRadians?: number; cameraEye?: { xMeters: number; yMeters: number; zMeters: number } };
+  presentation?: { remasterCoverage?: {label:string;summary:string;candidateStatus:string;sourceBuildId:string;startMeters:number;endMeters:number;replacements:{id:string;targetId:string;placementCount:number;startMeters:number;endMeters:number;placementIds:string[]}[];referenceViews:{distanceMeters:number;label:string}[]}; sceneryLighting?: "daylight"; cabKind: "source" | "generic"; assetSourcePrefix: string; deliveryManifestUrl?: string; sourceBackground?: { repeatX: number; keepAspectRatio: boolean }; cameraPitchRadians?: number; cameraEye?: { xMeters: number; yMeters: number; zMeters: number } };
 }
