@@ -39,3 +39,16 @@ Use `BASE_URL=<preview-url> node tests/browser/island-remaster.mjs` for matching
 ## Archived study
 
 `export:remaster` exports the older procedural concept. It requires an explicitly restored authoring environment, including the source package and `public/content/art-study/materials/concrete-v1.png`; it is not available through the active game. Its exporter defaults to `reference-content/remaster/approved/`. `REMASTER_AUTHOR_URL` selects the authoring preview, and `REMASTER_MOVING_DOORS=1` with a separate `REMASTER_EXPORT_DIRECTORY` saves the optional three-bay motion candidate. Selecting this older output for packaging does not make it current or approved. Consult the [study provenance](../../docs/reports/art-study-provenance.md) and [handoff](../../docs/reports/art-study-handoff.md) before restoring it.
+
+## Full supplied Island Line
+
+The full-source authoring option uses the canonical playable `route-1d9108616e2c03da` variant, retains its full 0–7900 m extent and leaves the accepted three-stop candidate intact:
+
+```sh
+REMASTER_FULL_LINE=1 npm run export:island-remaster
+REMASTER_SOURCE_DIRECTORY=reference-content/remaster/candidates/island-full-source-v1 REMASTER_EXPORT_DIRECTORY=reference-content/remaster/candidates/island-full-softened-v1 npm run soften:island-remaster
+```
+
+This reuses the source-faithful geometry/material recipe and shared cached softening policy. The later open platforms retain their source sides and layouts. No cab or sound assets are authored. Dimensions are read from saved images when bulk-import metadata omits them. New output remains pending user review; missing art is never regenerated during publication.
+
+Stage with `node --import tsx tools/remaster/full-island.ts`, review its private preview, then activate the specific work directory with `node --import tsx tools/remaster/full-island.ts <work-directory> --activate`. The new `island-line-full-remastered` variant shares the remastered route family with the existing three-stop variant, is self-contained relative to the original, and reuses `a246-remastered`. See the [full-line report](../../docs/reports/island-full-remaster.md) for coverage and evidence.
