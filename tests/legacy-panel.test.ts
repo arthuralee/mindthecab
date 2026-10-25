@@ -23,3 +23,13 @@ describe('legacy source cab panel bindings',()=>{
   }finally{rmSync(temp,{recursive:true,force:true});}
  });
 });
+
+describe('runtime source cab eligibility',()=>{
+ it('rejects an empty or stale bound panel before choosing the source renderer',()=>{
+  expect(hasSourceCab({schemaVersion:1,elements:[]})).toBe(false);
+  const panel={schemaVersion:1 as const,elements:[{type:'panel',properties:{background:'panel'}}],imageBindings:{panel:'art'}};
+  expect(hasSourceCab(panel,{art:{kind:'texture'}})).toBe(true);
+  expect(hasSourceCab(panel,{})).toBe(false);
+  expect(hasSourceCab(panel,{art:{kind:'audio'}})).toBe(false);
+ });
+});

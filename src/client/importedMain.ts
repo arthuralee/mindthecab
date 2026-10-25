@@ -1,3 +1,4 @@
+import { hasSourceCab } from '../import/legacyPanel';
 import './style.css';
 import type { ImportedService, ContentManifest } from '../content/imported';
 import type { ImportedTrain, ImportedPanel } from '../import/train';
@@ -33,7 +34,7 @@ async function boot() {
     const completeRemaster = deliveryManifest?.worldBindings?.stations?.length === service.serviceStops.length;
     const remasterScope = completeRemaster ? 'Sheung Wan → Central → Admiralty scenery, source station layouts and artwork, moving platform doors' : '390–870 m scene sample; original scenery continues beyond';
     const baseline = !selected || launch.id === 'island-line-a246' || launch.id === 'island-line-remastered-a246-remastered';
-    const genericCab = manifest.presentation?.cabKind === 'generic';
+    const genericCab = !remastered && (manifest.presentation?.cabKind === 'generic' || !hasSourceCab(panel, service.assets));
     const cameraEye = manifest.presentation?.cameraEye ?? train.cockpit;
     const cameraPitchRadians = manifest.presentation?.cameraPitchRadians ?? (baseline ? .191986217719376 : 0);
     let artStudy = studyAvailable;

@@ -6,6 +6,10 @@ export function bindLegacyPanelImages(panel:ImportedPanel,resolve:(name:string)=
  for(const element of panel.elements)for(const key of imageProperties){const name=element.properties[key];if(!name)continue;const id=resolve(name);if(id)imageBindings[name.toLowerCase().replaceAll('\\','/')]=id;}
  return {...panel,imageBindings};
 }
-export function hasSourceCab(panel:ImportedPanel):boolean {
- return !!panel.cab||!!panel.elements.find(element=>element.type==='panel'&&element.properties.background&&panel.imageBindings?.[element.properties.background.toLowerCase().replaceAll('\\','/')]);
+export function hasSourceCab(panel:ImportedPanel,assets?:Record<string,{kind:string}>):boolean {
+ if(panel.cab){
+  const cab=panel.cab;
+  return cab.viewport.width>0&&cab.viewport.height>0&&cab.elements.some(element=>!assets||assets[element.image.assetId]?.kind==='texture')&&cab.elements.every(element=>!assets||assets[element.image.assetId]?.kind==='texture');
+ }
+ return !!panel.elements.find(element=>element.type==='panel'&&element.properties.background&&panel.imageBindings?.[element.properties.background.toLowerCase().replaceAll('\\','/')]&&(!assets||assets[panel.imageBindings[element.properties.background.toLowerCase().replaceAll('\\','/')]]?.kind==='texture'));
 }

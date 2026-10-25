@@ -1,3 +1,4 @@
+import { applyCabLayout } from './cabLayout';
 import { createNormalizedCab } from './normalizedCab';
 import type { ImportedPanel } from '../import/train';
 import type { ImportedService } from '../content/imported';
@@ -19,6 +20,8 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
     if (panel.cab) return createNormalizedCab(canvas, service, panel.cab, maxBrake);
     canvas.width = 480;
     canvas.height = 480;
+    const layout = applyCabLayout(canvas, canvas.width, canvas.height);
+    layout();
     const ctx = canvas.getContext('2d')!;
     const images = new Map<string, HTMLImageElement>();
     const boundIds=panel.imageBindings?new Set(Object.values(panel.imageBindings)):undefined;
@@ -32,6 +35,7 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
     }
     function needle(x: number, y: number, radius: number, value: number, maximum: number, angle: number, color: string) { const a = needleAngle(value, maximum, angle); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - Math.sin(a) * 3, y + Math.cos(a) * 3); ctx.lineTo(x + Math.sin(a) * radius, y - Math.cos(a) * radius); ctx.stroke(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill(); }
     return { render(state: CabState) {
+            layout();
             ctx.clearRect(0, 0, 480, 480);
             const background = image(panel.elements.find(element=>element.type==='panel')?.properties.background??'panel');
             if (background)

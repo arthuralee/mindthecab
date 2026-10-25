@@ -1,3 +1,4 @@
+import { applyCabLayout } from './cabLayout';
 import type { NormalizedCab, CabSubject, CabPrimitive } from '../content/cab';
 import type { ImportedService } from '../content/imported';
 import type { CabState } from './cab';
@@ -26,10 +27,8 @@ export function cabSubjectValue(subject: CabSubject, state: CabState, maxBrake =
 export async function createNormalizedCab(canvas: HTMLCanvasElement, service: ImportedService, cab: NormalizedCab, maxBrake: number) {
   canvas.width = cab.viewport.width;
   canvas.height = cab.viewport.height;
-  Object.assign(canvas.style, {
-    width: '100%', height: 'auto', aspectRatio: `${cab.viewport.width}/${cab.viewport.height}`,
-    left: '50%', transform: 'translateX(-50%)', top: 'auto', bottom: '0',
-  });
+  const layout = applyCabLayout(canvas, canvas.width, canvas.height);
+  layout();
   const ctx = canvas.getContext('2d')!;
   const raw = new Map<string, HTMLImageElement>();
   const prepared = new Map<string, HTMLCanvasElement>();
@@ -58,6 +57,7 @@ export async function createNormalizedCab(canvas: HTMLCanvasElement, service: Im
   for (const element of cab.elements) image(element);
   return {
     render(state: CabState) {
+      layout();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const element of cab.elements) {
         const source = image(element), [x, y] = element.position;
