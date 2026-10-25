@@ -38,6 +38,13 @@ describe.skipIf(!available)('normalized R46 source compatibility',()=>{
   expect(s.state.routeSignals?.[0].aspect).toBe('stop');s.dispatch({type:'toggleDoors'});ticks(s,1);
   expect(s.state.routeSignals?.[0].aspect).toBe('clear');
  });
+ it('emits a source arrival cue once per stop and again after reset',()=>{
+  const s=sim({stops:[{...stop,arrivalAssetId:'arrival'},{...stop,id:'end',positionMeters:900,arrivalAssetId:'end-arrival'}]});
+  expect(ticks(s,1).filter(e=>e.type==='arrivalCue').map(e=>e.assetId)).toEqual(['arrival']);
+  expect(ticks(s,100).filter(e=>e.type==='arrivalCue')).toHaveLength(0);
+  s.reset();expect(ticks(s,1).filter(e=>e.type==='arrivalCue').map(e=>e.assetId)).toEqual(['arrival']);
+ });
+ it('does not emit an arrival cue when the selected train starts moving',()=>{const s=sim({initialSpeedMps:10,stops:[{...stop,arrivalAssetId:'arrival'},{...stop,id:'end',positionMeters:900}]});expect(ticks(s,1).filter(e=>e.type==='arrivalCue')).toHaveLength(0);});
  it('emits the source predeparture cue once and resets its ledger',()=>{
   const s=sim();expect(ticks(s,1439).filter(e=>e.type==='departureCue')).toHaveLength(0);
   expect(ticks(s,5).filter(e=>e.type==='departureCue')).toHaveLength(1);

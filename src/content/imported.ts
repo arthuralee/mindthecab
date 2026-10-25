@@ -31,6 +31,7 @@ export interface ImportedStop {
   dwellSeconds: number;
   doorSide: "left" | "right" | "both" | "none";
   sourceLine: number;
+  arrivalAssetId?: string;
   departureAssetId?: string;
   departureSoundDurationSeconds?: number;
 }

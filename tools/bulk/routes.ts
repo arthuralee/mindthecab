@@ -88,7 +88,8 @@ export async function convertRoutes(options:{library:string;output:string;varian
        if(depth>16)throw new Error('Animated object nesting exceeds 16 levels');
        if(!/\.animated$/i.test(objectFile)){
         const meshes=parseB3dRecovering(decodeLegacy(readFileSync(objectFile)).text,relative(objectFile),message=>note(objectFile,0,'OBJECT_FACE_OMITTED',message,'warning'));
-        for(const mesh of meshes)for(const face of mesh.faces)if(face.material.texture)face.material.texture=required(path.dirname(objectFile),face.material.texture);
+        const resolvedMaterials=new Set<object>();
+        for(const mesh of meshes)for(const face of mesh.faces)if(face.material.texture&&!resolvedMaterials.has(face.material)){try{face.material.texture=required(path.dirname(objectFile),face.material.texture);}catch(error){note(objectFile,0,'TEXTURE_FALLBACK',`${face.material.texture}: ${String(error)}; geometry retained with neutral material.`,'warning');delete face.material.texture;face.material.color=[0.65,0.65,0.65,1];}resolvedMaterials.add(face.material);}
         return meshes;
        }
        const parts=parseAnimatedParts(decodeLegacy(readFileSync(objectFile)).text,relative(objectFile));

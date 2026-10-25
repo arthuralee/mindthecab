@@ -36,6 +36,7 @@ export interface ServiceConfiguration {
   adhesionEvents?: { positionMeters: number; multiplier: number }[];
 }
 export type ServiceEventType =
+  | "arrivalCue"
   | "departureCue"
   | "doorsOpened"
   | "doorsClosed"
@@ -168,6 +169,7 @@ export function createService(
   let state: ServiceState;
   let routeSignalTimers: Record<string, number> = {};
   let departureCues = new Set<string>();
+  let arrivalCues = new Set<string>();
   let events: ServiceEvent[] = [],
     eventSerial = 0,
     epoch = 0;
@@ -203,6 +205,7 @@ export function createService(
     fired.clear();
     routeSignalTimers = {};
     departureCues = new Set();
+    arrivalCues = new Set();
     motorBrakePreviousNotch = 0;
     motorBrakeTimer = 0;
     lastMotorDeceleration = 0;
@@ -423,6 +426,10 @@ export function createService(
       oldSpeed = state.speedMps;
     updateSourceSignals(dt);
     const stopForCue = state.nextStop;
+    if (stoppedAtStation && oldSpeed === 0 && stopForCue?.arrivalAssetId && Math.abs(oldPosition - stopForCue.positionMeters) <= 5 && !arrivalCues.has(stopForCue.id)) {
+      arrivalCues.add(stopForCue.id);
+      emit('arrivalCue', { assetId: stopForCue.arrivalAssetId, stationId: stopForCue.id });
+    }
     if (stoppedAtStation && stopForCue?.departureAssetId && !departureCues.has(stopForCue.id)) {
       const remainingDwell = Math.max(0, stopForCue.dwellSeconds - state.dwellSeconds);
       const earliestDeparture = Math.max(stopForCue.departureSeconds, state.timeSeconds + remainingDwell);
@@ -718,6 +725,10 @@ export function createService(
         state.phase = "arrived";
         state.scheduleErrorSeconds = state.timeSeconds - stop.arrivalSeconds;
         emit("stationArrived", { stationId: stop.id });
+        if (stop.arrivalAssetId && !arrivalCues.has(stop.id)) {
+          arrivalCues.add(stop.id);
+          emit('arrivalCue', {assetId: stop.arrivalAssetId, stationId: stop.id});
+        }
       }
     }
     if (stoppedAtStation && state.doorsOpen) {

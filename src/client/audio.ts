@@ -301,7 +301,7 @@ export class TrainAudio {
                 const sound = this.train.sounds[event.sound ?? 'brake'];
                 if (sound) this.shot(sound, 'effects');
             }
-            if ((event.type === 'announcement' || event.type === 'departureCue') && event.assetId)
+            if ((event.type === 'announcement' || event.type === 'departureCue' || event.type === 'arrivalCue') && event.assetId)
                 this.shot(event.assetId, 'announcements');
         }
     }

@@ -20,6 +20,9 @@ export interface PendingFeature {featureId:string;sourceId:string;message:string
 export interface PublishReport {schemaVersion:1;launches:string[];pending:PendingFeature[];dryRun:boolean;summary:{runnableServices:number;pendingSources:number;requiredConverterOrCoreRepairs:number}}
 /** User authorization: optional scenery/media recovery, generic cab and native ATS disclosure. */
 export function acceptedRecoveryCategory(message:string):string|undefined {
+ if (/^(?:TIMETABLE_REPAIR|INVALID_SOURCE_TIME):/i.test(message))return 'estimated-timetable';
+ if (/^SOURCE_EXPRESSION_OMITTED:.*@freeobj argument \d+ is not finite:/i.test(message))return 'scenery';
+ if (/^MISSING_DECORATIVE_OBJECT:/i.test(message)||/^UNDEFINED_OBJECT:.*@freeobj references undeclared freeobj:/i.test(message))return 'scenery';
  if (/signal|critical|timetable|SOURCE_EXPRESSION_OMITTED|ROUTE_(?:TOKENIZATION|NORMALIZATION|CONVERSION)_FAILED/i.test(message)) return undefined;
  if (/^(?:OBJECT_CONVERSION_FAILED|OBJECT_FACE_OMITTED|TEXTURE_FALLBACK|MARKER_CONVERSION_FAILED):|texture|Asset conversion failed.*\.(?:bmp|png)|Exterior conversion failed|malformed face omitted/i.test(message)) return 'scenery';
  if (/^(?:AUDIO_CONVERSION_FAILED|STATION_AUDIO_CONVERSION_FAILED):|sound|audio|Asset conversion failed.*\.(?:wav|mp3|flac)/i.test(message)) return 'audio';
@@ -86,15 +89,20 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
   for(const a of result.assets){const file=a.files.find(f=>a.kind!=='mesh'||f.path.endsWith('.gltf'))!;assets[a.id]={id:a.id,kind:a.kind,url:'converted:/'+file.path,sourcePath:a.sourceFile,sourceSha256:a.sourceSha256,bytes:file.bytes,dependencies:a.dependencies};for(const f of a.files)assetFiles.push({url:'converted:/'+f.path,sha256:f.sha256,bytes:f.bytes});}
   const match=(p:string,kind:string)=>Object.values(assets).find(a=>a.kind===kind&&a.sourcePath.replaceAll('\\','/').toLowerCase().endsWith('/'+p.replaceAll('\\','/').replace(/^\//,'').toLowerCase()))?.id;
   const sourceOperations=(n as Partial<CsvNormalizedRoute>).sourceOperations;
-  if(sourceOperations?.stationSounds.some(c=>c.arrivalPath)){feature(result.id,'Station arrival audio requires reviewed trigger timing semantics.','Implement station arrival cue timing in the core before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
   if(sourceOperations?.signals.length&&!n.routeSignals?.length){feature(result.id,'Source signal operations have no normalized core signal definitions.','Implement and verify source signal semantics before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
   const unresolved=[...n.pendingAnnouncements.filter(a=>!match(a.path,'audio')),...n.pendingMarkers.filter(a=>!match(a.path,'texture'))];
   if(backgroundPathMissing(n.backgroundPath,match))feature(result.id,'TEXTURE_FALLBACK: missing background; runtime background retained.');
+  for(const cue of sourceOperations?.stationSounds??[])for(const resource of [cue.arrivalPath,cue.departurePath])if(resource&&!match(resource,'audio'))feature(result.id,`Missing station audio: ${cue.stopId}: ${resource}; cue muted.`);
   if(unresolved.length)feature(result.id,`audio/marker fallback: ${unresolved.length} unresolved resources omitted.`);
   for(const [trainId,t]of [...usable].filter(([trainId])=>trainMatchesRoute(result.sourceFile,trainId)).sort(([a],[b])=>Number(!a.startsWith('train-r46-2014-8-car'))-Number(!b.startsWith('train-r46-2014-8-car'))||a.length-b.length||a.localeCompare(b))){const id=`bulk-${result.id}-${trainId}`,prefix=`converted:/services/${id}/`;
    const {objectDefinitions,pendingAnnouncements,pendingMarkers,backgroundPath,...base}=n;
    if('sourceOperations' in base)delete base.sourceOperations;
-   const serviceStops=n.serviceStops.map(stop=>{const cue=sourceOperations?.stationSounds.find(c=>c.stopId===stop.id);if(!cue?.departurePath)return stop;const assetId=match(cue.departurePath,'audio');if(!assetId)return stop;return {...stop,departureAssetId:assetId,departureSoundDurationSeconds:wavDurationSeconds(readFileSync(inputUrl(assets[assetId].url)))};});
+   const serviceStops=n.serviceStops.map(stop=>{
+    const cue=sourceOperations?.stationSounds.find(c=>c.stopId===stop.id);
+    const arrivalAssetId=cue?.arrivalPath?match(cue.arrivalPath,'audio'):undefined;
+    const departureAssetId=cue?.departurePath?match(cue.departurePath,'audio'):undefined;
+    return {...stop,...(arrivalAssetId?{arrivalAssetId}:{}),...(departureAssetId?{departureAssetId,departureSoundDurationSeconds:wavDurationSeconds(readFileSync(inputUrl(assets[departureAssetId].url)))}:{})};
+   });
    const service:ImportedService={...base,schemaVersion:2,id,serviceStops,scenario:{...saved.unboundScenario,id,routeId:result.id,trainId,startPositionMeters:n.serviceStops[0].positionMeters},route:{...n.route,id:result.id},assets:{...assets,...t.assets},trainUrl:t.result.trainUrl!,panelUrl:prefix+'panel.json',placements:n.placements.filter(p=>!!saved!.assetBindings[p.assetId]).map(p=>({...p,assetId:saved!.assetBindings[p.assetId]})),announcements:pendingAnnouncements.filter(a=>!!match(a.path,'audio')).map(({path:p,...a})=>({...a,assetId:match(p,'audio')!})),markers:pendingMarkers.filter(a=>!!match(a.path,'texture')).map(({path:p,...a})=>({...a,assetId:match(p,'texture')!})),...(backgroundPath&&match(backgroundPath,'texture')?{backgroundAssetId:match(backgroundPath,'texture')}:{})};
    const files=[...assetFiles,...t.files];
    const listed=new Set(files.map(f=>f.url));
@@ -106,7 +114,9 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
    if(!options.dryRun)for(const [kind,sourceId]of [['routes',result.id],['trains',trainId]] as const){
     if(writtenReports.has(kind+'/'+sourceId))continue;writtenReports.add(kind+'/'+sourceId);const target=path.join(root,'content',kind,sourceId),report={schemaVersion:1,sourceId,sourcePath:kind==='routes'?result.sourceFile:t.result.sourcePath,recoveryPolicy:'User authorized optional scenery/media omissions and generic cab; native plugins never executed.',items:pending.filter(f=>f.sourceId===sourceId),futureRemaster:pending.filter(f=>f.sourceId===sourceId&&f.accepted).map(f=>f.message)};
     mkdirSync(target,{recursive:true});writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify(report,null,2)+'\n');
-    writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${sourceId}\n\nSource: ${report.sourcePath}\n\n${report.recoveryPolicy}\n\n`+[...new Set(report.items.map(f=>`${f.accepted?'Accepted limitation':'Required repair'}: ${f.message}`))].map(m=>'- '+m).join('\n')+'\n');
+    const categories=new Map<string,{count:number;examples:string[]}>();for(const item of report.items){const category=acceptedRecoveryCategory(item.message)??item.message.split(':')[0];const group=categories.get(category)??{count:0,examples:[]};group.count++;if(group.examples.length<8&&!group.examples.includes(item.message))group.examples.push(item.message);categories.set(category,group);}
+    const summary=[...categories].map(([category,group])=>`## ${category}: ${group.count} records\n\n`+group.examples.map(message=>'- '+message).join('\n')).join('\n\n');
+    writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${sourceId}\n\nSource: ${report.sourcePath}\n\n${report.recoveryPolicy}\n\nMissing or invalid schedule times use explicit deterministic estimates; valid authored times are retained. These estimates are experimental service targets, not faithful source times.\n\nThis report groups recovery categories with representative source examples. IMPORT-REPORT.json retains every source recovery record and future remaster item.\n\n`+summary+'\n');
    }
    launches.push({id,title:`${n.route.name} · ${t.train.definition.name}`,routeId:result.id,trainId,manifestUrl:canonical.routeManifestUrl,scenarioOverride:canonical.scenarioOverride,routeManifestUrl:canonical.routeManifestUrl,trainManifestUrl:canonical.trainManifestUrl,description:pending.some(f=>f.accepted&&(f.sourceId===result.id||f.sourceId===trainId))?'Experimental import with explicitly accepted limitations.':'Deterministically converted source content.',notes:[...new Set(pending.filter(f=>f.accepted&&(f.sourceId===result.id||f.sourceId===trainId)).map(f=>acceptedRecoveryCategory(f.message)??'reviewed limitation'))].map(category=>`${category}: accepted import limitations; see owner IMPORT-REPORT.md for source details.`).join('\n'),stops:n.serviceStops.map(s=>s.name)});
   }

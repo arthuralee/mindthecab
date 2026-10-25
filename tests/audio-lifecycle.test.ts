@@ -81,6 +81,14 @@ describe('WebAudio lifecycle', () => {
         expect(audio.resources().errors).toEqual([]);
     });
 
+    it('plays a source arrival cue once through the announcement audio group', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const selectedService = { assets: {...service.assets, stationCue: {id:'stationCue',kind:'audio',url:'cue',sourcePath:'Routes/F/arrival.wav'}} } as unknown as ImportedService;
+        const audio = new TrainAudio(train, selectedService, 'A246/');await audio.start();
+        const cue={id:'1:arrival',type:'arrivalCue',assetId:'stationCue'};
+        audio.update(state,[cue]);audio.update(state,[cue]);expect(audio.resources().playCounts.stationCue).toBe(1);
+    });
     it('allows source trains without optional departure or equipment sounds', async () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
