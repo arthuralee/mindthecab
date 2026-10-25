@@ -10,7 +10,7 @@ Canonical packages are organized under `public/content/routes/<route-id>/` and `
 
 The maintained [content workflow contract](docs/content-workflow.md) defines deterministic BVE import → playable original → shared library, followed by agentic remastering → separate packages in that same library. Newly unsupported features are surfaced with impact, whether the route can run, and core implementation scope/cost for the user’s decision.
 
-All playable services consume the same [saved modern content format](docs/content-format.md). The selected RW and CSV source formats are converted offline; the browser never parses BVE route syntax or executes native train plugins. NYC saved remaster candidates retain their own scope and pending review records; see the library and current package reports.
+All playable services consume the same [saved modern content format](docs/content-format.md). The selected RW and CSV source formats are converted offline; the browser never parses BVE route syntax or executes native train plugins. NYC saved remaster candidates retain their own scope and pending review records; see the current catalog and package reports.
 
 The M2 Island/A246 checkpoint remains at `?demo=imported`; the M1 synthetic demo remains at `?demo=synthetic`. M3 visual/listening acceptance is still pending; Arthur authorized this M4 increment before being available to test it.
 
@@ -50,7 +50,7 @@ Enter the cab to enable audio. Keep the doors open until the boarding countdown 
 
 Stop within 5 metres of each destination marker, then open the doors for the required dwell. Departure is held until dwell and the timetable permit it. Travel is forward-only: reset if you overshoot the stopping area. The Developer panel's **Run assisted service** issues ordinary controls through the same physics and completes these short services in approximately 235–307 simulated seconds, depending on the route and train. **Restrictive signal training** selects a separate authored scenario; it does not claim to reproduce historical Island Line signalling.
 
-The library’s **Compatibility notes** explain deliberate differences; legacy checkpoints also retain a Comparison panel. Imported motor tables drive train audio; available rolling, door, horn, brake/air and route cues use original recordings. Missing source cues and optional sounds are reported in the content compatibility notes. Perceptual quality remains subject to listening review. Original services load the selected slice together; the M3 candidate loads and unloads scenery on approach and holds the train, timetable and audio clock when required scenery is unavailable.
+The internal package compatibility reports explain deliberate differences; legacy checkpoints also retain a Comparison panel. Imported motor tables drive train audio; available rolling, door, horn, brake/air and route cues use original recordings. Missing source cues and optional sounds are reported in the content compatibility notes. Perceptual quality remains subject to listening review. Original services load the selected slice together; the M3 candidate loads and unloads scenery on approach and holds the train, timetable and audio clock when required scenery is unavailable.
 
 See [content organization and verification](docs/reports/content-organization.md) for the migrated package tree, current checks and pending downloaded inventory.
 

@@ -28,7 +28,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   box-sizing:border-box;
 }
 .library-backdrop {
-  position:absolute;
+  position:fixed;
   inset:0;
   background-position:center 35%;
   background-size:cover;
@@ -86,11 +86,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   letter-spacing:.1px;
   margin:0;
   font-weight:700;
-}
-.library-section-heading>span {
-  font-size:9px;
-  color:var(--muted);
-  white-space:nowrap;
 }
 .library-service-list {
   display:grid;
@@ -205,15 +200,8 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 .library-service-meta {
   display:flex;
   align-items:center;
-  justify-content:space-between;
+  justify-content:flex-end;
   gap:10px;
-}
-.library-badge {
-  color:var(--lime);
-  font-size:9px;
-  font-weight:bold;
-  letter-spacing:1px;
-  text-transform:uppercase;
 }
 .library-extent {
   font-size:11px;
@@ -273,34 +261,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   font:12px inherit;
   border-radius:0;
   height:44px;
-}
-.library-inventory,.library-guidance {
-  font-size:11px;
-  color:var(--muted);
-  line-height:1.6;
-  margin-top:15px;
-}
-.library-inventory summary,.library-guidance summary {
-  cursor:pointer;
-  color:#c4cdd4;
-  letter-spacing:.2px;
-  padding:2px 0;
-  list-style-position:inside;
-}
-.library-inventory p,.library-guidance p {
-  line-height:1.7;
-  margin:9px 0;
-}
-.library-inventory>div {
-  border-top:1px solid #43515e;
-  padding:9px 0;
-}
-.library-inventory>div strong {
-  color:#dce5ea;
-}
-.library-availability {
-  font-size:11px;
-  color:#d9e5b5;
 }
 .library-start {
   display:flex;
@@ -367,9 +327,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   }
   .library-stops {
     margin:18px 0 22px;
-  }
-  .library-inventory,.library-guidance {
-    margin-top:10px;
   }
   .library-start {
     margin-top:17px;
@@ -460,9 +417,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .rail-library h1 {
     font-size:16px;
   }
-  .library-section-heading>span {
-    font-size:8px;
-  }
   .library-briefing {
     padding-top:25px;
   }
@@ -478,7 +432,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 
   .library-backdrop {
     background-position:60% top;
-    background-size:auto 650px;
+    background-size:cover;
     background-repeat:no-repeat;
     opacity:.4;
   }
@@ -512,7 +466,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 .library-layout {
   min-height:calc(100dvh - 195px);
 }
-.library-section-heading>span,.library-badge,.library-briefing label,.library-card-selected {
+.library-briefing label,.library-card-selected {
   font-size:10px;
 }
 .library-briefing select {
@@ -532,9 +486,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-card-selected {
     font-size:7px;
   }
-  .library-section-heading>span {
-    font-size:8px;
-  }
   .library-card-label small {
     font-size:10px;
   }
@@ -542,14 +493,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-layout {
     min-height:0;
   }
-}
-.library-card-remaster-note {
-  display: block;
-  font-size: 10px;
-  line-height: 1.5;
-  font-style: normal;
-  color: #d4ebb4;
-  margin-top: 5px;
 }
 @media (max-height: 800px) and (min-width: 901px) {
   .library-card-image {
@@ -579,9 +522,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     min-height: 0;
   }
   .library-card-label small {
-    font-size: 9px;
-  }
-  .library-card-remaster-note {
     font-size: 9px;
   }
   .library-card-selected {
@@ -629,7 +569,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   }
 }
 
-/* Keep the five-service catalog and its briefing together on desktop. */
+/* Keep route cards and their briefing together on desktop. */
 @media (min-width: 901px) {
   .library-service {
     display: grid;
@@ -676,16 +616,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   .library-route-heading {
     padding-bottom: 25px;
   }
-}
-
-.library-service.library-pending {
-  display: block;
-  cursor: default;
-  opacity: .72;
-}
-.library-pending .library-card-label small {
-  white-space: normal;
-  line-height: 1.5;
 }
 
 /* Long imported services keep their complete stop list in a bounded diagram. */
