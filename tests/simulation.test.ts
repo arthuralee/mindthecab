@@ -209,15 +209,25 @@ describe("station and driver controls", () => {
     expect(sim.state.positionMeters).toBe(40);
     expect(sim.state.speedMps).toBe(0);
   });
-  it("pauses long suspension without elapsed time catchup", () => {
+  it("discards a rendering stall and resumes stepping without a player pause or catchup", () => {
     const sim = moving(),
       runner = createFixedStepRunner(sim);
     runner.advance(1 / 120);
     runner.advance(2);
     expect(sim.state.tick).toBe(0);
-    expect(sim.state.paused).toBe(true);
-    sim.dispatch({ type: "resume" });
+    expect(sim.state.paused).toBe(false);
     runner.advance(1 / 60);
     expect(sim.state.tick).toBe(1);
+  });
+  it("never resumes an explicit pause after a rendering stall", () => {
+    const sim = moving(), runner = createFixedStepRunner(sim);
+    sim.dispatch({type: 'pause'});
+    const held = sim.state;
+    runner.advance(2);
+    runner.advance(1 / 60);
+    expect(sim.state).toEqual(held);
+    sim.dispatch({type: 'resume'});
+    runner.advance(1 / 60);
+    expect(sim.state.tick).toBe(held.tick + 1);
   });
 });

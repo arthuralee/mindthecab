@@ -144,8 +144,6 @@ world.engine.runRenderLoop(() => {
     const now = performance.now();
     const delta = (now - last) / 1000;
     last = now;
-    if (delta > .25 && started)
-        pause();
     if (!document.hidden) {
         if (delta < .25) {
             frames.push(delta * 1000);

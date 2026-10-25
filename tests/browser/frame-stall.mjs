@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {chromium} from '@playwright/test';
+import {mkdir, writeFile} from 'node:fs/promises';
+
+const base = process.env.BASE_URL ?? 'http://127.0.0.1:5173';
+const out = process.env.EVIDENCE_DIR ?? 'reference-content/evidence/frame-stall';
+await mkdir(out, {recursive: true});
+const browser = await chromium.launch({headless: true, executablePath: process.env.BROWSER_EXECUTABLE ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+try {
+    const page = await browser.newPage({viewport: {width: 1048, height: 733}});
+    const errors = [], results = [];
+    page.on('pageerror', error => errors.push(error.message));
+    for (const query of ['?demo=synthetic', '?service=nyc-f-r46']) {
+        await page.goto(base + '/' + query);
+        const play = query.includes('service=') ? page.locator('dialog').getByRole('button', {name: 'Play', exact: true}) : page.locator('#start');
+        await play.waitFor({state: 'visible', timeout: 120000});
+        await play.click();
+        console.log('Testing stalls', query);
+        await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
+        for (const stallMs of [350, 750, 1500]) {
+            const held = await page.evaluate(ms => {
+                const before = window.mindthecabDebug.snapshot();
+                const start = performance.now();
+                while (performance.now() - start < ms) { /* Deliberate main-thread stall. */ }
+                return {before, after: window.mindthecabDebug.snapshot()};
+            }, stallMs);
+            assert.deepEqual(held.after, held.before, 'No simulation steps occur during the blocked task');
+            const after = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(window.mindthecabDebug.snapshot())))));
+            assert.equal(after.paused, false, 'A slow frame must not open the pause menu');
+            assert.ok(after.tick - held.before.tick < 15, 'Stalled wall time is discarded');
+            assert.equal(await page.locator('dialog[open]').count(), 0);
+            results.push({query, stallMs, ticksAfterStall: after.tick - held.before.tick});
+            console.log('Recovered', query, stallMs, 'ms');
+        }
+        await page.keyboard.press('Space');
+        const paused = await page.evaluate(() => window.mindthecabDebug.snapshot());
+        assert.equal(paused.paused, true);
+        await page.evaluate(() => {
+            const until = performance.now() + 400;
+            while (performance.now() < until) { /* A stall while explicitly paused. */ }
+        });
+        await page.waitForTimeout(200);
+        assert.deepEqual(await page.evaluate(() => window.mindthecabDebug.snapshot()), paused);
+        // Keep lifecycle pausing independent of the frame-duration policy.
+        if (query.includes('service=')) await page.keyboard.press('Escape');
+        else await page.locator('#start').click();
+        await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
+        await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+        assert.equal(await page.evaluate(() => window.mindthecabDebug.snapshot().paused), true);
+    }
+    assert.deepEqual(errors, []);
+    await writeFile(`${out}/results.json`, JSON.stringify({results, errors}, null, 2));
+    console.log('PASS rendering stalls recover automatically; no time catchup; manual and focus pauses remain intact', results);
+} finally {await browser.close();}

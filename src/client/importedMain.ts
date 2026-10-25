@@ -371,8 +371,6 @@ async function boot() {
         if (world.resources().delivery.pending.length) recentlyStreamingUntil=now+250;
         if (now<recentlyStreamingUntil) { streamingFrames.push(delta*1000); if(!everStarted) startupStreamingFrames.push(delta*1000); }
         if(started&&!sim.state.paused&&comparisonDistance===null){traversalFrames.push(delta*1000);if(now<recentlyStreamingUntil)traversalStreamingFrames.push(delta*1000);}
-        if (delta > .25 && started)
-            pause();
         if (document.hidden)
             return;
         if (delta < .25) {

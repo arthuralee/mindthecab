@@ -207,7 +207,8 @@ export function createFixedStepRunner(
     advance(deltaSeconds: number) {
       if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) return 0;
       if (deltaSeconds > 0.25) {
-        simulation.dispatch({ type: "pause" });
+        // A rendering hitch must not become a player pause or physics catch-up.
+        // Visibility/focus handlers explicitly pause when the player leaves.
         accumulated = 0;
         return 0;
       }
