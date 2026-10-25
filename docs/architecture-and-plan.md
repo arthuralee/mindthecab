@@ -4,6 +4,8 @@ Build a high-quality train driving game that runs entirely in the browser. Use s
 
 Status: 25 October 2026. M1 and M2 established the playable/imported baseline. [M3](reports/milestone-3-handoff.md) is technically verified with streamed saved assets and revised audio; Arthur’s listening/gameplay review remains pending. Arthur authorized M4 areas A/B, prioritizing loading other routes and trains, before that review. Implementation remains delegated to Sol agents with independent integration review. The catalog now includes the selected three-stop [F/R46 service](reports/nyc-f-handoff.md) alongside the HK services. These increments do not authorize public release or claim complete remaster coverage.
 
+The maintained [content workflow contract](content-workflow.md) governs import → playable original → library and original → agentic remaster → separate package in the same library. Historical checkpoint reports retain their dated scope.
+
 ## Product boundaries
 
 The current [Island Line remaster candidate](reports/island-complete-remaster.md) completes scenery for the existing three-stop service, preserving source station layouts and identity artwork. Its full production drive and recorded streaming budgets pass; user visual/gameplay acceptance remains pending. The older right-hand-platform concept remains a historical study and is not the authority for station layout.
@@ -54,7 +56,7 @@ The saved modern content package is the source of truth for play and remaster in
 
 ### Content importer and builder
 
-Treat the importer as a compiler frontend. Resolve source dependencies, encodings, units, implicit defaults, supported commands, and legacy placement conventions into normalized data. Preserve source provenance for diagnostics and comparisons. Unsupported features must produce explicit reports; required operating behavior cannot silently disappear.
+Treat the importer as a compiler frontend. Resolve source dependencies, encodings, units, implicit defaults, supported commands, and legacy placement conventions into normalized data. Preserve source provenance for diagnostics and comparisons. Unsupported features must produce explicit reports; required operating behavior cannot silently disappear. For newly unsupported behavior, report impact, whether meaningful play remains possible and the estimated shared-core implementation scope/cost. The user chooses support, an explicit acceptable limitation/substitution, or deferral; preserve that decision in package compatibility evidence.
 
 Keep the normalized source representation separate from remastering overrides. Assign stable logical IDs so reimporting can preserve replacements. Missing or ambiguous override targets must fail validation rather than attach to another object.
 
@@ -62,7 +64,7 @@ Remastering is an agent-assisted creative authoring workflow, guided by a reposi
 
 The builder consumes saved approved replacements, applies overrides, validates references, converts visual assets to standard browser formats, and produces versioned runtime content. It does not invoke generative tools during normal builds or play. Use glTF/GLB for models and appropriate compressed texture formats. The custom format carries railway semantics, scenario data, asset references, live presentation bindings, and delivery metadata rather than inventing a new mesh format.
 
-For playable library content, publish each remastered route and train under separate identities with its own manifests and asset namespace. A remaster can include copied original assets wherever work remains incomplete; report that coverage explicitly. The selected package declares its delivery manifest and cab, so ordinary service selection needs no appearance flag or runtime inheritance from the original package. Authoring may still use source mappings and legacy matching-state comparison tools. Keep source provenance and operating data intact while assigning the new published identities.
+For playable library content, publish each remastered route and any changed train/cab under separate identities with its own manifests and asset namespace. A remaster can include copied original assets wherever work remains incomplete; report that coverage explicitly. Retain the playable original in the same library and reuse an unchanged train identity. The selected package declares its optional delivery manifest and cab, so ordinary service selection needs no appearance flag or runtime inheritance from the original package. Authoring may still use source mappings and legacy matching-state comparison tools. Keep source provenance and operating data intact while assigning the new published identities.
 
 Given identical source hashes, approved replacement files, tool versions and build options, packaging must produce equivalent semantic output and stable asset hashes where the asset toolchain supports reproducibility. This requirement applies to building accepted inputs, not creative generation. Record any nondeterministic export tools instead of claiming byte-for-byte reproducibility universally.
 
@@ -159,7 +161,7 @@ The milestone enters Ready for user review only after its required acceptance cr
 
 Then pause milestone progression. Arthur tests and provides feedback. Address requested corrections within the current milestone, repeat affected checks, and provide an updated demo. Start the next milestone only after Arthur explicitly accepts the current result or directs continuation. Silence is not acceptance. This gate comes from the user's requested workflow.
 
-Store each handoff in a milestone report with the build identifier, test evidence, feedback, resolutions, and continuation decision. Preserve the accepted build while later work proceeds. These planning documents contain no completed verification records yet.
+Store each handoff in a milestone report with the build identifier, test evidence, feedback, resolutions, and continuation decision. Preserve the accepted build while later work proceeds. Completed verification records live in the linked dated reports; this plan does not itself establish acceptance.
 
 ## Performance and uncertainty
 

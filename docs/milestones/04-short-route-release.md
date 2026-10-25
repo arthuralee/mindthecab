@@ -6,6 +6,10 @@ Status: areas A and B authorized on 24 October 2026, prioritizing loading additi
 
 Current increment: a local content catalog now offers Island Line and Tsuen Wan Line three-stop services with A246/A279 train choices. It adds the route/train selector, player guidance, settings, results and replay. See [content and player handoff](../reports/m4-content-player-handoff.md) for verification and explicit limits. Preserve M1–M3 checkpoints. Train choice must select real operating/audio data; unsupported original cab/plugin features must be visible limitations. Existing remaster assets remain separate; a side agent is authoring further remasters, so this increment must not overwrite its outputs or claim the full route has been visually finished.
 
+## Current workflow contract
+
+Follow the [content workflow contract](../content-workflow.md): deterministic source import produces playable originals that register in the shared library; agentic remastering starts from those originals and publishes separate packages through that same format and library. Full-source experimental import is distinct from the selected polished short-route release gate. Preserve original packages and report partial remaster coverage. Newly unsupported features require an impact/can-run/implementation-cost report and the user’s support-versus-limitation decision; no silent degradation. Converted inventories alone are not playable content.
+
 ## Demo outcome
 
 A stable release-candidate link or local browser build opens to a clear start flow. Arthur can learn the controls, drive the complete short service through consistently finished scenery, receive useful results, and replay it. The accepted milestone build remains available as a checkpoint after review.

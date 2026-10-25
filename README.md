@@ -4,17 +4,19 @@ A browser train simulation built in TypeScript, with selected BVE content conver
 
 The service library uses in-game route previews, with compact driving overlays and pause menus inspired by leading simulation interfaces. See [design references and scope](docs/reports/ui-redesign-direction.md).
 
-The start page offers original Island Line and Tsuen Wan Line services with A246 or A279–A262, a separate **Island Line — Remastered** route with **A246 — Remastered cab**, and **NYC Subway F / R46** from Coney Island to Neptune Avenue. The remastered Island route covers the same three-stop journey, with upgraded scenery at 390–870 m and original scenery beyond it. It has its own route/train identities, manifests and copied assets; selecting it does not toggle the original package's appearance. These are six prepared combinations, not unrestricted BVE compatibility. See [M4 content and player handoff](docs/reports/m4-content-player-handoff.md) and [F/R46 scope and verification](docs/reports/nyc-f-handoff.md).
+The start page selects prepared route/train combinations from the generated content library. Original Island Line and Tsuen Wan Line services, the separate Island remaster, and the selected NYC F/R46 service share the same runtime. The current Island candidate covers the three-stop service; its original source-faithful and older bounded concept snapshots remain available as evidence. NYC remaster candidates declare their actual replacement coverage. Library availability, experimental compatibility and user presentation approval are separate states; inspect the current catalog and package reports rather than assuming every downloaded source is ready to drive. See [M4 content and player handoff](docs/reports/m4-content-player-handoff.md) and [F/R46 scope and verification](docs/reports/nyc-f-handoff.md).
 
-All playable services consume the same [saved modern content format](docs/content-format.md). The selected RW and CSV source formats are converted offline; the browser never parses BVE route syntax or executes native train plugins. The side agent's NYC visual remaster remains a separate candidate, pending integration and review.
+Canonical packages are organized under `public/content/routes/<route-id>/` and `public/content/trains/<train-id>/`, selected through `/content/catalog.json`. Each owns all of its scenery or cab/audio assets; original and remastered copies remain independent. Remastered packages include `REMASTER.md` with source identity, coverage, remaining original content, review status and next steps.
+
+The maintained [content workflow contract](docs/content-workflow.md) defines deterministic BVE import → playable original → shared library, followed by agentic remastering → separate packages in that same library. Newly unsupported features are surfaced with impact, whether the route can run, and core implementation scope/cost for the user’s decision.
+
+All playable services consume the same [saved modern content format](docs/content-format.md). The selected RW and CSV source formats are converted offline; the browser never parses BVE route syntax or executes native train plugins. NYC saved remaster candidates retain their own scope and pending review records; see the library and current package reports.
 
 The M2 Island/A246 checkpoint remains at `?demo=imported`; the M1 synthetic demo remains at `?demo=synthetic`. M3 visual/listening acceptance is still pending; Arthur authorized this M4 increment before being available to test it.
 
-A separate pre-M3 [playable art study](http://127.0.0.1:4173/?look=study) explores a dimensional cab and a reference-inspired platform/tunnel from chainage 400–850 m. Use **Original / Art study** to compare the same route camera and simulation state. The root URL opens the service library. This study is a bounded art-direction experiment, not completion of M3 or a historically surveyed station reconstruction. See [the study handoff](docs/reports/art-study-handoff.md) and [asset provenance](docs/reports/art-study-provenance.md).
+The old `?demo=imported` and `?look=remastered` checkpoint links now select the canonical original Island/A246 and separate Island remaster packages. Legacy procedural art-study assets and appearance toggles are archived and unavailable from the active public content tree; the dated [study handoff](docs/reports/art-study-handoff.md) and [M3 report](docs/reports/milestone-3-handoff.md) preserve their evidence. `?look=study` resolves to the playable original rather than regenerating the historical study.
 
-The [separate remastered service](http://127.0.0.1:4173/?service=island-line-remastered-a246-remastered) loads saved glTF assets, streams scenery chunks, and uses the revised train acoustics. The older [M3 comparison checkpoint](http://127.0.0.1:4173/?look=remastered) retains **Original / Remastered** switching for matching-state review. See [M3 progress and review](docs/reports/milestone-3-handoff.md), [saved-content evidence](docs/reports/m3-content.md), and [audio evidence](docs/reports/m3-audio-review.md). Three representative platform screen-door bays have sliding leaves; the candidate still awaits user visual/listening review.
-
-The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. It does not regenerate accepted art during ordinary builds. With the saved local export available, run `REMASTER_APPROVED_DIRECTORY=reference-content/remaster/candidates/psd-v1 npm run build:remaster` and `npm run verify:remaster` before the production build. Omitting that directory selects the earlier saved static-door export. `npm run export:remaster` is a separate, explicit authoring step requiring the development server and local reference assets; see [authoring and packaging commands](tools/remaster/README.md). Neither original nor generated content is committed.
+The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. It does not regenerate accepted art during ordinary builds. With the current saved local candidate available, run `npm run build:remaster` and `npm run verify:remaster` before the production build. The builder packages into private staging and automatically publishes canonical route/train owners. `npm run publish:remaster` explicitly republishes an existing staged delivery. The builder defaults to the saved three-stop softened Island candidate; explicitly select an older export only to reproduce its checkpoint. `npm run export:remaster` is a separate, explicit authoring step requiring the development server and local reference assets; see [authoring and packaging commands](tools/remaster/README.md). Neither original nor generated content is committed.
 
 ## Run the demo
 
@@ -23,13 +25,13 @@ Development was verified with Node 22.15.0 and npm 10.9.2. Players only need a d
 ```sh
 npm ci
 npm run build:content -- "$HOME/Downloads/bve"
-REMASTER_APPROVED_DIRECTORY=reference-content/remaster/candidates/psd-v1 npm run build:remaster
+npm run build:remaster
 npm run build:library
 npm run verify:library
 npm run dev
 ```
 
-Content preparation requires the selected extracted library at `~/Downloads/bve`, exposed locally through `reference-content/library`, and the saved local remaster candidate. Create that symlink to your extracted source directory before building the library. `build:library` mechanically copies the published remaster into its independent route/train package; it never generates artwork. The first two content commands above are only needed to prepare that input or explicitly update it. Generated assets are ignored by Git; they are not distributed with this repository. See [the content report](docs/reports/m2-importer-assets.md) for provenance and diagnostics. Open [the development demo](http://127.0.0.1:5173/). For the production build:
+Content preparation requires the selected extracted library at `~/Downloads/bve`, exposed locally through `reference-content/library`, and the saved local remaster candidate. Create that symlink to your extracted source directory before building the library. `build:content`, `build:remaster` and `build:library` use private `reference-content/staging/public/content/` intermediates. `build:library` publishes canonical route/train packages and catalog; it never generates artwork. The active public tree contains only `catalog.json`, `routes/` and `trains/`. The first two content commands above are only needed to prepare that input or explicitly update it. Generated assets are ignored by Git; they are not distributed with this repository. See [the content report](docs/reports/m2-importer-assets.md) for provenance and diagnostics. Open [the development demo](http://127.0.0.1:5173/). For the production build:
 
 ```sh
 npm run build
@@ -48,6 +50,8 @@ Stop within 5 metres of each destination marker, then open the doors for the req
 
 The library’s **Compatibility notes** explain deliberate differences; legacy checkpoints also retain a Comparison panel. Imported motor tables drive train audio; available rolling, door, horn, brake/air and route cues use original recordings. Missing source cues and optional sounds are reported in the content compatibility notes. Perceptual quality remains subject to listening review. Original services load the selected slice together; the M3 candidate loads and unloads scenery on approach and holds the train, timetable and audio clock when required scenery is unavailable.
 
+See [content organization and verification](docs/reports/content-organization.md) for the migrated package tree, current checks and pending downloaded inventory.
+
 ## Verification
 
 ```sh
@@ -65,7 +69,7 @@ BASE_URL=http://127.0.0.1:4173 TRAINING=1 EVIDENCE_DIR=reference-content/evidenc
 
 Each check runs a full service; `SMOKE_ONLY=1` runs only the shorter interaction checks. Tests use isolated browser contexts and never attach to personal browser tabs. Screenshots and audio containing original content remain under ignored `reference-content/`.
 
-Run the smaller visual-study checks with `node tests/browser/art-study.mjs`. The optional generated concrete color texture is local at `public/content/art-study/materials/concrete-v1.png`, separately from the imported Island Line package. The study has a procedural concrete fallback when that private asset is unavailable; the recorded visual verification checks the generated file actually loads. It is not included in Git.
+Historical visual-study checks and captures describe archived content, not active library acceptance. Use the canonical package and current service browser checks for new changes.
 
 M3 has separate functional (`tests/browser/m3-delivery.mjs`), throttled production performance (`tests/browser/m3-performance.mjs`) and matched audio (`tests/browser/m3-audio.mjs`) checks. Run audio and performance measurements separately; the audio authoring harness uses the development server. The M3 report records the exact tested candidate, budgets and remaining review items.
 

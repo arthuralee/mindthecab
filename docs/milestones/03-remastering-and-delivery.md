@@ -6,9 +6,13 @@ Status: technically verified candidate, awaiting Arthur’s review. Authorized o
 
 The initial content target remains the approved Sheung Wan platform, connecting tunnel sample and dimensional A246-inspired cab. Full station-to-station visual completion is optional expansion, not a substitute for the original audio and streaming requirements. Use the reference-machine budgets recorded in the M2 handoff: p95 frame interval ≤20 ms at 1080p; no streaming-attributable frame >100 ms; initial application/content transfer ≤20 MiB and driving ready ≤10 s under 25 Mbps/50 ms RTT; used JS heap ≤192 MiB; decoded texture base levels ≤128 MiB; decoded audio ≤64 MiB. Report limitations separately from passes.
 
+## Current workflow contract
+
+The [content workflow contract](../content-workflow.md) supersedes the older in-session comparison wording below. Start from a playable original and publish a separate remastered route and any changed train/cab into the same library and standard format, retaining the original. Matching-view and replay comparisons select the two packages; legacy appearance toggles remain checkpoint evidence. The original M3 measurements and pending user/listening review remain dated evidence, not approval of later candidates.
+
 ## Demo outcome
 
-Arthur drives the same service with a visibly improved station and connecting environment, upgraded cab presentation and representative audio. An original-versus-remastered comparison is available at matching viewpoints. A development delivery overlay shows actual chunks loading and unloading as the train moves. The demo also demonstrates a graceful loading interruption and recovery.
+Arthur drives the same service with a visibly improved station and connecting environment, upgraded cab presentation and representative audio. Original and remastered library packages can be compared at matching viewpoints. A development delivery overlay shows actual chunks loading and unloading as the train moves. The demo also demonstrates a graceful loading interruption and recovery.
 
 ## Work areas and independently verified outcomes
 
@@ -48,7 +52,7 @@ Agent verification: scripted journeys test prefetch order, cancellation, shared-
 
 Run the service through real asset decoding and GPU uploads under the agreed network profile. Add a developer-only overlay for requested/resident chunks, estimated memory, frame timing, and load waits. Keep normal driving UI focused on the journey.
 
-Agent verification: conduct cold- and warm-cache runs, the original/remastered comparison, and the interruption/recovery exercise. Record startup time, p95 frame time, streaming-related long frames, transferred bytes, and live-resource counts. Explain backend or browser limitations. The predefined M3 budgets must pass or remain an explicit blocker; do not relax them silently to achieve a green report.
+Agent verification: conduct cold- and warm-cache runs, the comparison between separately selected original/remastered packages, and the interruption/recovery exercise. Record startup time, p95 frame time, streaming-related long frames, transferred bytes, and live-resource counts. Explain backend or browser limitations. The predefined M3 budgets must pass or remain an explicit blocker; do not relax them silently to achieve a green report.
 
 ## Interdependencies and sequence
 
