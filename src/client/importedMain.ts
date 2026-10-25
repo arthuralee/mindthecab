@@ -17,6 +17,7 @@ import { loadSessionContent } from './sessionContent';
 import { createGenericCab } from './genericCab';
 import { createSavedCab } from './savedCab';
 import { mountPlayerExperience } from './playerExperience';
+import { mountRouteScanner } from './routeScanner';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = '<main class="loading"><div class="intro"><h1>Loading service</h1><p id="loading-status">Loading selected route, cab and sounds…</p></div></main>';
 function byReferenceViews(service: ImportedService) {
@@ -28,6 +29,8 @@ async function boot() {
     let { service, train, panel } = session;
     const { manifest, launch } = session;
     const selected = launch !== null;
+    const scanning = new URLSearchParams(location.search).get('inspect') === 'route';
+    let scanner: ReturnType<typeof mountRouteScanner> | null = null;
     const sceneryRemaster = manifest.presentation?.remasterCoverage;
     const hasSavedCab = !!session.cabDeliveryManifest;
     const genericCab = !hasSavedCab && (manifest.presentation?.cabKind === 'generic' || !hasSourceCab(panel, service.assets));
@@ -43,7 +46,7 @@ async function boot() {
   <section class="objective" aria-label="Service objective"><div class="objective-title">${routeName} · ${trainName}</div><div class="route"><span>${displayName(first.name)}</span><div><b id="progress"></b></div><span>${displayName(lastStop.name)}</span></div><p id="status" role="status">Loading…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
   <nav class="utility" aria-label="Session controls"><button id="compatibility">Comparison</button><button id="cab-toggle">Cab on</button><button id="mute">Sound on</button><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
   <div id="route-markers" aria-label="Original route marker cards">${service.markers.map(marker => `<img data-marker="${marker.id}" src="${service.assets[marker.assetId].url}" alt="Source route marker" hidden>`).join('')}</div><section class="instruments" aria-label="Driving instruments"><div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b id="limit">${Math.round(initialLimitMps*3.6)}</b><small>LIMIT</small></div></div><div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B${train.definition.maxBrakeNotch}</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div></div></section>
-  ${stoppingPanel}<section class="controls" aria-label="Controls"><div class="handle"><label>ACCELERATION<b id="power-handle">P0</b></label><div><button data-action="powerDown" aria-label="Decrease power"><span>−</span> <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power"><span>+</span> <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKING<b id="brake-handle">B${train.definition.maxBrakeNotch}</b></label><div><button data-action="brakeDown" aria-label="Release brake"><span>−</span> <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake"><span>+</span> <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view"><option value="live">Live cab</option><option value="420">Screen doors · 420m</option><option value="430">Screen doors · 430m</option><option value="445">Sheung Wan · 445m</option><option value="1420">Central · 1420m</option><option value="2270">Admiralty · 2270m</option></select></label><button id="assist">Run assisted service</button><button id="training">Restrictive signal training</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored timetable and training signal; original source has decorative signal models only.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="${manifest.serviceUrl}" target="_blank">Normalized source and diagnostics</a> · <a href="?demo=synthetic">M1 synthetic demo</a></p></div></details></section>
+  ${stoppingPanel}<section class="controls" aria-label="Controls"><div class="handle"><label>ACCELERATION<b id="power-handle">P0</b></label><div><button data-action="powerDown" aria-label="Decrease power"><span>−</span> <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power"><span>+</span> <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKING<b id="brake-handle">B${train.definition.maxBrakeNotch}</b></label><div><button data-action="brakeDown" aria-label="Release brake"><span>−</span> <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake"><span>+</span> <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view"><option value="live">Live cab</option><option value="420">Screen doors · 420m</option><option value="430">Screen doors · 430m</option><option value="445">Sheung Wan · 445m</option><option value="1420">Central · 1420m</option><option value="2270">Admiralty · 2270m</option></select></label><button id="open-route-scanner">Route scanner ↗</button><button id="assist">Run assisted service</button><button id="training">Restrictive signal training</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored timetable and training signal; original source has decorative signal models only.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="${manifest.serviceUrl}" target="_blank">Normalized source and diagnostics</a> · <a href="?demo=synthetic">M1 synthetic demo</a></p></div></details></section>
   <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close</button><h2>Service details</h2><p></p><ul></ul></aside><div id="overlay"><div class="intro"><h1>${serviceName}</h1><p id="intro-text">Board at ${displayName(first.name)}, then continue to ${displayName(lastStop.name)} · ${service.serviceStops.length} stops. Keep doors open for dwell; close and depart when the timetable permits.</p><button id="start" disabled>Loading…</button></div></div></main>`;
     if (selected) {
         document.querySelector('#overlay h1')!.textContent = serviceName;
@@ -114,7 +117,7 @@ async function boot() {
     }
     function renderVisuals(distance: number) {
         world.setSignalStates(sim.state.routeSignals ?? []);
-        world.updatePresentation(sim.state);
+        world.updatePresentation(scanner ? {doorsOpen:false,positionMeters:scanner.scan.positionMeters,speedMps:0} : sim.state);
         savedCab?.setEnabled(cabVisible);
         sourceCab?.setEnabled(cabVisible);
         byId('cab').classList.toggle('hidden', !!savedCab || !!sourceCab || !cabVisible);
@@ -135,7 +138,7 @@ async function boot() {
     let preparingAudio=false;
     let audioStartError='';
     async function resume() {
-        if(preparingAudio)return false;
+        if(scanning||preparingAudio)return false;
         preparingAudio=true;audioStartError='';
         comparisonDistance = null;
         document.querySelector('main')!.classList.remove('comparison');
@@ -248,6 +251,13 @@ async function boot() {
         renderUi();
     }
     function renderUi() {
+        if(scanner){
+            const distance=scanner.scan.positionMeters;
+            for(const marker of service.markers)document.querySelector<HTMLImageElement>(`[data-marker="${marker.id}"]`)!.hidden=!(distance>=marker.startMeters&&distance<=marker.endMeters);
+            byId('status').textContent=`Inspection camera · ${distance.toFixed(1)} m · service paused`;
+            byId('progress').style.width=`${100*(distance-scanner.scan.startMeters)/(scanner.scan.endMeters-scanner.scan.startMeters)}%`;
+            return;
+        }
         const s = sim.state;
         player?.update({ inspecting: comparisonDistance !== null, paused: s.paused, phase: s.phase, timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length, stationId:s.nextStop?.id });
         if (s.phase === 'completed' && !resultsShown && player) {
@@ -302,7 +312,7 @@ async function boot() {
     document.querySelectorAll<HTMLInputElement>('[data-group]').forEach(input => input.addEventListener('input', () => audio.setVolume(input.dataset.group as 'motor' | 'running' | 'effects' | 'announcements', Number(input.value))));
     const keys: Record<string, string> = { a: 'powerDown', d: 'powerUp', j: 'brakeDown', k: 'brakeUp', c: 'coast', o: 'doors', e: 'emergency', h: 'horn', q: 'ack' };
     window.addEventListener('keydown', event => {
-        if (document.querySelector('dialog[open]')) return;
+        if (scanning || document.querySelector('dialog[open]')) return;
         if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement))
             return;
         const key = event.key.toLowerCase();
@@ -328,6 +338,10 @@ async function boot() {
             pause('window-blur');
     });
     window.addEventListener('resize', world.resize);
+    byId('open-route-scanner').addEventListener('click', () => {
+        const url=new URL(location.href);url.searchParams.set('inspect','route');url.searchParams.set('at',String(comparisonDistance??sim.state.positionMeters));
+        pause('open-route-scanner');window.open(url.href,'_blank','noopener');
+    });
     byId('assist').addEventListener('click', () => { reset(); assist = true; void resume(); });
     byId('training').addEventListener('click', () => { training = !training; reset(); byId('training').textContent = training ? 'Normal service scenario' : 'Restrictive signal training'; });
     byId('capture').addEventListener('click', async () => {
@@ -363,6 +377,7 @@ async function boot() {
             manifestId: manifest.id, deliveryManifestUrl: manifest.presentation?.deliveryManifestUrl ?? null,
             buildId: manifest.buildId, sourceBuildId: sceneryRemaster?.sourceBuildId ?? manifest.buildId,
             backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance,
+            routeScanner:scanner?.report()??null,
             presentation: sceneryRemaster ?? null, appearance: sceneryRemaster ? 'scenery-remastered' : 'package',
             camera: {verticalFovDegrees: world.camera.fov * 180 / Math.PI, driverEye: cameraEye, sourceDriverPitchRadians: -cameraPitchRadians},
             startupReadyMs, traversalFrameCount: traversal.count, traversalP95Ms: traversal.p95Ms,
@@ -382,7 +397,19 @@ async function boot() {
     byId('report').addEventListener('click', () => void navigator.clipboard.writeText(JSON.stringify(report(), null, 2)));
     Object.defineProperty(window, 'mindthecabDebug', { value: Object.freeze({ snapshot: () => sim.state, report, recording: () => audio.lastRecording }), writable: false });
     (byId('start') as HTMLButtonElement).disabled = false;
-    if (selected) player = mountPlayerExperience({
+    if (scanning) {
+        const startMeters=Math.min(...service.geometry.map(block=>block.startMeters)),endMeters=Math.max(...service.geometry.map(block=>block.startMeters+block.lengthMeters));
+        scanner=mountRouteScanner({host:document.querySelector<HTMLElement>('main')!,title:serviceName,startMeters,endMeters,stops:service.serviceStops,setCab:visible=>{cabVisible=visible;},retry:()=>world.retryDelivery(),
+            capture:async()=>{
+                renderVisuals(scanner!.scan.positionMeters);
+                const output=document.createElement('canvas');output.width=canvas.width;output.height=canvas.height;
+                const context=output.getContext('2d');if(!context)throw Error('Image capture unavailable');context.drawImage(canvas,0,0);
+                const cabCanvas=byId('cab') as HTMLCanvasElement;if(cabVisible&&!cabCanvas.classList.contains('hidden'))context.drawImage(cabCanvas,0,0,output.width,output.height);
+                const blob=await new Promise<Blob>((resolve,reject)=>output.toBlob(value=>value?resolve(value):reject(Error('PNG encoding failed')),'image/png'));
+                const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`${(launch?.id??service.id).replace(/[^a-z0-9_-]/gi,'-')}-${scanner!.scan.positionMeters.toFixed(1)}m.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+            }});
+        comparisonDistance=scanner.scan.positionMeters;document.querySelector('main')!.classList.add('comparison');world.resize();
+    } else if (selected) player = mountPlayerExperience({
         serviceName, trainName, routeId: service.route.id,
         setPaused: value => value ? pause('player-menu') : resume(),
         getResumeError:()=>audioStartError||undefined,
@@ -408,6 +435,15 @@ async function boot() {
             if (started && !sim.state.paused && sim.state.speedMps > .1) {
                 movingFrames.add(delta * 1000);
             }
+        }
+        if(scanner){
+            scanner.frame(delta);comparisonDistance=scanner.scan.positionMeters;
+            const ready=world.update(comparisonDistance,0);
+            if(ready)runtimePerformance.measure('render',()=>renderVisuals(comparisonDistance!));
+            scanner.update(ready,world.getDeliveryErrors());
+            if(ready)startupReadyMs??=performance.now();
+            runtimePerformance.measure('ui',renderUi);
+            return;
         }
         const contentReady = world.update(comparisonDistance ?? sim.state.positionMeters, sim.state.speedMps);
         if (contentReady) { startupReadyMs ??= performance.now(); runtimePerformance.measure('simulation', () => runner.advance(delta)); if (delta > .25) previous = sim.state; }
