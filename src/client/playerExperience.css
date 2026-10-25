@@ -1,1 +1,663 @@
-.player-session #overlay,.player-session .utility{display:none!important}.player-toolbar{position:absolute;right:20px;top:20px;display:flex;gap:8px;z-index:12}.player-toolbar button{background:#15262deb;border-color:#a4b8bc66}.player-dialog{color:#ecf1ed;background:#17272d;border:1px solid #6e7b7b;border-top:3px solid #e7bb70;max-width:480px;width:calc(100% - 36px);max-height:calc(100dvh - 40px);overflow:auto;padding:28px;font-family:"Trebuchet MS",sans-serif;box-shadow:0 20px 100px #0009}.player-dialog::backdrop{background:#071014bb}.player-dialog small{color:#e7bb70;text-transform:uppercase;letter-spacing:1px;font-size:10px}.player-dialog h2{font:normal 30px Georgia,serif;margin:18px 0}.player-dialog p{font-size:14px;line-height:1.7;color:#bbcacc}.player-dialog button{display:block;width:100%;margin-top:10px;text-align:left;padding:13px;border-radius:0;white-space:normal}.player-dialog button.player-primary{color:#142027;background:#e7bb70;border-color:#e7bb70;font-weight:bold}.player-dialog label{font-size:13px;letter-spacing:0;margin:22px 0;color:#e0e7e5}.player-dialog input,.player-dialog select{display:block;width:100%;margin-top:12px;accent-color:#e7bb70}.player-dialog select{padding:12px;background:#22363e;color:#ecf1ed;border:1px solid #879b9c}.player-dialog dl{display:grid;grid-template-columns:82px 1fr;gap:12px;font-size:13px;line-height:1.4}.player-dialog dt{font-family:monospace;color:#e7bb70}.player-dialog dd{margin:0;color:#c7d5d6}.player-dialog :focus-visible{outline:2px solid #ffe2a7;outline-offset:3px}@media(max-width:760px){.player-toolbar{top:12px;right:12px}.player-toolbar button{padding:8px;font-size:11px}.player-dialog{padding:22px}.player-session .objective{top:60px}.player-session .controls{max-height:32dvh;overflow:auto}}
+/* Selected sessions share one restrained game HUD;
+source checkpoints keep their layouts. */
+.imported.player-session {
+  --game-ink: #111820;
+  --game-panel: #111a24df;
+  --game-line: #d5e0e51f;
+  --game-lime: #c6ed66;
+  --route-color: #63a9ea;
+  font-family: "Helvetica Neue",Helvetica,Arial,sans-serif
+}
+.imported.player-session[data-route="tsuen-wan"] {
+  --route-color: #ef6a64
+}
+.imported.player-session #overlay,.imported.player-session .utility {
+  display: none!important
+}
+.imported.player-session button {
+  border-radius: 0;
+  background: #18232dde;
+  border: 1px solid #c5d7e52b;
+  box-shadow: none;
+  font-family: inherit
+}
+.imported.player-session button:hover {
+  background: #30414e;
+  border-color: #c6ed66
+}
+.imported.player-session button:focus-visible,.player-dialog :focus-visible {
+  outline: 2px solid var(--game-lime);
+  outline-offset: 3px
+}
+.imported.player-session kbd {
+  font-family: inherit;
+  font-size: 9px;
+  margin-left: 6px;
+  padding: 1px 3px;
+  border-color: #c6d6df38;
+  color: #c4d1d8
+}
+.player-hud {
+  position: absolute;
+  z-index: 5;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 150px;
+  align-items: center;
+  gap: 24px;
+  padding: 13px 212px 13px 18px;
+  background: linear-gradient(90deg,#111a24ee,#111a24c4);
+  border-top: 2px solid var(--route-color);
+  min-height: 86px
+}
+.imported.player-session .objective {
+  position: static;
+  width: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  display: grid;
+  grid-template-columns: minmax(190px,1fr) minmax(120px,210px);
+  align-items: center;
+  gap: 3px 24px;
+  min-width: 0
+}
+.imported.player-session .objective-title {
+  grid-column: 1/-1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  color: #b6c7d3;
+  margin: 0 0 4px;
+  text-transform: uppercase
+}
+.imported.player-session .next {
+  margin: 0;
+  gap: 22px;
+  min-width: 0
+}
+.imported.player-session .next>div {
+  min-width: 0
+}
+.imported.player-session .next label {
+  font-size: 8px;
+  letter-spacing: 1.3px;
+  color: #a2b6c4
+}
+.imported.player-session .next h2 {
+  font: 600 24px/1.1 "Bahnschrift","DIN Condensed","Arial Narrow",sans-serif;
+  letter-spacing: .3px;
+  margin: 3px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+.imported.player-session .next strong {
+  font-size: 31px;
+  font-weight: 500;
+  letter-spacing: -.5px;
+  line-height: 1;
+  flex-shrink: 0
+}
+.imported.player-session .next strong small {
+  font-size: 11px;
+  letter-spacing: 0
+}
+.imported.player-session .route {
+  display: none
+}
+.imported.player-session #status {
+  font-size: 12px;
+  line-height: 1.35;
+  min-height: 0;
+  margin: 8px 0 0;
+  color: var(--game-lime);
+  border-left: 1px solid var(--game-line);
+  padding-left: 16px;
+  max-width: 210px
+}
+.imported.player-session .instruments,.imported.player-session.art-study .instruments {
+  position: static;
+  display: block;
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none
+}
+.imported.player-session .speed {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  justify-content: flex-end;
+  padding: 0
+}
+.imported.player-session .speed>div:first-child {
+  gap: 0 5px
+}
+.imported.player-session .speed label {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #a2b6c4
+}
+.imported.player-session .speed strong {
+  font-size: 43px;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-weight: 500
+}
+.imported.player-session .speed small {
+  font-size: 9px
+}
+.imported.player-session .limit {
+  width: 36px
+}
+.imported.player-session .limit b {
+  width: 34px;
+  height: 34px;
+  border-width: 2px;
+  font-size: 15px;
+  margin-bottom: 4px
+}
+.imported.player-session .limit small {
+  font-size: 7px;
+  letter-spacing: .8px
+}
+.player-toolbar {
+  position: absolute;
+  z-index: 8;
+  top: 34px;
+  right: 30px;
+  display: flex;
+  gap: 6px
+}
+.player-toolbar button {
+  font-size: 11px;
+  min-height: 35px;
+  padding: 7px 10px
+}
+.player-driving {
+  position: absolute;
+  z-index: 6;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px
+}
+.imported.player-session .controls,.imported.player-session.art-prototype .controls {
+  position: static;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  background: var(--game-panel);
+  border: 1px solid var(--game-line);
+  border-radius: 0;
+  overflow: visible
+}
+.imported.player-session .controls button,.imported.player-session.art-prototype .controls button {
+  font-size: 12px;
+  min-height: 34px;
+  padding: 6px 8px
+}
+.imported.player-session .controls .handle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 4px
+}
+.imported.player-session .controls .handle>label,.imported.player-session.art-prototype .controls .handle>label {
+  display: none
+}
+.imported.player-session .controls .handle>div {
+  display: flex;
+  gap: 3px
+}
+.imported.player-session .controls .handle button {
+  min-width: 34px
+}
+.imported.player-session .controls summary {
+  font-size: 9px;
+  padding: 10px 5px;
+  color: #90a7b7
+}
+.imported.player-session .controls .emergency {
+  color: #f3a79d;
+  border-color: #ef6a6455
+}
+.imported.player-session .readouts {
+  flex: 0 0 232px;
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+  align-content: center;
+  padding: 9px 12px;
+  background: var(--game-panel);
+  border: 1px solid var(--game-line)
+}
+.imported.player-session .readouts label {
+  font-size: 9px;
+  letter-spacing: .9px;
+  color: #93aab9
+}
+.imported.player-session .readouts b {
+  font-size: 15px;
+  margin-top: 5px;
+  line-height: 1;
+  color: #f0f4f6
+}
+.imported.player-session .readouts #error {
+  color: #c6ed66
+}
+.imported.player-session .dev {
+  bottom: 48px;
+  max-height: 60dvh;
+  border-color: #627c8e66;
+  border-radius: 0;
+  background: #111b26f5;
+  z-index: 20
+}
+.imported.player-session .dev .schedule,.imported.player-session .dev .signal {
+  display: block;
+  font-size: 10px
+}
+.imported.player-session .study-strip {
+  top: 114px;
+  left: 16px;
+  right: auto;
+  z-index: 4;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none
+}
+.imported.player-session .study-strip>div:first-child {
+  display: none
+}
+.imported.player-session .look-switch {
+  background: #111a24cc;
+  border-color: var(--game-line);
+  padding: 0
+}
+.imported.player-session .look-switch button {
+  font-size: 9px;
+  min-height: 29px;
+  padding: 6px 10px;
+  border: 0;
+  color: #c2d0d9
+}
+.imported.player-session .look-switch button[aria-pressed="true"] {
+  background: #c6ed66;
+  color: #111820
+}
+.imported.player-session #route-markers {
+  top: 114px;
+  right: 16px
+}
+.imported.player-session .delivery-notice {
+  top: 114px;
+  font-size: 11px;
+  padding: 8px 12px;
+  border-radius: 0;
+  background: #111a24ed;
+  border-color: #c6ed6655
+}
+/* Pause, help and results use the same left game-menu rail. */
+.player-dialog {
+  --game-lime: #c6ed66;
+  color: #f0f4f6;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(460px,100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: auto;
+  padding: clamp(28px,6vh,64px) 36px;
+  border: 0;
+  border-left: 3px solid #c6ed66;
+  border-radius: 0;
+  background: linear-gradient(110deg,#111a24fa,#111a24f2);
+  font-family: "Helvetica Neue",Arial,sans-serif;
+  box-shadow: 24px 0 90px #0005
+}
+.player-dialog::backdrop {
+  background: #08121d66;
+  backdrop-filter: blur(1px)
+}
+.player-dialog small {
+  display: block;
+  color: #a6bece;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-size: 10px;
+  line-height: 1.6;
+  max-width: 330px
+}
+.player-dialog h2 {
+  font: 600 40px/1 "Bahnschrift","DIN Condensed","Arial Narrow",sans-serif;
+  letter-spacing: .2px;
+  text-transform: uppercase;
+  margin: 30px 0 24px;
+  max-width: 340px
+}
+.player-dialog p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #b2c3ce;
+  margin: 0 0 17px;
+  max-width: 330px
+}
+.player-dialog button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 14px;
+  text-align: left;
+  font-size: 13px;
+  letter-spacing: .2px;
+  border: 1px solid #d5e0e51f;
+  border-radius: 0;
+  white-space: normal;
+  background: #1c2a36aa;
+  color: #e7edf2
+}
+.player-dialog button:hover {
+  background: #2c3d4a;
+  border-color: #c6ed66
+}
+.player-dialog button.player-primary {
+  margin-top: 28px;
+  background: #c6ed66;
+  border-color: #c6ed66;
+  color: #111820;
+  font-weight: 700
+}
+.player-dialog button.player-primary:hover {
+  background: #d9fa94
+}
+.player-dialog label {
+  font-size: 12px;
+  letter-spacing: .4px;
+  margin: 24px 0;
+  color: #dce7ee
+}
+.player-dialog input,.player-dialog select {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  accent-color: #c6ed66
+}
+.player-dialog select {
+  padding: 12px;
+  background: #1c2a36;
+  color: #e7edf2;
+  border: 1px solid #a4bdcc55;
+  font-family: inherit;
+  font-size: 12px
+}
+.player-dialog dl {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 20px 0 25px
+}
+.player-dialog dt {
+  color: #c6ed66;
+  letter-spacing: .5px;
+  font-size: 11px
+}
+.player-dialog dd {
+  margin: 0;
+  color: #b8cbd7
+}
+@media(max-width:1100px) {
+  .player-hud {
+    padding-right: 182px;
+    gap: 14px
+  }
+  .imported.player-session .objective {
+    grid-template-columns: minmax(160px,1fr) minmax(100px,150px);
+    gap: 3px 12px
+  }
+  .imported.player-session #status {
+    font-size: 11px;
+    padding-left: 12px
+  }
+  .player-toolbar {
+    right: 28px
+  }
+  .player-driving {
+    gap: 8px
+  }
+  .imported.player-session .controls {
+    flex: 1
+  }
+  .imported.player-session .controls kbd {
+    display: none
+  }
+  .imported.player-session .readouts {
+    flex-basis: 214px
+  }
+}
+@media(max-width:760px) {
+  .player-hud {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    min-height: 110px;
+    grid-template-columns: minmax(0,1fr) 94px;
+    gap: 10px;
+    padding: 40px 12px 12px
+  }
+  .imported.player-session .objective {
+    display: block;
+    min-width: 0
+  }
+  .imported.player-session .objective-title {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    max-width: calc(100% - 170px);
+    font-size: 8px;
+    letter-spacing: .6px;
+    margin: 0
+  }
+  .imported.player-session .next {
+    gap: 10px
+  }
+  .imported.player-session .next label {
+    font-size: 7px
+  }
+  .imported.player-session .next h2 {
+    font-size: 19px
+  }
+  .imported.player-session .next strong {
+    font-size: 24px
+  }
+  .imported.player-session .next strong small {
+    font-size: 9px
+  }
+  .imported.player-session #status {
+    font-size: 11px;
+    line-height: 1.4;
+    margin-top: 7px;
+    padding-left: 0;
+    border: 0;
+    max-width: none
+  }
+  .imported.player-session .speed {
+    gap: 7px
+  }
+  .imported.player-session .speed strong {
+    font-size: 31px
+  }
+  .imported.player-session .speed label {
+    font-size: 7px
+  }
+  .imported.player-session .speed small {
+    font-size: 7px
+  }
+  .imported.player-session .limit {
+    width: 28px
+  }
+  .imported.player-session .limit b {
+    width: 27px;
+    height: 27px;
+    font-size: 12px
+  }
+  .imported.player-session .limit small {
+    font-size: 6px
+  }
+  .player-toolbar {
+    top: 18px;
+    right: 18px;
+    gap: 4px
+  }
+  .player-toolbar button {
+    font-size: 9px;
+    min-height: 25px;
+    padding: 4px 7px
+  }
+  .player-toolbar kbd {
+    font-size: 8px;
+    margin-left: 4px
+  }
+  .player-driving {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    flex-direction: column-reverse;
+    gap: 5px
+  }
+  .imported.player-session .readouts {
+    flex: auto;
+    width: 100%;
+    padding: 7px 10px;
+    gap: 8px
+  }
+  .imported.player-session .readouts label {
+    font-size: 9px
+  }
+  .imported.player-session .readouts b {
+    font-size: 14px;
+    margin-top: 4px
+  }
+  .imported.player-session .controls,.imported.player-session.art-prototype .controls {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    width: 100%;
+    padding: 6px;
+    gap: 4px;
+    max-height: none
+  }
+  .imported.player-session .controls .handle {
+    grid-column: span 2;
+    margin: 0;
+    display: block
+  }
+  .imported.player-session .controls .handle>div {
+    display: flex;
+    gap: 3px
+  }
+  .imported.player-session .controls .handle button {
+    flex: 1;
+    min-width: 0
+  }
+  .imported.player-session .controls button,.imported.player-session.art-prototype .controls button {
+    font-size: 11px;
+    min-height: 31px;
+    padding: 5px 3px
+  }
+  .imported.player-session .controls kbd {
+    display: none
+  }
+  .imported.player-session .controls .emergency {
+    grid-column: span 2
+  }
+  .imported.player-session .controls [data-action="ack"] {
+    grid-column: span 2
+  }
+  .imported.player-session .controls details {
+    min-width: 0
+  }
+  .imported.player-session .controls summary {
+    font-size: 8px;
+    padding: 10px 1px
+  }
+  .imported.player-session .dev {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 144px;
+    width: auto;
+    max-height: 55dvh
+  }
+  .imported.player-session .study-strip {
+    top: 142px;
+    left: 10px
+  }
+  .imported.player-session .look-switch button {
+    font-size: 8px;
+    min-height: 25px
+  }
+  .imported.player-session #route-markers {
+    top: 142px;
+    right: 10px
+  }
+  .imported.player-session .delivery-notice {
+    top: 142px;
+    max-width: calc(100% - 20px);
+    font-size: 10px
+  }
+  .player-dialog {
+    padding: 32px 24px;
+    width: 100%;
+    border-left-width: 2px
+  }
+  .player-dialog h2 {
+    font-size: 36px;
+    margin-top: 25px
+  }
+  .player-dialog button {
+    padding: 13px
+  }
+  .player-dialog dl {
+    gap: 9px
+  }
+}
+
+@media(max-width:760px) {
+  .imported.player-session .speed>div:first-child {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .imported.player-session .speed>div:first-child>small {
+    font-size: 8px;
+  }
+  .imported.player-session .study-strip,
+  .imported.player-session #route-markers,
+  .imported.player-session .delivery-notice {
+    top: 166px;
+  }
+}

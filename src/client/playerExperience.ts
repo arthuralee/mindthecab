@@ -1,67 +1,292 @@
 import './playerExperience.css';
-export interface PlayerSettings { volume: number; quality: 'low' | 'high' }
-export interface PlayerUpdate { paused: boolean; phase?: string; timeSeconds?: number; servedStops?: number; totalStops?: number }
-export interface PlayerResults { timeSeconds?: number; servedStops?: number; totalStops?: number; title?: string }
+
+export interface PlayerSettings {
+  volume: number;
+  quality: 'low' | 'high';
+}
+export interface PlayerUpdate {
+  paused: boolean;
+  phase?: string;
+  timeSeconds?: number;
+  servedStops?: number;
+  totalStops?: number;
+}
+export interface PlayerResults {
+  timeSeconds?: number;
+  servedStops?: number;
+  totalStops?: number;
+  title?: string;
+}
 export interface PlayerExperienceOptions {
-  root?: HTMLElement; serviceName: string; trainName: string;
+  root?: HTMLElement;
+  serviceName: string;
+  trainName: string;
+  routeId?: string;
   setPaused(paused: boolean): boolean | void | Promise<boolean | void>;
-  setVolume(volume: number): void; setQuality(quality: 'low' | 'high'): void;
-  replay(): void | Promise<void>; returnToLibrary(): void;
+  setVolume(volume: number): void;
+  setQuality(quality: 'low' | 'high'): void;
+  replay(): void | Promise<void>;
+  returnToLibrary(): void;
 }
+
 const defaults: PlayerSettings = { volume: .7, quality: 'high' };
+
 export function readPlayerSettings(): PlayerSettings {
-  try { const saved = JSON.parse(localStorage.getItem('mtrsim.player.settings') ?? '{}'); return { volume: typeof saved.volume === 'number' && Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : defaults.volume, quality: saved.quality === 'low' ? 'low' : 'high' }; } catch { return { ...defaults }; }
+  try {
+    const saved = JSON.parse(localStorage.getItem('mtrsim.player.settings') ?? '{}');
+    return {
+      volume: typeof saved.volume === 'number' && Number.isFinite(saved.volume)
+        ? Math.max(0, Math.min(1, saved.volume)) : defaults.volume,
+      quality: saved.quality === 'low' ? 'low' : 'high',
+    };
+  } catch {
+    return { ...defaults };
+  }
 }
+
 export function mountPlayerExperience(options: PlayerExperienceOptions) {
   const host = options.root ?? document.querySelector<HTMLElement>('main')!;
   host.classList.add('player-session');
-  let settings = readPlayerSettings(), paused = true, mode: 'ready' | 'pause' | 'help' | 'settings' | 'results' | null = 'ready';
-  const toolbar = document.createElement('nav'); toolbar.className = 'player-toolbar'; toolbar.setAttribute('aria-label', 'Service menu');
+  const previousRoute = host.dataset.route;
+  if (options.routeId) host.dataset.route = options.routeId;
+
+  // Reuse the live instruments and command buttons; simulation bindings keep their IDs.
+  const hud = document.createElement('header');
+  hud.className = 'player-hud';
+  hud.setAttribute('aria-label', 'Service status');
+  const objective = host.querySelector<HTMLElement>('.objective')!;
+  const instruments = host.querySelector<HTMLElement>('.instruments')!;
+  const readouts = instruments.querySelector<HTMLElement>('.readouts')!;
+  const controls = host.querySelector<HTMLElement>('.controls')!;
+  const driving = document.createElement('footer');
+  driving.className = 'player-driving';
+  driving.setAttribute('aria-label', 'Train controls and state');
+  const diagnostics = ['schedule', 'signal'].map(id => host.querySelector<HTMLElement>(`#${id}`))
+    .filter((element): element is HTMLElement => element !== null);
+  const originalPositions = [objective, instruments, controls, readouts, ...diagnostics].map(element => ({
+    element, parent: element.parentNode!, next: element.nextSibling,
+  }));
+  hud.append(objective, instruments);
+  driving.append(controls, readouts);
+  host.append(hud, driving);
+  const developer = controls.querySelector('.dev')!;
+  const developerSummary = controls.querySelector('summary')!;
+  const previousSummaryText = developerSummary.textContent;
+  developerSummary.textContent = 'Dev';
+  developerSummary.setAttribute('aria-label', 'Developer tools');
+  developerSummary.title = 'Developer tools and diagnostics';
+  for (const diagnostic of diagnostics) developer.prepend(diagnostic);
+
+  let settings = readPlayerSettings();
+  let paused = true;
+  type MenuMode = 'ready' | 'pause' | 'help' | 'settings' | 'results' | null;
+  let mode: MenuMode = 'ready';
+  const toolbar = document.createElement('nav');
+  toolbar.className = 'player-toolbar';
+  toolbar.setAttribute('aria-label', 'Service menu');
   toolbar.innerHTML = '<button data-player="menu">Menu <kbd>Esc</kbd></button><button data-player="help">Controls</button>';
-  const dialog = document.createElement('dialog'); dialog.className = 'player-dialog'; dialog.setAttribute('aria-labelledby', 'player-dialog-title');
+  const dialog = document.createElement('dialog');
+  dialog.className = 'player-dialog';
+  dialog.setAttribute('aria-labelledby', 'player-dialog-title');
   host.append(toolbar, dialog);
   let results: PlayerResults = {};
-  let openedAt = 0, dialogEpoch = 0;
-  const apply = () => { options.setVolume(settings.volume); options.setQuality(settings.quality); try { localStorage.setItem('mtrsim.player.settings', JSON.stringify(settings)); } catch { /* Settings remain usable without browser storage. */ } };
+  let openedAt = 0;
+  let dialogEpoch = 0;
+
+  function apply() {
+    options.setVolume(settings.volume);
+    options.setQuality(settings.quality);
+    try {
+      localStorage.setItem('mtrsim.player.settings', JSON.stringify(settings));
+    } catch {
+      // Settings remain usable without browser storage.
+    }
+  }
   apply();
-  const heading = (text: string) => { const h = document.createElement('h2'); h.id = 'player-dialog-title'; h.textContent = text; return h; };
-  const button = (text: string, action: () => void, primary = false) => { const b = document.createElement('button'); b.textContent = text; if (primary) b.className = 'player-primary'; b.addEventListener('click', action); return b; };
-  const paragraph = (text: string) => { const p = document.createElement('p'); p.textContent = text; return p; };
-  const resume = async () => { const intent = dialogEpoch; try { const resumed = await options.setPaused(false); if (resumed === false || intent !== dialogEpoch) return; paused = false; mode = null; dialog.close(); } catch { dialog.append(paragraph('Sound could not start. Try resuming again.')); } };
-  const show = (next: typeof mode) => {
-    dialogEpoch++; mode = next; dialog.replaceChildren();
-    const kicker = document.createElement('small'); kicker.textContent = options.serviceName; dialog.append(kicker);
+
+  function heading(text: string) {
+    const element = document.createElement('h2');
+    element.id = 'player-dialog-title';
+    element.textContent = text;
+    return element;
+  }
+  function button(text: string, action: () => void, primary = false) {
+    const element = document.createElement('button');
+    element.textContent = text;
+    if (primary) element.className = 'player-primary';
+    element.addEventListener('click', action);
+    return element;
+  }
+  function paragraph(text: string) {
+    const element = document.createElement('p');
+    element.textContent = text;
+    return element;
+  }
+  async function resume() {
+    const intent = dialogEpoch;
+    try {
+      const resumed = await options.setPaused(false);
+      if (resumed === false || intent !== dialogEpoch) return;
+      paused = false;
+      mode = null;
+      dialog.close();
+    } catch {
+      dialog.append(paragraph('Sound could not start. Try resuming again.'));
+    }
+  }
+
+  function show(next: MenuMode) {
+    dialogEpoch++;
+    mode = next;
+    dialog.replaceChildren();
+    const kicker = document.createElement('small');
+    kicker.textContent = options.serviceName;
+    dialog.append(kicker);
     if (next === 'ready') {
-      dialog.append(heading('Your cab is ready'), paragraph(options.trainName), paragraph('Wait for boarding, close the doors with O, select Coast with C to release the brake, then add power with D. Brake early with K as you approach the next station.'), paragraph('Watch the service message for departure permission. You can pause at any time with Esc.'), button('Begin service', () => void resume(), true), button('View driving controls', () => show('help')));
+      dialog.append(
+        heading('Your cab is ready'),
+        paragraph(options.trainName),
+        paragraph('Watch the departure message. Close the doors with O, release the brake with C, then add power with D.'),
+        paragraph('Brake early with K. Press Esc to pause or change your settings.'),
+        button('Begin service', () => void resume(), true),
+        button('View driving controls', () => show('help')),
+      );
     } else if (next === 'help') {
       dialog.append(heading('Driving controls'));
       const list = document.createElement('dl');
-      for (const [keys, task] of [['A / D', 'Decrease / increase power'], ['J / K', 'Release / increase brake'], ['C', 'Coast'], ['O', 'Open / close doors'], ['H', 'Horn'], ['E', 'Emergency brake'], ['Q', 'Reset safety'], ['Space', 'Pause / resume'], ['Esc', 'Open service menu']]) { const dt = document.createElement('dt'); dt.textContent = keys; const dd = document.createElement('dd'); dd.textContent = task; list.append(dt, dd); }
-      dialog.append(list, paragraph('On-screen cab controls are also available. Painted cab switches may be decorative.'), button('Back to menu', () => show('pause')));
+      const commands = [
+        ['A / D', 'Decrease / increase power'],
+        ['J / K', 'Release / increase brake'],
+        ['C', 'Coast'], ['O', 'Open / close doors'], ['H', 'Horn'],
+        ['E', 'Emergency brake'], ['Q', 'Reset safety'],
+        ['Space', 'Pause / resume'], ['Esc', 'Open service menu'],
+      ];
+      for (const [keys, task] of commands) {
+        const term = document.createElement('dt');
+        term.textContent = keys;
+        const description = document.createElement('dd');
+        description.textContent = task;
+        list.append(term, description);
+      }
+      dialog.append(
+        list,
+        paragraph('On-screen cab controls are also available. Painted cab switches may be decorative.'),
+        button('Back to menu', () => show('pause')),
+      );
     } else if (next === 'settings') {
       dialog.append(heading('Sound & display'));
-      const label = document.createElement('label'); label.textContent = 'Sound volume'; const range = document.createElement('input'); range.type = 'range'; range.min = '0'; range.max = '1'; range.step = '.05'; range.value = String(settings.volume); range.addEventListener('input', () => { settings.volume = Number(range.value); apply(); }); label.append(range);
-      const quality = document.createElement('label'); quality.textContent = 'Display quality'; const select = document.createElement('select'); select.innerHTML = '<option value="high">High</option><option value="low">Low · smoother on slower devices</option>'; select.value = settings.quality; select.addEventListener('change', () => { settings.quality = select.value as PlayerSettings['quality']; apply(); }); quality.append(select);
-      dialog.append(label, quality, button('Reset settings', () => { settings = { ...defaults }; apply(); show('settings'); }), button('Back to menu', () => show('pause')));
+      const label = document.createElement('label');
+      label.textContent = 'Sound volume';
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = '0'; range.max = '1'; range.step = '.05';
+      range.value = String(settings.volume);
+      range.addEventListener('input', () => {
+        settings.volume = Number(range.value);
+        apply();
+      });
+      label.append(range);
+      const quality = document.createElement('label');
+      quality.textContent = 'Display quality';
+      const select = document.createElement('select');
+      select.innerHTML = '<option value="high">High</option><option value="low">Low · smoother on slower devices</option>';
+      select.value = settings.quality;
+      select.addEventListener('change', () => {
+        settings.quality = select.value as PlayerSettings['quality'];
+        apply();
+      });
+      quality.append(select);
+      dialog.append(
+        label, quality,
+        button('Reset settings', () => { settings = { ...defaults }; apply(); show('settings'); }),
+        button('Back to menu', () => show('pause')),
+      );
     } else if (next === 'results') {
-      dialog.append(heading(results.title ?? 'Service complete'), paragraph(`${results.servedStops ?? 0} of ${results.totalStops ?? 0} stops served`));
-      if (results.timeSeconds !== undefined) dialog.append(paragraph(`Service time ${Math.floor(results.timeSeconds / 60)}:${String(Math.floor(results.timeSeconds % 60)).padStart(2, '0')}`));
-      dialog.append(button('Drive this service again', () => { void options.replay(); show('ready'); }, true), button('Choose another service', options.returnToLibrary));
+      dialog.append(
+        heading(results.title ?? 'Service complete'),
+        paragraph(`${results.servedStops ?? 0} of ${results.totalStops ?? 0} stops served`),
+      );
+      if (results.timeSeconds !== undefined) {
+        const minutes = Math.floor(results.timeSeconds / 60);
+        const seconds = String(Math.floor(results.timeSeconds % 60)).padStart(2, '0');
+        dialog.append(paragraph(`Service time ${minutes}:${seconds}`));
+      }
+      dialog.append(
+        button('Drive this service again', () => { void options.replay(); show('ready'); }, true),
+        button('Choose another service', options.returnToLibrary),
+      );
     } else {
-      dialog.append(heading('Service paused'), paragraph(options.trainName), button('Resume service', () => void resume(), true), button('Driving controls', () => show('help')), button('Sound & display', () => show('settings')), button('Restart service', () => { void options.replay(); show('ready'); }), button('Return to library', options.returnToLibrary));
+      dialog.append(
+        heading('Service paused'), paragraph(options.trainName),
+        button('Resume service', () => void resume(), true),
+        button('Driving controls', () => show('help')),
+        button('Sound & display', () => show('settings')),
+        button('Restart service', () => { void options.replay(); show('ready'); }),
+        button('Return to library', options.returnToLibrary),
+      );
     }
-    if (!dialog.open) { openedAt = performance.now(); dialog.showModal(); }
-  };
-  const openMenu = async (next: 'pause' | 'help') => { await options.setPaused(true); paused = true; show(next); };
+    if (!dialog.open) {
+      openedAt = performance.now();
+      dialog.showModal();
+    }
+  }
+
+  async function openMenu(next: 'pause' | 'help') {
+    await options.setPaused(true);
+    paused = true;
+    show(next);
+  }
   toolbar.querySelector('[data-player="menu"]')!.addEventListener('click', () => void openMenu('pause'));
   toolbar.querySelector('[data-player="help"]')!.addEventListener('click', () => void openMenu('help'));
-  dialog.addEventListener('cancel', event => { event.preventDefault(); if (performance.now() - openedAt < 250) return; if (mode === 'pause') void resume(); else show('pause'); });
-  const key = (event: KeyboardEvent) => { if (event.key !== 'Escape' || dialog.open) return; event.preventDefault(); event.stopImmediatePropagation(); void openMenu('pause'); };
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (performance.now() - openedAt < 250) return;
+    if (mode === 'pause') void resume();
+    else show('pause');
+  });
+  const key = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || dialog.open) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    void openMenu('pause');
+  };
   window.addEventListener('keydown', key, true);
   show('ready');
+
   return {
-    update(state: PlayerUpdate) { const wasPaused = paused; paused = state.paused; if (paused && !wasPaused && !dialog.open) show('pause'); if (!paused && wasPaused && mode === 'pause') { mode = null; dialog.close(); } toolbar.querySelector('[data-player="menu"]')!.setAttribute('aria-label', paused ? 'Open paused service menu' : 'Pause and open service menu'); },
-    showResults(summary: PlayerResults) { results = summary; void options.setPaused(true); show('results'); },
-    dispose() { dialog.close(); dialog.remove(); toolbar.remove(); host.classList.remove('player-session'); window.removeEventListener('keydown', key, true); },
+    update(state: PlayerUpdate) {
+      const wasPaused = paused;
+      paused = state.paused;
+      if (paused && !wasPaused && !dialog.open) show('pause');
+      if (!paused && wasPaused && mode === 'pause') {
+        mode = null;
+        dialog.close();
+      }
+      toolbar.querySelector('[data-player="menu"]')!.setAttribute(
+        'aria-label', paused ? 'Open paused service menu' : 'Pause and open service menu',
+      );
+    },
+    showResults(summary: PlayerResults) {
+      results = summary;
+      void options.setPaused(true);
+      show('results');
+    },
+    dispose() {
+      dialog.close();
+      dialog.remove();
+      toolbar.remove();
+      for (const { element, parent, next } of [...originalPositions].reverse()) {
+        parent.insertBefore(element, next?.parentNode === parent ? next : null);
+      }
+      developerSummary.textContent = previousSummaryText;
+      developerSummary.removeAttribute('aria-label');
+      developerSummary.removeAttribute('title');
+      hud.remove();
+      driving.remove();
+      if (previousRoute === undefined) delete host.dataset.route;
+      else host.dataset.route = previousRoute;
+      host.classList.remove('player-session');
+      window.removeEventListener('keydown', key, true);
+    },
   };
 }

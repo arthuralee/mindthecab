@@ -18,7 +18,7 @@ try {
     await page.setViewportSize(viewport); await page.waitForTimeout(250);
     const layout = await page.evaluate(() => {
       const canvas = document.querySelector('#cab'), bounds = canvas.getBoundingClientRect();
-      return { width: bounds.width, height: bounds.height, top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right, backingWidth: canvas.width, backingHeight: canvas.height, lowerPanelsTop: Math.min(document.querySelector('.controls').getBoundingClientRect().top, document.querySelector('.instruments').getBoundingClientRect().top), report: window.mtrDebug.report() };
+      return { width: bounds.width, height: bounds.height, top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right, backingWidth: canvas.width, backingHeight: canvas.height, lowerPanelsTop: document.querySelector('.player-driving').getBoundingClientRect().top, report: window.mtrDebug.report() };
     });
     assert.equal(layout.backingWidth, Math.round(layout.width * 2));
     assert.equal(layout.backingHeight, Math.round(layout.height * 2));

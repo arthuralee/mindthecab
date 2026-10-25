@@ -350,7 +350,7 @@ async function boot() {
     Object.defineProperty(window, 'mtrDebug', { value: Object.freeze({ snapshot: () => sim.state, report, recording: () => audio.lastRecording }), writable: false });
     (byId('start') as HTMLButtonElement).disabled = false;
     if (selected) player = mountPlayerExperience({
-        serviceName: service.title, trainName: train.definition.name,
+        serviceName: service.title, trainName: train.definition.name, routeId: service.route.id,
         setPaused: value => value ? pause() : resume(),
         setVolume: value => audio.setMasterVolume(value),
         setQuality: value => { world.engine.setHardwareScalingLevel(value === 'low' ? 2 : 1); world.resize(); },
