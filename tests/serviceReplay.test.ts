@@ -131,3 +131,16 @@ describe("recorded imported Sheung Wan → Central → Admiralty service", () =>
     expect(events.filter((e) => e.type === "intervention")).toHaveLength(0);
   });
 });
+
+it('assisted ordinary controls reach a station marker with a held exit only two meters beyond it',()=>{
+ const signals=[{id:'near-station-exit',positionMeters:definition.stops[1].positionMeters+2,clearAspect:4,departureStopId:definition.stops[1].id}];
+ const configuration={...config,routeSignals:signals};
+ const sim=createService(definition.route,train,configuration);
+ for(let tick=0;tick<50000&&sim.state.phase!=='completed';tick++){
+  for(const command of serviceDrivingCommands(sim.state,train,configuration))sim.dispatch(command);
+  sim.step();sim.drainEvents();
+ }
+ expect(sim.state.emergencyBrake).toBe(false);
+ expect(sim.state.phase).toBe('completed');
+ expect(sim.state.completedStopIds).toEqual(definition.stops.map(s=>s.id));
+});

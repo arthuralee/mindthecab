@@ -33,10 +33,14 @@ export function serviceDrivingCommands(
     state.signalAspect === "stop" &&
     state.positionMeters < signal.positionMeters;
   const sourceRed = state.routeSignals?.filter(item => item.aspect === 'stop' && item.positionMeters >= state.positionMeters).sort((a,b)=>a.positionMeters-b.positionMeters)[0];
+  const sourceRedDefinition=sourceRed?configuration.routeSignals?.find(signal=>signal.id===sourceRed.id):undefined;
+  // A station exit remains red until this stop has completed its dwell. Approach
+  // its own stop marker even when the native signal is less than 20m beyond it.
+  const ownStationExit=sourceRedDefinition?.departureStopId===stop.id&&sourceRed!.positionMeters>=stop.positionMeters;
   const target = Math.min(
     stop.positionMeters,
     red ? signal.positionMeters - 20 : Infinity,
-    sourceRed ? sourceRed.positionMeters - 20 : Infinity,
+    sourceRed ? ownStationExit ? stop.positionMeters : sourceRed.positionMeters - 20 : Infinity,
   );
   const remaining = target - state.positionMeters;
   if (remaining < 0 && state.speedMps === 0) return [];
