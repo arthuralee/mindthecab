@@ -1,3 +1,4 @@
+import {verifyIndependentRemaster,REMASTERED_LAUNCH_ID} from "./remastered";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -6,6 +7,7 @@ const catalog: ContentLibrary=JSON.parse(readFileSync("public/content/library/ca
 for (const entry of catalog.launches) {
  const launch=resolveLibraryLaunch(catalog,entry.id);
  const prefix=path.posix.dirname(launch.manifestUrl)+"/";
+ if(entry.id === REMASTERED_LAUNCH_ID) {verifyIndependentRemaster();console.log(`${entry.id}: independent immutable delivery verified`);continue;}
  const result=spawnSync(process.execPath,["--import","tsx","tools/verify-content.ts",path.join("public",prefix),prefix],{encoding:"utf8"});
  if(result.status!==0) throw new Error(result.stderr || result.stdout);
  console.log(`${entry.id}: ${result.stdout.trim()}`);
@@ -16,3 +18,6 @@ for (const entry of catalog.launches) {
  if(service.scenario.routeId !== (launch.routeId === "island-line" ? "island-line" : launch.routeId)) throw new Error(`Route identity mismatch: ${entry.id}`);
  if(Object.values(service.assets).some((a:any)=>/\.(dll|exe|so|dylib)$/i.test(a.url))) throw new Error("Native executable in browser package");
 }
+
+verifyIndependentRemaster();
+console.log("Independent saved remaster: identity, pinned delivery resources, glTF dependencies and original continuation verified.");

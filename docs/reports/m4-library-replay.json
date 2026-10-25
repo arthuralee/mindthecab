@@ -1,5 +1,16 @@
 [
   {
+    "id": "island-line-remastered-a246-remastered",
+    "phase": "completed",
+    "completed": [
+      "sheung-wan",
+      "central",
+      "admiralty"
+    ],
+    "seconds": 235,
+    "positionMeters": 2271.941940768623
+  },
+  {
     "id": "island-line-a246",
     "phase": "completed",
     "completed": [

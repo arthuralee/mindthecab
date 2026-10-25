@@ -16,7 +16,6 @@ export interface LibraryLaunch {
   stops?: string[];
   distanceMeters?: number;
   durationSeconds?: number;
-  appearance?: "original" | "remastered";
   notes?: string;
 }
 export interface ContentLibrary {

@@ -34,7 +34,7 @@ describe("content library selection", () => {
  });
  it.skipIf(!existsSync("public/content/library/catalog.json"))("resolves four verified route/train choices with distinct identities and correct asset namespaces", () => {
    const catalog=JSON.parse(readFileSync("public/content/library/catalog.json","utf8")) as ContentLibrary;
-   expect(catalog.launches).toHaveLength(4);
+   expect(catalog.launches).toHaveLength(5);
    for(const id of Object.keys(selections)) {
      const launch=resolveLibraryLaunch(catalog,id);
      const manifest=JSON.parse(readFileSync(`public${launch.manifestUrl}`,"utf8"));
