@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import type {ImportedService} from '../../src/content/imported';
 import type {ImportedTrain} from '../../src/import/train';
 import type {ContentLibrary} from '../../src/content/library';
-import type {RoutePackage,TrainPackage} from '../../src/content/packages';
+import type {RoutePackage,TrainPackage,RouteFamilyPackage,TrainFamilyPackage} from '../../src/content/packages';
 import {createService,type ServiceConfiguration} from '../../src/core/service';
 import {serviceDrivingCommands} from '../../src/core/serviceReplay';
 
@@ -79,7 +79,9 @@ export function verifySavedServices(options:{root?:string;replay?:'none'|'sample
    assert(saved.extent.endMeters===sourceEnd,'Saved extent disagrees with raw source chainages');
    Object.assign(row,verifyServiceSemantics(saved.normalized,ir,sourceEnd));
    const launch=catalog.launches.find(l=>l.routeId===variant.id);assert(launch,'Primary full route has no registered launch');
-   const routeManifest=read<RoutePackage>('public'+launch.routeManifestUrl!),trainManifest=read<TrainPackage>('public'+launch.trainManifestUrl!);
+   const routeOwner=read<RoutePackage | RouteFamilyPackage>('public'+launch.routeManifestUrl!),trainOwner=read<TrainPackage | TrainFamilyPackage>('public'+launch.trainManifestUrl!);
+   const routeManifest=routeOwner.schemaVersion===2?routeOwner.variants[launch.routeId]:routeOwner,trainManifest=trainOwner.schemaVersion===2?trainOwner.variants[launch.trainId]:trainOwner;
+   assert(routeManifest&&trainManifest,'Missing published family variant');
    const service=read<ImportedService>('public'+routeManifest.serviceUrl),train=read<ImportedTrain>('public'+trainManifest.trainUrl);
    const selection=launch.scenarioOverride;if(selection?.scenario)service.scenario=selection.scenario;if(selection?.serviceStops)service.serviceStops=selection.serviceStops;
    Object.assign(row,{publishedLaunchId:launch.id,trainId:train.definition.id});

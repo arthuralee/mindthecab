@@ -1,5 +1,5 @@
 /** Package saved deterministic conversions into the standard loader contract. No generation. */
-import {readFileSync,readdirSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
+import {readFileSync,readdirSync,mkdirSync,writeFileSync,existsSync,mkdtempSync,rmSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -14,6 +14,8 @@ import {browserAudioDurationSeconds} from '../../src/import/audio';
 import type {CsvNormalizedRoute} from '../../src/import/csvRoute';
 import {mergeBulkCatalog} from './catalog';
 import {convertedRelative} from './paths';
+import {tmpdir} from 'node:os';
+import {publishFamilyOverlay} from '../content/families';
 import {exportCanonicalPair,exportCanonicalTrain} from '../content/package';
 const hash=(value:string|Uint8Array)=>createHash('sha256').update(value).digest('hex');
 export interface CompatibilityDecision {featureId:string;decision:'accept-limitation';reason:string;userEvidence:string;scopeSha256:string}
@@ -56,6 +58,8 @@ export function flangeCompatibilityMessage(declarations:{section:string;name:str
 function backgroundPathMissing(p:string|undefined,match:(p:string,k:string)=>string|undefined){return !!p&&!match(p,'texture');}
 export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decisions?:CompatibilityDecision[];reportDirectory?:string;convertedRoot?:string}={}):PublishReport {
  const root=path.resolve(options.publicRoot??'public'),bulk=path.resolve(options.convertedRoot??'reference-content/converted');
+ const scratch=options.dryRun?null:mkdtempSync(path.join(tmpdir(),'mtr-bulk-overlay-')),outputRoot=scratch??root;
+ try {
  const read=<T>(file:string):T=>JSON.parse(readFileSync(file,'utf8'));
  const inputUrl=(url:string)=>path.join(bulk,convertedRelative(url));
  const writtenRoutes=new Set<string>(),writtenTrains=new Set<string>(),verifiedFiles=new Set<string>(),writtenReports=new Set<string>();
@@ -125,9 +129,9 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
    // Verify closure before publishing metadata; shared assets stay in their existing tree.
    for(const file of files){const pin=file.url+':'+file.sha256;if(verifiedFiles.has(pin))continue;const bytes=readFileSync(inputUrl(file.url));if(hash(bytes)!==file.sha256)throw new Error(`Saved asset hash mismatch ${file.url}`);verifiedFiles.add(pin);}
    const manifest:ContentManifest={schemaVersion:2,id,buildId:hash(JSON.stringify(files)),serviceUrl:prefix+'service.json',trainUrl:t.result.trainUrl!,files,sources:[{path:result.sourceFile,sha256:result.sourceSha256!},...t.sources],referenceCommit:'saved-bulk-conversion',presentation:{cabKind:hasSourceCab(t.panel)?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/',...(service.backgroundAssetId?{sourceBackground:{repeatX:6,keepAspectRatio:true}}:{})}};
-   const canonical=exportCanonicalPair({publicRoot:root,routeId:result.id,trainId,manifest,service,train:t.train,panel:t.panel,resolveInputUrl:inputUrl,dryRun:!!options.dryRun,writeRoute:!writtenRoutes.has(result.id),writeTrain:!writtenTrains.has(trainId)});writtenRoutes.add(result.id);writtenTrains.add(trainId);
+   const canonical=exportCanonicalPair({publicRoot:outputRoot,routeId:result.id,trainId,manifest,service,train:t.train,panel:t.panel,resolveInputUrl:inputUrl,dryRun:!!options.dryRun,writeRoute:!writtenRoutes.has(result.id),writeTrain:!writtenTrains.has(trainId)});writtenRoutes.add(result.id);writtenTrains.add(trainId);
    if(!options.dryRun)for(const [kind,sourceId]of [['routes',result.id],['trains',trainId]] as const){
-    if(writtenReports.has(kind+'/'+sourceId))continue;writtenReports.add(kind+'/'+sourceId);const target=path.join(root,'content',kind,sourceId),report={schemaVersion:1,sourceId,sourcePath:kind==='routes'?result.sourceFile:t.result.sourcePath,recoveryPolicy:'User authorized optional scenery/media omissions and generic cab; native plugins never executed.',items:pending.filter(f=>f.sourceId===sourceId),futureRemaster:pending.filter(f=>f.sourceId===sourceId&&f.accepted).map(f=>f.message)};
+    if(writtenReports.has(kind+'/'+sourceId))continue;writtenReports.add(kind+'/'+sourceId);const target=path.join(outputRoot,'content',kind,sourceId),report={schemaVersion:1,sourceId,sourcePath:kind==='routes'?result.sourceFile:t.result.sourcePath,recoveryPolicy:'User authorized optional scenery/media omissions and generic cab; native plugins never executed.',items:pending.filter(f=>f.sourceId===sourceId),futureRemaster:pending.filter(f=>f.sourceId===sourceId&&f.accepted).map(f=>f.message)};
     mkdirSync(target,{recursive:true});writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify(report,null,2)+'\n');
     const categories=new Map<string,{count:number;examples:string[]}>();for(const item of report.items){const category=acceptedRecoveryCategory(item.message)??item.message.split(':')[0];const group=categories.get(category)??{count:0,examples:[]};group.count++;if(group.examples.length<8&&!group.examples.includes(item.message))group.examples.push(item.message);categories.set(category,group);}
     const summary=[...categories].map(([category,group])=>`## ${category}: ${group.count} records\n\n`+group.examples.map(message=>'- '+message).join('\n')).join('\n\n');
@@ -139,12 +143,13 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
  // Train owners are useful inventory independently of route availability or family matching.
  for(const [trainId,t]of usable)if(!writtenTrains.has(trainId)){
   const manifest:ContentManifest={schemaVersion:2,id:trainId,buildId:hash(JSON.stringify(t.files)),serviceUrl:'',trainUrl:t.result.trainUrl!,files:t.files,sources:t.sources,referenceCommit:'saved-bulk-conversion',presentation:{cabKind:hasSourceCab(t.panel)?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/'}};
-  exportCanonicalTrain({publicRoot:root,trainId,manifest,train:t.train,panel:t.panel,assets:t.assets,resolveInputUrl:inputUrl,dryRun:!!options.dryRun});
-  if(!options.dryRun){const target=path.join(root,'content/trains',trainId),items=pending.filter(item=>item.sourceId===trainId);writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify({schemaVersion:1,sourceId:trainId,sourcePath:t.result.sourcePath,items,futureRemaster:items.map(item=>item.message)},null,2)+'\n');writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${trainId}\n\nSource: ${t.result.sourcePath}\n\nTrain owner exported independently; a compatible route is required for driving. Native ATS plugins are not executed. See IMPORT-REPORT.json for complete recovery and future remaster records.\n\n`+[...new Set(items.map(item=>acceptedRecoveryCategory(item.message)??'reviewed limitation'))].map(category=>'- '+category).join('\n')+'\n');}
+  exportCanonicalTrain({publicRoot:outputRoot,trainId,manifest,train:t.train,panel:t.panel,assets:t.assets,resolveInputUrl:inputUrl,dryRun:!!options.dryRun});
+  if(!options.dryRun){const target=path.join(outputRoot,'content/trains',trainId),items=pending.filter(item=>item.sourceId===trainId);writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify({schemaVersion:1,sourceId:trainId,sourcePath:t.result.sourcePath,items,futureRemaster:items.map(item=>item.message)},null,2)+'\n');writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${trainId}\n\nSource: ${t.result.sourcePath}\n\nTrain owner exported independently; a compatible route is required for driving. Native ATS plugins are not executed. See IMPORT-REPORT.json for complete recovery and future remaster records.\n\n`+[...new Set(items.map(item=>acceptedRecoveryCategory(item.message)??'reviewed limitation'))].map(category=>'- '+category).join('\n')+'\n');}
  }
  const report:PublishReport={schemaVersion:1,launches:launches.map(l=>l.id),pending,dryRun:!!options.dryRun,summary:{runnableServices:launches.length,pendingSources:new Set(pending.filter(f=>!f.accepted).map(f=>f.sourceId)).size,requiredConverterOrCoreRepairs:pending.filter(f=>!f.canAcceptLimitation).length}};
- if(!options.dryRun){const catalogFile=path.join(root,'content/catalog.json');const existing=existsSync(catalogFile)?read<ContentLibrary>(catalogFile):{schemaVersion:1 as const,defaultLaunchId:'',routes:[],trains:[],launches:[]};write(catalogFile,mergeBulkCatalog(existing,{routes,trains,launches}));}
+ if(!options.dryRun){const catalogFile=path.join(root,'content/catalog.json');const existing=existsSync(catalogFile)?read<ContentLibrary>(catalogFile):{schemaVersion:1 as const,defaultLaunchId:'',routes:[],trains:[],launches:[]};write(path.join(outputRoot,'content/catalog.json'),mergeBulkCatalog(existing,{routes,trains,launches}));publishFamilyOverlay(root,outputRoot,read<ContentLibrary>(path.join(outputRoot,'content/catalog.json')));}
  const reportDirectory=path.resolve(options.reportDirectory??(options.publicRoot?path.join(root,'reports'):'reference-content/bulk-conversion'));mkdirSync(reportDirectory,{recursive:true});writeFileSync(path.join(reportDirectory,'publish-report.json'),JSON.stringify(report,null,2)+'\n');
  return report;
+ } finally {if(scratch)rmSync(scratch,{recursive:true,force:true});}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const decisionIndex=process.argv.indexOf('--decisions'),decisions=decisionIndex>=0?JSON.parse(readFileSync(process.argv[decisionIndex+1],'utf8')):[];const report=publishBulk({dryRun:process.argv.includes('--dry-run')||process.argv.includes('--check'),decisions});const groups=new Map<string,number>();for(const f of report.pending.filter(f=>!f.accepted)){const key=f.message.split(':')[0];groups.set(key,(groups.get(key)??0)+1);}console.log(`Runnable services: ${report.launches.length}; pending feature/repair records: ${report.pending.filter(f=>!f.accepted).length}. Full scoped decisions: reference-content/bulk-conversion/publish-report.json`);for(const [key,count]of [...groups].sort((a,b)=>b[1]-a[1]).slice(0,12))console.log(`  ${count} × ${key}`);if(report.pending.some(f=>!f.accepted))process.exitCode=2;}

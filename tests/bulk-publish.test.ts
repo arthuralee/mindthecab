@@ -36,8 +36,8 @@ describe('standard bulk service publication',()=>{
  it('exports every usable train owner even when no compatible route launches',()=>{
   const f=fixture();f.result.sourceFile='Routes/NYC Subway F Line/route.csv';f.save('content/bulk/routes/route-fixture/result.json',f.result);
   expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')}).launches).toHaveLength(0);
-  expect(existsSync(path.join(f.root,'content/trains/train-island-line-a246/manifest.json'))).toBe(true);
-  expect(existsSync(path.join(f.root,'content/trains/train-island-line-a246/IMPORT-REPORT.md'))).toBe(true);
+  expect(existsSync(path.join(f.root,'content/trains/a246/manifest.json'))).toBe(true);
+  expect(existsSync(path.join(f.root,'content/trains/a246/variants/train-island-line-a246/IMPORT-REPORT.md'))).toBe(true);
   expect(existsSync(path.join(f.root,'content/routes/train-packaging/manifest.json'))).toBe(false);
  });
  it('surfaces unknown features, accepts only the reviewed exact message, and leaves dry runs untouched',()=>{
@@ -53,7 +53,8 @@ describe('standard bulk service publication',()=>{
   (f.result.assets as any[]).push({id:'arrival-audio',kind:'audio',sourceFile:'Routes/Fixture/Sound/arrival.wav',sourceSha256:'a'.repeat(64),dependencies:[],files:[{path:relative,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length}]});
   f.save('content/bulk/routes/route-fixture/route.json',f.route);f.save('content/bulk/routes/route-fixture/result.json',f.result);
   expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')}).launches).toHaveLength(1);
-  const route=JSON.parse(readFileSync(path.join(f.root,'content/routes/route-fixture/route.json'),'utf8'));
+  const owner=JSON.parse(readFileSync(path.join(f.root,'content/routes/route-fixture/manifest.json'),'utf8'));
+  const route=JSON.parse(readFileSync(path.join(f.root,owner.variants['route-fixture'].serviceUrl),'utf8'));
   expect(route.serviceStops[0].arrivalAssetId).toBeUndefined();expect(route.serviceStops[1].arrivalAssetId).toBe('arrival-audio');expect(route.assets['arrival-audio'].url).toContain('/content/routes/route-fixture/');
  });
  it('publishes source station audio omissions under the authorized recovery policy',()=>{

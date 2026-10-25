@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
+import {publishFamilyOverlay} from './families';
 import { pathToFileURL } from 'node:url';
 import type { ContentLibrary } from '../../src/content/library';
 import type { ContentManifest, ImportedService } from '../../src/content/imported';
@@ -10,6 +12,10 @@ import { exportCanonicalPair } from './package';
 
 /** Migrate existing working packages by copying only; legacy inputs remain intact. */
 export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceCatalogUrl='/content/library/catalog.json', destinationRoot=publicRoot, options:{updateRemasterNotes?:boolean}={}) {
+ const finalRoot=destinationRoot;
+ const scratch=mkdtempSync(path.join(tmpdir(),'mtr-curated-overlay-'));
+ destinationRoot=scratch;
+ try {
  const read=<T>(url:string):T=>JSON.parse(readFileSync(path.join(publicRoot,url),'utf8'));
  const catalog=read<ContentLibrary>(sourceCatalogUrl);
  if(catalog.schemaVersion!==1)throw Error('Unsupported library catalog version');
@@ -28,7 +34,17 @@ export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceC
  }
  const addOwnedFile=(manifestUrl:string,name:string,bytes:Buffer)=>{
   const fileUrl=path.posix.dirname(manifestUrl)+'/'+name;
-  if(name==='REMASTER.md'&&!options.updateRemasterNotes&&existsSync(path.join(destinationRoot,fileUrl)))bytes=readFileSync(path.join(destinationRoot,fileUrl));
+  if(name==='REMASTER.md'&&!options.updateRemasterNotes){
+   let existingUrl=fileUrl;
+   const oldCatalogFile=path.join(finalRoot,'content/catalog.json');
+   if(existsSync(oldCatalogFile)){
+    const oldCatalog=JSON.parse(readFileSync(oldCatalogFile,'utf8')) as ContentLibrary;
+    const variantId=path.posix.basename(path.posix.dirname(manifestUrl));
+    const item=[...oldCatalog.routes,...oldCatalog.trains].find(item=>item.id===variantId);
+    if(item?.manifestUrl&&existsSync(path.join(finalRoot,item.manifestUrl))){const owner=JSON.parse(readFileSync(path.join(finalRoot,item.manifestUrl),'utf8'));existingUrl=owner.variants?.[variantId]?.evidence?.[name]??fileUrl;}
+   }
+   if(existsSync(path.join(finalRoot,existingUrl)))bytes=readFileSync(path.join(finalRoot,existingUrl));
+  }
   writeFileSync(path.join(destinationRoot,fileUrl),bytes);
   const manifest=JSON.parse(readFileSync(path.join(destinationRoot,manifestUrl),'utf8')) as {files:{url:string;sha256:string;bytes:number}[];buildId:string};
   manifest.files=manifest.files.filter(file=>file.url!==fileUrl);
@@ -61,7 +77,7 @@ export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceC
   const note=`# ${id}\n\nThis package is a distinct sibling of its original. Packaging copies saved assets and does not generate or approve artwork.\n\n## Source and scope\n\nOriginal sibling ID: ${sibling}\nOriginal package: ${originalManifestUrl??'not published'}\nOriginal build: ${originalBuild}\nOriginal manifest SHA-256: ${originalHash}\n\nSaved candidate migration input: ${facts.sourceManifest}\nSaved candidate build: ${facts.sourceBuildId}\n\n${scope}\n\n${facts.description}\n\n## Review status\n\n${facts.notes}\n\nPreserve candidate status and existing approval evidence; successful hash checks do not establish visual approval. Saved delivery provenance and approval records remain authoritative.\n\n## Future work\n\nReview matching cab viewpoints and motion through the changed ranges before further authoring. Preserve source geometry, railway identity, original handling and recordings. Extend saved assets only after the requested review. Repackage deterministically after edits; do not regenerate saved art during normal packaging.\n`;
   addOwnedFile(manifestUrl,'REMASTER.md',Buffer.from(note));
  }
- const destinationCatalog=path.join(destinationRoot,'content/catalog.json');
+ const destinationCatalog=path.join(finalRoot,'content/catalog.json');
  if(existsSync(destinationCatalog)){
   const previous=JSON.parse(readFileSync(destinationCatalog,'utf8')) as ContentLibrary;
   const merge=<T extends {id:string}>(before:T[],after:T[])=>{const incoming=new Set(after.map(item=>item.id));return [...before.filter(item=>!incoming.has(item.id)),...after];};
@@ -69,7 +85,9 @@ export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceC
   if(catalog.launches.some(launch=>launch.id===previous.defaultLaunchId))catalog.defaultLaunchId=previous.defaultLaunchId;
  }
  mkdirSync(path.join(destinationRoot,'content'),{recursive:true});writeFileSync(path.join(destinationRoot,'content/catalog.json'),JSON.stringify(catalog,null,2)+'\n');
- return catalog;
+ publishFamilyOverlay(finalRoot,destinationRoot,catalog);
+ return JSON.parse(readFileSync(path.join(finalRoot,'content/catalog.json'),'utf8')) as ContentLibrary;
+ } finally {rmSync(scratch,{recursive:true,force:true});}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href) {
  const catalog=migrateCurrentContent(undefined,undefined,undefined,{updateRemasterNotes:process.argv.includes('--update-remaster-notes')});console.log(`Migrated ${catalog.launches.length} launch pairs to owner packages.`);

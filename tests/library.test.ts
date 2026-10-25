@@ -8,7 +8,7 @@ import { decodeLegacy } from "../src/import/text";
 import { routes } from "../tools/library/config";
 import { importRwRoute } from "../src/import/route";
 import {loadSessionContent} from '../src/client/sessionContent';
-import {webcrypto} from 'node:crypto';
+import {createHash,webcrypto} from 'node:crypto';
 afterEach(()=>vi.unstubAllGlobals());
 function localFetch(){vi.stubGlobal('crypto',webcrypto);vi.stubGlobal('fetch',async(url:string)=>{const file='public'+url;return existsSync(file)?new Response(readFileSync(file)):new Response('',{status:404});});}
 const source = "reference-content/library";
@@ -48,6 +48,20 @@ describe("content library selection", () => {
      const owner=JSON.parse(readFileSync('public'+ownerUrl,'utf8')),prefix=ownerUrl.replace('manifest.json','');
      expect(owner.files.every((file:{url:string})=>file.url.startsWith(prefix)),launch.id).toBe(true);
     }
+   }
+ },60000);
+ it.skipIf(!existsSync('reference-content/family-migration/baseline.json'))('preserves every saved route, train and panel operational payload across family migration',()=>{
+   const baseline=JSON.parse(readFileSync('reference-content/family-migration/baseline.json','utf8'));
+   const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
+   const read=(url:string)=>JSON.parse(readFileSync('public'+url,'utf8'));
+   const canonical=(value:any):any=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().filter(key=>!['sha256','bytes'].includes(key)).map(key=>[key,canonical(value[key])])):typeof value==='string'&&value.startsWith('/content/')?'CONTENT_URL':value;
+   const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+   for(const kind of ['routes','trains'] as const)for(const item of catalog[kind]){
+    if(!baseline.hashes[kind][item.id])continue;
+    const owner=read(item.manifestUrl??`/content/${kind}/${item.id}/manifest.json`);
+    const variant=owner.schemaVersion===2?owner.variants[item.id]:owner;
+    expect(hash(read(variant.serviceUrl??variant.trainUrl)),item.id).toBe(baseline.hashes[kind][item.id]);
+    if(variant.panelUrl)expect(hash(read(variant.panelUrl)),item.id+' panel').toBe(baseline.hashes.panels[item.id]);
    }
  },60000);
  it('drives representative canonical RW and full F services through ordinary controls',async()=>{
