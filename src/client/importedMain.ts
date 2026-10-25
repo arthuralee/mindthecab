@@ -58,6 +58,8 @@ async function boot() {
         if (service.routeSignals?.length) {
             document.querySelector('.dev > p')!.textContent = 'Normalized source signals use single-train clear sections, station departure holds and approach timers. Native plugin safety, rain and wipers are unsupported.';
             document.querySelector('#compatibility-report ul')!.textContent = 'Source cab instruments, declared handling, route speed limits and source approach timers are normalized. Native ATS plugin safety, rain and wipers are unsupported; pipe propagation is an aggregate approximation.';
+            const genericHeads=service.routeSignals.filter(signal=>!signal.placementId).length;
+            if(genericHeads)document.querySelector('#compatibility-report ul')!.textContent+=` ${genericHeads} native built-in signal heads use generic red/yellow/green visualization at a default right-side offset because source meshes are absent.`;
         }
         if (sceneryRemaster) {
             // Keep the same cab control and listener reachable during paused scenery inspection.

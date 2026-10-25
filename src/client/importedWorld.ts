@@ -1,3 +1,4 @@
+import {createGenericSignalHead} from './genericSignal';
 import {SceneryWindow} from './sceneryWindow';
 import '@babylonjs/loaders/glTF';
 import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh } from '@babylonjs/core';
@@ -12,6 +13,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, disableWebGL2Support: false });
     const scene = new Scene(engine);
     scene.clearColor = new Color4(.015, .02, .025, 1);
+    const genericSignals=new Map((service.routeSignals??[]).filter(signal=>!signal.placementId).map(signal=>[signal.id,createGenericSignalHead(scene,signal,sample(signal.positionMeters))]));
     const camera = new FreeCamera('Imported train driver', new Vector3(0, 2.5, 0), scene);
     camera.minZ = .08;
     camera.maxZ = 800;
@@ -144,8 +146,8 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         update(distance:number,_speed=0){return windowed.update(distance);},
         retryDelivery(){windowed.retry();},
         getDeliveryErrors(){return Object.values(windowed.resources().failures);},
-        setSignalStates(states: readonly {id: string; visualState: number}[]) {
-            for(const state of states)signalStateById.set(state.id,state.visualState);
+        setSignalStates(states: readonly {id: string; visualState: number;aspect?:'stop'|'clear';sourceAspect?:number}[]) {
+            for(const state of states){signalStateById.set(state.id,state.visualState);genericSignals.get(state.id)?.update({aspect:state.aspect??'stop',sourceAspect:state.sourceAspect??0},baselineEnabled);}
             for(const id of placementNodes.keys())if(signalPlacementStates.has(id))updatePlacementVisibility(id);
         },
         setStudyAtmosphere(enabled: boolean) {
@@ -167,7 +169,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
                 const value = distance ** glow.exponent;
                 glow.material.alpha = value / (value + glow.halfDistanceMeters ** glow.exponent);
             }
-            scene.render(); }, resize: () => engine.resize(), resources: () => ({ delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
+            scene.render(); }, resize: () => engine.resize(), resources: () => ({ genericNativeSignalHeads:genericSignals.size, delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
 }
 
 /** A tiny analytic daylight cube, applied per saved material rather than globally. */
