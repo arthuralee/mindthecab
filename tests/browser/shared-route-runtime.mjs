@@ -25,7 +25,7 @@ try{
   }
   await page.waitForFunction(()=>window.mindthecabDebug.snapshot().phase==='completed',null,{timeout:90000});const completed=await report();assert.equal(completed.snapshot.completedStopIds.length,3);assert.equal(completed.world.renderer,'shared-route');await writeFile(`${out}/journey.json`,JSON.stringify({initial,views,arrivals,completed,errors},null,2));
  }
- const original=await open('island-line-a246');assert.equal(original.world.renderer,'shared-route');assert.equal(original.world.lighting,null);assert.equal(original.audio.outputHeadroomGain,.75);
+ const original=await open('island-line-a246');assert.equal(original.world.renderer,'shared-route');assert.equal(original.world.lighting,null);assert.equal(original.trainId,'a246-remastered');assert.equal(original.audio.outputHeadroomGain,.6);
  const catalog=await page.request.get(base+'/content/catalog.json').then(r=>r.json());
  const source=catalog.launches.find(l=>l.id==='island-line-a246');
  const compatible='compatible:'+encodeURIComponent(source.routeId)+':'+encodeURIComponent('a246-remastered');

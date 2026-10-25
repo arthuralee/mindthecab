@@ -17,7 +17,7 @@ export function mergeBulkCatalog(existing: ContentLibrary, bulk: BulkCatalogEntr
   const previousBulkIds = new Set(previousBulkLaunches.flatMap(launch => [launch.routeId, launch.trainId]));
   const mergeItems = (old: LibraryItem[], incoming: LibraryItem[]) => {
     const sources = new Set(incoming.map(item => item.sourcePath.replace(/\\/g, '/').replace(/\/$/, '')));
-    const retained = old.filter(item => (incremental||!item.id.startsWith('bulk-')) && (!previousBulkIds.has(item.id)||incremental&&!(incomingRouteIds.has(item.id)||incomingTrainIds.has(item.id))) && !(item.availability === 'unsupported' && [...sources].some(source => source === item.sourcePath.replace(/\\/g, '/').replace(/\/$/, '') || source.startsWith(item.sourcePath.replace(/\\/g, '/').replace(/\/$/, '') + '/'))));
+    const retained = old.filter(item => (incremental||!item.id.startsWith('bulk-')) && (!previousBulkIds.has(item.id)||item.edition==='remastered'||!!item.remasterOfTrainIds?.length||incremental&&!(incomingRouteIds.has(item.id)||incomingTrainIds.has(item.id))) && !(item.availability === 'unsupported' && [...sources].some(source => source === item.sourcePath.replace(/\\/g, '/').replace(/\/$/, '') || source.startsWith(item.sourcePath.replace(/\\/g, '/').replace(/\/$/, '') + '/'))));
     const items = new Map(retained.map(item => [item.id, item]));
     for (const item of incoming) items.set(item.id, item);
     return [...items.values()];

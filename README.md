@@ -20,6 +20,8 @@ The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides 
 
 The application uses `mindthecab` for code and storage identifiers. Existing player settings migrate automatically on the same browser origin. Historical reports retain the paths and provenance of their recorded builds.
 
+The approved remastered MTR A246 is the sole A246 player offering. Its original package is privately archived; existing Island Line and Tsuen Wan service links now select the remastered train while retaining their routes and timetables.
+
 ## Run the demo
 
 Development was verified with Node 22.15.0 and npm 10.9.2. Players only need a desktop browser.

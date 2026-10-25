@@ -47,6 +47,7 @@ export interface ContentLibrary {
   launches: LibraryLaunch[];
 }
 export const CONTENT_LIBRARY_URL = "/content/catalog.json";
+export const compatibleLaunchId = (routeId: string, trainId: string) => `compatible:${encodeURIComponent(routeId)}:${encodeURIComponent(trainId)}`;
 /** Derive additional pairings without replacing authored defaults or changing route data. */
 export function withCompatibleRemasteredTrains(catalog: ContentLibrary): ContentLibrary {
   const launches = [...catalog.launches];
@@ -59,7 +60,7 @@ export function withCompatibleRemasteredTrains(catalog: ContentLibrary): Content
       if (!sourceTrain || sourceTrain.availability === 'unsupported') continue;
       const pair = JSON.stringify([source.routeId, train.id]);
       if (pairs.has(pair)) continue;
-      const id = `compatible:${encodeURIComponent(source.routeId)}:${encodeURIComponent(train.id)}`;
+      const id = compatibleLaunchId(source.routeId, train.id);
       if (launches.some(launch => launch.id === id)) throw new Error('Conflicting compatible train launch identity.');
       launches.push({ ...source, id, title: `${catalog.routes.find(route => route.id === source.routeId)?.title ?? source.routeId} · ${train.title}`,
         trainId: train.id, trainFamilyId: train.familyId, trainManifestUrl: train.manifestUrl });
@@ -70,7 +71,10 @@ export function withCompatibleRemasteredTrains(catalog: ContentLibrary): Content
 }
 export function resolveLibraryLaunch(catalog: ContentLibrary, id: string): LibraryLaunch {
   if (catalog.schemaVersion !== 1) throw new Error("Unsupported content library version; rebuild the content library.");
-  const launch = withCompatibleRemasteredTrains(catalog).launches.find((entry) => entry.id === id);
+  const launches = withCompatibleRemasteredTrains(catalog).launches;
+  // A formerly derived combination may become an authored default after a train retires.
+  const launch = launches.find((entry) => entry.id === id)
+    ?? launches.find(entry => compatibleLaunchId(entry.routeId, entry.trainId) === id);
   if (!launch) throw new Error(`Service '${id}' is unavailable. Choose a validated service from the content library.`);
   for (const [items, key] of [[catalog.routes, launch.routeId], [catalog.trains, launch.trainId]] as const) {
     const item = items.find((entry) => entry.id === key);
