@@ -21,6 +21,7 @@ export interface PendingFeature {featureId:string;sourceId:string;message:string
 export interface PublishReport {schemaVersion:1;launches:string[];pending:PendingFeature[];dryRun:boolean;summary:{runnableServices:number;pendingSources:number;requiredConverterOrCoreRepairs:number}}
 /** User authorization: optional scenery/media recovery, generic cab and native ATS disclosure. */
 export function acceptedRecoveryCategory(message:string):string|undefined {
+ if (/^SOURCE_EXPRESSION_OMITTED:/.test(message)&&/unmatched parentheses.*omitted from partial normalization: @(?:freeobj\(0,76|fog\(100,200,0,0,00)\s*$/.test(message))return 'source-syntax-defects';
  if (/^SOURCE_EXPRESSION_OMITTED:/.test(message)&&(/malformed expression (?:\.|[+\-\d.; ]+); rejected expression/.test(message)||/malformed command at @@\w+.*omitted from partial normalization: @$/.test(message)))return 'source-syntax-defects';
  if (/^SOURCE_NATIVE_SIGNAL_PRESENTATION:/i.test(message))return 'generic-native-signal-heads';
  if (/^(?:Formation geometry fallback:|Extensions formation unsupported:)/i.test(message))return 'formation-geometry';
@@ -47,6 +48,10 @@ export function trainMatchesRoute(sourcePath:string,trainId:string):boolean {
  if(source.includes('tseung kwan'))return trainId.includes('tseung-kwan');
  if(source.includes('tung chung'))return trainId.includes('tung-chung');
  return true;
+}
+export function flangeCompatibilityMessage(declarations:{section:string;name:string}[]=[]):string|undefined {
+ const count=declarations.filter(declaration=>declaration.section==='train'&&declaration.name==='flange').length;
+ return count?`OPTIONAL_FLANGE_AUDIO: ${count} source flange-index declarations retained in source IR; runtime uses the selected train recordings without dedicated route-index flange switching.`:undefined;
 }
 function backgroundPathMissing(p:string|undefined,match:(p:string,k:string)=>string|undefined){return !!p&&!match(p,'texture');}
 export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decisions?:CompatibilityDecision[];reportDirectory?:string;convertedRoot?:string}={}):PublishReport {
@@ -92,6 +97,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
    const available=new Set(result.assets.map(a=>a.id));const missing=n.placements.filter(p=>!available.has(saved!.assetBindings[p.assetId]));if(missing.length){feature(result.id,`OBJECT_CONVERSION_FAILED: ${missing.length} scenery placements omitted because asset bindings are unavailable.`, 'User authorized optional scenery omissions; source identities retained in import report.');}
    if(!n.geometry.length||JSON.stringify(n.geometry).includes('null')){feature(result.id,'Route geometry is absent or contains invalid numeric values.','Repair route geometry conversion.',true);ok=false;}
   }
+  if(result.sourceIrPath){const sourceIr=read<{declarations?:{section:string;name:string}[]}>(path.join(bulk,result.sourceIrPath)),message=flangeCompatibilityMessage(sourceIr.declarations);if(message)feature(result.id,message,'User authorized optional source sound approximation; source alignment remains normalized.');}
   routes.push({id:result.id,title:routeTitle(result.sourceFile),sourcePath:result.sourceFile,availability:ok?(pending.some(f=>f.sourceId===result.id&&f.accepted)?'experimental':'supported'):'unsupported',...(!ok?{reason:blockingReason(result.id)}:{})});
   if(!ok||!saved)continue;
   const n=saved.normalized,assets:Record<string,ImportedAsset>={},assetFiles:ContentManifest['files']=[];
