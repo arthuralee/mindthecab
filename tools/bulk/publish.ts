@@ -9,6 +9,7 @@ import type {NormalizedRoute} from '../../src/import/route';
 import type {BulkRouteResult} from './routes';
 import type {BulkTrainResult} from './trains';
 import type {ImportedTrain,ImportedPanel} from '../../src/import/train';
+import {hasSourceCab} from '../../src/import/legacyPanel';
 import {browserAudioDurationSeconds} from '../../src/import/audio';
 import type {CsvNormalizedRoute} from '../../src/import/csvRoute';
 import {mergeBulkCatalog} from './catalog';
@@ -21,6 +22,7 @@ export interface PublishReport {schemaVersion:1;launches:string[];pending:Pendin
 /** User authorization: optional scenery/media recovery, generic cab and native ATS disclosure. */
 export function acceptedRecoveryCategory(message:string):string|undefined {
  if (/^SOURCE_EXPRESSION_OMITTED:/.test(message)&&(/malformed expression (?:\.|[+\-\d.; ]+); rejected expression/.test(message)||/malformed command at @@\w+.*omitted from partial normalization: @$/.test(message)))return 'source-syntax-defects';
+ if (/^SOURCE_NATIVE_SIGNAL_PRESENTATION:/i.test(message))return 'generic-native-signal-heads';
  if (/^(?:Formation geometry fallback:|Extensions formation unsupported:)/i.test(message))return 'formation-geometry';
  if (/^UNDEFINED_OBJECT:.*@(?:freeobj|crack|wall|rail|ground) references undeclared (?:freeobj|crackl|crackr|walll|wallr|rail|ground):/i.test(message))return 'scenery';
  if (/^(?:TEXTURE_FALLBACK|NIGHT_TEXTURE_DAYTIME_FALLBACK|OBJECT_FACE_OMITTED|MARKER_CONVERSION_FAILED):/i.test(message))return 'scenery';
@@ -71,7 +73,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
   if(!result.trainUrl||!result.panelUrl||!result.manifestUrl){feature(result.id,'Conversion has no complete train/panel manifest.','Repair deterministic train conversion.',true);ok=false;}
   if(ok){const train=read<ImportedTrain>(inputUrl(result.trainUrl!)),panel=read<ImportedPanel>(inputUrl(result.panelUrl!)),assets=read<{assets:Record<string,ImportedAsset>}>(path.join(bulk,'trains',result.id,'assets.json')).assets,manifest=read<{files:ContentManifest['files'];dependencyClosure:{sourceFiles:ContentManifest['sources']}}>(inputUrl(result.manifestUrl!));
    if(Object.values(train.definition).some(v=>typeof v==='number'&&!Number.isFinite(v))||train.definition.massKg<=0){feature(result.id,'Train physics is non-finite or has no positive mass.','Repair train conversion.',true);ok=false;}
-   if(!panel.cab&&!/island-line-a246/.test(result.id)&&!feature(result.id,'Source cab has no normalized implementation; use the runtime generic cab.'))ok=false;
+   if(!hasSourceCab(panel)&&!feature(result.id,'Source cab has no normalized implementation; use the runtime generic cab.'))ok=false;
    if(ok)usable.set(result.id,{result,train,panel,assets,files:manifest.files,sources:manifest.dependencyClosure.sourceFiles});
   }
   trains.push({id:result.id,title:trainTitle(result),sourcePath:result.sourcePath,availability:ok?(pending.some(f=>f.sourceId===result.id&&f.accepted)?'experimental':'supported'):'unsupported',...(!ok?{reason:blockingReason(result.id)}:{})});
@@ -116,7 +118,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
    for(const asset of Object.values(service.assets)){if(!listed.has(asset.url)||asset.dependencies.some(id=>!service.assets[id]))throw new Error(`Incomplete saved asset closure ${asset.id}`);}
    // Verify closure before publishing metadata; shared assets stay in their existing tree.
    for(const file of files){const pin=file.url+':'+file.sha256;if(verifiedFiles.has(pin))continue;const bytes=readFileSync(inputUrl(file.url));if(hash(bytes)!==file.sha256)throw new Error(`Saved asset hash mismatch ${file.url}`);verifiedFiles.add(pin);}
-   const manifest:ContentManifest={schemaVersion:2,id,buildId:hash(JSON.stringify(files)),serviceUrl:prefix+'service.json',trainUrl:t.result.trainUrl!,files,sources:[{path:result.sourceFile,sha256:result.sourceSha256!},...t.sources],referenceCommit:'saved-bulk-conversion',presentation:{cabKind:t.panel.cab||/island-line-a246/.test(trainId)?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/'}};
+   const manifest:ContentManifest={schemaVersion:2,id,buildId:hash(JSON.stringify(files)),serviceUrl:prefix+'service.json',trainUrl:t.result.trainUrl!,files,sources:[{path:result.sourceFile,sha256:result.sourceSha256!},...t.sources],referenceCommit:'saved-bulk-conversion',presentation:{cabKind:hasSourceCab(t.panel)?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/',...(service.backgroundAssetId?{sourceBackground:{repeatX:6,keepAspectRatio:true}}:{})}};
    const canonical=exportCanonicalPair({publicRoot:root,routeId:result.id,trainId,manifest,service,train:t.train,panel:t.panel,resolveInputUrl:inputUrl,dryRun:!!options.dryRun,writeRoute:!writtenRoutes.has(result.id),writeTrain:!writtenTrains.has(trainId)});writtenRoutes.add(result.id);writtenTrains.add(trainId);
    if(!options.dryRun)for(const [kind,sourceId]of [['routes',result.id],['trains',trainId]] as const){
     if(writtenReports.has(kind+'/'+sourceId))continue;writtenReports.add(kind+'/'+sourceId);const target=path.join(root,'content',kind,sourceId),report={schemaVersion:1,sourceId,sourcePath:kind==='routes'?result.sourceFile:t.result.sourcePath,recoveryPolicy:'User authorized optional scenery/media omissions and generic cab; native plugins never executed.',items:pending.filter(f=>f.sourceId===sourceId),futureRemaster:pending.filter(f=>f.sourceId===sourceId&&f.accepted).map(f=>f.message)};
@@ -130,7 +132,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
  }
  // Train owners are useful inventory independently of route availability or family matching.
  for(const [trainId,t]of usable)if(!writtenTrains.has(trainId)){
-  const manifest:ContentManifest={schemaVersion:2,id:trainId,buildId:hash(JSON.stringify(t.files)),serviceUrl:'',trainUrl:t.result.trainUrl!,files:t.files,sources:t.sources,referenceCommit:'saved-bulk-conversion',presentation:{cabKind:t.panel.cab?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/'}};
+  const manifest:ContentManifest={schemaVersion:2,id:trainId,buildId:hash(JSON.stringify(t.files)),serviceUrl:'',trainUrl:t.result.trainUrl!,files:t.files,sources:t.sources,referenceCommit:'saved-bulk-conversion',presentation:{cabKind:hasSourceCab(t.panel)?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/'}};
   exportCanonicalTrain({publicRoot:root,trainId,manifest,train:t.train,panel:t.panel,assets:t.assets,resolveInputUrl:inputUrl,dryRun:!!options.dryRun});
   if(!options.dryRun){const target=path.join(root,'content/trains',trainId),items=pending.filter(item=>item.sourceId===trainId);writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify({schemaVersion:1,sourceId:trainId,sourcePath:t.result.sourcePath,items,futureRemaster:items.map(item=>item.message)},null,2)+'\n');writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${trainId}\n\nSource: ${t.result.sourcePath}\n\nTrain owner exported independently; a compatible route is required for driving. Native ATS plugins are not executed. See IMPORT-REPORT.json for complete recovery and future remaster records.\n\n`+[...new Set(items.map(item=>acceptedRecoveryCategory(item.message)??'reviewed limitation'))].map(category=>'- '+category).join('\n')+'\n');}
  }

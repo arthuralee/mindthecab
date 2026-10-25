@@ -112,7 +112,7 @@ async function boot() {
     const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting);
     const artWorld = studyAvailable ? (await import('./artWorld')).createArtWorld(world.scene, distance => sampleImportedTrack(service.geometry, distance)) : null;
     const artCab = studyAvailable ? (await import('./artCab')).createArtCab(world.scene, world.camera) : null;
-    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, train.definition.name)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch);
+    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, train.definition.name)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch,train.definition.maxPowerNotch);
     let cab = remastered ? null : await makeCab();
     let cabLoading: Promise<void> | null = null;
     function ensureOriginalCab() { cabLoading ??= makeCab().then(value => { cab = value; }); return cabLoading; }

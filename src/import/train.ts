@@ -90,6 +90,7 @@ export interface ImportedPanel {
   schemaVersion: 1;
   elements: PanelElement[];
   cab?: NormalizedCab;
+  imageBindings?: Record<string,string>;
 }
 
 /** Selected BVE2 subset only. All normalized dynamics values use SI. */

@@ -15,15 +15,16 @@ export interface CabState {
 }
 export function needleAngle(value: number, maximum: number, angleDegrees: number): number { return (angleDegrees * Math.PI / 180) + Math.PI + 2 * (Math.PI - angleDegrees * Math.PI / 180) * value / maximum; }
 export function indicatorFrame(s: Pick<CabState, 'powerNotch' | 'brakeNotch' | 'emergencyBrake'>, maxPower = 3, maxBrake = 3): number { return s.emergencyBrake ? maxPower + 1 + maxBrake : s.brakeNotch > 0 ? maxPower + s.brakeNotch : maxPower - s.powerNotch; }
-export async function createCab(canvas: HTMLCanvasElement, service: ImportedService, panel: ImportedPanel, assetSourcePrefix = 'Trains/Island Line A246/', maxBrake = 3) {
+export async function createCab(canvas: HTMLCanvasElement, service: ImportedService, panel: ImportedPanel, assetSourcePrefix = '', maxBrake = 3, maxPower = 3) {
     if (panel.cab) return createNormalizedCab(canvas, service, panel.cab, maxBrake);
     canvas.width = 480;
     canvas.height = 480;
     const ctx = canvas.getContext('2d')!;
     const images = new Map<string, HTMLImageElement>();
-    const cabAssets = Object.values(service.assets).filter(a => a.kind === 'texture' && a.sourcePath.replaceAll('\\', '/').toLowerCase().startsWith(assetSourcePrefix.replaceAll('\\', '/').toLowerCase()));
+    const boundIds=panel.imageBindings?new Set(Object.values(panel.imageBindings)):undefined;
+    const cabAssets = Object.values(service.assets).filter(a => (!boundIds||boundIds.has(a.id))&&a.kind === 'texture' && a.sourcePath.replaceAll('\\', '/').toLowerCase().startsWith(assetSourcePrefix.replaceAll('\\', '/').toLowerCase()));
     await Promise.all(cabAssets.map(async (asset) => { const image = new Image(); image.src = asset.url; await image.decode(); images.set(asset.sourcePath.replaceAll('\\', '/').split('/').at(-1)!.replace(/\.[^.]+$/, '').toLowerCase(), image); }));
-    const image = (name: string | undefined) => name ? images.get(name.toLowerCase().replace(/\.[^.]+$/, '')) : undefined;
+    const image = (name: string | undefined) => {if(!name)return undefined;const bound=panel.imageBindings?.[name.toLowerCase().replaceAll('\\','/')];if(bound){const asset=service.assets[bound];return asset?images.get(asset.sourcePath.replaceAll('\\','/').split('/').at(-1)!.replace(/\.[^.]+$/, '').toLowerCase()):undefined;}return images.get(name.toLowerCase().replace(/\.[^.]+$/, ''));};
     function centerImage(name: string | undefined, x: number, y: number) {
         const img = image(name);
         if (img)
@@ -32,7 +33,7 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
     function needle(x: number, y: number, radius: number, value: number, maximum: number, angle: number, color: string) { const a = needleAngle(value, maximum, angle); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - Math.sin(a) * 3, y + Math.cos(a) * 3); ctx.lineTo(x + Math.sin(a) * radius, y - Math.cos(a) * radius); ctx.stroke(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill(); }
     return { render(state: CabState) {
             ctx.clearRect(0, 0, 480, 480);
-            const background = image('panel');
+            const background = image(panel.elements.find(element=>element.type==='panel')?.properties.background??'panel');
             if (background)
                 ctx.drawImage(background, 0, 0);
             for (const element of panel.elements) {
@@ -60,7 +61,7 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
                     const img = image(p.image);
                     const width = Number(p.width);
                     if (img)
-                        ctx.drawImage(img, Math.min(img.width / width - 1, indicatorFrame(state)) * width, 0, width, img.height, x, y, width, img.height);
+                        ctx.drawImage(img, Math.min(img.width / width - 1, indicatorFrame(state,maxPower,maxBrake)) * width, 0, width, img.height, x, y, width, img.height);
                 }
             }
         }, resources: () => ({ images: images.size, estimatedDecodedBytes: [...images.values()].reduce((sum, img) => sum + img.width * img.height * 4, 0) }) };
