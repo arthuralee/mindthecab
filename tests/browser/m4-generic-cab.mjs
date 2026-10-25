@@ -10,15 +10,15 @@ try {
   await page.goto(`${base}/?service=tsuen-wan-a279`);
   await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
   await page.getByRole('button', { name: 'Begin service', exact: true }).click();
-  await page.waitForFunction(() => window.mtrDebug.snapshot().dwellSeconds >= 15 - 1e-9);
+  await page.waitForFunction(() => window.mindthecabDebug.snapshot().dwellSeconds >= 15 - 1e-9);
   await page.keyboard.press('o'); await page.keyboard.press('c'); await page.keyboard.press('d');
-  await page.waitForFunction(() => window.mtrDebug.snapshot().speedMps > .1);
+  await page.waitForFunction(() => window.mindthecabDebug.snapshot().speedMps > .1);
   const layouts = [];
   for (const [name, viewport] of [['desktop', { width: 1440, height: 1000 }], ['mobile', { width: 390, height: 844 }]]) {
     await page.setViewportSize(viewport); await page.waitForTimeout(250);
     const layout = await page.evaluate(() => {
       const canvas = document.querySelector('#cab'), bounds = canvas.getBoundingClientRect();
-      return { width: bounds.width, height: bounds.height, top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right, backingWidth: canvas.width, backingHeight: canvas.height, lowerPanelsTop: document.querySelector('.player-driving').getBoundingClientRect().top, report: window.mtrDebug.report() };
+      return { width: bounds.width, height: bounds.height, top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right, backingWidth: canvas.width, backingHeight: canvas.height, lowerPanelsTop: document.querySelector('.player-driving').getBoundingClientRect().top, report: window.mindthecabDebug.report() };
     });
     assert.equal(layout.backingWidth, Math.round(layout.width * 2));
     assert.equal(layout.backingHeight, Math.round(layout.height * 2));

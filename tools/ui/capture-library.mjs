@@ -17,7 +17,7 @@ for(const [route,query] of routes.filter(([id]) => !requestedRoutes.length || re
   const developer=page.locator('details').filter({has:page.locator('#reference-view')});
   await developer.locator('summary').click();
   await page.locator('#reference-view').selectOption('1000');
-  await page.waitForFunction(()=>window.mtrDebug.report().comparisonDistance === 1000);
+  await page.waitForFunction(()=>window.mindthecabDebug.report().comparisonDistance === 1000);
   await page.locator('#cab-toggle').click();
   await page.waitForTimeout(1500);
  }
@@ -25,7 +25,7 @@ for(const [route,query] of routes.filter(([id]) => !requestedRoutes.length || re
  await page.waitForTimeout(500);
  await page.locator('#world').screenshot({path:`public/content/ui/library-${route}.png`});
  if(route === 'nyc-f-remastered') {
-  const report=await page.evaluate(()=>window.mtrDebug.report());
+  const report=await page.evaluate(()=>window.mindthecabDebug.report());
   const evidence=process.env.EVIDENCE_DIR ?? 'reference-content/evidence/nyc-f/stillwell-library';
   await mkdir(evidence,{recursive:true});
   await writeFile(`${evidence}/preview.json`,JSON.stringify({source:'actual in-game route renderer',service:query,comparisonDistance:report.comparisonDistance,cabHidden:true,viewport:{width:1600,height:1000},caption:'Stillwell remastered scenery · paused inspection camera',buildId:report.buildId,sourceBuildId:report.sourceBuildId,routeId:report.routeId,trainId:report.trainId,world:report.world},null,2));

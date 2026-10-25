@@ -12,7 +12,7 @@ try {
  for(const launch of ['nyc-f-r46','nyc-f-remastered-r46']) {
   await page.goto(`${base}/?service=${launch}`);
   await page.getByRole('button',{name:'Begin service',exact:true}).waitFor({timeout:120000});
-  reports[launch]={ready:await page.evaluate(()=>window.mtrDebug.report()),views:{}};
+  reports[launch]={ready:await page.evaluate(()=>window.mindthecabDebug.report()),views:{}};
   await page.locator('#overlay').evaluate(e=>e.style.visibility='hidden');
   await page.locator('.player-dialog').evaluate(e=>e.close());
   await page.screenshot({path:`${out}/${launch}-cab.png`});
@@ -26,7 +26,7 @@ try {
    await page.waitForTimeout(1500);
    await page.locator('details').evaluate(e=>e.open=false);
    await page.screenshot({path:`${out}/${launch}-${distance}.png`});
-   reports[launch].views[distance]=await page.evaluate(()=>window.mtrDebug.report());
+   reports[launch].views[distance]=await page.evaluate(()=>window.mindthecabDebug.report());
    assert.equal(reports[launch].views[distance].snapshot.timeSeconds,0);
    await page.locator('details').evaluate(e=>e.open=true);
   }

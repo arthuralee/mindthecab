@@ -15,7 +15,7 @@ try {
  await page.locator('#reference-view').selectOption('2347.4044512045994');
  await page.locator('details').evaluate(e=>e.open=false);
  await page.waitForTimeout(1000);
- const report=await page.evaluate(()=>window.mtrDebug.report());
+ const report=await page.evaluate(()=>window.mindthecabDebug.report());
  assert.equal(report.buildId,'84f392af6282b3013177');assert.equal(report.comparisonDistance,2347.4044512045994);
  assert.ok(report.snapshot.paused);assert.ok(report.world.activeMeshes>100);assert.ok(report.world.sourceBackground);
  assert.deepEqual(report.errors,[]);assert.deepEqual(errors,[]);

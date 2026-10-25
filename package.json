@@ -1,7 +1,8 @@
 {
-  "name": "mtrsim",
+  "name": "mindthecab",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://mindthecab.com/",
   "type": "module",
   "scripts": {
     "bulk:convert": "node --import tsx tools/bulk/run.ts",

@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import { mkdir,writeFile } from 'node:fs/promises';
 const out=process.env.EVIDENCE_DIR??'reference-content/evidence/m3/lifecycle';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required']});
-const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[];page.on('pageerror',e=>errors.push(e.message));const report=()=>page.evaluate(()=>window.mtrDebug.report());
-const ready=()=>page.waitForFunction(()=>window.mtrDebug?.report().world.delivery.ready&&window.mtrDebug.report().world.delivery.pending.length===0,null,{timeout:90000});
+const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[];page.on('pageerror',e=>errors.push(e.message));const report=()=>page.evaluate(()=>window.mindthecabDebug.report());
+const ready=()=>page.waitForFunction(()=>window.mindthecabDebug?.report().world.delivery.ready&&window.mindthecabDebug.report().world.delivery.pending.length===0,null,{timeout:90000});
 try{
  await page.route('**/*.wav',async route=>{await new Promise(resolve=>setTimeout(resolve,300));await route.continue();});
  await page.goto(`${process.env.BASE_URL??'http://127.0.0.1:4184'}/?look=remastered`);await ready();
- await page.locator('#start').dblclick();await page.waitForFunction(()=>!window.mtrDebug.snapshot().paused&&window.mtrDebug.report().audio.context==='running');await page.waitForTimeout(500);assert.equal((await report()).audio.enabled,true,'A stale resume continuation must not disable the winning audio start');await page.unroute('**/*.wav');
- await page.waitForFunction(()=>window.mtrDebug.snapshot().dwellSeconds>=15-1e-9,null,{timeout:25000});
+ await page.locator('#start').dblclick();await page.waitForFunction(()=>!window.mindthecabDebug.snapshot().paused&&window.mindthecabDebug.report().audio.context==='running');await page.waitForTimeout(500);assert.equal((await report()).audio.enabled,true,'A stale resume continuation must not disable the winning audio start');await page.unroute('**/*.wav');
+ await page.waitForFunction(()=>window.mindthecabDebug.snapshot().dwellSeconds>=15-1e-9,null,{timeout:25000});
  await page.locator('details').evaluate(e=>e.open=true);await page.locator('#reference-view').selectOption('420');await ready();await page.locator('details').evaluate(e=>e.open=false);await page.locator('#cab-toggle').click();
- await page.waitForFunction(()=>window.mtrDebug.report().world.platformDoors.fraction===1);const open=await report();assert.equal(open.snapshot.positionMeters,445);assert.equal(open.world.platformDoors.leaves.length,6);await page.screenshot({path:`${out}/doors-open-420.png`});
- await page.keyboard.press('o');await page.waitForFunction(()=>window.mtrDebug.report().world.platformDoors.fraction===0);const closed=await report();assert.equal(closed.snapshot.doorsOpen,false);assert.equal(closed.snapshot.positionMeters,445);await page.screenshot({path:`${out}/doors-closed-420.png`});
+ await page.waitForFunction(()=>window.mindthecabDebug.report().world.platformDoors.fraction===1);const open=await report();assert.equal(open.snapshot.positionMeters,445);assert.equal(open.world.platformDoors.leaves.length,6);await page.screenshot({path:`${out}/doors-open-420.png`});
+ await page.keyboard.press('o');await page.waitForFunction(()=>window.mindthecabDebug.report().world.platformDoors.fraction===0);const closed=await report();assert.equal(closed.snapshot.doorsOpen,false);assert.equal(closed.snapshot.positionMeters,445);await page.screenshot({path:`${out}/doors-closed-420.png`});
  for(const leaf of closed.world.platformDoors.leaves){assert.deepEqual(leaf.position,leaf.closed);const before=open.world.platformDoors.leaves.find(n=>n.name===leaf.name);assert.ok(Math.abs(Math.hypot(...before.position.map((v,i)=>v-leaf.position[i]))-1.38)<1e-6);}
- await page.keyboard.press('o');await page.waitForFunction(()=>window.mtrDebug.report().world.platformDoors.fraction===1);await page.locator('details').evaluate(e=>e.open=true);await page.locator('#reference-view').selectOption('430');await ready();await page.locator('details').evaluate(e=>e.open=false);await page.screenshot({path:`${out}/doors-open-430.png`});
+ await page.keyboard.press('o');await page.waitForFunction(()=>window.mindthecabDebug.report().world.platformDoors.fraction===1);await page.locator('details').evaluate(e=>e.open=true);await page.locator('#reference-view').selectOption('430');await ready();await page.locator('details').evaluate(e=>e.open=false);await page.screenshot({path:`${out}/doors-open-430.png`});
  // Force the prior shared original template to finish while an obsolete
  // remastered decode is pending and then fails. Its cleanup must own only itself.
  await page.locator('details').evaluate(e=>e.open=true);await page.locator('#reference-view').selectOption('445');await ready();

@@ -1,4 +1,4 @@
-# Browser train simulator architecture and delivery plan
+# Mind The Cab architecture and delivery plan
 
 Build a high-quality train driving game that runs entirely in the browser. Use selected BVE routes and trains as source material, convert supported features into an explicit internal format, and modernize their presentation. Use OpenBVE as a reference for compatibility while keeping the new runtime independent.
 

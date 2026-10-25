@@ -32,7 +32,7 @@ app.innerHTML = `
     <button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button>
     <details><summary>Developer</summary><div class="dev"><button id="assist">Run assisted service</button><button id="report">Copy report</button><pre id="metrics"></pre></div></details>
   </section>
-  <div id="overlay"><div class="intro"><p class="eyebrow">HARBOUR RAILWAY · M1 PROTOTYPE</p><h1>Harbour to Hill Gardens</h1><p>Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.</p><button id="start">Enter cab <span>→</span></button><small>Keyboard or on-screen controls · ${(serviceLength / 1000).toFixed(2)} km</small></div></div>
+  <div id="overlay"><div class="intro"><p class="eyebrow">Mind The Cab · M1 PROTOTYPE</p><h1>Harbour to Hill Gardens</h1><p>Close the doors, release the brake and apply power. Stop at the Hill Gardens marker, then open the doors.</p><button id="start">Enter cab <span>→</span></button><small>Keyboard or on-screen controls · ${(serviceLength / 1000).toFixed(2)} km</small></div></div>
 </main>`;
 const sim = createSimulation(route, train, scenario);
 sim.dispatch({ type: 'pause' });
@@ -139,7 +139,7 @@ let firstFrameSinceNavigationMs: number | null = null;
 let lastMetricsUpdate = 0;
 const report = () => ({ backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, frameCount: frames.length, p95Ms: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .95)] ?? 0, ticks, sceneInitializationMs: startupMs, firstFrameSinceNavigationMs, meshes: world.scene.meshes.length, errors, assets: 'Procedural meshes only; no external assets' });
 byId('report').addEventListener('click', () => navigator.clipboard?.writeText(JSON.stringify(report(), null, 2)));
-Object.defineProperty(window, 'mtrDebug', { value: Object.freeze({ snapshot: () => sim.state, report }), writable: false });
+Object.defineProperty(window, 'mindthecabDebug', { value: Object.freeze({ snapshot: () => sim.state, report }), writable: false });
 world.engine.runRenderLoop(() => {
     const now = performance.now();
     const delta = (now - last) / 1000;

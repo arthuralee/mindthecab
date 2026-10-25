@@ -32,7 +32,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <div class="library-backdrop" style="background-image:url('${selected ? routeImage(selected.routeId) : ''}')" aria-hidden="true">
       </div>
       <header class="library-header">
-      <a href="/" aria-label="Railway simulator home">MTR<span>SIM</span>
+      <a href="/" aria-label="Mind The Cab home">Mind The <span>Cab</span>
       </a>
       <span class="library-header-section">SELECT SERVICE</span>
       <span class="library-header-note">RAILWAY SIMULATOR</span>

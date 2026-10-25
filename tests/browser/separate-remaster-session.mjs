@@ -23,7 +23,7 @@ try {
   });
   await page.goto(`${base}/?service=${launchId}`);
   await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
-  const ready = await page.evaluate(() => window.mtrDebug.report());
+  const ready = await page.evaluate(() => window.mindthecabDebug.report());
   assert.equal(ready.launchId, launchId);
   assert.equal(ready.serviceId, launchId);
   assert.equal(ready.routeId, 'island-line-remastered');
@@ -36,12 +36,12 @@ try {
   assert.equal(await page.locator('.study-strip').count(), 0);
   assert.equal(await page.locator('#look-original').count(), 0);
   await page.getByRole('button', { name: 'Begin service', exact: true }).click();
-  await page.waitForFunction(() => window.mtrDebug.snapshot().dwellSeconds >= 15 - 1e-9, {}, { timeout: 30000 });
+  await page.waitForFunction(() => window.mindthecabDebug.snapshot().dwellSeconds >= 15 - 1e-9, {}, { timeout: 30000 });
   await page.keyboard.press('o');
   await page.keyboard.press('c');
   await page.keyboard.press('d');
-  await page.waitForFunction(() => window.mtrDebug.snapshot().speedMps > .1);
-  const departure = await page.evaluate(() => window.mtrDebug.report());
+  await page.waitForFunction(() => window.mindthecabDebug.snapshot().speedMps > .1);
+  const departure = await page.evaluate(() => window.mindthecabDebug.report());
   assert.equal(departure.snapshot.doorsOpen, false);
   assert.equal(departure.snapshot.brakeNotch, 0);
   assert.ok(departure.snapshot.powerNotch > 0);
@@ -56,11 +56,11 @@ try {
   await page.locator('details').evaluate(element => { element.open = true; });
   await page.locator('#reference-view').selectOption('1420');
   await page.waitForFunction(() => {
-    const report = window.mtrDebug.report();
+    const report = window.mindthecabDebug.report();
     return report.comparisonDistance === 1420 && report.world.delivery.position === 1420 && report.world.delivery.ready && report.world.delivery.pending.length === 0;
   }, {}, { timeout: 90000 });
   await page.locator('details').evaluate(element => { element.open = false; });
-  const continuation = await page.evaluate(() => window.mtrDebug.report());
+  const continuation = await page.evaluate(() => window.mindthecabDebug.report());
   const fullRoute = continuation.world.platformDoors.stations?.length === 3;
   if (fullRoute) {
     assert.ok(continuation.world.delivery.resident.every(id => id.startsWith('remastered/')));
@@ -79,7 +79,7 @@ try {
   // A stale look flag cannot change the independently selectable original package.
   await page.goto(`${base}/?service=island-line-a246&look=remastered`);
   await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
-  const original = await page.evaluate(() => window.mtrDebug.report());
+  const original = await page.evaluate(() => window.mindthecabDebug.report());
   assert.equal(original.routeId, 'island-line');
   assert.equal(original.trainId, 'a246');
   assert.equal(original.appearance, 'original');
@@ -92,7 +92,7 @@ try {
   }, null, 2));
   console.log('PASS independent remaster identity, pinned own-namespace cab/audio/scenery, departure, Central coverage and original isolation');
 } catch (error) {
-  const report = await page?.evaluate(() => window.mtrDebug?.report()).catch(() => null);
+  const report = await page?.evaluate(() => window.mindthecabDebug?.report()).catch(() => null);
   await writeFile(`${out}/failure.json`, JSON.stringify({ error: String(error), report }, null, 2));
   throw error;
 } finally {

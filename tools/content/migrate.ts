@@ -13,7 +13,7 @@ import { exportCanonicalPair } from './package';
 /** Migrate existing working packages by copying only; legacy inputs remain intact. */
 export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceCatalogUrl='/content/library/catalog.json', destinationRoot=publicRoot, options:{updateRemasterNotes?:boolean}={}) {
  const finalRoot=destinationRoot;
- const scratch=mkdtempSync(path.join(tmpdir(),'mtr-curated-overlay-'));
+ const scratch=mkdtempSync(path.join(tmpdir(),'mindthecab-curated-overlay-'));
  destinationRoot=scratch;
  try {
  const read=<T>(url:string):T=>JSON.parse(readFileSync(path.join(publicRoot,url),'utf8'));

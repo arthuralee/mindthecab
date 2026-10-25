@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const out = process.env.EVIDENCE_DIR ?? 'reference-content/evidence/art-study/browser';
 await mkdir(out, { recursive: true });
-const profile = await mkdtemp(join(tmpdir(), 'mtrsim-art-study-'));
+const profile = await mkdtemp(join(tmpdir(), 'mindthecab-art-study-'));
 const context = await chromium.launchPersistentContext(profile, {
     headless: process.env.HEADED !== '1',
     executablePath: process.env.BROWSER_EXECUTABLE ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -26,11 +26,11 @@ try {
     });
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${process.env.BASE_URL ?? 'http://127.0.0.1:4173'}/?look=study`);
-    await page.waitForFunction(() => window.mtrDebug && window.mtrDebug.report().firstFrameSinceNavigationMs !== null, undefined, { timeout: 90000 });
+    await page.waitForFunction(() => window.mindthecabDebug && window.mindthecabDebug.report().firstFrameSinceNavigationMs !== null, undefined, { timeout: 90000 });
     await page.getByRole('button', { name: 'Enter cab' }).click();
-    await page.waitForFunction(() => !window.mtrDebug.snapshot().paused);
+    await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
     await page.waitForTimeout(700);
-    const report = () => page.evaluate(() => window.mtrDebug.report());
+    const report = () => page.evaluate(() => window.mindthecabDebug.report());
     reports.platform = await report();
     assert.equal(reports.platform.appearance, 'study');
     assert.ok(generatedConcreteResponses.some(response => response.status === 200), 'Generated concrete must load rather than silently using fallback');
@@ -41,14 +41,14 @@ try {
     await page.screenshot({ path: `${out}/01b-platform-original-same-pose-1080.png` });
     await page.locator('#look-study').click();
     // This is a real manual departure; no debug movement or assisted controller.
-    await page.waitForFunction(() => window.mtrDebug.snapshot().dwellSeconds >= 15 - 1e-9, undefined, { timeout: 25000 });
+    await page.waitForFunction(() => window.mindthecabDebug.snapshot().dwellSeconds >= 15 - 1e-9, undefined, { timeout: 25000 });
     await page.keyboard.press('o');
     await page.keyboard.press('c');
     for (let notch = 0; notch < 3; notch++) await page.keyboard.press('d');
-    await page.waitForFunction(() => window.mtrDebug.snapshot().positionMeters >= 505, undefined, { timeout: 45000 });
+    await page.waitForFunction(() => window.mindthecabDebug.snapshot().positionMeters >= 505, undefined, { timeout: 45000 });
     reports.platformExit = await report();
     await page.screenshot({ path: `${out}/02-platform-exit-study-1080.png` });
-    await page.waitForFunction(() => window.mtrDebug.snapshot().positionMeters >= 650, undefined, { timeout: 45000 });
+    await page.waitForFunction(() => window.mindthecabDebug.snapshot().positionMeters >= 650, undefined, { timeout: 45000 });
     await page.keyboard.press('Space');
     reports.tunnel = await report();
     assert.equal(reports.tunnel.snapshot.paused, true);

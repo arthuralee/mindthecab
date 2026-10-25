@@ -1,6 +1,6 @@
-# Browser train simulator
+# Mind The Cab
 
-A browser train simulation built in TypeScript, with selected BVE content converted into a modern format. Remastering uses an iterative agentic authoring workflow; saved reviewed assets are packaged reproducibly for the browser.
+[Mind The Cab](https://mindthecab.com/) is a browser train simulation built in TypeScript, with selected BVE content converted into a modern format. Remastering uses an iterative agentic authoring workflow; saved reviewed assets are packaged reproducibly for the browser.
 
 The service library uses in-game route previews, with compact driving overlays and pause menus inspired by leading simulation interfaces. See [design references and scope](docs/reports/ui-redesign-direction.md).
 
@@ -17,6 +17,8 @@ The M2 Island/A246 checkpoint remains at `?demo=imported`; the M1 synthetic demo
 The old `?demo=imported` and `?look=remastered` checkpoint links now select the canonical original Island/A246 and separate Island remaster packages. Legacy procedural art-study assets and appearance toggles are archived and unavailable from the active public content tree; the dated [study handoff](docs/reports/art-study-handoff.md) and [M3 report](docs/reports/milestone-3-handoff.md) preserve their evidence. `?look=study` resolves to the playable original rather than regenerating the historical study.
 
 The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. It does not regenerate accepted art during ordinary builds. With the current saved local candidate available, run `npm run build:remaster` and `npm run verify:remaster` before the production build. The builder packages into private staging and automatically publishes canonical route/train owners. `npm run publish:remaster` explicitly republishes an existing staged delivery. The builder defaults to the saved three-stop softened Island candidate; explicitly select an older export only to reproduce its checkpoint. `npm run export:remaster` is a separate, explicit authoring step requiring the development server and local reference assets; see [authoring and packaging commands](tools/remaster/README.md). Neither original nor generated content is committed.
+
+The application uses `mindthecab` for code and storage identifiers. Existing player settings migrate automatically on the same browser origin. Historical reports retain the paths and provenance of their recorded builds.
 
 ## Run the demo
 

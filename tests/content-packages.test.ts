@@ -10,7 +10,7 @@ import {verifyCanonicalContent} from '../tools/content/verify';
 import { exportCanonicalPair } from '../tools/content/package';
 const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 function fixture(){
- const root=mkdtempSync(path.join(tmpdir(),'mtrsim-owners-'));
+ const root=mkdtempSync(path.join(tmpdir(),'mindthecab-owners-'));
  const files:ContentManifest['files']=[];
  const put=(url:string,value:unknown)=>{const bytes=typeof value==='string'?Buffer.from(value):Buffer.from(JSON.stringify(value));const file=path.join(root,url);mkdirSync(path.dirname(file),{recursive:true});writeFileSync(file,bytes);files.push({url,sha256:sha(bytes),bytes:bytes.length});};
  put('/content/old/mesh.gltf',{asset:{version:'2.0'},buffers:[{uri:'mesh.bin'}],images:[{uri:'texture.png'}]});put('/content/old/mesh.bin','geometry');put('/content/old/texture.png','pixels');put('/content/old/train.wav','audio');

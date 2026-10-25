@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {buildIndependentRemaster,verifyIndependentRemaster,REMASTERED_LIBRARY_PREFIX,REMASTERED_LAUNCH_ID} from '../tools/library/remastered';
 const hash=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 function fixture(){
- const root=mkdtempSync(path.join(tmpdir(),'mtrsim-separate-'));
+ const root=mkdtempSync(path.join(tmpdir(),'mindthecab-separate-'));
  const put=(url:string,value:unknown)=>{const file=path.join(root,url);mkdirSync(path.dirname(file),{recursive:true});const bytes=Buffer.from(JSON.stringify(value));writeFileSync(file,bytes);return bytes;};
  put('/content/island-line/manifest.json',{buildId:'original1',referenceCommit:'pinned-reference'});
  const base='/content/remastered/saved1/';
@@ -78,6 +78,6 @@ describe('independent saved remastered route/train package',()=>{
   }finally{rmSync(f.root,{recursive:true,force:true});}
  });
  it('reports the exact saved-package build sequence when input is absent',async()=>{
-  const root=mkdtempSync(path.join(tmpdir(),'mtrsim-absent-'));try{await expect(buildIndependentRemaster(root)).rejects.toThrow('npm run build:remaster');}finally{rmSync(root,{recursive:true,force:true});}
+  const root=mkdtempSync(path.join(tmpdir(),'mindthecab-absent-'));try{await expect(buildIndependentRemaster(root)).rejects.toThrow('npm run build:remaster');}finally{rmSync(root,{recursive:true,force:true});}
  });
 });

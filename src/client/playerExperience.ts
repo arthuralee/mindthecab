@@ -34,15 +34,29 @@ export interface PlayerExperienceOptions {
 }
 
 const defaults: PlayerSettings = { volume: .7, quality: 'high' };
+const settingsKey = 'mindthecab.player.settings';
+// Read the previous name once so a rename does not discard existing choices.
+const legacySettingsKey = 'mtrsim.player.settings';
 
 export function readPlayerSettings(): PlayerSettings {
   try {
-    const saved = JSON.parse(localStorage.getItem('mtrsim.player.settings') ?? '{}');
-    return {
+    const current = localStorage.getItem(settingsKey);
+    const legacy = current === null ? localStorage.getItem(legacySettingsKey) : null;
+    const saved = JSON.parse(current ?? legacy ?? '{}');
+    const settings: PlayerSettings = {
       volume: typeof saved.volume === 'number' && Number.isFinite(saved.volume)
         ? Math.max(0, Math.min(1, saved.volume)) : defaults.volume,
       quality: saved.quality === 'low' ? 'low' : 'high',
     };
+    if (legacy !== null) {
+      try {
+        localStorage.setItem(settingsKey, JSON.stringify(settings));
+        localStorage.removeItem(legacySettingsKey);
+      } catch {
+        // Keep the restored choices even when storage cannot be updated.
+      }
+    }
+    return settings;
   } catch {
     return { ...defaults };
   }
@@ -103,7 +117,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     options.setVolume(settings.volume);
     options.setQuality(settings.quality);
     try {
-      localStorage.setItem('mtrsim.player.settings', JSON.stringify(settings));
+      localStorage.setItem(settingsKey, JSON.stringify(settings));
     } catch {
       // Settings remain usable without browser storage.
     }

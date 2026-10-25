@@ -11,12 +11,12 @@ try {
  await page.locator('#reference-view').selectOption('1000');
  await page.locator('#cab-toggle').click();
  await page.waitForTimeout(250);
- const before=await page.evaluate(()=>window.mtrDebug.report());
+ const before=await page.evaluate(()=>window.mindthecabDebug.report());
  assert.equal(before.comparisonDistance,1000);assert.equal(before.snapshot.paused,true);
  assert.equal(await page.locator('.player-dialog').evaluate(e=>e.open),false);
  assert.equal(await page.locator('#cab').evaluate(e=>e.classList.contains('hidden')),true);
  await page.waitForTimeout(2000);
- assert.deepEqual(await page.evaluate(()=>window.mtrDebug.snapshot()),before.snapshot);
+ assert.deepEqual(await page.evaluate(()=>window.mindthecabDebug.snapshot()),before.snapshot);
  await page.locator('summary').click();
  await page.screenshot({path:'reference-content/evidence/stillwell/runtime/visible-inspection.png'});
  await page.locator('summary').click();
@@ -25,13 +25,13 @@ try {
  await page.locator('summary').click();
  await page.getByRole('button',{name:'Open paused service menu',exact:true}).click();
  await page.getByRole('button',{name:'Resume service',exact:true}).click();
- await page.waitForFunction(()=>!window.mtrDebug.snapshot().paused);
- const resumed=await page.evaluate(()=>window.mtrDebug.report());
+ await page.waitForFunction(()=>!window.mindthecabDebug.snapshot().paused);
+ const resumed=await page.evaluate(()=>window.mindthecabDebug.report());
  assert.equal(resumed.comparisonDistance,null);assert.equal(await page.locator('#cab').evaluate(e=>e.classList.contains('hidden')),false);
  // Ordinary pause still opens the player menu after leaving inspection.
  await page.keyboard.press('Space');
  await page.waitForFunction(()=>document.querySelector('.player-dialog').open);
- assert.equal(await page.evaluate(()=>window.mtrDebug.snapshot().paused),true);
+ assert.equal(await page.evaluate(()=>window.mindthecabDebug.snapshot().paused),true);
  assert.deepEqual(errors,[]);
  await writeFile('reference-content/evidence/stillwell/runtime/visible-controls.json',JSON.stringify({before,resumed,errors},null,2));
  console.log('PASS visible Begin → Developer → reference camera → Cab off, held state, Live → Resume and ordinary pause');

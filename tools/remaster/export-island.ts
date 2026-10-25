@@ -18,7 +18,7 @@ const lock=(id:string)=>{const a=service.assets[id];if(sourceLocks.has(a.sourceP
 for(const chunk of ISLAND_CHUNKS){
  const group=chunk.resourceId.split('/')[0],folder=`${directory}/${group}`;await rm(folder,{recursive:true,force:true});await mkdir(folder,{recursive:true});
  const files=new Map<string,Uint8Array>();
- const g:any={asset:{version:'2.0',generator:'mtrsim source-faithful Island remaster v1'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],images:[],textures:[],samplers:[],buffers:[],bufferViews:[],accessors:[],extensionsUsed:['KHR_materials_unlit']};
+ const g:any={asset:{version:'2.0',generator:'Mind The Cab source-faithful Island remaster v1'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],images:[],textures:[],samplers:[],buffers:[],bufferViews:[],accessors:[],extensionsUsed:['KHR_materials_unlit']};
  const addBytes=(bytes:Uint8Array,ext:string)=>{const name=`${sha256(bytes)}.${ext}`;files.set(name,bytes);return name;};
  const accessor=(values:number[],size:number,index=false)=>{
   const array=index?new Uint32Array(values):new Float32Array(values),bytes=new Uint8Array(array.buffer),buffer=g.buffers.length;

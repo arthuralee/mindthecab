@@ -63,7 +63,7 @@ export function flangeCompatibilityMessage(declarations:{section:string;name:str
 function backgroundPathMissing(p:string|undefined,match:(p:string,k:string)=>string|undefined){return !!p&&!match(p,'texture');}
 export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decisions?:CompatibilityDecision[];reportDirectory?:string;convertedRoot?:string;incremental?:boolean}={}):PublishReport {
  const root=path.resolve(options.publicRoot??'public'),bulk=path.resolve(options.convertedRoot??'reference-content/converted');
- const scratch=options.dryRun?null:mkdtempSync(path.join(tmpdir(),'mtr-bulk-overlay-')),outputRoot=scratch??root;
+ const scratch=options.dryRun?null:mkdtempSync(path.join(tmpdir(),'mindthecab-bulk-overlay-')),outputRoot=scratch??root;
  try {
  const read=<T>(file:string):T=>JSON.parse(readFileSync(file,'utf8'));
  const inputUrl=(url:string)=>path.join(bulk,convertedRelative(url));

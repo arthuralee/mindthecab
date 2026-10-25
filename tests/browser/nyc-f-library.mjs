@@ -45,7 +45,7 @@ try {
  await page.getByRole('button',{name:'Prepare this service'}).click();
  await page.getByRole('heading',{name:'Your cab is ready',exact:true}).waitFor({timeout:120000});
  assert.equal(new URL(page.url()).searchParams.get('service'),'nyc-f-remastered-r46');
- const report=await page.evaluate(()=>window.mtrDebug.report());
+ const report=await page.evaluate(()=>window.mindthecabDebug.report());
  assert.equal(report.trainId,'r46');assert.equal(report.cab.format,'normalized-cab');
  assert.equal(report.routeId,'nyc-f-remastered');
  assert.equal(report.launchId,'nyc-f-remastered-r46');

@@ -7,7 +7,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { acceptsGzip, compressedContent } from '../src/server/contentCompression';
 let directory: string;
 const source = Buffer.from('lossless railway vertex and audio bytes '.repeat(500));
-beforeAll(async () => { directory = await mkdtemp(join(tmpdir(), 'mtrsim-http-')); await mkdir(join(directory, 'content/remastered/abc'), { recursive: true }); await writeFile(join(directory, 'content/remastered/abc/world.bin'), source); });
+beforeAll(async () => { directory = await mkdtemp(join(tmpdir(), 'mindthecab-http-')); await mkdir(join(directory, 'content/remastered/abc'), { recursive: true }); await writeFile(join(directory, 'content/remastered/abc/world.bin'), source); });
 afterAll(async () => { await rm(directory, { recursive: true, force: true }); });
 async function request(encoding: string, url = '/content/remastered/abc/world.bin', method = 'GET', middleware?: ReturnType<typeof compressedContent>) {
     return new Promise<{ headers: Record<string, unknown>; body?: Buffer; fallback: boolean }>(resolve => {

@@ -20,7 +20,7 @@ try {
     await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
     await page.screenshot({ path: `${out}/${name}-ready.png` });
     await page.getByRole('button', { name: 'Begin service', exact: true }).click();
-    await page.waitForFunction(() => !window.mtrDebug.snapshot().paused);
+    await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
     for (const [size, viewport] of [['desktop', { width: 1280, height: 720 }], ['mobile', { width: 390, height: 844 }], ['compact', { width: 320, height: 720 }]]) {
       await page.setViewportSize(viewport);
       await page.waitForTimeout(180);
@@ -29,7 +29,7 @@ try {
           const bounds = document.querySelector(selector).getBoundingClientRect();
           return { left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom, width: bounds.width, height: bounds.height };
         };
-        return { hud: rect('.player-hud'), driving: rect('.player-driving'), cab: rect('#cab'), scrollWidth: document.documentElement.scrollWidth, report: window.mtrDebug.report() };
+        return { hud: rect('.player-hud'), driving: rect('.player-driving'), cab: rect('#cab'), scrollWidth: document.documentElement.scrollWidth, report: window.mindthecabDebug.report() };
       });
       assert.equal(layout.scrollWidth, viewport.width);
       assert.ok(layout.hud.left >= 0 && layout.hud.right <= viewport.width);
@@ -42,12 +42,12 @@ try {
     }
     if (name === 'normal') {
       await page.setViewportSize({ width: 1280, height: 720 });
-      await page.waitForFunction(() => window.mtrDebug.snapshot().dwellSeconds >= 15 - 1e-9);
+      await page.waitForFunction(() => window.mindthecabDebug.snapshot().dwellSeconds >= 15 - 1e-9);
       await page.keyboard.press('o');
       await page.keyboard.press('c');
       await page.keyboard.press('d');
-      await page.waitForFunction(() => window.mtrDebug.snapshot().speedMps > .1);
-      const departure = await page.evaluate(() => window.mtrDebug.report());
+      await page.waitForFunction(() => window.mindthecabDebug.snapshot().speedMps > .1);
+      const departure = await page.evaluate(() => window.mindthecabDebug.report());
       assert.equal(departure.snapshot.doorsOpen, false);
       assert.equal(departure.snapshot.brakeNotch, 0);
       assert.ok(departure.snapshot.powerNotch > 0);

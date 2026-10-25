@@ -15,7 +15,7 @@ try {
     page.on('request',request=>{const url=new URL(request.url());if(url.pathname.startsWith('/content/'))requests.push(url.pathname);});
     await page.goto(`${base}/?service=${process.env.REVIEW_LAUNCH??'island-line-remastered-a246-remastered'}`);
     await page.getByRole('button',{name:'Begin service',exact:true}).waitFor({timeout:120000});
-    const ready=await page.evaluate(()=>window.mtrDebug.report());
+    const ready=await page.evaluate(()=>window.mindthecabDebug.report());
     const views=[];
     if(process.env.KEEP_CAB!=='1')await page.evaluate(()=>document.querySelector('#cab-toggle').click());
     for (const distance of (process.env.VIEW_DISTANCES ? process.env.VIEW_DISTANCES.split(',').map(Number) : [350,420,445,470,650,860,890,1100,1210,1300,1400,1420,1600,1940,2080,2200,2270])) {
@@ -24,9 +24,9 @@ try {
             if(![...select.options].some(option=>Number(option.value)===distance))select.add(new Option(`${distance}m`,String(distance)));
             select.value=String(distance);select.dispatchEvent(new Event('change',{bubbles:true}));
         },distance);
-        await page.waitForFunction(distance=>{const report=window.mtrDebug.report();return report.comparisonDistance===distance&&(!report.world.delivery||(report.world.delivery.position===distance&&report.world.delivery.ready&&report.world.delivery.pending.length===0));},distance,{timeout:90000});
+        await page.waitForFunction(distance=>{const report=window.mindthecabDebug.report();return report.comparisonDistance===distance&&(!report.world.delivery||(report.world.delivery.position===distance&&report.world.delivery.ready&&report.world.delivery.pending.length===0));},distance,{timeout:90000});
         await page.evaluate(()=>{document.querySelectorAll('dialog').forEach(dialog=>dialog.close());document.querySelectorAll('.imported > :not(.viewport)').forEach(el=>el.style.visibility='hidden');});
-        const report=await page.evaluate(()=>window.mtrDebug.report()); views.push({distance,world:report.world,snapshot:report.snapshot});
+        const report=await page.evaluate(()=>window.mindthecabDebug.report()); views.push({distance,world:report.world,snapshot:report.snapshot});
         if(mode==='after') {
             assert.ok(report.world.delivery.resident.every(id=>id.startsWith('remastered/')));
             assert.equal(report.world.sharedAssets,0);
@@ -39,9 +39,9 @@ try {
         const expected=views.find(view=>view.distance===445).world;
         for(const distance of [445,1300,2200,445]) {
             await page.evaluate(distance=>{const select=document.querySelector('#reference-view');select.value=String(distance);select.dispatchEvent(new Event('change',{bubbles:true}));},distance);
-            await page.waitForFunction(distance=>{const r=window.mtrDebug.report();return r.world.delivery.position===distance&&r.world.delivery.ready&&!r.world.delivery.pending.length;},distance,{timeout:90000});
+            await page.waitForFunction(distance=>{const r=window.mindthecabDebug.report();return r.world.delivery.position===distance&&r.world.delivery.ready&&!r.world.delivery.pending.length;},distance,{timeout:90000});
         }
-        const repeated=await page.evaluate(()=>window.mtrDebug.report());
+        const repeated=await page.evaluate(()=>window.mindthecabDebug.report());
         assert.equal(repeated.world.sceneMeshes,expected.sceneMeshes);
         assert.equal(repeated.world.estimatedTextureDecodedBytes,expected.estimatedTextureDecodedBytes);
         assert.equal(repeated.world.materials,expected.materials);
@@ -61,8 +61,8 @@ try {
         await page.locator('details').evaluate(element=>{element.open=false;});
         const arrivals=[];
         for(const stop of [445,1420,2270]) {
-            await page.waitForFunction(stop=>{const r=window.mtrDebug.report();return Math.abs(r.snapshot.positionMeters-stop)<5&&r.snapshot.doorsOpen&&r.world.platformDoors.stations.find(s=>s.stopMeters===stop)?.fraction>.99;},stop,{timeout:240000});
-            const report=await page.evaluate(()=>window.mtrDebug.report());arrivals.push(report);
+            await page.waitForFunction(stop=>{const r=window.mindthecabDebug.report();return Math.abs(r.snapshot.positionMeters-stop)<5&&r.snapshot.doorsOpen&&r.world.platformDoors.stations.find(s=>s.stopMeters===stop)?.fraction>.99;},stop,{timeout:240000});
+            const report=await page.evaluate(()=>window.mindthecabDebug.report());arrivals.push(report);
             assert.ok(report.world.platformDoors.leaves.length>0);
             assert.ok(report.world.platformDoors.leaves.some(leaf=>Math.hypot(...leaf.position.map((v,i)=>v-leaf.closed[i]))>1));
             assert.equal(report.world.lighting.station,stop===445?'Sheung Wan':stop===1420?'Central':'Admiralty');
@@ -71,20 +71,20 @@ try {
             assert.deepEqual(report.audio.errors,[]);
             await page.screenshot({path:`${out}/arrival-${stop}.png`});
         }
-        await page.waitForFunction(()=>window.mtrDebug.snapshot().phase==='completed',null,{timeout:60000});
-        const completed=await page.evaluate(()=>window.mtrDebug.report());
+        await page.waitForFunction(()=>window.mindthecabDebug.snapshot().phase==='completed',null,{timeout:60000});
+        const completed=await page.evaluate(()=>window.mindthecabDebug.report());
         assert.equal(completed.snapshot.completedStopIds.length,3);
         assert.ok(completed.world.delivery.requested.every(id=>id.startsWith('remastered/')));
         assert.deepEqual(errors,[]);
         await page.screenshot({path:`${out}/completed.png`});
         await page.getByRole('button',{name:'Drive this service again',exact:true}).click();
         await page.getByRole('heading',{name:'Your cab is ready',exact:true}).waitFor();
-        const replay=await page.evaluate(()=>window.mtrDebug.report());
+        const replay=await page.evaluate(()=>window.mindthecabDebug.report());
         assert.equal(replay.snapshot.timeSeconds,0);
         assert.equal(replay.snapshot.completedStopIds.length,0);
         await writeFile(`${out}/journey.json`,JSON.stringify({browser:browser.version(),arrivals,completed,replay,errors},null,2));
         console.log('PASS full remastered service, station lighting, stop-specific moving doors, bounded streaming, audio events and replay');
     }
 } catch(error) {
-    await writeFile(`${out}/failure.json`,JSON.stringify({error:String(error),errors,body:await page?.locator('body').innerText().catch(()=>null),report:await page?.evaluate(()=>window.mtrDebug?.report()).catch(()=>null)},null,2));throw error;
+    await writeFile(`${out}/failure.json`,JSON.stringify({error:String(error),errors,body:await page?.locator('body').innerText().catch(()=>null),report:await page?.evaluate(()=>window.mindthecabDebug?.report()).catch(()=>null)},null,2));throw error;
 } finally {await browser.close();}

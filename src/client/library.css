@@ -58,6 +58,8 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   text-decoration:none;
   letter-spacing:-1.5px;
   font-style:italic;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 .library-header a span {
   color:var(--lime);
@@ -478,10 +480,11 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   }
   .library-header {
     height:70px;
-    gap:30px;
+    gap:16px;
+    justify-content:space-between;
   }
   .library-header a {
-    font-size:25px;
+    font-size:clamp(20px, 6vw, 25px);
   }
   .library-header-section {
     font-size:10px;

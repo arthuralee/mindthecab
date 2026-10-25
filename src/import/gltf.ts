@@ -162,7 +162,7 @@ export function toGltf(
   }
   return {
     json: {
-      asset: { version: "2.0", generator: "mtrsim-m2-b3d-1" },
+      asset: { version: "2.0", generator: "mindthecab-m2-b3d-1" },
       extensionsUsed: ["KHR_materials_unlit"],
       extensionsRequired: ["KHR_materials_unlit"],
       scene: 0,

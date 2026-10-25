@@ -15,20 +15,20 @@ try {
   await page.locator('details').evaluate(element => { element.open = true; });
   await page.locator('#assist').click();
   await page.locator('details').evaluate(element => { element.open = false; });
-  await page.waitForFunction(() => { const state = window.mtrDebug?.snapshot(); if (state?.paused && state.timeSeconds > 1 && state.phase !== 'completed') throw new Error(`Unexpected paused service at ${state.timeSeconds}s / ${state.positionMeters}m`); return state?.phase === 'completed'; }, {}, { timeout: 600000 });
+  await page.waitForFunction(() => { const state = window.mindthecabDebug?.snapshot(); if (state?.paused && state.timeSeconds > 1 && state.phase !== 'completed') throw new Error(`Unexpected paused service at ${state.timeSeconds}s / ${state.positionMeters}m`); return state?.phase === 'completed'; }, {}, { timeout: 600000 });
   await page.getByRole('heading', { name: 'Service complete', exact: true }).waitFor();
-  const completed = await page.evaluate(() => window.mtrDebug.report());
+  const completed = await page.evaluate(() => window.mindthecabDebug.report());
   assert.equal(completed.snapshot.completedStopIds.length, 3); assert.equal(completed.snapshot.paused, true);
   await page.screenshot({ path: `${out}/results.png` });
   await page.getByRole('button', { name: 'Drive this service again', exact: true }).click();
   await page.getByRole('heading', { name: 'Your cab is ready', exact: true }).waitFor();
-  const replay = await page.evaluate(() => window.mtrDebug.snapshot());
+  const replay = await page.evaluate(() => window.mindthecabDebug.snapshot());
   assert.equal(replay.timeSeconds, 0); assert.equal(replay.speedMps, 0); assert.equal(replay.completedStopIds.length, 0);
   assert.deepEqual(errors, []);
   await writeFile(`${out}/results.json`, JSON.stringify({ browser: browser.version(), completed, replay, errors }, null, 2));
   console.log('PASS full selected service completion, stop count, paused results, replay reset');
 } catch (error) {
-  const failure = await page?.evaluate(() => window.mtrDebug?.report()).catch(() => null);
+  const failure = await page?.evaluate(() => window.mindthecabDebug?.report()).catch(() => null);
   await writeFile(`${out}/failure.json`, JSON.stringify({ error: String(error), report: failure }, null, 2));
   throw error;
 } finally { await browser.close(); }
