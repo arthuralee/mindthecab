@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {existsSync,readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {importCsvRoute,tokenizeCsvRoute} from '../src/import/csvRoute';
+import {routes} from '../tools/library/config';
 const options={sourceFile:'fixture.csv',sourceSha256:'fixture',encoding:'utf8',endMeters:200,service:{id:'fixture',title:'Fixture',routeId:'csv-fixture',routeName:'Fixture',trainId:'r46',startMeters:25,lastStopMeters:150}};
 const source=`Route.Gauge 1435
 Train.Folder R46
@@ -23,6 +24,9 @@ With Track
 150,.stop 0,.dikeend 0,.announce arrival.wav
 `;
 describe('CSV source adapter to shared route IR',()=>{
+ it('keeps at least 250 metres of forward scenery beyond the NYC terminal',()=>{
+  expect(routes['nyc-f'].end-routes['nyc-f'].last).toBeGreaterThanOrEqual(250);
+ });
  it('normalizes source station times/doors/stopbounds, geometry, run and speed events',()=>{
   const route=importCsvRoute(source,options);
   expect(route.serviceStops.map(s=>[s.positionMeters,s.doorSide,s.arrivalSeconds,s.departureSeconds,s.dwellSeconds])).toEqual([[25,'left',0,30,30],[150,'right',105,116,11]]);
@@ -66,5 +70,22 @@ describe('CSV source adapter to shared route IR',()=>{
   expect(route.objectDefinitions['back:2']).toEqual({path:'8thAve\\Back_Mt.bmp',line:1811});
   expect(route.routeSignals).toHaveLength(11);expect(route.routeSignals?.filter(s=>s.approachTimer).map(s=>[s.positionMeters,s.approachTimer?.distanceMeters,s.approachTimer?.secondsToClear])).toEqual([[1297,55,4.53],[1297,55,4.53],[1872,40,4.53]]);
   expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);expect(route.report.overrides.some(o=>o.id==='nyc-f-missing-null-rail')).toBe(true);
+  const context=routes['nyc-f'];
+  const extended=importCsvRoute(bytes.toString(),{...options,sourceFile:actual,sourceSha256:createHash('sha256').update(bytes).digest('hex'),endMeters:context.end,service:{...options.service,startMeters:context.start,lastStopMeters:context.last}});
+  expect(extended.serviceStops).toEqual(route.serviceStops);
+  expect(extended.geometry.slice(0,route.geometry.length)).toEqual(route.geometry);
+  expect(extended.route.segments.slice(0,route.route.segments.length)).toEqual(route.route.segments);
+  expect(extended.geometry.at(-1)?.startMeters).toBe(2600);
+  expect(extended.routeSignals?.find(signal=>signal.positionMeters===2351)).toMatchObject({departureStopId:'neptune-avenue'});
+  const extendedPlacements=new Map(extended.placements.map(placement=>[placement.id,placement]));
+  for(const placement of route.placements){
+   const continued=extendedPlacements.get(placement.id);
+   expect(continued).toBeDefined();
+   // The final block now has the next rail point for source pitch interpolation.
+   if(placement.positionMeters>=2325){
+    expect({...continued,pitchRadians:placement.pitchRadians}).toEqual(placement);
+   }else expect(continued).toEqual(placement);
+  }
+  expect(extended.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);
  });
 });

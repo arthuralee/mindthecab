@@ -1,5 +1,5 @@
 export const routes = {
-    "nyc-f": { source: "Routes/NYC Subway F Line - v5.0 RC", file: "Route/NYCT-F [v5.0]/SMEE/F [CI To 179 - Culver LCL - 6 Av LCL - Queens EXP].csv", title: "NYC Subway F · Coney Island → Neptune Avenue", start: 1145, last: 2349, end: 2350, stops: ["Stillwell Avenue–Coney Island", "West 8th Street–New York Aquarium", "Neptune Avenue"], format: "csv" as const },
+    "nyc-f": { source: "Routes/NYC Subway F Line - v5.0 RC", file: "Route/NYCT-F [v5.0]/SMEE/F [CI To 179 - Culver LCL - 6 Av LCL - Queens EXP].csv", title: "NYC Subway F · Coney Island → Neptune Avenue", start: 1145, last: 2349, end: 2625, stops: ["Stillwell Avenue–Coney Island", "West 8th Street–New York Aquarium", "Neptune Avenue"], format: "csv" as const },
     "island-line": { source: "Routes/Island Line - Sheung Wan to Quarry Bay/Railway", file: "Route/HK_MTR/Island Line_up.rw", title: "Island Line · Sheung Wan → Central → Admiralty", start: 445, last: 2270, end: 2350, stops: ["Sheung Wan", "Central", "Admiralty"] },
     "tsuen-wan": { source: "Routes/Tsuen Wan Line - Tsuen Wan bound/Railway", file: "route/twl(ymt-tsw).rw", title: "Tsuen Wan Line · Yau Ma Tei → Mong Kok → Prince Edward", start: 10, last: 1560, end: 1650, stops: ["Yau Ma Tei", "Mong Kok", "Prince Edward"] },
 };
