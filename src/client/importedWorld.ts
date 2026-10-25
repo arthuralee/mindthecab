@@ -5,6 +5,7 @@ import type { NormalizedCab } from '../content/cab';
 import {backgroundAtDistance} from '../content/background';
 import {createGenericSignalHead} from './genericSignal';
 import {SceneryWindow} from './sceneryWindow';
+import {configureSceneryLightLayers, markSavedScenery} from './sceneryLighting';
 import '@babylonjs/loaders/glTF';
 import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
@@ -82,6 +83,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     const sun = daylight ? new DirectionalLight('saved scenery daylight', new Vector3(-.4, -1, .3), scene) : null;
     if (skyFill) { skyFill.intensity = .6; skyFill.groundColor = new Color3(.2, .21, .21); }
     if (sun) sun.intensity = 2;
+    configureSceneryLightLayers(light, [skyFill, sun].filter((value): value is HemisphericLight | DirectionalLight => value !== null));
     // Analytic sky/ground radiance, owned by this renderer; no authoring viewer dependency.
     const environment = daylight ? createSceneryEnvironment(scene) : null;
     const environmentRig=service.scenery?createSceneEnvironment(scene,camera,service.scenery,sample):null;
@@ -149,7 +151,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             for (const root of instance.rootNodes) {
                 root.parent = parent;
                 for (const mesh of root.getChildMeshes(false)) {
-                    if (preservePbr) { pbrMeshes.push(mesh); if (mesh instanceof InstancedMesh && !pbrMeshes.includes(mesh.sourceMesh)) pbrMeshes.push(mesh.sourceMesh); }
+                    if (preservePbr) { markSavedScenery(mesh); pbrMeshes.push(mesh); if (mesh instanceof InstancedMesh && !pbrMeshes.includes(mesh.sourceMesh)) { markSavedScenery(mesh.sourceMesh); pbrMeshes.push(mesh.sourceMesh); } }
                     const original = mesh.material;
                     const glow = original?.metadata?.gltf?.extras?.sourceGlow;
                     if (original instanceof PBRMaterial && glow && glow.halfDistanceMeters > 0 && (glow.exponent === 2 || glow.exponent === 4)) {
@@ -167,7 +169,6 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             }
             parent.computeWorldMatrix(true);
             parent.freezeWorldMatrix();
-            if(preservePbr){if(skyFill)skyFill.includedOnlyMeshes=pbrMeshes;if(sun)sun.includedOnlyMeshes=pbrMeshes;}
     };
     const updatePlacementVisibility=(id:string)=>{
         const binding=signalPlacementStates.get(id);
@@ -188,9 +189,6 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     await windowed.ready(service.scenario.startPositionMeters);
     await scene.whenReadyAsync();
     if(environmentRig)light.setEnabled(false);
-    light.includedOnlyMeshes = scene.meshes.filter(mesh => !pbrMeshes.includes(mesh));
-    if (skyFill) skyFill.includedOnlyMeshes = pbrMeshes;
-    if (sun) sun.includedOnlyMeshes = pbrMeshes;
     return { engine, scene, camera,
         updatePresentation(state:{doorsOpen:boolean;positionMeters:number;speedMps:number}){
             const now=performance.now(),dt=(now-lastDoorFrame)/1000;lastDoorFrame=now;
