@@ -8,7 +8,8 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         const shortTitle = (id: string) => routeTitle(id).split(' · ')[0];
         const routeClass = selected?.routeId.includes('tsuen') ? 'tsuen' : 'island';
         const previews: Record<string, { image: string; caption: string }> = {
-            'island-line': { image: '/content/ui/library-island.png', caption: 'SHEUNG WAN · REMASTERED PREVIEW' },
+            'island-line': { image: '/content/ui/library-island-original.png', caption: 'SHEUNG WAN · ORIGINAL PREVIEW' },
+            'island-line-remastered': { image: '/content/ui/library-island.png', caption: 'SHEUNG WAN · REMASTERED PREVIEW' },
             'tsuen-wan': { image: '/content/ui/library-tsuen.png', caption: 'TSUEN WAN · IN-GAME PREVIEW' },
         };
         const routeImage = (id: string) => previews[id]?.image ?? '';
@@ -28,15 +29,16 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <h1 id="library-heading">Take the driving seat.</h1>
       <span>${String(routeCount).padStart(2, '0')} ROUTES</span>
       </div>
-      <div class="library-service-list">${catalog.launches.filter((launch, index, list) => list.findIndex(item => item.routeId === launch.routeId) === index).map((launch, index) => `<button class="library-service ${launch.routeId.includes('tsuen') ? 'tsuen' : 'island'}${selected?.routeId === launch.routeId ? ' selected' : ''}" data-launch="${escapeHtml(launch.id)}" aria-pressed="${selected?.routeId === launch.routeId}">
+      <div class="library-service-list">${catalog.launches.filter((launch, index, list) => list.findIndex(item => item.routeId === launch.routeId) === index).map((launch, index) => `<button class="library-service ${launch.routeId.includes('tsuen') ? 'tsuen' : 'island'}${launch.routeId === 'island-line-remastered' ? ' library-remastered-service' : ''}${selected?.routeId === launch.routeId ? ' selected' : ''}" data-launch="${escapeHtml(launch.id)}" aria-pressed="${selected?.routeId === launch.routeId}">
       <div class="library-card-image" style="background-image:url('${routeImage(launch.routeId)}')">
       <span class="service-number">${String(index + 1).padStart(2, '0')}</span>
       <span class="library-card-selected">${selected?.routeId === launch.routeId ? 'SELECTED' : 'SELECT ROUTE'}</span>
       </div>
       <div class="library-card-label">
       <strong>${escapeHtml(shortTitle(launch.routeId))}</strong>
+      ${launch.routeId === 'island-line-remastered' ? '<em class="library-card-remaster-note">390–870 m remastered · rest original</em>' : ''}
       <small>${escapeHtml((launch.stops ?? []).filter((_, i, list) => i === 0 || i === list.length - 1).join(' → '))}</small>
-      <span>${catalog.launches.filter(item => item.routeId === launch.routeId).length} TRAINS <b aria-hidden="true">→</b>
+      <span>${catalog.launches.filter(item => item.routeId === launch.routeId).length} ${catalog.launches.filter(item => item.routeId === launch.routeId).length === 1 ? 'TRAIN' : 'TRAINS'} <b aria-hidden="true">→</b>
       </span>
       </div>
       </button>`).join('')}</div>
@@ -55,20 +57,13 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       </div>
       <div class="library-service-panel">
       <div class="library-service-meta">
-      <span class="library-badge">${selected.appearance === 'remastered' ? 'Remastered' : 'Original'}</span>
+      <span class="library-badge">${selected.routeId === 'island-line-remastered' ? 'Partial remaster · 390–870 m' : 'Original'}</span>
       <span class="library-extent">${selected.distanceMeters !== undefined ? `${(selected.distanceMeters / 1000).toFixed(2)} KM` : ''}${selected.durationSeconds !== undefined ? ` / ${Math.ceil(selected.durationSeconds / 60)} MIN` : ''}</span>
       </div>${selected.stops?.length ? `<ol class="library-stops">${selected.stops.map(stop => `<li>${escapeHtml(stop)}</li>`).join('')}</ol>` : ''}<div class="library-configuration">
       <div>
       <label for="library-train">YOUR TRAIN</label>
       <select id="library-train">${catalog.launches.filter(launch => launch.routeId === selected.routeId).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.id === selected.id ? 'selected' : ''}>${escapeHtml(catalog.trains.find(train => train.id === launch.trainId)?.title ?? launch.trainId)}</option>`).join('')}</select>
-      </div>${selected.id === 'island-line-a246' ? `
-        <div>
-          <label for="library-appearance">APPEARANCE</label>
-          <select id="library-appearance">
-            <option value="original">Original</option>
-            <option value="remastered">Remastered · Sheung Wan sample</option>
-          </select>
-        </div>` : ''}
+      </div>
       </div>
       ${selected.notes ? `<p class="library-availability">${escapeHtml(selected.notes)}</p>` : ''}
       <details class="library-inventory">
@@ -93,8 +88,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       </main>`;
         root.querySelectorAll<HTMLButtonElement>('[data-launch]').forEach(button => button.addEventListener('click', () => { selected = catalog.launches.find(launch => launch.id === button.dataset.launch)!; paint(); root.querySelector<HTMLButtonElement>(`[data-launch="${catalog.launches.find(item => item.routeId === selected.routeId)!.id}"]`)?.focus(); }));
         root.querySelector<HTMLSelectElement>('#library-train')?.addEventListener('change', event => { selected = catalog.launches.find(launch => launch.id === (event.target as HTMLSelectElement).value)!; paint(); root.querySelector<HTMLElement>('#library-train')?.focus(); });
-        root.querySelector<HTMLSelectElement>('#library-appearance')?.addEventListener('change', event => { root.querySelector('.library-badge')!.textContent = (event.target as HTMLSelectElement).value === 'remastered' ? 'Remastered sample' : 'Original'; });
-        root.querySelector('#library-start')?.addEventListener('click', () => { const launch = resolveLibraryLaunch(catalog, selected.id); location.assign(`?service=${encodeURIComponent(launch.id)}${root.querySelector<HTMLSelectElement>('#library-appearance')?.value === 'remastered' ? '&look=remastered' : ''}`); });
+        root.querySelector('#library-start')?.addEventListener('click', () => { const launch = resolveLibraryLaunch(catalog, selected.id); location.assign(`?service=${encodeURIComponent(launch.id)}`); });
     };
     paint();
 }

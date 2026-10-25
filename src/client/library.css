@@ -628,3 +628,71 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     min-height:0;
   }
 }
+.library-card-remaster-note {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  font-style: normal;
+  color: #d4ebb4;
+  margin-top: 5px;
+}
+@media (max-height: 800px) and (min-width: 901px) {
+  .library-card-image {
+    height: 65px;
+  }
+  .library-card-label {
+    padding: 9px 13px;
+  }
+  .library-card-label strong {
+    font-size: 18px;
+  }
+  .library-card-label > span {
+    margin-top: 8px;
+  }
+  .library-service-list {
+    gap: 12px;
+  }
+}
+@media (max-width: 620px) {
+  .library-service-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .library-card-label {
+    padding: 10px 8px;
+  }
+  .library-card-label strong {
+    font-size: 15px;
+    min-height: 50px;
+  }
+  .library-card-label small {
+    font-size: 9px;
+  }
+  .library-card-remaster-note {
+    font-size: 9px;
+  }
+  .library-card-selected {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .library-remastered-service {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 38% 1fr;
+  }
+  .library-remastered-service .library-card-image {
+    height: 100%;
+    min-height: 130px;
+    border-bottom: 0;
+    border-right: 3px solid var(--route);
+  }
+  .library-remastered-service .library-card-label strong {
+    min-height: 0;
+    font-size: 19px;
+  }
+  .library-remastered-service .library-card-label small {
+    min-height: 0;
+  }
+}

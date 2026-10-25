@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 const browser = await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 await mkdir('public/content/ui',{recursive:true});
-for(const [route,query] of [['island','service=island-line-a246&look=remastered'],['tsuen','service=tsuen-wan-a246']]) {
+for(const [route,query] of [['island','service=island-line-remastered-a246-remastered'],['island-original','service=island-line-a246'],['tsuen','service=tsuen-wan-a246']]) {
  const page=await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1});
  await page.goto(`${process.env.BASE_URL ?? 'http://127.0.0.1:4173'}/?${query}`);
  await page.getByRole('heading',{name:'Your cab is ready'}).waitFor({timeout:120000});
