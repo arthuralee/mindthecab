@@ -48,11 +48,13 @@ export interface RouteDeclaration {
 export function tokenizeRw(text: string): {
   commands: RouteCommand[];
   declarations: RouteDeclaration[];
+  maxChainageMeters?: number;
 } {
   const commands: RouteCommand[] = [];
   const declarations: RouteDeclaration[] = [];
   let section = "",
     distance = 0;
+  let maxChainageMeters = 0;
   for (const [idx, raw] of text.split(/\r?\n/).entries()) {
     const line = raw.replace(/;.*/, "").trim();
     if (!line) continue;
@@ -79,6 +81,7 @@ export function tokenizeRw(text: string): {
       distance = Number(start[1]);
       if (!Number.isFinite(distance) || distance < 0)
         throw new Error(`RW line ${idx + 1}: invalid chainage ${start[1]}`);
+      maxChainageMeters = Math.max(maxChainageMeters, distance);
       rest = start[2];
     }
     let cursor = 0;
@@ -107,7 +110,7 @@ export function tokenizeRw(text: string): {
       cursor = end;
     }
   }
-  return { commands, declarations };
+  return { commands, declarations, maxChainageMeters };
 }
 /** OpenBVE NumberFormats.TryParseDoubleVb6: longest valid numeric prefix. */
 export function parseVb6Number(value: string): number {

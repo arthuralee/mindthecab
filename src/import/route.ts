@@ -5,6 +5,7 @@ import type {
 } from "../content/imported";
 import type { Vector3 } from "../core/contracts";
 import { tokenizeRw, type RouteCommand, type RouteDeclaration } from "./text";
+import { buildSourceStops } from "./timetable";
 import { buildTrackBlocks } from "./track";
 import { applyCommandOverrides, type CommandOverride } from "./overrides";
 
@@ -60,6 +61,7 @@ export interface NormalizedRoute extends Omit<
 }
 const SUPPORTED = [
   "station",
+  "sta",
   "stop",
   "curve",
   "height",
@@ -87,16 +89,16 @@ export function importRwRoute(
   return importRouteCommands(tokenizeRw(text), options);
 }
 /** Shared normalized command IR used by RW and CSV source adapters. */
-export function importRouteCommands(parsed: {commands: RouteCommand[]; declarations: RouteDeclaration[]}, options: RouteImportOptions): NormalizedRoute {
+export function importRouteCommands(parsed: {commands: RouteCommand[]; declarations: RouteDeclaration[]; maxChainageMeters?: number}, options: RouteImportOptions): NormalizedRoute {
   const {commands: sourceCommands,declarations}=parsed;
-  const endMeters=options.endMeters??2350;
+  const endMeters=options.endMeters??Math.max(25, (Math.floor(Math.max(parsed.maxChainageMeters??0,...sourceCommands.map(c=>c.distanceMeters))/25)+1)*25);
   const commands = applyCommandOverrides(
     sourceCommands,
     options.sourceSha256,
     options.commandOverrides ?? [],
   );
-  const startMeters = options.service?.startMeters ?? 445;
-  const lastStopMeters = options.service?.lastStopMeters ?? 2270;
+  const startMeters = options.service?.startMeters ?? 0;
+  const lastStopMeters = options.service?.lastStopMeters ?? endMeters;
   const diagnostics: ImportDiagnostic[] = [];
   const diagnostic = (
     c: RouteCommand,
@@ -127,6 +129,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
               "file",
               "velocity",
               "station",
+  "sta",
               "interval",
               "gauge",
               "rail",
@@ -181,6 +184,11 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
     dikes: {},
     commands: [],
   };
+  const commandsByBlock = new Map<number, RouteCommand[]>();
+  for (const command of commands) {
+    const index=Math.floor(command.distanceMeters/25);
+    const bucket=commandsByBlock.get(index)??[];bucket.push(command);commandsByBlock.set(index,bucket);
+  }
   for (let index = 0; index < blockCount; index++) {
     state = structuredClone(state);
     state.commands = [];
@@ -189,9 +197,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
       rail.endY = rail.y;
       rail.ended = false;
     }
-    for (const c of commands.filter(
-      (c) => Math.floor(c.distanceMeters / 25) === index,
-    )) {
+    for (const c of commandsByBlock.get(index)??[]) {
       state.commands.push(c);
       const n = (i: number, fallback = 0) => {
         if (!c.args[i]) return fallback;
@@ -501,58 +507,11 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
         );
       }
   }
-  const stops: ImportedService["serviceStops"] = [];
-  let currentStation: RouteCommand | undefined;
-  for (const c of commands) {
-    if (c.name === "station") currentStation = c;
-    if (
-      c.name === "stop" &&
-      currentStation &&
-      c.distanceMeters >= startMeters &&
-      c.distanceMeters <= lastStopMeters
-    ) {
-      const name = currentStation.args[0],
-        id = name.toLowerCase().replace(/\s+/g, "-"),
-        i = stops.length;
-      stops.push({
-        id,
-        name,
-        positionMeters: c.distanceMeters,
-        arrivalSeconds: [0, 105, 215][i] ?? 0,
-        departureSeconds: [15, 125, 235][i] ?? 0,
-        dwellSeconds: i === 0 ? 15 : 20,
-        doorSide: "both",
-        sourceLine: currentStation.line,
-      });
-    }
-  }
-  const central = commands.find(
-    (c) => c.name === "station" && c.args[0] === "Central",
-  );
-  if (central) {
-    const explicitRepair = options.commandOverrides?.some(
-      (o) => o.id === "central-station-fields",
-    );
-    if (central.args[3] === "ATS" && !explicitRepair)
-      diagnostic(
-        central,
-        "CENTRAL_OVERRIDE_REQUIRED",
-        "Malformed Central station requires a source-bound explicit override",
-        "error",
-      );
-    else if (explicitRepair)
-      diagnostic(
-        central,
-        "CENTRAL_STATION_OVERRIDE",
-        "Explicit normalization @station(Central,,,ATS,) -> @station(Central,,,0,ATS,). Original preserved; authored timetable and both-side doors used.",
-      );
-  }
-  diagnostic(
-    { name: "station", line: 0, args: [], distanceMeters: 0 },
-    "SUPPRESSED_ORIGIN_EVENT",
-    options.service ? `Events before the ${startMeters}m selected service start excluded explicitly.` : "Turn-back siding stop/departure sound before the445m service start excluded explicitly.",
-    "info",
-  );
+  const stops = buildSourceStops(commands, startMeters, lastStopMeters, diagnostic);
+  const sourceName=options.sourceFile.split(/[\\/]/).at(-1)!.replace(/\.[^.]+$/, '');
+  const routeId=options.service?.routeId??`route-${options.sourceSha256.slice(0,16)}`;
+  const serviceId=options.service?.id??`${routeId}-service`;
+  const serviceStart=options.service?.startMeters??stops[0]?.positionMeters??0;
   const pendingAnnouncements = commands
     .filter(
       (c) =>
@@ -588,12 +547,12 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
     });
   return {
     schemaVersion: 2,
-    id: options.service?.id ?? "island-first-service",
-    title: options.service?.title ?? "Island Line · Sheung Wan → Central → Admiralty",
+    id: serviceId,
+    title: options.service?.title ?? sourceName,
     route: {
       schemaVersion: 1,
-      id: options.service?.routeId ?? "island-line",
-      name: options.service?.routeName ?? "Island Line (source coordinates)",
+      id: routeId,
+      name: options.service?.routeName ?? sourceName,
       segments: geometry.map((b) => ({
         id: `block-${b.startMeters}`,
         lengthMeters: b.lengthMeters,
@@ -604,18 +563,18 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
         id: s.id,
         name: s.name,
         stopPositionMeters: s.positionMeters,
-        platformSide: "left",
+        platformSide: s.doorSide === "right" ? "right" : "left",
         dwellSeconds: s.dwellSeconds,
       })),
       speedLimitMps: 80 / 3.6,
     },
     scenario: {
       schemaVersion: 1,
-      id: options.service?.id ?? "island-first-service",
-      routeId: options.service?.routeId ?? "island-line",
-      trainId: options.service?.trainId ?? "a246",
-      startPositionMeters: startMeters,
-      destinationStationId: options.service ? stops.at(-1)!.id : "admiralty",
+      id: serviceId,
+      routeId: routeId,
+      trainId: options.service?.trainId ?? declarations.find(d=>d.section==="train"&&d.name==="file")?.value ?? "source-train",
+      startPositionMeters: serviceStart,
+      destinationStationId: stops.at(-1)?.id ?? "",
     },
     serviceStops: stops,
     adhesionEvents: commands
@@ -634,21 +593,12 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
     announcements: [],
     markers: [],
     report: {
-      importerVersion: "m2-rw-1",
+      importerVersion: "rw-full-route-2/shared-timetable-1",
       sourceSha256: options.sourceSha256,
       sourceEncoding: options.encoding,
       diagnostics,
       supportedCommands: commands.some(c=>c.name === "dike" || c.name === "dikeend") ? SUPPORTED : SUPPORTED.filter(name=>name !== "dike" && name !== "dikeend"),
-      overrides: central
-        ? [
-            {
-              id: "central-station-fields",
-              reason:
-                "Insert missing forced-red0 before ATS; timetable authored, not source timetable",
-              source: { file: options.sourceFile, line: central.line },
-            },
-          ]
-        : [],
+      overrides: (options.commandOverrides??[]).map(o=>({id:o.id,reason:o.reason,source:{file:options.sourceFile,line:o.line}})),
     },
     objectDefinitions,
     pendingAnnouncements,
