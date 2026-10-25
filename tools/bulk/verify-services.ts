@@ -47,21 +47,23 @@ export function verifyServiceSemantics(service:ImportedService,ir:SourceIr,decla
  for(const signal of service.routeSignals??[])assert(Number.isFinite(signal.positionMeters)&&signal.positionMeters<=geometryEnd&&Number.isFinite(signal.clearAspect),`Invalid signal ${signal.id}`);
  return {stopCount:stops.length,firstStop:stops[0].name,lastStop:stops.at(-1)!.name,firstStopMeters:stops[0].positionMeters,lastStopMeters:stops.at(-1)!.positionMeters,declaredEndMeters:declaredEnd,geometryEndMeters:geometryEnd,signalCount:service.routeSignals?.length??0,timetableEndSeconds:stops.at(-1)!.departureSeconds};
 }
-export function replayService(service:ImportedService,train:ImportedTrain,maxTicks=1500000){
+export function replayService(service:ImportedService,train:ImportedTrain,maxTicks=1500000,onProgress?:(completedStops:number,positionMeters:number)=>void){
  const configuration:ServiceConfiguration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals,adhesionEvents:service.adhesionEvents};
- const sim=createService(service.route,train,configuration);let lastProgressTick=0,progress=0;const arrivals:{id:string;errorMeters:number}[]=[];
- for(let tick=0;tick<maxTicks&&sim.state.phase!=='completed';tick++){
-  for(const command of serviceDrivingCommands(sim.state,train,configuration))sim.dispatch(command);
-  sim.step();
-  for(const event of sim.drainEvents())if(event.type==='stationArrived')arrivals.push({id:event.stationId??'',errorMeters:sim.state.stopErrorMeters??0});
-  assert([sim.state.positionMeters,sim.state.speedMps,sim.state.timeSeconds].every(Number.isFinite),'Nonfinite runtime state');
-  if(sim.state.positionMeters>progress+.1||sim.state.phase!=='driving'){progress=sim.state.positionMeters;lastProgressTick=tick;}
-  assert(tick-lastProgressTick<18000,`Replay stalled at ${sim.state.positionMeters.toFixed(2)}m, stop ${sim.state.nextStop?.name}, emergency=${sim.state.emergencyBrake}, nextSignal=${sim.state.routeSignals?.find(s=>s.positionMeters>=sim.state.positionMeters)?.aspect}`);
+ const started=performance.now();
+ const sim=createService(service.route,train,configuration);let lastProgressTick=0,progress=0;const arrivals:{id:string;errorMeters:number}[]=[];let reportedStops=0;let state=sim.state;
+ for(let tick=0;tick<maxTicks&&state.phase!=='completed';tick++){
+  for(const command of serviceDrivingCommands(state,train,configuration))sim.dispatch(command);
+  state=sim.step();
+  for(const event of sim.drainEvents())if(event.type==='stationArrived')arrivals.push({id:event.stationId??'',errorMeters:state.stopErrorMeters??0});
+  if(state.completedStopIds.length>=reportedStops+5){reportedStops=state.completedStopIds.length;onProgress?.(reportedStops,state.positionMeters);}
+  assert([state.positionMeters,state.speedMps,state.timeSeconds].every(Number.isFinite),'Nonfinite runtime state');
+  if(state.positionMeters>progress+.1||state.phase!=='driving'){progress=state.positionMeters;lastProgressTick=tick;}
+  assert(tick-lastProgressTick<18000,`Replay stalled at ${state.positionMeters.toFixed(2)}m, stop ${state.nextStop?.name}, emergency=${state.emergencyBrake}, nextSignal=${state.routeSignals?.find(s=>s.positionMeters>=state.positionMeters)?.aspect}`);
  }
  assert(sim.state.phase==='completed',`Replay did not complete after ${maxTicks} ticks`);
  assert(JSON.stringify(sim.state.completedStopIds)===JSON.stringify(service.serviceStops.map(s=>s.id)),'Replay skipped or reordered stops');
  assert(sim.state.speedMps===0,'Completed service is moving');
- return {completed:true,ticks:sim.state.tick,seconds:sim.state.timeSeconds,completedStopIds:sim.state.completedStopIds,arrivalErrors:arrivals};
+ return {completed:true,wallMilliseconds:performance.now()-started,ticks:sim.state.tick,seconds:sim.state.timeSeconds,completedStopIds:sim.state.completedStopIds,arrivalErrors:arrivals};
 }
 export function verifySavedServices(options:{root?:string;replay?:'none'|'sample'|'unique';reportPath?:string}={}){
  const root=options.root??process.cwd(),read=<T>(file:string)=>JSON.parse(readFileSync(path.join(root,file),'utf8')) as T;
@@ -71,7 +73,8 @@ export function verifySavedServices(options:{root?:string;replay?:'none'|'sample
  for(const variant of inventory.routes.filter(r=>r.classification==='standalone')){
   const row:Record<string,unknown>={id:variant.id,sourceFile:variant.sourceFile};rows.push(row);
   try{
-   const saved=read<{normalized:ImportedService;extent:{endMeters:number}}>(`reference-content/converted/routes/${variant.id}/route.json`),ir=read<SourceIr>(`reference-content/converted/routes/${variant.id}/source-ir.json`);
+   const saved=read<{normalized:ImportedService;extent:{endMeters:number};unboundScenario:ImportedService['scenario']}>(`reference-content/converted/routes/${variant.id}/route.json`),ir=read<SourceIr>(`reference-content/converted/routes/${variant.id}/source-ir.json`);
+   saved.normalized.scenario=saved.unboundScenario;
    const sourceEnd=Math.max(0,...ir.chainages.map(c=>c.positionMeters),...(ir.commands??ir.operations??[]).map(c=>c.distanceMeters));
    assert(saved.extent.endMeters===sourceEnd,'Saved extent disagrees with raw source chainages');
    Object.assign(row,verifyServiceSemantics(saved.normalized,ir,sourceEnd));
@@ -81,10 +84,11 @@ export function verifySavedServices(options:{root?:string;replay?:'none'|'sample
    const selection=launch.scenarioOverride;if(selection?.scenario)service.scenario=selection.scenario;if(selection?.serviceStops)service.serviceStops=selection.serviceStops;
    Object.assign(row,{publishedLaunchId:launch.id,trainId:train.definition.id});
    assert(service.serviceStops.length===saved.normalized.serviceStops.length,'Published service truncates normalized stops');
-   const signature=createHash('sha256').update(JSON.stringify({route:service.route,geometry:service.geometry,stops:service.serviceStops,signals:service.routeSignals,limits:service.speedLimitEvents,train})).digest('hex');
+   const {id:trainIdentity,name:trainName,...trainDefinition}=train.definition;
+   const signature=createHash('sha256').update(JSON.stringify({segments:service.route.segments.map(({id,...segment})=>segment),geometry:service.geometry,stops:service.serviceStops.map(({sourceLine,...stop})=>stop),signals:service.routeSignals?.map(({id,sourceLine,placementId,modelIndex,...signal})=>signal),limits:service.speedLimitEvents,adhesion:service.adhesionEvents,train:{definition:trainDefinition,accelerationCurves:train.accelerationCurves,delays:train.delays,jerk:train.jerk,brake:train.brake,car:train.car,serviceDecelerationMps2:train.serviceDecelerationMps2,staticFriction:train.staticFriction,rollingCoefficient:train.rollingCoefficient,aerodynamicCoefficient:train.aerodynamicCoefficient}})).digest('hex');
    const sample=variant.sourceFile.includes('Island Line - Sheung Wan')||(/NYC Subway F/.test(variant.sourceFile)&&/SMEE\/F \[CI To 179 - Culver LCL - 6 Av LCL - Queens EXP\]\.csv$/.test(variant.sourceFile));
    if(options.replay==='unique'||(options.replay==='sample'&&sample)){
-    if(replayed.has(signature))row.replayEquivalentTo=replayed.get(signature);else{console.log(`Replay ${variant.id}: ${service.serviceStops.length} stops, ${row.geometryEndMeters}m`);row.replay=replayService(service,train);replayed.set(signature,variant.id);}
+    if(replayed.has(signature))row.replayEquivalentTo=replayed.get(signature);else{console.log(`Replay ${variant.id}: ${service.serviceStops.length} stops, ${row.geometryEndMeters}m`);row.replay=replayService(service,train,1500000,(count,position)=>console.log(`  ${variant.id}: ${count}/${service.serviceStops.length} stops, ${position.toFixed(1)}m`));replayed.set(signature,variant.id);}
    }
    row.passed=true;
   }catch(error){row.passed=false;row.error=String(error);}
