@@ -1,0 +1,10 @@
+import type {LibraryItem} from '../content/library';
+/** Curated names stay compact; bulk source variants retain their distinguishing fields. */
+export function libraryRouteLabel(route:LibraryItem):string{
+ if(!route.id.startsWith('route-'))return route.title.split(' · ')[0];
+ const parts=route.sourcePath.replace(/\\/g,'/').split('/');
+ const qualifiers=parts.slice(0,-1).flatMap(part=>/^(?:NTT|SMEE)$/i.test(part)?[part]:[...part.matchAll(/\((\d{4})\)/g)].map(match=>match[1]));
+ if(!qualifiers.length)return route.title;
+ const variant=parts.at(-1)!.replace(/\.(?:csv|rw)$/i,'');
+ return `${variant} · ${qualifiers.join(' · ')}`;
+}

@@ -779,3 +779,23 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   white-space: normal;
   line-height: 1.5;
 }
+
+/* Long imported services keep their complete stop list in a bounded diagram. */
+.library-stops.library-stops-many {
+  flex-direction: row;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 8px 0 10px;
+  margin-bottom: 4px;
+}
+.library-stops.library-stops-many li {
+  flex: 0 0 112px;
+  min-width: 112px;
+  box-sizing: border-box;
+  border-left: 0;
+  border-top: 2px solid var(--route);
+  padding: 13px 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.library-stops.library-stops-many li:before { left: 0; top: -7px; }
+.library-stop-scroll-hint { font-size: 11px; color: #c4cdd4; margin: 0 0 22px; }

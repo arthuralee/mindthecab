@@ -1,0 +1,21 @@
+import {it,expect} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {libraryRouteLabel} from '../src/client/libraryLabels';
+import type {ContentLibrary,LibraryItem} from '../src/content/library';
+it('keeps source operation, formation family, start and year visible for all full F variants',()=>{
+ const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
+ const routes=catalog.routes.filter(route=>route.id.startsWith('route-')&&/\/Route\/NYCT-F/.test(route.sourcePath));
+ expect(routes).toHaveLength(36);
+ const labels=routes.map(libraryRouteLabel);expect(new Set(labels).size).toBe(36);
+ for(const [index,route]of routes.entries()){
+  expect(labels[index]).toMatch(/Culver (?:LCL|EXP)/);expect(labels[index]).toMatch(/NTT|SMEE/);
+  if(route.sourcePath.includes('(1991)'))expect(labels[index]).toContain('1991');
+  if(route.sourcePath.includes('Starting at Kings Highway'))expect(labels[index]).toContain('KH To 179');
+ }
+ expect(routes.map(libraryRouteLabel)).toEqual(labels);
+});
+it('preserves curated compact labels and full generic bulk titles',()=>{
+ const route={id:'nyc-f',title:'NYC Subway F · Coney Island → Neptune Avenue',sourcePath:'source',availability:'experimental'} as LibraryItem;
+ expect(libraryRouteLabel(route)).toBe('NYC Subway F');
+ expect(libraryRouteLabel({...route,id:'route-example',title:'Island Line · Quarry Bay bound'})).toBe('Island Line · Quarry Bay bound');
+});

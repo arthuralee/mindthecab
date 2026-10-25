@@ -1,3 +1,4 @@
+import {libraryRouteLabel} from './libraryLabels';
 import {availabilitySummary} from './libraryAvailability';
 import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, type ContentLibrary } from '../content/library';
@@ -5,8 +6,7 @@ export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => (
 export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
     let selected = catalog.launches.find(launch => launch.id === catalog.defaultLaunchId) ?? catalog.launches[0];
     const paint = () => {
-        const routeTitle = (id: string) => catalog.routes.find(route => route.id === id)?.title ?? id;
-        const shortTitle = (id: string) => routeTitle(id).split(' · ')[0];
+        const shortTitle = (id: string) => {const route=catalog.routes.find(route=>route.id===id);return route?libraryRouteLabel(route):id;};
         const isExperimental = (id: string) => catalog.routes.find(route => route.id === id)?.availability === 'experimental';
         const presentation = (id: string) => catalog.routes.find(route => route.id === id)?.presentation;
         const theme = (id: string) => presentation(id)?.theme ?? (id.startsWith('nyc-f') ? 'nyc' : id.includes('tsuen') ? 'tsuen' : 'island');
@@ -71,7 +71,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <div class="library-service-meta">
       <span class="library-badge">${escapeHtml(presentation(selected.routeId)?.badge ?? (selected.routeId === 'island-line-remastered' ? 'Remaster candidate' : isExperimental(selected.routeId) ? 'Experimental · full source route' : 'Original'))}</span>
       <span class="library-extent">${selected.distanceMeters !== undefined ? `${(selected.distanceMeters / 1000).toFixed(2)} KM` : ''}${selected.durationSeconds !== undefined ? ` / ${Math.ceil(selected.durationSeconds / 60)} MIN` : ''}</span>
-      </div>${selected.stops?.length ? `<ol class="library-stops">${selected.stops.map(stop => `<li>${escapeHtml(stop)}</li>`).join('')}</ol>` : ''}<div class="library-configuration">
+      </div>${selected.stops?.length ? `<ol class="library-stops${selected.stops.length>4?' library-stops-many':''}"${selected.stops.length>4?' tabindex="0" aria-label="Route stops, scroll horizontally to view all"':''}>${selected.stops.map(stop => `<li>${escapeHtml(stop)}</li>`).join('')}</ol>${selected.stops.length>4?`<p class="library-stop-scroll-hint">${selected.stops.length} stops · Scroll to view all</p>`:''}` : ''}<div class="library-configuration">
       <div>
       <label for="library-train">YOUR TRAIN</label>
       <select id="library-train">${catalog.launches.filter(launch => launch.routeId === selected.routeId).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.id === selected.id ? 'selected' : ''}>${escapeHtml(catalog.trains.find(train => train.id === launch.trainId)?.title ?? launch.trainId)}${catalog.trains.find(train => train.id === launch.trainId)?.availability === 'experimental' ? ' · Experimental' : ''}</option>`).join('')}</select>
