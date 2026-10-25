@@ -10,6 +10,7 @@ Recorded 25 October 2026 after the representative route visual audit. This captu
 - The selection model is route group → variant, with `[Remastered]` variants alongside originals, followed by train/configuration selection. Do not introduce an extra original/remastered selection level or appearance toggle. Physical package ownership and duplication rules are documented separately in the content workflow.
 - The game may use black bars rather than adapting every cab and control to every window shape. The implemented frame supports 4:3–16:9 and scales the world, cab and HUD together; the library remains responsive.
 - HUDs should obscure as little scenery as possible: use translucent backgrounds, content-sized modules and compact spacing. Stack and center speed above its limit, keep source marker cards below that module, draw the stop alignment guide directly over the game without a panel or circular marker, and keep Menu/Controls over the full-width thin top bar.
+- Player-facing route, service, train and station labels omit `.rw`/`.csv` filename suffixes through the shared display-name formatter. Preserve original filenames in source paths, package data and internal diagnostics.
 - Missing/malformed art and audio recovery and the requested cab fixes were authorized. Keep limitations explicit. Newly unsupported operational behavior still needs the impact, can-run assessment and implementation-cost evidence described in the content workflow; do not silently claim support.
 
 ## Working alongside other agents

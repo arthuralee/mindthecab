@@ -1,4 +1,5 @@
 import type {ContentLibrary, LibraryItem, LibraryLaunch} from '../content/library';
+import {displayName} from './displayNames';
 export const itemFamily = (item: LibraryItem) => item.familyId ?? item.id;
 export const itemBaseFamily = (item: LibraryItem) => item.baseFamilyId ?? itemFamily(item);
 export const itemEdition = (item: LibraryItem) => item.edition ?? (item.id.includes('remastered') ? 'remastered' : 'original');
@@ -7,7 +8,7 @@ export function libraryFamilies(items: LibraryItem[]): LibraryFamily[] {
  const groups = new Map<string, LibraryFamily>();
  for (const item of items) {
   const id = itemBaseFamily(item);
-  const group = groups.get(id) ?? {id, title: item.familyTitle ?? item.title.split(' · ')[0], items: []};
+  const group = groups.get(id) ?? {id, title: displayName(item.familyTitle ?? item.title.split(' · ')[0]), items: []};
   group.items.push(item); groups.set(id, group);
  }
  return [...groups.values()];

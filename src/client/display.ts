@@ -1,4 +1,5 @@
 import type { SimulationSnapshot } from '../core/contracts';
+import {displayName} from './displayNames';
 
 /** Chainage stays signed after passing the marker; simulation stopError is a sampled result. */
 export function stoppingValues(positionMeters: number, targetPositionMeters: number) {
@@ -18,7 +19,7 @@ export const stoppingPanel = `<div class="stopping-hud"><section class="stopping
 
 export function updateStoppingPanel(positionMeters: number, targetPositionMeters: number, stationName: string) {
   const values = stoppingValues(positionMeters, targetPositionMeters);
-  document.getElementById('station')!.textContent = stationName;
+  document.getElementById('station')!.textContent = displayName(stationName);
   const distance = document.getElementById('distance')!;
   distance.textContent = values.distance;
   distance.parentElement!.setAttribute('aria-label', `${Math.abs(Number(values.distance))} meters ${values.remaining < -.05 ? 'past the stop' : 'to the stop'}`);

@@ -1,3 +1,4 @@
+import {displayName} from './displayNames';
 import {itemBaseFamily, libraryFamilies, selectLibraryRoute} from './libraryGroups';
 import {isShortenedTestRoute, libraryFamilyCity, libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
 import './library.css';
@@ -47,13 +48,13 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       </section>
       <section class="library-briefing" aria-labelledby="briefing-heading">${selected ? `<div class="library-route-heading">
       <h2 id="briefing-heading">${escapeHtml(shortTitle(selected.routeId))}</h2>
-      <p class="library-destination">${escapeHtml((selected.stops ?? []).filter((_, i, list) => i === 0 || i === list.length - 1).join(' → '))}</p>
+      <p class="library-destination">${escapeHtml((selected.stops ?? []).filter((_, i, list) => i === 0 || i === list.length - 1).map(displayName).join(' → '))}</p>
       </div>
       <div class="library-service-panel">
       <div class="library-service-meta">
       ${selectedRoute && isShortenedTestRoute(selectedRoute) ? '<span class="library-route-scope">Shortened test route</span>' : ''}
       <span class="library-extent">${selected.distanceMeters !== undefined ? `${(selected.distanceMeters / 1000).toFixed(2)} KM` : ''}${selected.durationSeconds !== undefined ? ` / ${Math.ceil(selected.durationSeconds / 60)} MIN` : ''}</span>
-      </div>${selected.stops?.length ? `<ol class="library-stops${selected.stops.length>4?' library-stops-many':''}"${selected.stops.length>4?' tabindex="0" aria-label="Route stops, scroll horizontally to view all"':''}>${selected.stops.map(stop => `<li>${escapeHtml(stop)}</li>`).join('')}</ol>${selected.stops.length>4?`<p class="library-stop-scroll-hint">${selected.stops.length} stops · Scroll to view all</p>`:''}` : ''}<div class="library-configuration">
+      </div>${selected.stops?.length ? `<ol class="library-stops${selected.stops.length>4?' library-stops-many':''}"${selected.stops.length>4?' tabindex="0" aria-label="Route stops, scroll horizontally to view all"':''}>${selected.stops.map(stop => `<li>${escapeHtml(displayName(stop))}</li>`).join('')}</ol>${selected.stops.length>4?`<p class="library-stop-scroll-hint">${selected.stops.length} stops · Scroll to view all</p>`:''}` : ''}<div class="library-configuration">
       <div class="library-route-configuration">
       <label for="library-variant">ROUTE VARIANT</label>
       <select id="library-variant">${(selectedFamily?.items ?? []).map(route => `<option value="${escapeHtml(route.id)}" ${route.id === selected.routeId ? 'selected' : ''}>${escapeHtml(libraryVariantLabel(route, libraryRouteLabel(route)))}${isShortenedTestRoute(route) ? ' · Shortened test route' : ''}</option>`).join('')}</select>

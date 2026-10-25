@@ -1,3 +1,4 @@
+import {displayName} from './displayNames';
 import { stoppingPanel, updateStoppingPanel } from './display';
 import { createSourceCab } from './sourceCab';
 import { hasSourceCab } from '../import/legacyPanel';
@@ -18,7 +19,7 @@ import { mountPlayerExperience } from './playerExperience';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = '<main class="loading"><div class="intro"><h1>Loading service</h1><p id="loading-status">Loading selected route, cab and sounds…</p></div></main>';
 function byReferenceViews(service: ImportedService) {
-    return '<option value="live">Live cab</option>' + service.serviceStops.map(stop => `<option value="${stop.positionMeters}">${stop.name} · ${stop.positionMeters}m</option>`).join('');
+    return '<option value="live">Live cab</option>' + service.serviceStops.map(stop => `<option value="${stop.positionMeters}">${displayName(stop.name)} · ${stop.positionMeters}m</option>`).join('');
 }
 async function boot() {
     const session = await loadSessionContent();
@@ -32,18 +33,19 @@ async function boot() {
     const baseline = launch?.id === 'island-line-a246';
     const cameraEye = manifest.presentation?.cameraEye ?? train.cockpit;
     const cameraPitchRadians = manifest.presentation?.cameraPitchRadians ?? (baseline || panel.animatedCab ? .191986217719376 : 0);
+    const serviceName = displayName(service.title), routeName = displayName(service.route.name), trainName = displayName(train.definition.name);
     let cabVisible = true;
     const first = service.serviceStops[0], lastStop = service.serviceStops.at(-1)!;
     const initialLimitMps=service.speedLimitEvents?.filter(event=>event.positionMeters<=service.scenario.startPositionMeters).at(-1)?.speedMps??service.route.speedLimitMps;
-    app.innerHTML = `<main class="imported"><section class="viewport" aria-label="${service.title} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${genericCab ? 'Generic instruments' : train.definition.name} cab with live speed, brake pressure and door indications"></canvas></section>
+    app.innerHTML = `<main class="imported"><section class="viewport" aria-label="${serviceName} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${genericCab ? 'Generic instruments' : trainName} cab with live speed, brake pressure and door indications"></canvas></section>
 
-  <section class="objective" aria-label="Service objective"><div class="objective-title">${service.route.name} · ${train.definition.name}</div><div class="route"><span>${first.name}</span><div><b id="progress"></b></div><span>${lastStop.name}</span></div><p id="status" role="status">Loading…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
+  <section class="objective" aria-label="Service objective"><div class="objective-title">${routeName} · ${trainName}</div><div class="route"><span>${displayName(first.name)}</span><div><b id="progress"></b></div><span>${displayName(lastStop.name)}</span></div><p id="status" role="status">Loading…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
   <nav class="utility" aria-label="Session controls"><button id="compatibility">Comparison</button><button id="cab-toggle">Cab on</button><button id="mute">Sound on</button><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
   <div id="route-markers" aria-label="Original route marker cards">${service.markers.map(marker => `<img data-marker="${marker.id}" src="${service.assets[marker.assetId].url}" alt="Source route marker" hidden>`).join('')}</div><section class="instruments" aria-label="Driving instruments"><div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b id="limit">${Math.round(initialLimitMps*3.6)}</b><small>LIMIT</small></div></div><div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B${train.definition.maxBrakeNotch}</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div></div></section>
   ${stoppingPanel}<section class="controls" aria-label="Controls"><div class="handle"><label>ACCELERATION<b id="power-handle">P0</b></label><div><button data-action="powerDown" aria-label="Decrease power"><span>−</span> <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power"><span>+</span> <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKING<b id="brake-handle">B${train.definition.maxBrakeNotch}</b></label><div><button data-action="brakeDown" aria-label="Release brake"><span>−</span> <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake"><span>+</span> <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view"><option value="live">Live cab</option><option value="420">Screen doors · 420m</option><option value="430">Screen doors · 430m</option><option value="445">Sheung Wan · 445m</option><option value="1420">Central · 1420m</option><option value="2270">Admiralty · 2270m</option></select></label><button id="assist">Run assisted service</button><button id="training">Restrictive signal training</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored timetable and training signal; original source has decorative signal models only.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="${manifest.serviceUrl}" target="_blank">Normalized source and diagnostics</a> · <a href="?demo=synthetic">M1 synthetic demo</a></p></div></details></section>
-  <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close</button><h2>Service details</h2><p></p><ul></ul></aside><div id="overlay"><div class="intro"><h1>${service.title}</h1><p id="intro-text">Board at ${first.name}, then continue to ${lastStop.name} · ${service.serviceStops.length} stops. Keep doors open for dwell; close and depart when the timetable permits.</p><button id="start" disabled>Loading…</button></div></div></main>`;
+  <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close</button><h2>Service details</h2><p></p><ul></ul></aside><div id="overlay"><div class="intro"><h1>${serviceName}</h1><p id="intro-text">Board at ${displayName(first.name)}, then continue to ${displayName(lastStop.name)} · ${service.serviceStops.length} stops. Keep doors open for dwell; close and depart when the timetable permits.</p><button id="start" disabled>Loading…</button></div></div></main>`;
     if (selected) {
-        document.querySelector('#overlay h1')!.textContent = service.title;
+        document.querySelector('#overlay h1')!.textContent = serviceName;
         document.querySelector('#compatibility-report p')!.textContent = launch.description;
         if (service.routeSignals?.length) {
             document.querySelector('.dev > p')!.textContent = 'Normalized source signals use single-train clear sections, station departure holds and approach timers. Native plugin safety, rain and wipers are unsupported.';
@@ -101,7 +103,7 @@ async function boot() {
     if (!hasSavedCab && panel.animatedCab && !genericCab) world.camera.fov = Math.PI / 3;
     const savedCab = session.cabDeliveryManifest ? await createSavedCab(world.scene, world.camera, session.cabDeliveryManifest, train.definition.maxBrakeNotch) : null;
     const sourceCab = !savedCab && !genericCab && panel.animatedCab ? await createSourceCab(world.scene, world.camera, service, panel.animatedCab, train.cockpit, train.car.lengthMeters, cameraPitchRadians) : null;
-    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, train.definition.name)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch,train.definition.maxPowerNotch);
+    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, trainName)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch,train.definition.maxPowerNotch);
     let cab = savedCab || sourceCab ? null : await makeCab();
     await world.scene.whenReadyAsync();
     function updateCabBeforeSceneRender() {
@@ -272,8 +274,8 @@ async function boot() {
         byId('overlay').classList.toggle('hidden', started && !s.paused);
         byId('pause').innerHTML = `${s.paused ? 'Resume' : 'Pause'} <kbd>Space</kbd>`;
         byId('start').textContent = started ? 'Resume' : 'Play';
-        document.querySelector('h1')!.textContent = started ? 'Paused' : service.title;
-        byId('intro-text').textContent = started ? 'The train is held. Resume when ready; audio will resume from the current state.' : `Board at ${first.name}, then continue to ${lastStop.name}. Keep doors open for dwell; close and depart when the timetable permits.`;
+        document.querySelector('h1')!.textContent = started ? 'Paused' : serviceName;
+        byId('intro-text').textContent = started ? 'The train is held. Resume when ready; audio will resume from the current state.' : `Board at ${displayName(first.name)}, then continue to ${displayName(lastStop.name)}. Keep doors open for dwell; close and depart when the timetable permits.`;
         (byId('start') as HTMLButtonElement).disabled=preparingAudio;
         if(preparingAudio){byId('start').textContent='Loading…';byId('intro-text').textContent='Loading sound. Simulation paused.';}
         else if(audioStartError){byId('overlay').classList.remove('hidden');byId('intro-text').textContent=audioStartError;byId('start').textContent='Retry audio';}
@@ -353,7 +355,7 @@ async function boot() {
     Object.defineProperty(window, 'mindthecabDebug', { value: Object.freeze({ snapshot: () => sim.state, report, recording: () => audio.lastRecording }), writable: false });
     (byId('start') as HTMLButtonElement).disabled = false;
     if (selected) player = mountPlayerExperience({
-        serviceName: service.title, trainName: train.definition.name, routeId: service.route.id,
+        serviceName, trainName, routeId: service.route.id,
         setPaused: value => value ? pause() : resume(),
         getResumeError:()=>audioStartError||undefined,
         setVolume: value => audio.setMasterVolume(value),

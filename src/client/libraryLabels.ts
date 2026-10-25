@@ -1,4 +1,5 @@
 import type {LibraryItem} from '../content/library';
+import {displayName} from './displayNames';
 // These saved curated checkpoints predate explicit coverage metadata. Do not infer
 // truncation from stop count or partial remaster artwork: full source variants
 // and naturally short services must remain unmarked.
@@ -8,16 +9,17 @@ export function isShortenedTestRoute(route: LibraryItem): boolean {
 }
 /** Curated names stay compact; bulk source variants retain their distinguishing fields. */
 export function libraryRouteLabel(route:LibraryItem):string{
- if(!route.id.startsWith('route-'))return route.title.split(' · ')[0];
+ if(!route.id.startsWith('route-'))return displayName(route.title.split(' · ')[0]);
  const parts=route.sourcePath.replace(/\\/g,'/').split('/');
  const qualifiers=parts.slice(0,-1).flatMap(part=>/^(?:NTT|SMEE)$/i.test(part)?[part]:[...part.matchAll(/\((\d{4})\)/g)].map(match=>match[1]));
- if(!qualifiers.length)return route.title;
- const variant=parts.at(-1)!.replace(/\.(?:csv|rw)$/i,'');
+ if(!qualifiers.length)return displayName(route.title);
+ const variant=displayName(parts.at(-1)!);
  return `${variant} · ${qualifiers.join(' · ')}`;
 }
 
 /** Editions are variants in one visible route group, with a compact remaster marker. */
 export function libraryVariantLabel(item: LibraryItem, label = item.title): string {
+ label = displayName(label);
  const remastered = item.edition === 'remastered' || (!item.edition && item.id.includes('remastered'));
  if (!remastered) return label;
  const name = label.replace(/\s*[—–-]\s*Remastered\b/i, '').replace(/^Remastered\s+/i, '');

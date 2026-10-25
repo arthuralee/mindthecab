@@ -1,5 +1,6 @@
 import './playerExperience.css';
 import {mountGameFrame} from './gameFrame';
+import {displayName} from './displayNames';
 
 export interface PlayerSettings {
   volume: number;
@@ -149,12 +150,12 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   function heading(text: string) {
     const element = document.createElement('h2');
     element.id = 'player-dialog-title';
-    element.textContent = text;
+    element.textContent = displayName(text);
     return element;
   }
   function button(text: string, action: () => void, primary = false) {
     const element = document.createElement('button');
-    element.textContent = text;
+    element.textContent = displayName(text);
     element.dataset.menuItem = text;
     if (primary) element.className = 'player-primary';
     element.addEventListener('click', action);
@@ -184,7 +185,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   }
   function paragraph(text: string) {
     const element = document.createElement('p');
-    element.textContent = text;
+    element.textContent = displayName(text);
     return element;
   }
   async function resume(jumpStationId?: string) {
@@ -227,7 +228,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     mode = next;
     dialog.replaceChildren();
     const kicker = document.createElement('small');
-    kicker.textContent = options.serviceName;
+    kicker.textContent = displayName(options.serviceName);
     dialog.append(kicker);
     if (next === 'ready') {
       dialog.append(
@@ -249,7 +250,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
         const choice = button(station.name, () => void resume(station.id));
         choice.dataset.menuItem = `station:${station.id}`;
         choice.dataset.stationId = station.id;
-        choice.setAttribute('aria-label', `Jump to ${station.name}`);
+        choice.setAttribute('aria-label', `Jump to ${displayName(station.name)}`);
         if (station.id === stationId) choice.setAttribute('aria-current', 'step');
         item.append(choice); list.append(item);
       }
