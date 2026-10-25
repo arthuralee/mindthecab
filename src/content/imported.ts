@@ -105,7 +105,7 @@ export interface ImportedService {
   backgroundAssetId?: string;
   speedLimitEvents?: {positionMeters: number; speedMps: number}[];
   routeSignals?: import("../core/routeSignals").RouteSignalDefinition[];
-  signalVisualBindings?: {signalId: string; states: {visualState: 0|2; placementIds: string[]}[]}[];
+  signalVisualBindings?: {signalId: string; states: {visualState: number; placementIds: string[]}[]}[];
 }
 export interface ContentManifest {
   schemaVersion: 2;

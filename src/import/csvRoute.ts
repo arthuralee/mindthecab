@@ -1,3 +1,4 @@
+import {parseAnimatedParts,compileAnimatedSignalModel} from './animated';
 import {importRouteCommands,type RouteImportOptions,type NormalizedRoute} from './route';
 import type {RouteCommand,RouteDeclaration} from './text';
 import type {ImportDiagnostic} from '../content/imported';
@@ -37,13 +38,8 @@ export function tokenizeCsvRoute(text:string) {
  return {operations,declarations,metadata,signals,diagnostics};
 }
 const NUMERIC_NAMES=new Set(['curve','pitch','height','rail','railstart','railend','railtype','wall','wallend','dike','dikeend','adhesion','ground','back','freeobj','stop','marker','announce']);
-function sourceTime(value:string):number|undefined {
- if(!value)return undefined;
- if(!/^\d{1,2}\.\d{2}(?:\d{2})?$/.test(value))throw new Error(`Unsupported CSV station time ${value}`);
- const [h,fraction]=value.split('.');const minutes=Number(fraction.slice(0,2)),seconds=Number(fraction.slice(2)||0);if(minutes>59||seconds>59)throw new Error(`Invalid CSV station time ${value}`);return Number(h)*3600+minutes*60+seconds;
-}
-export function importCsvRoute(text:string,options:RouteImportOptions):CsvNormalizedRoute {
- const parsed=tokenizeCsvRoute(text),end=options.endMeters??2350;
+export function importCsvRoute(text:string,options:RouteImportOptions & {readSignalSource?:(path:string)=>string}):CsvNormalizedRoute {
+ const parsed=tokenizeCsvRoute(text),end=options.endMeters??Math.max(...tokenizeCsvRoute(text).operations.map(o=>o.distanceMeters),0)+25;
  const extra:ImportDiagnostic[]=[];
  const note=(operation:CsvSourceOperation,code:string,message:string,severity:ImportDiagnostic['severity']='warning')=>extra.push({file:options.sourceFile,line:operation.line,scope:operation.distanceMeters<=end?'service':'outside-service',severity,code,message});
  const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[];
@@ -71,7 +67,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions):CsvNormal
  const speedLimitEvents:{positionMeters:number;speedMps:number}[]=[],runSoundEvents:{positionMeters:number;runIndex:number}[]=[];
  for(const operation of parsed.operations) {
   const {name,args,distanceMeters,line}=operation;
-  if(name==='sta') {stationData.set(line,operation);commands.push({name:'station',args:[args[0],args[1],args[2],'0',args[6],args[10]],distanceMeters,line});continue;}
+  if(name==='sta') {stationData.set(line,operation);commands.push({name:'sta',args,distanceMeters,line});continue;}
   if(name==='limit') {if(distanceMeters<=end){const speed=Number(args[0]);if(!Number.isFinite(speed)||speed<0)throw new Error(`CSV line ${line}: invalid speed limit`);speedLimitEvents.push({positionMeters:distanceMeters,speedMps:speed===0?120/3.6:speed*unitOfSpeed});if(speed===0)note(operation,'UNLIMITED_SPEED_BOUNDARY','Source unlimited speed uses authored finite120km/h simulation boundary.','info');}continue;}
   if(name==='section') {if(distanceMeters<=end){const aspects=args.map(Number);if(!aspects.length||!aspects.every(Number.isFinite))throw new Error(`CSV line ${line}: invalid section aspects`);sections.push({positionMeters:distanceMeters,aspects,sourceLine:line});}continue;}
   if(name==='sigf') {
@@ -101,22 +97,23 @@ export function importCsvRoute(text:string,options:RouteImportOptions):CsvNormal
   const placement=normalized.placements.find(p=>p.assetId===assetId&&p.sourceLine===signal.line&&p.positionMeters===signal.distanceMeters);
   if(!placement)throw new Error(`CSV signal at line ${signal.line} has no normalized placement`);
   const objectPath=parsed.signals[modelIndex].path;
-  const timer = /(?:1_ShotST__20Miles|1_ShotST__20MilesNoL)\.animated$/i.test(objectPath) ? {distanceMeters:55,secondsToClear:4.53} : /1_ShotGT_15Miles\.animated$/i.test(objectPath)?{distanceMeters:40,secondsToClear:4.53}:undefined;
-  if(!timer&&!/El_Signal(?:Single[GY]|Double_PoleYGMain)\.animated$/i.test(objectPath))throw new Error(`CSV line ${signal.line}: signal model ${objectPath} needs explicit state semantics`);
   const id=`source-signal-${signal.line}-${modelIndex}`;
-  normalized.routeSignals.push({id,positionMeters:signal.distanceMeters,clearAspect:4,...(timer?{approachTimer:timer}:{}),sourceLine:signal.line,modelIndex,placementId:placement.id});
+  const modelParts=options.readSignalSource?compileAnimatedSignalModel(parseAnimatedParts(options.readSignalSource(objectPath),objectPath)):undefined;
+  const timed=modelParts?.flatMap(part=>part.rule.kind==='approach'?[part.rule]:[])??[];
+  const approachTimer=timed.length?{distanceMeters:Math.max(...timed.map(rule=>rule.distanceMeters)),secondsToClear:Math.max(...timed.map(rule=>(rule.maximum-.5)/rule.ratePerSecond))}:undefined;
+  const sectionOffset=Number(signal.args[1]||0);
+  // OpenBVE Track.cs binds CurrentSection + offset, in expression order.
+  // Section zero is implicit; each preceding .Section increments CurrentSection.
+  const signalOrder=parsed.operations.indexOf(signal);
+  const currentSection=parsed.operations.slice(0,signalOrder).filter(operation=>operation.name==='section').length;
+  const boundSection=sections[currentSection+sectionOffset-1];
+  const clearAspect=boundSection?Math.max(...boundSection.aspects):4;
+  normalized.routeSignals.push({id,positionMeters:signal.distanceMeters,clearAspect,sectionOffset:Number(signal.args[1]||0),...(modelParts?{modelParts}:{}),...(approachTimer?{approachTimer}:{}),sourceLine:signal.line,modelIndex,placementId:placement.id});
   signalOperations.push({positionMeters:signal.distanceMeters,modelIndex,sectionOffset:Number(signal.args[1]||0),xMeters:Number(signal.args[2]||0),yMeters:Number(signal.args[3]||0),sourceLine:signal.line,objectPath,placementId:placement.id});
  }
  const stationSounds:CsvNormalizedRoute['sourceOperations']['stationSounds']=[];
- let baseTime:number|undefined;
  for(const stop of normalized.serviceStops){
   const data=stationData.get(stop.sourceLine);if(!data)continue;
-  const arrival=sourceTime(data.args[1]),departure=sourceTime(data.args[2]);baseTime??=arrival??departure;
-  const dwell=Number(data.args[8]||15);if(!Number.isFinite(dwell)||dwell<0)throw new Error(`CSV line ${data.line}: invalid dwell`);
-  stop.dwellSeconds=dwell;stop.arrivalSeconds=arrival!==undefined&&baseTime!==undefined?arrival-baseTime:stop.arrivalSeconds;
-  stop.departureSeconds=departure!==undefined&&baseTime!==undefined?departure-baseTime:stop.arrivalSeconds+dwell;
-  const side=data.args[4]?Number(data.args[4]):2;if(![-1,0,1,2].includes(side))throw new Error(`CSV line ${data.line}: invalid station door side`);stop.doorSide=side===2?'both':side<0?'left':side>0?'right':'none';
-  const station=normalized.route.stations.find(s=>s.id===stop.id)!;station.platformSide=stop.doorSide==='right'?'right':'left';station.dwellSeconds=dwell;
   let departurePath=data.args[10]?.replace(/^[/\\]+/,'');
   if(exactSource&&departurePath?.toLowerCase()==='culvers\\f6\\ci_dep.wav'){
    departurePath='CulverS/F6/Coney Island_dep.wav';

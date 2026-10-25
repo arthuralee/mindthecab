@@ -260,16 +260,15 @@ export function createService(
   };
   function updateSourceSignals(dt: number) {
     if (!configuration.routeSignals?.length) return;
-    const updated = stepRouteSignals(configuration.routeSignals, routeSignalTimers, state.positionMeters, dt);
-    routeSignalTimers = updated.timers;
-    state.routeSignals = updated.signals.map(signal => {
-      const definition = configuration.routeSignals!.find(item => item.id === signal.id)!;
+    const heldSignals = new Set(configuration.routeSignals.filter(definition => {
       const nextStop = state.nextStop;
-      const departureHeld = !!nextStop && definition.departureStopId === nextStop.id &&
+      return !!nextStop && definition.departureStopId === nextStop.id &&
         (state.phase === 'boarding' || state.phase === 'arrived') &&
         !(dwellSatisfied && state.timeSeconds >= nextStop.departureSeconds && !state.doorsOpen);
-      return departureHeld ? { ...signal, aspect: 'stop' as const, visualState: 0 as const, sourceAspect: 0 } : signal;
-    });
+    }).map(definition=>definition.id));
+    const updated = stepRouteSignals(configuration.routeSignals, routeSignalTimers, state.positionMeters, dt, state.timeSeconds, heldSignals);
+    routeSignalTimers = updated.timers;
+    state.routeSignals = updated.signals;
     const next = state.routeSignals.filter(signal => signal.positionMeters >= state.positionMeters).sort((a,b) => a.positionMeters-b.positionMeters)[0];
     if (!configuration.trainingSignal) state.signalAspect = next?.aspect ?? 'none';
     if (state.safetyStatus !== 'intervention') state.safetyStatus = next?.aspect === 'stop' && next.positionMeters - state.positionMeters < 180 ? 'signal-warning' : 'normal';

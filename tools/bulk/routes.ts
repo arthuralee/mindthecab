@@ -5,7 +5,9 @@ import {decodeLegacy,tokenizeRw} from '../../src/import/text';
 import {tokenizeCsvRoute,importCsvRoute} from '../../src/import/csvRoute';
 import {importRwRoute,type NormalizedRoute} from '../../src/import/route';
 import {createPathResolver} from '../../src/import/files';
-import {parseB3d} from '../../src/import/b3d';
+import {parseAnimatedParts} from '../../src/import/animated';
+import type {LegacyMesh} from '../../src/import/b3d';
+import {parseB3dRecovering} from '../../src/import/b3d';
 import {toGltf} from '../../src/import/gltf';
 import {decodePng} from '../../src/import/png';
 import {decodeBmp,encodePng} from '../../src/import/image';
@@ -82,9 +84,23 @@ export async function convertRoutes(options:{library:string;output:string;varian
      if(kind==='texture'){const image=original[0]===137&&original[1]===80?decodePng(original):decodeBmp(original),png=encodePng(image,key);asset.files.push(save(`assets/textures/${hash(png)}.png`,png));const pixels=decodePng(png).pixels;alpha.set(asset.id,pixels.some((v,i)=>i%4===3&&v<255)?pixels.some((v,i)=>i%4===3&&v>0&&v<255)?'BLEND':'MASK':undefined);}
      else if(kind==='audio'){const audio=normalizeBrowserWav(original);wavDurationSeconds(audio.bytes);asset.files.push(save(`assets/audio/${hash(audio.bytes)}.wav`,audio.bytes));}
      else {
-      if(/\.animated$/i.test(file))throw new Error('Animated object requires runtime state/expression preservation; static flattening intentionally refused');
-      const meshes=parseB3d(decodeLegacy(original).text,relative(file));if(!meshes.some(m=>m.faces.length))throw new Error('Source object has no renderable faces');
-      const gltf=toGltf(meshes,material=>{if(!material.texture)return undefined;const texture=convert(required(path.dirname(file),material.texture),'texture',material.transparent);asset.dependencies.push(texture.id);if(alpha.get(texture.id))material.alphaMode=alpha.get(texture.id);return `converted:/${texture.files[0].path}`;});
+      const loadMeshes=(objectFile:string,states?:readonly number[],depth=0):LegacyMesh[]=>{
+       if(depth>16)throw new Error('Animated object nesting exceeds 16 levels');
+       if(!/\.animated$/i.test(objectFile)){
+        const meshes=parseB3dRecovering(decodeLegacy(readFileSync(objectFile)).text,relative(objectFile),message=>note(objectFile,0,'OBJECT_FACE_OMITTED',message,'warning'));
+        for(const mesh of meshes)for(const face of mesh.faces)if(face.material.texture)face.material.texture=required(path.dirname(objectFile),face.material.texture);
+        return meshes;
+       }
+       const parts=parseAnimatedParts(decodeLegacy(readFileSync(objectFile)).text,relative(objectFile));
+       return parts.flatMap((part,index)=>{
+        const state=states?.[index]??0,value=part.states[state];if(!value)return [];
+        const meshes=loadMeshes(required(path.dirname(objectFile),value),undefined,depth+1);
+        for(const mesh of meshes)for(const vertex of mesh.vertices){vertex.position[0]+=part.position.x;vertex.position[1]+=part.position.y;vertex.position[2]+=part.position.z;}
+        return meshes;
+       });
+      };
+      const meshes=loadMeshes(file,key);if(!meshes.some(m=>m.faces.length))throw new Error('Source object has no renderable faces');
+      const gltf=toGltf(meshes,material=>{if(!material.texture)return undefined;let texture:BulkRouteAsset;try{texture=convert(path.isAbsolute(material.texture)?material.texture:required(path.dirname(file),material.texture),'texture',material.transparent)}catch(error){note(file,0,'TEXTURE_FALLBACK',`${material.texture}: ${String(error)}; geometry retained with neutral material.`,'warning');material.color=[0.65,0.65,0.65,1];return undefined;}asset.dependencies.push(texture.id);if(alpha.get(texture.id))material.alphaMode=alpha.get(texture.id);return `converted:/${texture.files[0].path}`;});
       const binary=save(`assets/meshes/${hash(gltf.binary)}.bin`,gltf.binary);(gltf.json.buffers as {uri:string}[])[0].uri=path.basename(binary.path);const json=JSON.stringify(gltf.json);asset.files.push(binary,save(`assets/meshes/${hash(json)}.gltf`,json));
      }
      asset.dependencies=[...new Set(asset.dependencies)].sort();cache.set(cacheKey,asset);byId.set(asset.id,asset);used.set(asset.id,asset);return asset;
@@ -112,17 +128,39 @@ export async function convertRoutes(options:{library:string;output:string;varian
     for(let attempt=0;attempt<1000;attempt++)try{
      if(end<=0)throw new Error('Source has no positive route extent');
      if(!stops.length)throw new Error('Source has no stop commands; cannot construct source-derived destination');
-     normalized=(csv?importCsvRoute:importRwRoute)(conversionText,{sourceFile:relative(source),sourceSha256:result.sourceSha256,encoding:decoded.encoding,endMeters:end,service:{id:variant.id,title:variant.title??path.basename(source),routeId:variant.id,routeName:variant.title??path.basename(source),trainId:'unbound',startMeters:0,lastStopMeters:end}});
+     normalized=(csv?importCsvRoute:importRwRoute)(conversionText,{sourceFile:relative(source),sourceSha256:result.sourceSha256,encoding:decoded.encoding,endMeters:end,...(csv?{readSignalSource:(name:string)=>decodeLegacy(readFileSync(required(path.join(root,'Object'),name))).text}:{}),service:{id:variant.id,title:variant.title??path.basename(source),routeId:variant.id,routeName:variant.title??path.basename(source),trainId:'unbound',startMeters:0,lastStopMeters:end}});
      result.diagnostics.push(...normalized.report.diagnostics.map(d=>({file:d.file,line:d.line,code:d.code,message:d.message,severity:d.severity})));
-     if(!csv)note(source,operations.find(c=>c.name==='station')?.line??0,'RW_OPERATIONAL_DEFAULTS','Existing RW adapter substitutes baseline timetable and door data; source command IR retains authored fields. Operational conversion remains incomplete.');
+
      break;
     }catch(error){if(omit(error,'normalization'))continue;note(source,Number(/(?:line |:)(\d+)/i.exec(String(error))?.[1]??0),'ROUTE_NORMALIZATION_FAILED',String(error));break;}
     if(!normalized&&!result.diagnostics.some(d=>d.code==='ROUTE_NORMALIZATION_FAILED'))note(source,0,'NORMALIZATION_RETRY_LIMIT','Stopped after 1000 rejected expressions; source retained without further normalization.');
     const bindings:Record<string,string>={};
-    for(const declaration of parsed.declarations.filter(d=>d.section==='object').sort((a,b)=>a.line-b.line)){
+    const objectDeclarations=normalized?Object.entries(normalized.objectDefinitions).map(([key,value])=>({section:'object',name:key.split(':')[0],index:Number(key.split(':')[1]),value:value.path,line:value.line})):parsed.declarations.filter(d=>d.section==='object');
+    for(const declaration of objectDeclarations.sort((a,b)=>a.line-b.line)){
      let objectFile:string|undefined;
      try{const file=required(path.join(root,'Object'),declaration.value);objectFile=file;const kind=declaration.name==='back'?'texture':'mesh';bindings[`${declaration.name}:${declaration.index}`]=convert(file,kind).id;}
      catch(error){const line=Number(/:(\d+):/.exec(String(error))?.[1]??0);note(objectFile&&line?objectFile:source,objectFile&&line?line:declaration.line,'OBJECT_CONVERSION_FAILED',`${relative(source)}:${declaration.line} declares ${declaration.value}: ${String(error)}`);}
+    }
+    if(normalized){
+     normalized.signalVisualBindings=[];
+     for(const signal of normalized.routeSignals??[]){
+      if(!signal.modelParts||!signal.placementId)continue;
+      const originalPlacement=normalized.placements.find(item=>item.id===signal.placementId);if(!originalPlacement)continue;
+      const definition=normalized.objectDefinitions[originalPlacement.assetId];if(!definition)continue;
+      const states:{visualState:number;placementIds:string[]}[]=[];
+      const combinations=signal.modelParts.reduce((count,part)=>count*part.stateCount,1);
+      if(combinations>4096){note(source,signal.sourceLine??0,'SIGNAL_STATE_LIMIT',`Signal ${signal.id} declares ${combinations} combinations`);continue;}
+      for(let visualState=0;visualState<combinations;visualState++){
+       let remaining=visualState;const selected=signal.modelParts.map(part=>{const value=remaining%part.stateCount;remaining=Math.floor(remaining/part.stateCount);return value;});
+       try{
+        const asset=convert(required(path.join(root,'Object'),definition.path),'mesh',selected);
+        const assetId=`${originalPlacement.assetId}:state:${visualState}`,placementId=`${originalPlacement.id}:state:${visualState}`;
+        bindings[assetId]=asset.id;normalized.placements.push({...originalPlacement,id:placementId,assetId});states.push({visualState,placementIds:[placementId]});
+       }catch(error){note(source,signal.sourceLine??0,'SIGNAL_STATE_CONVERSION_FAILED',String(error));}
+      }
+      normalized.placements=normalized.placements.filter(item=>item.id!==originalPlacement.id);
+      normalized.signalVisualBindings.push({signalId:signal.id,states});
+     }
     }
     for(const command of operations.filter(c=>c.name==='sta'))for(const sound of [command.args[7],command.args[10]].filter(Boolean)){try{convert(required(path.join(root,'Sound'),sound.replace(/^[/\\]+/,'')),'audio');}catch(error){note(source,command.line,'STATION_AUDIO_CONVERSION_FAILED',String(error));}}
     for(const command of operations.filter(c=>c.name==='marker')){try{convert(required(path.join(root,'Object'),command.args[0]),'texture');}catch(error){note(source,command.line,'MARKER_CONVERSION_FAILED',String(error));}}

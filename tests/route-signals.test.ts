@@ -22,3 +22,22 @@ describe('normalized single-player source signals',()=>{
   expect(()=>stepRouteSignals(signals,{},0,NaN)).toThrow('Invalid normalized');
  });
 });
+
+describe('source-derived multihead signal rules',()=>{
+ const model:RouteSignalDefinition={id:'source',positionMeters:100,clearAspect:4,modelParts:[
+  {rule:{kind:'approach',distanceMeters:60,ratePerSecond:.5/1.49,maximum:2},stateCount:3},
+  {rule:{kind:'section',divisor:4},stateCount:2},
+  {rule:{kind:'repeat',ratePerSecond:.95,modulus:2},stateCount:2},
+ ]};
+ it('preserves intermediate yellow and timed green states with independent repeating heads',()=>{
+  const yellow=stepRouteSignals([model],{},40,1.5,0).signals[0];
+  expect(yellow.partStates).toEqual([1,1,0]);expect(yellow.aspect).toBe('stop');
+  const green=stepRouteSignals([model],{},40,4.47,1.5).signals[0];
+  expect(green.partStates).toEqual([2,1,1]);expect(green.aspect).toBe('clear');expect(green.visualState).toBe(11);
+ });
+ it('resets timer during station hold, then starts the approach release',()=>{
+  const hold=stepRouteSignals([model],{source:4},40,2,0,new Set(['source']));
+  expect(hold.timers.source).toBe(0);expect(hold.signals[0].partStates).toEqual([0,0,0]);
+  expect(stepRouteSignals([model],hold.timers,40,1).signals[0].aspect).toBe('stop');
+ });
+});

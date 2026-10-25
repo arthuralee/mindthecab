@@ -40,3 +40,20 @@ test('CSV station cues use source arrival and departure fields',async()=>{
  expect(result.assets.filter(a=>a.kind==='audio').map(a=>a.sourceFile).sort()).toEqual(['Sound/arrive.wav','Sound/depart.wav']);expect(result.diagnostics.some(d=>d.code==='STATION_AUDIO_CONVERSION_FAILED')).toBe(false);
  }finally{rmSync(temp,{recursive:true,force:true});}
 });
+
+test('bulk saves source-derived timed signal model and every multihead visual state',async()=>{
+ const temp=mkdtempSync(path.join(os.tmpdir(),'bulk-signals-'));
+ try{
+ const library=path.join(temp,'library'),output=path.join(temp,'output');mkdirSync(path.join(library,'Object'),{recursive:true});
+ for(const name of ['red','yellow','green'])writeFileSync(path.join(library,'Object',`${name}.csv`),'CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nAddFace,0,1,2');
+ writeFileSync(path.join(library,'Object','custom.animated'),'[Object]\nPosition=1,2,3\nStates=red.csv,yellow.csv,green.csv\nStateFunction=if[trackDistance>60 | section==0,0,min[value+0.5*delta/1.49,2]]\n[Object]\nStates=red.csv,green.csv\nStateFunction=section/4');
+ writeFileSync(path.join(library,'route.csv'),'Signal(9).Load custom.animated\nWith Track\n0,.Sta Origin;0.0000;0.0010;0;-1;0;;;;,.Stop 0\n50,.Section 0;2;4,.SigF 9;0;0;0\n100,.Sta End;0.0100;0.0110;0;1;0;;;;,.Stop 0\n150');
+ const [result]=await convertRoutes({library,output,variants:[{id:'signals',sourceFile:'route.csv',railwayRoot:'.'}]});
+ expect(result.normalizedPath).toBeTruthy();
+ const saved=JSON.parse(readFileSync(path.join(output,result.normalizedPath!),'utf8'));
+ expect(saved.normalized.routeSignals[0].modelParts[0].rule).toMatchObject({kind:'approach',distanceMeters:60});
+ expect(saved.normalized.signalVisualBindings[0].states.map((item:any)=>item.visualState)).toEqual([0,1,2,3,4,5]);
+ for(const state of saved.normalized.signalVisualBindings[0].states){const placement=saved.normalized.placements.find((item:any)=>item.id===state.placementIds[0]);expect(saved.assetBindings[placement.assetId]).toBeTruthy();}
+ expect(result.diagnostics.filter(item=>item.code==='SIGNAL_STATE_CONVERSION_FAILED')).toEqual([]);
+ }finally{rmSync(temp,{recursive:true,force:true});}
+});

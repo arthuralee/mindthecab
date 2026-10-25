@@ -76,3 +76,37 @@ export function compileAnimatedState(part: SourceAnimatedPart, context: Animated
         throw new Error(`Animated state ${state} outside declared states`);
     return state;
 }
+
+/** Finite source expression vocabulary, audited against OpenBVE FunctionScripts.
+ * Native state selection uses System.Math.Round (ties to even); division by zero yields 0. */
+export type AnimatedStateRule =
+    | { kind: 'constant'; state: number }
+    | { kind: 'section'; divisor: number }
+    | { kind: 'approach'; distanceMeters: number; ratePerSecond: number; maximum: number }
+    | { kind: 'repeat'; ratePerSecond: number; modulus: number };
+export function normalizeAnimatedStateRule(part: SourceAnimatedPart): AnimatedStateRule {
+    if (!part.stateFunction) return {kind:'constant',state:0};
+    const expression=part.stateFunction.replace(/\s+/g,'').toLowerCase();
+    let match=/^section\/([\d.]+)$/.exec(expression);
+    if(match)return {kind:'section',divisor:Number(match[1])};
+    match=/^if\[trackdistance>([\d.]+)\|section==0,0,min\[value\+([\d.]+)\*delta\/([\d.]+),([\d.]+)\]\]$/.exec(expression);
+    if(match&&Number(match[3])>0)return {kind:'approach',distanceMeters:Number(match[1]),ratePerSecond:Number(match[2])/Number(match[3]),maximum:Number(match[4])};
+    match=/^floor\[mod\[time\*([\d.]+),([\d.]+)\]\]$/.exec(expression);
+    if(match&&Number(match[2])>0)return {kind:'repeat',ratePerSecond:Number(match[1]),modulus:Number(match[2])};
+    throw new Error(`Unreviewed animated state expression ${part.stateFunction}`);
+}
+function nativeStateRound(value:number){
+    const lower=Math.floor(value),fraction=value-lower;
+    return fraction===.5?(lower%2===0?lower:lower+1):Math.round(value);
+}
+export function evaluateAnimatedStateRule(rule:AnimatedStateRule, context:{section:number; distanceMeters:number; elapsedSeconds:number; timeSeconds:number}):number {
+    switch(rule.kind){
+        case 'constant':return rule.state;
+        case 'section':return rule.divisor===0?0:nativeStateRound(context.section/rule.divisor);
+        case 'approach':return context.section===0||context.distanceMeters>rule.distanceMeters?0:nativeStateRound(Math.min(context.elapsedSeconds*rule.ratePerSecond,rule.maximum));
+        case 'repeat':return Math.floor(((context.timeSeconds*rule.ratePerSecond)%rule.modulus+rule.modulus)%rule.modulus);
+    }
+}
+export function compileAnimatedSignalModel(parts:readonly SourceAnimatedPart[]) {
+    return parts.map(part=>({rule:normalizeAnimatedStateRule(part),stateCount:part.states.length}));
+}
