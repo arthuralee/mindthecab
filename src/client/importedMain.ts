@@ -196,6 +196,27 @@ async function boot() {
         renderUi();
         renderVisuals(sim.state.positionMeters);
     }
+    function jumpToStation(stationId: string) {
+        // Validate first so an invalid selection cannot disturb the running service.
+        if (!service.serviceStops.some(stop => stop.id === stationId)) throw new Error('Station unavailable.');
+        resumeEpoch++;
+        audio.pause();
+        audio.reset();
+        sim.jumpToStop(stationId);
+        events = sim.drainEvents();
+        previous = sim.state;
+        runner.reset();
+        comparisonDistance = null;
+        document.querySelector('main')!.classList.remove('comparison');
+        (byId('reference-view') as HTMLSelectElement).value = 'live';
+        resultsShown = false;
+        assist = false;
+        frames = []; movingFrames = []; traversalFrames = []; traversalStreamingFrames = [];
+        last = performance.now();
+        world.update(sim.state.positionMeters, 0);
+        renderVisuals(sim.state.positionMeters);
+        renderUi();
+    }
     function action(name: string) {
         const s = sim.state;
         if (name === 'powerUp')
@@ -224,7 +245,7 @@ async function boot() {
     }
     function renderUi() {
         const s = sim.state;
-        player?.update({ inspecting: comparisonDistance !== null, paused: s.paused, phase: s.phase, timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length });
+        player?.update({ inspecting: comparisonDistance !== null, paused: s.paused, phase: s.phase, timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length, stationId:s.nextStop?.id });
         if (s.phase === 'completed' && !resultsShown && player) {
             resultsShown = true;
             player.showResults({ timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length });
@@ -338,6 +359,7 @@ async function boot() {
         setVolume: value => audio.setMasterVolume(value),
         setQuality: value => { world.engine.setHardwareScalingLevel(value === 'low' ? 2 : 1); world.resize(); },
         replay: reset, returnToLibrary: () => { pause(); location.assign('/'); },
+        stations: service.serviceStops.map(stop => ({id:stop.id, name:stop.name})), jumpToStation,
     });
     renderUi();
     world.engine.runRenderLoop(() => {

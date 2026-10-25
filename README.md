@@ -46,6 +46,8 @@ The F content build also requires the pinned OpenBVE checkout at `reference-cont
 
 ## Drive
 
+Open **Stations** in the HUD or service menu to pause and choose a station. Selecting one jumps to an on-time, stopped arrival with brakes applied and doors open; earlier stops count as served and the selected station's boarding countdown starts normally. You can jump forward, backward or to the terminus.
+
 Enter the cab to enable audio. Keep the doors open until the boarding countdown finishes (30 seconds at Coney Island). Close them with **O**, release the brake with **C**, and increase power with **D**. **A** decreases power. **C** coasts by releasing both power and brake. **K** increases braking and **J** releases it; **E** applies emergency braking, and **Q** resets safety once stopped. **H** sounds the horn, **Space** pauses/resumes and **R** resets. All controls also have on-screen buttons.
 
 Stop within 5 metres of each destination marker, then open the doors for the required dwell. Departure is held until dwell and the timetable permit it. Travel is forward-only: reset if you overshoot the stopping area. The Developer panel's **Run assisted service** issues ordinary controls through the same physics and completes these short services in approximately 235–307 simulated seconds, depending on the route and train. **Restrictive signal training** selects a separate authored scenario; it does not claim to reproduce historical Island Line signalling.

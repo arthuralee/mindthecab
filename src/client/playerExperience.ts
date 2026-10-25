@@ -13,6 +13,7 @@ export interface PlayerUpdate {
   timeSeconds?: number;
   servedStops?: number;
   totalStops?: number;
+  stationId?: string | null;
 }
 export interface PlayerResults {
   timeSeconds?: number;
@@ -31,6 +32,8 @@ export interface PlayerExperienceOptions {
   setQuality(quality: 'low' | 'high'): void;
   replay(): void | Promise<void>;
   returnToLibrary(): void;
+  stations?: readonly { id: string; name: string }[];
+  jumpToStation?(stationId: string): void | Promise<void>;
 }
 
 const defaults: PlayerSettings = { volume: .7, quality: 'high' };
@@ -107,14 +110,23 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
 
   let settings = readPlayerSettings();
   let paused = true;
-  type MenuMode = 'ready' | 'pause' | 'help' | 'settings' | 'results' | null;
+  type MenuMode = 'ready' | 'pause' | 'help' | 'settings' | 'stations' | 'results' | null;
   let mode: MenuMode = 'ready';
-  let parentMenu: 'ready' | 'pause' = 'ready';
+  let parentMenu: 'ready' | 'pause' | 'results' = 'ready';
+  let stationId: string | null | undefined = options.stations?.[0]?.id;
+  const hasStations = !!options.stations?.length && !!options.jumpToStation;
   const focusedItems = new Map<MenuMode, string>();
   const toolbar = document.createElement('nav');
   toolbar.className = 'player-toolbar';
   toolbar.setAttribute('aria-label', 'Service menu');
   toolbar.innerHTML = '<button data-player="menu">Menu <kbd>Esc</kbd></button><button data-player="help">Controls</button>';
+  if (hasStations) {
+    const stationsButton = document.createElement('button');
+    stationsButton.dataset.player = 'stations';
+    stationsButton.textContent = 'Stations';
+    toolbar.prepend(stationsButton);
+    host.classList.add('has-station-list');
+  }
   const dialog = document.createElement('dialog');
   dialog.className = 'player-dialog';
   dialog.setAttribute('aria-labelledby', 'player-dialog-title');
@@ -156,12 +168,12 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     dialog.close();
     host.focus({ preventScroll: true });
   }
-  function submenu(next: 'help' | 'settings') {
-    parentMenu = mode === 'ready' ? 'ready' : 'pause';
+  function submenu(next: 'help' | 'settings' | 'stations') {
+    parentMenu = mode === 'ready' ? 'ready' : mode === 'results' ? 'results' : 'pause';
     show(next);
   }
   function back() {
-    if (mode === 'help' || mode === 'settings') show(parentMenu, true);
+    if (mode === 'help' || mode === 'settings' || mode === 'stations') show(parentMenu, true);
     else if (mode === 'pause') void resume();
   }
   function paragraph(text: string) {
@@ -169,20 +181,23 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     element.textContent = text;
     return element;
   }
-  async function resume() {
+  async function resume(jumpStationId?: string) {
     if(preparing)return;
     preparing=true;
     const intent = dialogEpoch;
     const buttons=[...dialog.querySelectorAll('button')];
     for(const item of buttons)item.disabled=true;
-    const primary=dialog.querySelector<HTMLButtonElement>('.player-primary');
+    const primary=dialog.querySelector<HTMLButtonElement>('.player-primary')
+      ?? (document.activeElement instanceof HTMLButtonElement && dialog.contains(document.activeElement) ? document.activeElement : null);
     const previousLabel=primary?.textContent;
     if(primary)primary.textContent='Loading…';
     dialog.setAttribute('aria-busy','true');
     dialog.querySelector('[data-player-status]')?.remove();
-    const status=paragraph('Loading sound. Simulation paused.');
+    const status=paragraph(jumpStationId ? 'Loading station…' : 'Loading sound. Simulation paused.');
     status.dataset.playerStatus='';status.setAttribute('role','status');dialog.append(status);
     try {
+      if (jumpStationId) await options.jumpToStation!(jumpStationId);
+      if(intent!==dialogEpoch)return;
       const resumed = await options.setPaused(false);
       if(intent!==dialogEpoch)return;
       if(resumed===false)throw new Error(options.getResumeError?.()||'Could not start. Try again.');
@@ -216,8 +231,23 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
         button('Play', () => void resume(), true),
         button('Controls', () => submenu('help')),
         button('Settings', () => submenu('settings')),
+        ...(hasStations ? [button('Stations', () => submenu('stations'))] : []),
         button('Routes', options.returnToLibrary),
       );
+    } else if (next === 'stations') {
+      dialog.append(heading('Stations'));
+      const list = document.createElement('ol');
+      list.className = 'player-station-list';
+      for (const station of options.stations ?? []) {
+        const item = document.createElement('li');
+        const choice = button(station.name, () => void resume(station.id));
+        choice.dataset.menuItem = `station:${station.id}`;
+        choice.dataset.stationId = station.id;
+        choice.setAttribute('aria-label', `Jump to ${station.name}`);
+        if (station.id === stationId) choice.setAttribute('aria-current', 'step');
+        item.append(choice); list.append(item);
+      }
+      dialog.append(list, button('Back', back));
     } else if (next === 'help') {
       dialog.append(heading('Controls'));
       const list = document.createElement('dl');
@@ -282,6 +312,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       }
       dialog.append(
         button('Restart', () => { void options.replay(); show('ready'); }, true),
+        ...(hasStations ? [button('Stations', () => submenu('stations'))] : []),
         button('Routes', options.returnToLibrary),
       );
     } else {
@@ -290,6 +321,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
         button('Resume', () => void resume(), true),
         button('Controls', () => submenu('help')),
         button('Settings', () => submenu('settings')),
+        ...(hasStations ? [button('Stations', () => submenu('stations'))] : []),
         button('Restart', () => { void options.replay(); show('ready'); }),
         button('Routes', options.returnToLibrary),
       );
@@ -299,21 +331,24 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     }
     const items = menuItems();
     const remembered = restoreFocus && focusedItems.get(next);
-    (items.find(item => item.dataset.menuItem === remembered) ?? items[0])?.focus();
+    (items.find(item => item.dataset.menuItem === remembered)
+      ?? (next === 'stations' ? items.find(item => item.dataset.stationId === stationId) : undefined)
+      ?? items[0])?.focus();
   }
 
-  async function openMenu(next: 'pause' | 'help') {
+  async function openMenu(next: 'pause' | 'help' | 'stations') {
     if(preparing)return;
     await options.setPaused(true);
     paused = true;
-    if (next === 'help') {
+    if (next === 'help' || next === 'stations') {
       parentMenu = 'pause';
-      focusedItems.set('pause', 'Controls');
+      focusedItems.set('pause', next === 'help' ? 'Controls' : 'Stations');
     }
     show(next);
   }
   toolbar.querySelector('[data-player="menu"]')!.addEventListener('click', () => void openMenu('pause'));
   toolbar.querySelector('[data-player="help"]')!.addEventListener('click', () => void openMenu('help'));
+  toolbar.querySelector('[data-player="stations"]')?.addEventListener('click', () => void openMenu('stations'));
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     if(preparing)return;
@@ -365,6 +400,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
 
   return {
     update(state: PlayerUpdate) {
+      stationId = state.stationId;
       const wasPaused = paused;
       paused = state.paused;
       if (paused && !wasPaused && !dialog.open && !state.inspecting) show('pause');
@@ -399,6 +435,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       if (previousRoute === undefined) delete host.dataset.route;
       else host.dataset.route = previousRoute;
       host.classList.remove('player-session');
+      host.classList.remove('has-station-list');
       if (previousTabIndex === null) host.removeAttribute('tabindex');
       else host.setAttribute('tabindex', previousTabIndex);
       window.removeEventListener('keydown', windowKey, true);
