@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {parseB3dRecovering} from '../src/import/b3d';
 import {parsePanel2Cfg,bindPanelImages} from '../src/import/panel2';
-import {acceptedRecoveryCategory} from '../tools/bulk/publish';
+import {acceptedRecoveryCategory,trainMatchesRoute} from '../tools/bulk/publish';
 describe('authorized optional content recovery',()=>{
  it('retains valid object faces and vertex identities after an invalid face',()=>{
   const notes:string[]=[];const mesh=parseB3dRecovering('CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nAddFace,0,1,99\nAddFace,0,1,2','object.csv',m=>notes.push(m))[0];
@@ -12,6 +12,7 @@ describe('authorized optional content recovery',()=>{
   const bound=bindPanelImages(p,s=>{if(s==='bad.png')throw Error('missing');return 'asset:'+s});expect(bound.cab?.elements).toHaveLength(2);expect(bound.cab?.limitations.join(' ')).toContain('bad.png');
   expect(bindPanelImages(p,()=>{throw Error('missing')}).cab).toBeUndefined();
  });
+ it('selects native train families with deterministic configuration options',()=>{expect(trainMatchesRoute('Routes/NYC Subway F Line/Route/F.csv','train-r46-2014-8-car')).toBe(true);expect(trainMatchesRoute('Routes/NYC Subway F Line/Route/F.csv','train-island-line-a246')).toBe(false);expect(trainMatchesRoute('Routes/Island Line/route.rw','train-island-line-a246')).toBe(true);});
  it('accepts scoped scenery/media/cab defaults while unknown operations remain decisions',()=>{
   expect(acceptedRecoveryCategory('TEXTURE_FALLBACK: geometry retained with neutral material.')).toBe('scenery');
   expect(acceptedRecoveryCategory('Missing sound doorClose: door.wav')).toBe('audio');
