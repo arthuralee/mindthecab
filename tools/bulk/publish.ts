@@ -9,17 +9,18 @@ import type {NormalizedRoute} from '../../src/import/route';
 import type {BulkRouteResult} from './routes';
 import type {BulkTrainResult} from './trains';
 import type {ImportedTrain,ImportedPanel} from '../../src/import/train';
-import {wavDurationSeconds} from '../../src/import/audio';
+import {browserAudioDurationSeconds} from '../../src/import/audio';
 import type {CsvNormalizedRoute} from '../../src/import/csvRoute';
 import {mergeBulkCatalog} from './catalog';
 import {convertedRelative} from './paths';
-import {exportCanonicalPair} from '../content/package';
+import {exportCanonicalPair,exportCanonicalTrain} from '../content/package';
 const hash=(value:string|Uint8Array)=>createHash('sha256').update(value).digest('hex');
 export interface CompatibilityDecision {featureId:string;decision:'accept-limitation';reason:string;userEvidence:string;scopeSha256:string}
 export interface PendingFeature {featureId:string;sourceId:string;message:string;resolution:string;accepted:boolean;scopeSha256:string;canAcceptLimitation:boolean}
 export interface PublishReport {schemaVersion:1;launches:string[];pending:PendingFeature[];dryRun:boolean;summary:{runnableServices:number;pendingSources:number;requiredConverterOrCoreRepairs:number}}
 /** User authorization: optional scenery/media recovery, generic cab and native ATS disclosure. */
 export function acceptedRecoveryCategory(message:string):string|undefined {
+ if (/^SOURCE_FOG_APPROXIMATION:|^SOURCE_INLINE_CHAINAGE_RESET:/i.test(message))return 'source-presentation-and-order';
  if (/^(?:TIMETABLE_REPAIR|INVALID_SOURCE_TIME):/i.test(message))return 'estimated-timetable';
  if (/^SOURCE_EXPRESSION_OMITTED:.*@freeobj argument \d+ is not finite:/i.test(message))return 'scenery';
  if (/^MISSING_DECORATIVE_OBJECT:/i.test(message)||/^UNDEFINED_OBJECT:.*@freeobj references undeclared freeobj:/i.test(message))return 'scenery';
@@ -101,7 +102,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
     const cue=sourceOperations?.stationSounds.find(c=>c.stopId===stop.id);
     const arrivalAssetId=cue?.arrivalPath?match(cue.arrivalPath,'audio'):undefined;
     const departureAssetId=cue?.departurePath?match(cue.departurePath,'audio'):undefined;
-    return {...stop,...(arrivalAssetId?{arrivalAssetId}:{}),...(departureAssetId?{departureAssetId,departureSoundDurationSeconds:wavDurationSeconds(readFileSync(inputUrl(assets[departureAssetId].url)))}:{})};
+    return {...stop,...(arrivalAssetId?{arrivalAssetId}:{}),...(departureAssetId?{departureAssetId,departureSoundDurationSeconds:browserAudioDurationSeconds(readFileSync(inputUrl(assets[departureAssetId].url)))}:{})};
    });
    const service:ImportedService={...base,schemaVersion:2,id,serviceStops,scenario:{...saved.unboundScenario,id,routeId:result.id,trainId,startPositionMeters:n.serviceStops[0].positionMeters},route:{...n.route,id:result.id},assets:{...assets,...t.assets},trainUrl:t.result.trainUrl!,panelUrl:prefix+'panel.json',placements:n.placements.filter(p=>!!saved!.assetBindings[p.assetId]).map(p=>({...p,assetId:saved!.assetBindings[p.assetId]})),announcements:pendingAnnouncements.filter(a=>!!match(a.path,'audio')).map(({path:p,...a})=>({...a,assetId:match(p,'audio')!})),markers:pendingMarkers.filter(a=>!!match(a.path,'texture')).map(({path:p,...a})=>({...a,assetId:match(p,'texture')!})),...(backgroundPath&&match(backgroundPath,'texture')?{backgroundAssetId:match(backgroundPath,'texture')}:{})};
    const files=[...assetFiles,...t.files];
@@ -120,6 +121,12 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
    }
    launches.push({id,title:`${n.route.name} · ${t.train.definition.name}`,routeId:result.id,trainId,manifestUrl:canonical.routeManifestUrl,scenarioOverride:canonical.scenarioOverride,routeManifestUrl:canonical.routeManifestUrl,trainManifestUrl:canonical.trainManifestUrl,description:pending.some(f=>f.accepted&&(f.sourceId===result.id||f.sourceId===trainId))?'Experimental import with explicitly accepted limitations.':'Deterministically converted source content.',notes:[...new Set(pending.filter(f=>f.accepted&&(f.sourceId===result.id||f.sourceId===trainId)).map(f=>acceptedRecoveryCategory(f.message)??'reviewed limitation'))].map(category=>`${category}: accepted import limitations; see owner IMPORT-REPORT.md for source details.`).join('\n'),stops:n.serviceStops.map(s=>s.name)});
   }
+ }
+ // Train owners are useful inventory independently of route availability or family matching.
+ for(const [trainId,t]of usable)if(!writtenTrains.has(trainId)){
+  const manifest:ContentManifest={schemaVersion:2,id:trainId,buildId:hash(JSON.stringify(t.files)),serviceUrl:'',trainUrl:t.result.trainUrl!,files:t.files,sources:t.sources,referenceCommit:'saved-bulk-conversion',presentation:{cabKind:t.panel.cab?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/'}};
+  exportCanonicalTrain({publicRoot:root,trainId,manifest,train:t.train,panel:t.panel,assets:t.assets,resolveInputUrl:inputUrl,dryRun:!!options.dryRun});
+  if(!options.dryRun){const target=path.join(root,'content/trains',trainId),items=pending.filter(item=>item.sourceId===trainId);writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify({schemaVersion:1,sourceId:trainId,sourcePath:t.result.sourcePath,items,futureRemaster:items.map(item=>item.message)},null,2)+'\n');writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${trainId}\n\nSource: ${t.result.sourcePath}\n\nTrain owner exported independently; a compatible route is required for driving. Native ATS plugins are not executed. See IMPORT-REPORT.json for complete recovery and future remaster records.\n\n`+[...new Set(items.map(item=>acceptedRecoveryCategory(item.message)??'reviewed limitation'))].map(category=>'- '+category).join('\n')+'\n');}
  }
  const report:PublishReport={schemaVersion:1,launches:launches.map(l=>l.id),pending,dryRun:!!options.dryRun,summary:{runnableServices:launches.length,pendingSources:new Set(pending.filter(f=>!f.accepted).map(f=>f.sourceId)).size,requiredConverterOrCoreRepairs:pending.filter(f=>!f.canAcceptLimitation).length}};
  if(!options.dryRun){const catalogFile=path.join(root,'content/catalog.json');const existing=existsSync(catalogFile)?read<ContentLibrary>(catalogFile):{schemaVersion:1 as const,defaultLaunchId:'',routes:[],trains:[],launches:[]};write(catalogFile,mergeBulkCatalog(existing,{routes,trains,launches}));}

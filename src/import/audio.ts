@@ -51,3 +51,29 @@ export function wavDurationSeconds(input: Uint8Array): number {
   if(!rate||size===undefined)throw new Error('Missing station WAV format/data');
   return size/rate;
 }
+
+/** Exact FLAC STREAMINFO or MPEG Layer III frame duration, without executing a codec. */
+export function browserAudioDurationSeconds(input:Uint8Array):number {
+ const bytes=Buffer.from(input);
+ if(bytes.toString('ascii',0,4)==='RIFF')return wavDurationSeconds(input);
+ if(bytes.toString('ascii',0,4)==='fLaC'){
+  if(bytes.length<42||(bytes[4]&127)!==0||bytes.readUIntBE(5,3)!==34)throw Error('Missing FLAC STREAMINFO');
+  const packed=bytes.readBigUInt64BE(18),rate=Number(packed>>44n),samples=Number(packed&0xfffffffffn);
+  if(!rate||!samples)throw Error('Invalid FLAC sample count/rate');return samples/rate;
+ }
+ let offset=0,duration=0,frames=0;
+ if(bytes.toString('ascii',0,3)==='ID3'){
+  if(bytes.length<10||[6,7,8,9].some(i=>bytes[i]>127))throw Error('Invalid MP3 ID3 header');
+  offset=10+((bytes[6]<<21)|(bytes[7]<<14)|(bytes[8]<<7)|bytes[9])+((bytes[5]&16)?10:0);
+ }
+ while(offset+4<=bytes.length){
+  if(bytes.toString('ascii',offset,offset+3)==='TAG')break;
+  const header=bytes.readUInt32BE(offset),version=(header>>>19)&3,layer=(header>>>17)&3,index=(header>>>12)&15,sampling=(header>>>10)&3;
+  if((header>>>21)!==2047||version===1||layer!==1||index===0||index===15||sampling===3)throw Error('Invalid MP3 frame');
+  const rates=[44100,48000,32000],rate=rates[sampling]/(version===3?1:version===2?2:4);
+  const bitrate=(version===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[index]*1000;
+  const size=Math.floor((version===3?144:72)*bitrate/rate)+((header>>>9)&1);
+  if(offset+size>bytes.length)throw Error('Truncated MP3 frame');duration+=(version===3?1152:576)/rate;frames++;offset+=size;
+ }
+ if(!frames)throw Error('Unsupported browser audio format');return duration;
+}

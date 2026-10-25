@@ -86,3 +86,9 @@ export function exportCanonicalPair(input: CanonicalPairInput) {
  const trainManifestUrl=train.finish({trainUrl,panelUrl,assets:ownedTrainAssets,presentation:{cabKind:manifest.presentation?.cabKind??(panelUrl?'source':'generic'),assetSourcePrefix:manifest.presentation?.assetSourcePrefix??'',cameraEye:manifest.presentation?.cameraEye,cameraPitchRadians:manifest.presentation?.cameraPitchRadians},cabDeliveryManifestUrl});
  return {routeManifestUrl,trainManifestUrl,scenarioOverride:{scenario:input.service.scenario,serviceStops:input.service.serviceStops}};
 }
+
+/** Publish a train independently of whether a matching route is presently installed. */
+export function exportCanonicalTrain(input:Omit<CanonicalPairInput,'routeId'|'service'|'delivery'|'writeRoute'|'writeTrain'>&{assets:Record<string,ImportedAsset>}) {
+ const empty:ImportedService={schemaVersion:2,id:'train-packaging',title:'Train packaging',route:{schemaVersion:1,id:'train-packaging',name:'Train packaging',segments:[],stations:[],speedLimitMps:0},scenario:{schemaVersion:1,id:'train-packaging',routeId:'train-packaging',trainId:input.trainId,startPositionMeters:0,destinationStationId:''},serviceStops:[],geometry:[],placements:[],assets:input.assets,announcements:[],markers:[],trainUrl:'',report:{importerVersion:'owner-packaging',sourceSha256:'',sourceEncoding:'utf-8',diagnostics:[],supportedCommands:[],overrides:[]}};
+ return exportCanonicalPair({...input,routeId:'train-packaging',service:empty,writeRoute:false,writeTrain:true}).trainManifestUrl;
+}
