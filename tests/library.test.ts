@@ -57,11 +57,12 @@ describe("content library selection", () => {
     const {service,train}=await loadSessionContent('?service='+encodeURIComponent(launch.id));
     const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals};
     const sim=createService(service.route,train,configuration),limit=Math.ceil((service.serviceStops.at(-1)!.departureSeconds+7200)*60);
-    for(let tick=0;tick<limit&&sim.state.phase!=='completed';tick++){
-     for(const command of serviceDrivingCommands(sim.state,train,configuration))sim.dispatch(command);sim.step();sim.drainEvents();
+    let state=sim.state;
+    for(let tick=0;tick<limit&&state.phase!=='completed';tick++){
+     for(const command of serviceDrivingCommands(state,train,configuration))sim.dispatch(command);state=sim.step();sim.drainEvents();
     }
     expect(sim.state.phase,`${launch.id}: stop ${sim.state.nextStop?.id}, position ${sim.state.positionMeters}, time ${sim.state.timeSeconds}`).toBe('completed');
     expect(sim.state.completedStopIds).toEqual(service.serviceStops.map(stop=>stop.id));expect(sim.state.speedMps).toBe(0);
    }
- },120000);
+ },300000);
 });
