@@ -16,6 +16,8 @@ Apply the authorized recovery categories below to matching optional resource fai
 
 At the user’s request on 25 October 2026, the player library shows launchable services and configuration selectors without pending cards, source inventory, compatibility notes or internal review/status labels. Catalog status, package diagnostics and publication decision gates remain intact.
 
+Shortened test routes retain a visible coverage indicator in the library, as requested during UI review. This describes playable extent, independently of remaster coverage or internal approval status. Catalog `presentation.shortenedForTesting` records it explicitly; use `false` when an existing checkpoint identity gains its full route.
+
 Previously agreed limitations, including the best-effort categories below, must be reused within their recorded scope without per-file approval requests. A successful mesh/audio conversion does not demonstrate correct operations, plugin behavior, cab fidelity or a complete service. Keep unreviewed decisions and unresolved blockers visible; neither can become an approved package through a green integrity check.
 
 ## Remastered content

@@ -13,6 +13,8 @@ export interface LibraryItem {
   reason?: string;
   sourcePath: string;
   presentation?: {
+    /** True only when playable route coverage was shortened for a test checkpoint. */
+    shortenedForTesting?: boolean;
     theme?: "island" | "tsuen" | "nyc";
     previewImage?: string;
     previewCaption?: string;

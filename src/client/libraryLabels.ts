@@ -1,4 +1,11 @@
 import type {LibraryItem} from '../content/library';
+// These saved curated checkpoints predate explicit coverage metadata. Do not infer
+// truncation from stop count or partial remaster artwork: full source variants
+// and naturally short services must remain unmarked.
+const legacyTestSlices = new Set(['island-line', 'island-line-remastered', 'tsuen-wan', 'nyc-f', 'nyc-f-remastered']);
+export function isShortenedTestRoute(route: LibraryItem): boolean {
+ return route.presentation?.shortenedForTesting ?? legacyTestSlices.has(route.id);
+}
 /** Curated names stay compact; bulk source variants retain their distinguishing fields. */
 export function libraryRouteLabel(route:LibraryItem):string{
  if(!route.id.startsWith('route-'))return route.title.split(' · ')[0];
