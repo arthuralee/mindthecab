@@ -4,7 +4,7 @@ import type {ImportedPlacement} from '../../src/content/imported';
 /** The importer's glTF reflects source X; preserve its world placement exactly. */
 export function sourcePlacementMatrix(p:ImportedPlacement) {
     const reflect=Matrix.Scaling(-1,1,1);
-    return reflect.multiply(Matrix.Compose(Vector3.One(),Quaternion.RotationYawPitchRoll(p.yawRadians,p.pitchRadians,p.rollRadians),new Vector3(p.position.x,p.position.y,p.position.z))).multiply(reflect).asArray();
+    return Array.from(reflect.multiply(Matrix.Compose(Vector3.One(),Quaternion.RotationYawPitchRoll(p.yawRadians,p.pitchRadians,p.rollRadians),new Vector3(p.position.x,p.position.y,p.position.z))).multiply(reflect).asArray());
 }
 /** Preserve station artwork, alpha cutouts, signals and advertisements. Change surface response only. */
 export function remasterSourceMaterial(material:any, textureName:string, sourceName:string) {

@@ -17,7 +17,10 @@ describe('source-faithful Island Line scenery',()=>{
     it('retains original placement side, heading, grade and roll through glTF handedness',()=>{
         const p={position:{x:21,y:8,z:102},yawRadians:.4,pitchRadians:.03,rollRadians:.01} as ImportedPlacement;
         const reflection=Matrix.Scaling(-1,1,1),source=Matrix.Compose(Vector3.One(),Quaternion.RotationYawPitchRoll(p.yawRadians,p.pitchRadians,p.rollRadians),new Vector3(21,8,102));
-        const packed=Matrix.FromArray(sourcePlacementMatrix(p));
+        const saved=sourcePlacementMatrix(p);
+        expect(Array.isArray(JSON.parse(JSON.stringify(saved)))).toBe(true);
+        expect(saved).toHaveLength(16);
+        const packed=Matrix.FromArray(saved);
         for(const point of [new Vector3(-2,1,0),new Vector3(-6,5,25),new Vector3(2.8,3,5)]){
             const actual=Vector3.TransformCoordinates(Vector3.TransformCoordinates(point,reflection),packed);
             const expected=Vector3.TransformCoordinates(Vector3.TransformCoordinates(point,source),reflection);

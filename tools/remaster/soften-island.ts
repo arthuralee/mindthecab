@@ -13,13 +13,22 @@ if(path.resolve(input)===path.resolve(output))throw Error('Keep the input candid
 try {const prior=JSON.parse(await readFile(`${output}/approval.json`,'utf8'));if(prior.exportedCandidate.status==='approved')throw Error('Choose a new candidate directory instead of replacing approved art');}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
 const inputApproval=JSON.parse(await readFile(`${input}/approval.json`,'utf8'));
 for(const file of inputApproval.outputs){const bytes=await readFile(`${input}/${file.path}`);if(bytes.length!==file.bytes||sha256(bytes)!==file.sha256)throw Error(`Changed saved input ${file.path}`);}
-const sourceManifest=JSON.parse(await readFile(process.env.REMASTER_SOURCE_MANIFEST??'public/content/island-line/manifest.json','utf8'));
+const sourceManifest=JSON.parse(await readFile(process.env.REMASTER_SOURCE_MANIFEST??'public/content/routes/island-line/manifest.json','utf8'));
 const inputProvenance=JSON.parse(await readFile(`${input}/provenance.json`,'utf8'));
 if(sourceManifest.buildId!==inputProvenance.sourceBuildId)throw Error('Source conversion changed; use the saved candidate matching this source manifest rather than rewriting the bulk conversion');
-const service=JSON.parse(await readFile(`public${sourceManifest.serviceUrl}`,'utf8'));
+const sourceVariant=sourceManifest.variants?.[inputProvenance.sourceVariantId??'island-line']??sourceManifest;
+const serviceBytes=await readFile(`public${sourceVariant.serviceUrl}`);
+if(inputProvenance.sourceServiceSha256&&sha256(serviceBytes)!==inputProvenance.sourceServiceSha256)throw Error('Source service changed; review and reauthor');
+const service=JSON.parse(serviceBytes.toString());
 await rm(output,{recursive:true,force:true});await cp(input,output,{recursive:true});
 await rm(`${output}/runtime-review.json`,{force:true});
-const targets=(Object.values(service.assets) as any[]).filter(a=>a.kind==='texture'&&shouldSoftenTexture(a.sourcePath,a.width,a.height));
+// Bulk imports may omit image dimensions; inspect saved image bytes before applying the same policy.
+const targets=[];
+for(const asset of Object.values(service.assets) as any[]){
+ if(asset.kind!=='texture')continue;
+ const metadata=await sharp(await readFile(`public${asset.url}`)).metadata();
+ if(shouldSoftenTexture(asset.sourcePath,metadata.width,metadata.height))targets.push(asset);
+}
 const recipe={scale:2,sourceEquivalentSigma:.45,outputBlurSigma:.9,kernel:'lanczos3',alpha:'Premultiplied-alpha resampling; passenger materials use alpha blending',purpose:'Reduce visible stair steps; no new or reconstructed image detail',photoMaterialGain:.8};
 const cache=process.env.REMASTER_IMAGE_CACHE??'reference-content/remaster/image-cache/soften-v1';await mkdir(cache,{recursive:true});
 let cacheHits=0;
@@ -56,11 +65,11 @@ if(bindings.scenery)bindings.scenery.textureFiltering={anisotropy:8,fxaa:true};
 await writeFile(`${output}/world-bindings.json`,JSON.stringify(bindings));
 await writeFile(`${output}/softening.json`,JSON.stringify({schemaVersion:1,inputCandidate:input,inputApprovalSha256:sha256(await readFile(`${input}/approval.json`)),recipe,images:[...replacements.values()].map(r=>r.record),tool:{sharp:sharp.versions.sharp,node:process.version,sourceSha256:sha256(await readFile('tools/remaster/soften-island.ts'))}},null,2));
 const provenance=JSON.parse(await readFile(`${output}/provenance.json`,'utf8'));
-provenance.description='80/20 image softening of the source-faithful three-stop Island Line: saved geometry, layouts, cab, operations and audio retained';
+provenance.description='80/20 image softening of the source-faithful Island Line: saved geometry, layouts, cab, operations and audio retained';
 provenance['tools/remaster/imageTreatment.ts']=sha256(await readFile('tools/remaster/imageTreatment.ts'));
 provenance['tools/remaster/soften-island.ts']=sha256(await readFile('tools/remaster/soften-island.ts'));
 await writeFile(`${output}/provenance.json`,JSON.stringify(provenance,null,2));
 const outputs=[];
 for(const file of (await readdir(output,{recursive:true})).sort())if(/\.(gltf|bin|png|json)$/.test(file)&&!['approval.json','runtime-review.json'].includes(file)){const bytes=await readFile(`${output}/${file}`);outputs.push({path:file,sha256:sha256(bytes),bytes:bytes.length,...(file.endsWith('.png')?{width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)}:{})});}
-await writeFile(`${output}/approval.json`,JSON.stringify({...inputApproval,exportedCandidate:{status:'awaiting-runtime-and-user-review',approvalGrantedByExport:false,description:provenance.description},tools:{...inputApproval.tools,sharp:sharp.versions.sharp,imageTreatment:'Lanczos resampling and mild Gaussian smoothing; no image generation'},outputs,evidence:{report:'docs/reports/island-softening.md',directory:'reference-content/evidence/island-softening/'},limitations:['Softening reduces jaggedness but does not restore missing detail','Station art, advertisements and people retain their source imagery','Passenger alpha blending is an appearance approximation','Original geometry, train/audio and prior compatibility limits retained']},null,2));
+await writeFile(`${output}/approval.json`,JSON.stringify({...inputApproval,exportedCandidate:{status:'awaiting-runtime-and-user-review',approvalGrantedByExport:false,description:provenance.description},tools:{...inputApproval.tools,sharp:sharp.versions.sharp,imageTreatment:'Lanczos resampling and mild Gaussian smoothing; no image generation'},outputs,evidence:{report:inputProvenance.sourceVariantId==='route-1d9108616e2c03da'?'docs/reports/island-full-remaster.md':'docs/reports/island-softening.md',directory:inputProvenance.sourceVariantId==='route-1d9108616e2c03da'?'reference-content/evidence/island-full/':'reference-content/evidence/island-softening/'},limitations:['Softening reduces jaggedness but does not restore missing detail','Station art, advertisements and people retain their source imagery','Passenger alpha blending is an appearance approximation','Original geometry, train/audio and prior compatibility limits retained']},null,2));
 console.log(`Saved ${replacements.size} shared image treatments, ${changedReferences} chunk image references (${cacheHits} cache hits); source candidate unchanged`);

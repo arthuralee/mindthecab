@@ -5,12 +5,21 @@ import path from 'node:path';
 import {VertexData} from '@babylonjs/core';
 import {sha256} from './package';
 import {captureRangeOverride} from './overrides';
-import {ISLAND_REMASTER,ISLAND_CHUNKS,stationAt} from './islandLine';
+import {ISLAND_REMASTER as CHECKPOINT_ROUTE,ISLAND_CHUNKS as CHECKPOINT_CHUNKS,stationAt} from './islandLine';
+import {fullIslandAppearance} from './islandFull';
 import {readAccessor,mergeSourcePrimitives,remasterSourceMaterial,sourcePlacementMatrix,splitSourceDoor} from './islandSource';
-import type {ImportedService,ContentManifest} from '../../src/content/imported';
-const directory=process.env.REMASTER_EXPORT_DIRECTORY??'reference-content/remaster/candidates/island-source-v1';
-const source:ContentManifest=JSON.parse(await readFile('public/content/island-line/manifest.json','utf8'));
-const service:ImportedService=JSON.parse(await readFile('public/content/island-line/service.json','utf8'));
+import type {ImportedService} from '../../src/content/imported';
+const full=process.env.REMASTER_FULL_LINE==='1';
+const directory=process.env.REMASTER_EXPORT_DIRECTORY??`reference-content/remaster/candidates/${full?'island-full-source-v1':'island-source-v1'}`;
+const manifestPath=process.env.REMASTER_SOURCE_MANIFEST??'public/content/routes/island-line/manifest.json';
+const source=JSON.parse(await readFile(manifestPath,'utf8'));
+const variantId=process.env.REMASTER_SOURCE_VARIANT??(full?'route-1d9108616e2c03da':'island-line');
+const sourceVariant=source.variants?.[variantId]??source;
+const service:ImportedService=JSON.parse(await readFile(`public${sourceVariant.serviceUrl}`,'utf8'));
+if(service.id!==variantId)throw Error('Source variant identity mismatch');
+const ISLAND_REMASTER=full?fullIslandAppearance(service):CHECKPOINT_ROUTE;
+const ISLAND_CHUNKS=full?Array.from({length:Math.ceil(ISLAND_REMASTER.endMeters/150)},(_,i)=>({id:`remastered/island-full-${i}`,startMeters:i*150,endMeters:Math.min(ISLAND_REMASTER.endMeters,(i+1)*150),resourceId:`island-full-${i}/island-full-${i}.gltf`})):CHECKPOINT_CHUNKS;
+try {const prior=JSON.parse(await readFile(`${directory}/approval.json`,'utf8'));if(prior.exportedCandidate.status==='approved')throw Error('Select a fresh output directory; approved art is immutable');}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
 for(const f of source.files)if(sha256(await readFile(`public${f.url}`))!==f.sha256)throw Error(`Source integrity changed ${f.url}`);
 const textureNames=new Map(Object.values(service.assets).filter(a=>a.kind==='texture').map(a=>[a.url,path.basename(a.sourcePath)]));
 const allBindings:any[]=[];
@@ -81,7 +90,11 @@ for(const chunk of ISLAND_CHUNKS){
    for(const x of [-.75,.75])primitives.push(box(x,.025,12.5,.075,.05,25,railMaterial));
    for(let z=.33;z<25;z+=.66)primitives.push(box(0,-.3,z,2.25,.19,.24,sleeperMaterial));
   }
-  if(/\/(shw|cen|adm)_00[1-5]\.b3d$/.test(asset.sourcePath))for(let z=.25;z<25;z+=.5)primitives.push(box(2.17,1.018,z,.18,.018,.055,tactileMaterial));
+  if(/\/(shw|cen|adm|wac|cab|tih|foh|nop|qub)_00[1-5]\.b3d$/.test(asset.sourcePath)){
+   const area=stationAt(ISLAND_REMASTER.stations,placements.find(p=>p.assetId===id)!.positionMeters);
+   if(!area)throw Error(`Missing platform-side mapping ${asset.sourcePath}`);
+   for(let z=.25;z<25;z+=.5)primitives.push(box(-(area.side??-1)*2.17,1.018,z,.18,.018,.055,tactileMaterial));
+  }
   const batched=mergeSourcePrimitives(primitives,index=>readAccessor(g,g.buffers.map((b:any)=>files.get(b.uri)!),index));
   const mesh=g.meshes.push({name:`source ${asset.id}`,primitives:batched.map(b=>primitive(b.positions,b.normals,b.uvs,b.indices,b.material))})-1;
   for(const p of placements.filter(p=>p.assetId===id)){
@@ -109,16 +122,16 @@ for(const chunk of ISLAND_CHUNKS){
  const usedFiles=new Set<string>([...g.buffers,...g.images].map(r=>r.uri));
  await writeFile(`${folder}/${group}.gltf`,JSON.stringify(g));for(const name of usedFiles)await writeFile(`${folder}/${name}`,files.get(name)!);
 }
-await mkdir(`${directory}/cab`,{recursive:true});
-for(const name of await readdir('reference-content/remaster/approved/cab'))await copyFile(`reference-content/remaster/approved/cab/${name}`,`${directory}/cab/${name}`);
+if(!full){await mkdir(`${directory}/cab`,{recursive:true});
+for(const name of await readdir('reference-content/remaster/approved/cab'))await copyFile(`reference-content/remaster/approved/cab/${name}`,`${directory}/cab/${name}`);}
 const worldBindings={platformDoors:allBindings,stations:[...ISLAND_REMASTER.stations]};
-await writeFile(`${directory}/world-bindings.json`,JSON.stringify({...worldBindings,scenery:islandScenery({worldBindings,chunks:ISLAND_CHUNKS}),audioEnvironment:islandAudioEnvironment}));
+await writeFile(`${directory}/world-bindings.json`,JSON.stringify({...worldBindings,scenery:islandScenery({worldBindings,chunks:ISLAND_CHUNKS}),...(!full?{audioEnvironment:islandAudioEnvironment}:{})}));
 await writeFile(`${directory}/route.json`,JSON.stringify(ISLAND_REMASTER));
 await writeFile(`${directory}/ranges.json`,JSON.stringify(ISLAND_CHUNKS.map(c=>captureRangeOverride(service,c)),null,2));
-const toolFiles=['tools/remaster/islandPresentation.ts','tools/remaster/export-island.ts','tools/remaster/islandSource.ts','tools/remaster/islandLine.ts'];
-const provenance={sourceBuildId:source.buildId,description:'Source-faithful three-stop scenery remaster: exact imported placements and station artwork; dimensional rail/sleeper/PSD details, source-textured sliding panels; saved cab unchanged',dependencies:[...sourceLocks].map(([path,sha256])=>({path,sha256})),...Object.fromEntries(await Promise.all(toolFiles.map(async p=>[p,sha256(await readFile(p))])))};
+const toolFiles=['tools/remaster/islandPresentation.ts','tools/remaster/export-island.ts','tools/remaster/islandSource.ts','tools/remaster/islandLine.ts','tools/remaster/islandFull.ts'];
+const provenance={sourceBuildId:source.buildId,sourceVariantId:variantId,sourceServiceSha256:sha256(await readFile(`public${sourceVariant.serviceUrl}`)),description:`Source-faithful ${full?'full-line':'three-stop'} scenery remaster: exact imported placements and station artwork; dimensional rail/sleeper/PSD details, source-textured sliding panels; existing train unchanged`,dependencies:[...sourceLocks].map(([path,sha256])=>({path,sha256})),...Object.fromEntries(await Promise.all(toolFiles.map(async p=>[p,sha256(await readFile(p))])))};
 await writeFile(`${directory}/provenance.json`,JSON.stringify(provenance,null,2));
 const oldApproval=JSON.parse(await readFile('reference-content/remaster/approved/approval.json','utf8'));
 const outputs=[];for(const file of (await readdir(directory,{recursive:true})).sort())if(/\.(gltf|bin|png|json)$/.test(file)&&!['approval.json','runtime-review.json'].includes(file)){const bytes=await readFile(`${directory}/${file}`);outputs.push({path:file,sha256:sha256(bytes),bytes:bytes.length,...(file.endsWith('.png')?{width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)}:{})});}
-await writeFile(`${directory}/approval.json`,JSON.stringify({schemaVersion:1,sourceStudy:oldApproval.sourceStudy,exportedCandidate:{status:'awaiting-runtime-and-user-review',approvalGrantedByExport:false,description:provenance.description},tools:{node:process.version,geometry:'Exact source glTF plus directly authored detail; no image generation'},outputs,limitations:['Source station artwork and advertising retained at their original resolution','Door movement inferred from repeating source PSD artwork; not a surveyed panel mechanism','Source decorative signal semantics and unchanged train handling/audio retained'],evidence:{report:'docs/reports/island-complete-remaster.md',directory:'reference-content/evidence/island-complete/'}},null,2));
+await writeFile(`${directory}/approval.json`,JSON.stringify({schemaVersion:1,sourceStudy:oldApproval.sourceStudy,exportedCandidate:{status:'awaiting-runtime-and-user-review',approvalGrantedByExport:false,description:provenance.description},tools:{node:process.version,geometry:'Exact source glTF plus directly authored detail; no image generation'},outputs,limitations:['Source station artwork and advertising retained at their original resolution','Door movement inferred from repeating source PSD artwork; not a surveyed panel mechanism','Source decorative signal semantics and unchanged train handling/audio retained'],evidence:{report:full?'docs/reports/island-full-remaster.md':'docs/reports/island-complete-remaster.md',directory:full?'reference-content/evidence/island-full/':'reference-content/evidence/island-complete/'}},null,2));
 console.log(`Saved ${ISLAND_CHUNKS.length} source-faithful chunks and ${allBindings.length} paired PSD bays to ${directory}`);
