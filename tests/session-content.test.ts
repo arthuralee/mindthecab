@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadSessionContent } from '../src/client/sessionContent';
+import { loadSessionContent, sessionAppearance } from '../src/client/sessionContent';
 import { createHash, webcrypto } from 'node:crypto';
 const files = {
   '/content/test/service.json': { schemaVersion: 2, id: 'route-two', scenario: { trainId: 'train-two', routeId: 'r2' }, route: { id: 'r2' }, trainUrl: '/content/test/train.json', panelUrl: '/content/test/panel.json', serviceStops: [{ name: 'First' }] },
@@ -42,5 +42,113 @@ describe('selected runtime content', () => {
   it('rejects unlisted content dependencies', async () => {
     mockContent({ '/content/test/manifest.json': { ...manifest, files: [] } });
     await expect(loadSessionContent('?service=second')).rejects.toThrow('absent from the selected manifest');
+  });
+});
+
+function packagedDeliveryFixture(
+  mutate?: (delivery: Record<string, unknown>, documents: Record<string, unknown>) => void,
+) {
+  const deliveryUrl = '/content/test/version/delivery.json';
+  const documents: Record<string, unknown> = {
+    ...files,
+    '/content/test/service.json': { ...files['/content/test/service.json'], id: 'second', assets: {} },
+    '/content/test/cab.gltf': { asset: { version: '2.0' } },
+  };
+  const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const resources = Object.fromEntries(Object.entries(documents).map(([url, value]) => [url, {
+    id: url, url, sha256: hash(value), bytes: 1, dependencies: [],
+    kind: url.endsWith('.gltf') ? 'gltf' : 'metadata',
+  }]));
+  const delivery: Record<string, unknown> = {
+    schemaVersion: 3, id: 'second', buildId: 'delivery-build',
+    serviceUrl: manifest.serviceUrl, trainUrl: manifest.trainUrl,
+    resources, chunks: [], originalChunks: [], cab: { resourceId: '/content/test/cab.gltf', bindings: {} },
+  };
+  mutate?.(delivery, documents);
+  // Package edits are repinned so semantic failures cannot be mistaken for byte/hash failures.
+  for (const [url, value] of Object.entries(documents)) {
+    if (resources[url] && resources[url].url === url) resources[url].sha256 = hash(value);
+  }
+  documents[deliveryUrl] = delivery;
+  const packageManifest = {
+    ...manifest,
+    presentation: { cabKind: 'source', assetSourcePrefix: 'Trains/Source/', deliveryManifestUrl: deliveryUrl },
+    files: Object.entries(documents).map(([url, value]) => ({ url, sha256: hash(value) })),
+  };
+  return { documents, packageManifest, delivery, deliveryUrl };
+}
+
+describe('independent delivery packages', () => {
+  it('loads the pinned delivery alongside its own service, train and panel', async () => {
+    const fixture = packagedDeliveryFixture();
+    const fetcher = mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest });
+    const loaded = await loadSessionContent('?service=second&look=study');
+    expect(loaded.deliveryManifest?.id).toBe('second');
+    expect(loaded.service.id).toBe('second');
+    expect(fetcher.mock.calls.every(([url]) => !url.startsWith('/content/remastered/') && !url.startsWith('/content/island-line/'))).toBe(true);
+  });
+  it('rejects changed delivery bytes', async () => {
+    const fixture = packagedDeliveryFixture();
+    mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest, [fixture.deliveryUrl]: { ...fixture.delivery, id: 'changed' } });
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('Content version changed');
+  });
+  it('requires a hash for the delivery manifest itself', async () => {
+    const fixture = packagedDeliveryFixture();
+    fixture.packageManifest.files = fixture.packageManifest.files.filter(file => file.url !== fixture.deliveryUrl);
+    mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest });
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('absent from the selected manifest');
+  });
+  it('rejects a repinned delivery with another identity', async () => {
+    const fixture = packagedDeliveryFixture(delivery => { delivery.id = 'another-launch'; });
+    mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest });
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('Delivery identity');
+  });
+  it('rejects delivery metadata URLs inconsistent with the outer package', async () => {
+    const fixture = packagedDeliveryFixture(delivery => { delivery.trainUrl = '/content/test/other-train.json'; });
+    mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest });
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('metadata URLs do not match');
+  });
+  it('rejects resources that escape into a legacy namespace', async () => {
+    const fixture = packagedDeliveryFixture(delivery => {
+      const resources = delivery.resources as Record<string, { url: string }>;
+      resources['/content/test/cab.gltf'].url = '/content/remastered/legacy-cab.gltf';
+    });
+    mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest });
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('escapes the selected package');
+  });
+  it('rejects escaped service metadata before requesting legacy bytes', async () => {
+    const fixture = packagedDeliveryFixture();
+    fixture.packageManifest.serviceUrl = '/content/island-line/service.json';
+    const fetcher = mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest });
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('escapes the selected package');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it('rejects conflicting outer and delivery metadata pins', async () => {
+    const fixture = packagedDeliveryFixture();
+    const resources = fixture.delivery.resources as Record<string, { sha256: string }>;
+    resources['/content/test/panel.json'].sha256 = '0'.repeat(64);
+    fixture.packageManifest.files.find(file => file.url === fixture.deliveryUrl)!.sha256 = createHash('sha256').update(JSON.stringify(fixture.delivery)).digest('hex');
+    mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest });
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('not pinned consistently');
+  });
+  it('rejects a missing delivery cab resource', async () => {
+    const fixture = packagedDeliveryFixture(delivery => { delivery.cab = { resourceId: 'missing' }; });
+    mockContent({ ...fixture.documents, '/content/test/manifest.json': fixture.packageManifest });
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('missing its cab resource');
+  });
+});
+
+describe('package-owned appearance', () => {
+  it('ignores appearance flags on selected originals and keeps delivery packages remastered', () => {
+    const launch = catalog.launches[0] as unknown as import('../src/content/library').LibraryLaunch;
+    for (const look of ['study', 'remastered']) {
+      expect(sessionAppearance({ launch, deliveryManifest: null }, `?look=${look}`)).toBe('original');
+    }
+    const deliveryManifest = {} as import('../src/content/remastered').RemasteredManifest;
+    expect(sessionAppearance({ launch, deliveryManifest }, '?look=original')).toBe('remastered');
+  });
+  it('preserves the explicit no-service study and remaster checkpoints', () => {
+    expect(sessionAppearance({ launch: null, deliveryManifest: null }, '?look=study')).toBe('study');
+    expect(sessionAppearance({ launch: null, deliveryManifest: null }, '?look=remastered')).toBe('remastered');
   });
 });

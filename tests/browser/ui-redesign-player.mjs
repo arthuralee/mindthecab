@@ -12,7 +12,7 @@ try {
   const reports = [];
   for (const [name, query] of [
     ['normal', '?service=island-line-a246'],
-    ['remastered', '?service=island-line-a246&look=remastered'],
+    ['remastered', '?service=island-line-remastered-a246-remastered'],
     ['generic', '?service=tsuen-wan-a279'],
   ]) {
     await page.setViewportSize({ width: 1280, height: 720 });
