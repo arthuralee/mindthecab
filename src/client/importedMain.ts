@@ -24,7 +24,9 @@ async function boot() {
     const { manifest, launch } = session;
     const selected = launch !== null;
     const appearance = sessionAppearance(session);
+    // Dimensional cab and acoustic mix belong to the existing streamed HK delivery.
     const remastered = appearance === 'remastered';
+    const sceneryRemaster = manifest.presentation?.remasterCoverage;
     const studyAvailable = appearance === 'study';
     const comparisonAvailable = !selected && (studyAvailable || remastered);
     let deliveryManifest = session.deliveryManifest;
@@ -59,14 +61,21 @@ async function boot() {
     if (selected) {
         document.querySelector('#overlay h1')!.textContent = service.title;
         document.querySelector('#overlay .eyebrow')!.textContent = train.definition.name;
-        document.querySelector('#overlay small')!.textContent = remastered ? 'Remastered A246 cab · 390–870 m scene sample; original scenery continues beyond' : genericCab ? 'Generic instruments · animated source cab unsupported' : 'Imported source cab and train handling';
+        document.querySelector('#overlay small')!.textContent = sceneryRemaster?.summary ?? (remastered ? 'Remastered A246 cab · 390–870 m scene sample; original scenery continues beyond' : genericCab ? 'Generic instruments · animated source cab unsupported' : 'Imported source cab and train handling');
         document.querySelector('#compatibility-report p')!.textContent = launch.description;
         document.querySelector('#compatibility-report ul')!.textContent = remastered ? 'This package includes the remastered A246 cab, acoustic mix and 390–870 m scene sample. Imported source scenery continues outside the sample. Train handling and the authored service are unchanged.' : genericCab ? 'The source animated cab and native plugins are unsupported. This service explicitly uses generic instruments; imported train handling and available source sounds are retained.' : 'Imported route, cab, train handling and available source sounds. Timetable and dwell are authored compatibility data.';
         if (service.routeSignals?.length) {
             document.querySelector('.dev > p')!.textContent = 'Normalized source signals use single-train clear sections, station departure holds and approach timers. Native plugin safety, rain and wipers are unsupported.';
             document.querySelector('#compatibility-report ul')!.textContent = 'Source cab instruments, declared handling, route speed limits and source approach timers are normalized. Native ATS plugin safety, rain and wipers are unsupported; pipe propagation is an aggregate approximation.';
         }
-        const views = byReferenceViews(service);
+        if (sceneryRemaster) {
+            // Keep the same cab control and listener reachable during paused scenery inspection.
+            document.querySelector('.dev')!.prepend(document.querySelector('#cab-toggle')!);
+            document.querySelector('#compatibility-report h2')!.textContent = sceneryRemaster.label;
+            document.querySelector('#compatibility-report p')!.textContent = sceneryRemaster.summary;
+            document.querySelector('#compatibility-report ul')!.textContent = `Saved scenery candidate at ${sceneryRemaster.startMeters}–${sceneryRemaster.endMeters} m. Original source cab, train handling and sounds are retained. Scenery outside the mapped replacements is original. Candidate status: ${sceneryRemaster.candidateStatus}.`;
+        }
+        const views = byReferenceViews(service) + (sceneryRemaster?.referenceViews ?? []).map(view => `<option value="${view.distanceMeters}">${view.label} · ${view.distanceMeters}m</option>`).join('');
         document.querySelector('#reference-view')!.innerHTML = views;
         document.querySelector('.dev a')!.setAttribute('href', manifest.serviceUrl);
         if (!baseline) { const trainingButton = document.querySelector<HTMLButtonElement>('#training')!; trainingButton.disabled = true; trainingButton.title = 'This authored training fixture is available only on the Island Line checkpoint.'; }
@@ -107,7 +116,7 @@ async function boot() {
     let movingFrames: number[] = [];
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
     const streamed = deliveryManifest ? await createRemasteredWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, deliveryManifest) : null;
-    const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground);
+    const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting);
     const artWorld = studyAvailable ? (await import('./artWorld')).createArtWorld(world.scene, distance => sampleImportedTrack(service.geometry, distance)) : null;
     const artCab = studyAvailable ? (await import('./artCab')).createArtCab(world.scene, world.camera) : null;
     const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, train.definition.name)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch);
@@ -248,7 +257,7 @@ async function boot() {
     }
     function renderUi() {
         const s = sim.state;
-        player?.update({ paused: s.paused, phase: s.phase, timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length });
+        player?.update({ inspecting: !!sceneryRemaster && comparisonDistance !== null, paused: s.paused, phase: s.phase, timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length });
         if (s.phase === 'completed' && !resultsShown && player) {
             resultsShown = true;
             player.showResults({ timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length });
@@ -354,7 +363,7 @@ async function boot() {
             byId('audio-message').textContent = `Recording could not start: ${error}. Enter the cab first.`;
         }
     });
-    const report = () => ({ serviceId: service.id, routeId: service.route.id, launchId: launch?.id ?? null, trainId: train.definition.id, trainName: train.definition.name, cabKind: remastered && restoredLook ? 'remastered' : genericCab ? 'generic' : 'source', manifestId: manifest.id, deliveryManifestUrl: manifest.presentation?.deliveryManifestUrl ?? (!selected && remastered ? '/content/remastered/manifest.json' : null), buildId: deliveryManifest?.buildId ?? manifest.buildId, sourceBuildId: manifest.buildId, backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance, appearance: remastered && restoredLook ? 'remastered' : artStudy ? 'study' : 'original', artStudy: artWorld && artCab ? { sampleStartMeters: 400, sampleEndMeters: 850, world: artWorld.resources(), cab: artCab.resources(), cabVisible } : null, camera: { verticalFovDegrees: 45, driverEye: cameraEye, sourceDriverPitchRadians: -cameraPitchRadians }, startupReadyMs, traversalFrameCount:traversalFrames.length,traversalP95Ms:[...traversalFrames].sort((a,b)=>a-b)[Math.floor(traversalFrames.length*.95)]??0,traversalStreamingMaxFrameMs:Math.max(0,...traversalStreamingFrames),traversalStreamingFramesOver100Ms:traversalStreamingFrames.filter(ms=>ms>100).length,startupStreamingMaxFrameMs:Math.max(0,...startupStreamingFrames),startupStreamingFramesOver100Ms:startupStreamingFrames.filter(ms=>ms>100).length,allFrameCount: allFrames.length, allFrameP95Ms: [...allFrames].sort((a,b)=>a-b)[Math.floor(allFrames.length*.95)] ?? 0, maxFrameMs: Math.max(0,...allFrames), streamingMaxFrameMs: Math.max(0,...streamingFrames), streamingFramesOver100Ms: streamingFrames.filter(ms=>ms>100).length, heapBytes: (performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize ?? null, frameCount: frames.length, p95Ms: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .95)] ?? 0, movingFrameCount: movingFrames.length, movingP95Ms: [...movingFrames].sort((a, b) => a - b)[Math.floor(movingFrames.length * .95)] ?? 0, firstFrameSinceNavigationMs: firstFrame, world: world.resources(), cab: cab?.resources() ?? { images: 0, estimatedDecodedBytes: 0 }, audio: audio.resources(), contentBytes: Object.values(service.assets).reduce((sum, a) => sum + a.bytes, 0), assetCount: Object.keys(service.assets).length, errors });
+    const report = () => ({ serviceId: service.id, routeId: service.route.id, launchId: launch?.id ?? null, trainId: train.definition.id, trainName: train.definition.name, cabKind: remastered && restoredLook ? 'remastered' : genericCab ? 'generic' : 'source', manifestId: manifest.id, deliveryManifestUrl: manifest.presentation?.deliveryManifestUrl ?? (!selected && remastered ? '/content/remastered/manifest.json' : null), buildId: deliveryManifest?.buildId ?? manifest.buildId, sourceBuildId: sceneryRemaster?.sourceBuildId ?? manifest.buildId, backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance, presentation: sceneryRemaster ?? null, appearance: sceneryRemaster ? 'scenery-remastered' : remastered && restoredLook ? 'remastered' : artStudy ? 'study' : 'original', artStudy: artWorld && artCab ? { sampleStartMeters: 400, sampleEndMeters: 850, world: artWorld.resources(), cab: artCab.resources(), cabVisible } : null, camera: { verticalFovDegrees: 45, driverEye: cameraEye, sourceDriverPitchRadians: -cameraPitchRadians }, startupReadyMs, traversalFrameCount:traversalFrames.length,traversalP95Ms:[...traversalFrames].sort((a,b)=>a-b)[Math.floor(traversalFrames.length*.95)]??0,traversalStreamingMaxFrameMs:Math.max(0,...traversalStreamingFrames),traversalStreamingFramesOver100Ms:traversalStreamingFrames.filter(ms=>ms>100).length,startupStreamingMaxFrameMs:Math.max(0,...startupStreamingFrames),startupStreamingFramesOver100Ms:startupStreamingFrames.filter(ms=>ms>100).length,allFrameCount: allFrames.length, allFrameP95Ms: [...allFrames].sort((a,b)=>a-b)[Math.floor(allFrames.length*.95)] ?? 0, maxFrameMs: Math.max(0,...allFrames), streamingMaxFrameMs: Math.max(0,...streamingFrames), streamingFramesOver100Ms: streamingFrames.filter(ms=>ms>100).length, heapBytes: (performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize ?? null, frameCount: frames.length, p95Ms: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .95)] ?? 0, movingFrameCount: movingFrames.length, movingP95Ms: [...movingFrames].sort((a, b) => a - b)[Math.floor(movingFrames.length * .95)] ?? 0, firstFrameSinceNavigationMs: firstFrame, world: world.resources(), cab: cab?.resources() ?? { images: 0, estimatedDecodedBytes: 0 }, audio: audio.resources(), contentBytes: Object.values(service.assets).reduce((sum, a) => sum + a.bytes, 0), assetCount: Object.keys(service.assets).length, errors });
     byId('report').addEventListener('click', () => void navigator.clipboard.writeText(JSON.stringify(report(), null, 2)));
     Object.defineProperty(window, 'mtrDebug', { value: Object.freeze({ snapshot: () => sim.state, report, recording: () => audio.lastRecording }), writable: false });
     (byId('start') as HTMLButtonElement).disabled = false;

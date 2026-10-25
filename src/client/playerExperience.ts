@@ -5,6 +5,8 @@ export interface PlayerSettings {
   quality: 'low' | 'high';
 }
 export interface PlayerUpdate {
+  /** A deliberate paused reference view remains visible without opening the pause menu. */
+  inspecting?: boolean;
   paused: boolean;
   phase?: string;
   timeSeconds?: number;
@@ -257,7 +259,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     update(state: PlayerUpdate) {
       const wasPaused = paused;
       paused = state.paused;
-      if (paused && !wasPaused && !dialog.open) show('pause');
+      if (paused && !wasPaused && !dialog.open && !state.inspecting) show('pause');
       if (!paused && wasPaused && mode === 'pause') {
         mode = null;
         dialog.close();

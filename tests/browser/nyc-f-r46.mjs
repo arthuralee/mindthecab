@@ -2,6 +2,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
+const launchId=process.env.LAUNCH_ID??'nyc-f-r46';
 const out = process.env.EVIDENCE_DIR ?? 'reference-content/evidence/nyc-f/runtime';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_EXECUTABLE ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
@@ -10,7 +11,7 @@ let monitor;
 try {
   page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
-  await page.goto(`${base}/?service=nyc-f-r46`);
+  await page.goto(`${base}/?service=${launchId}`);
   await page.getByRole('button', { name: 'Begin service', exact: true }).waitFor({ timeout: 120000 });
   await page.getByRole('button', { name: 'Begin service', exact: true }).click();
   const ready=await page.evaluate(()=>window.mtrDebug.report());
@@ -46,8 +47,9 @@ try {
   assert.equal(completed.trainId,'r46');assert.equal(completed.cabKind,'source');assert.equal(completed.snapshot.emergencyBrake,false);assert.equal(completed.cab.format,'normalized-cab');assert.deepEqual(completed.audio.errors,[]);
   assert.deepEqual(completed.errors, []);
   assert.ok(samples.every(s=>!s.snapshot.emergencyBrake && !s.snapshot.paused && s.snapshot.safetyStatus!=='intervention'));
-  const train=JSON.parse(await readFile('public/content/library/nyc-f-r46/train.json','utf8'));
-  const service=JSON.parse(await readFile('public/content/library/nyc-f-r46/service.json','utf8'));
+  const manifest=JSON.parse(await readFile(`public/content/library/${launchId}/manifest.json`,'utf8'));
+  const train=JSON.parse(await readFile(`public${manifest.trainUrl}`,'utf8'));
+  const service=JSON.parse(await readFile(`public${manifest.serviceUrl}`,'utf8'));
   const heardLoops=new Set(samples.flatMap(sample=>Object.values(sample.audio.loopSamples)));
   for(const stop of service.serviceStops) assert.equal(completed.audio.playCounts[stop.departureAssetId],1);
   for(const name of ['doorOpen','doorClose','airHigh','airZero']) assert.ok(completed.audio.playCounts[train.sounds[name]]>0,`Missing source sound ${name}`);

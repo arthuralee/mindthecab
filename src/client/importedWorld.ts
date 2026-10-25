@@ -1,5 +1,5 @@
 import '@babylonjs/loaders/glTF';
-import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture } from '@babylonjs/core';
+import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
 /** Asset placement is owned by the importer. The renderer only applies its poses. */
@@ -7,7 +7,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     xMeters: number;
     yMeters: number;
     zMeters: number;
-}, cameraPitchRadians = .191986217719376, sourceBackground?: {repeatX: number; keepAspectRatio: boolean}) {
+}, cameraPitchRadians = .191986217719376, sourceBackground?: {repeatX: number; keepAspectRatio: boolean}, sceneryLighting?: "daylight") {
     const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, disableWebGL2Support: false });
     const scene = new Scene(engine);
     scene.clearColor = new Color4(.015, .02, .025, 1);
@@ -33,6 +33,18 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     }
     const light = new HemisphericLight('legacy diffuse', new Vector3(0, 1, 0), scene);
     light.intensity = 1;
+    // The daylight rig is restricted to saved PBR assets. Source materials, signals,
+    // panorama and all existing routes keep their original unlit appearance.
+    const pbrMeshes: AbstractMesh[] = [];
+    const pbrAssetIds: string[] = [];
+    const savedPbrMaterials: PBRMaterial[] = [];
+    const daylight = sceneryLighting === 'daylight';
+    const skyFill = daylight ? new HemisphericLight('saved scenery sky fill', new Vector3(0, 1, 0), scene) : null;
+    const sun = daylight ? new DirectionalLight('saved scenery daylight', new Vector3(-.4, -1, .3), scene) : null;
+    if (skyFill) { skyFill.intensity = .6; skyFill.groundColor = new Color3(.2, .21, .21); }
+    if (sun) sun.intensity = 2;
+    // Analytic sky/ground radiance, owned by this renderer; no authoring viewer dependency.
+    const environment = daylight ? createSceneryEnvironment(scene) : null;
     const meshIds = [...new Set(service.placements.map(p => p.assetId))];
     const placementNodes = new Map<string, TransformNode>();
     let loadedAssets = 0;
@@ -60,9 +72,12 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             byteLength: number;
         }) => sum + buffer.byteLength, 0);
         const container = await SceneLoader.LoadAssetContainerAsync('', `data:${JSON.stringify(document)}`, scene, undefined, '.gltf');
+        const preservePbr = asset.materialMode === 'pbr';
+        if (preservePbr) pbrAssetIds.push(id);
         for (const material of container.materials) {
             if (material instanceof PBRMaterial) {
-                material.unlit = true;
+                if (!preservePbr) material.unlit = true;
+                else { savedPbrMaterials.push(material); if (environment) { material.reflectionTexture = environment; material.environmentIntensity = .85; } }
                 if (material.metadata?.gltf?.extras?.sourceBlendMode === 'additive') {
                     additiveMaterials++;
                     material.alphaMode = Constants.ALPHA_ADD;
@@ -80,6 +95,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             for (const root of instance.rootNodes) {
                 root.parent = parent;
                 for (const mesh of root.getChildMeshes(false)) {
+                    if (preservePbr) { pbrMeshes.push(mesh); if (mesh instanceof InstancedMesh && !pbrMeshes.includes(mesh.sourceMesh)) pbrMeshes.push(mesh.sourceMesh); }
                     const original = mesh.material;
                     const glow = original?.metadata?.gltf?.extras?.sourceGlow;
                     if (original instanceof PBRMaterial && glow && glow.halfDistanceMeters > 0 && (glow.exponent === 2 || glow.exponent === 4)) {
@@ -96,9 +112,11 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         loadedAssets++;
     }
     await scene.whenReadyAsync();
-    light.includedOnlyMeshes = scene.meshes.slice();
+    light.includedOnlyMeshes = scene.meshes.filter(mesh => !pbrMeshes.includes(mesh));
+    if (skyFill) skyFill.includedOnlyMeshes = pbrMeshes;
+    if (sun) sun.includedOnlyMeshes = pbrMeshes;
     // Capture only the imported roots before optional visual studies add any nodes.
-    const baselineRoots = scene.rootNodes.filter(node => node !== camera && node !== light);
+    const baselineRoots = scene.rootNodes.filter(node => node !== camera && node !== light && node !== skyFill && node !== sun);
     const baselineRootEnabled = baselineRoots.map(node => node.isEnabled());
     let baselineEnabled = true;
     const baselineFog = { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.clone() };
@@ -130,5 +148,24 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
                 const value = distance ** glow.exponent;
                 glow.material.alpha = value / (value + glow.halfDistanceMeters ** glow.exponent);
             }
-            scene.render(); }, resize: () => engine.resize(), resources: () => ({ sourceBackground: !!background, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
+            scene.render(); }, resize: () => engine.resize(), resources: () => ({ sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
+}
+
+/** A tiny analytic daylight cube, applied per saved material rather than globally. */
+function createSceneryEnvironment(scene: Scene) {
+    const size = 32;
+    const faces = Array.from({length: 6}, (_, face) => {
+        const data = new Uint8Array(size * size * 3);
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+            const u = 2 * (x + .5) / size - 1, v = 2 * (y + .5) / size - 1;
+            const direction = [[1,-v,-u],[-1,-v,u],[u,1,v],[u,-1,-v],[u,-v,1],[-u,-v,-1]][face];
+            const h = direction[1] / Math.hypot(...direction);
+            const blend = Math.max(0, Math.min(1, h * .7 + .4));
+            data.set([.24 + .35 * blend, .25 + .42 * blend, .25 + .52 * blend].map(c => Math.round(c * 255)), 3 * (y * size + x));
+        }
+        return data;
+    });
+    const environment = new RawCubeTexture(scene, faces, size, Engine.TEXTUREFORMAT_RGB, Engine.TEXTURETYPE_UNSIGNED_BYTE, true, false, Texture.TRILINEAR_SAMPLINGMODE);
+    environment.gammaSpace = true;
+    return environment;
 }
