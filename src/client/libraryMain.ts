@@ -1,5 +1,5 @@
 import {itemBaseFamily, libraryFamilies, selectLibraryRoute} from './libraryGroups';
-import {libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
+import {libraryFamilyCity, libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
 import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, withCompatibleRemasteredTrains, type ContentLibrary } from '../content/library';
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
@@ -38,9 +38,10 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         const launch = selectLibraryRoute(catalog, family.items.map(item => item.id), selected)!;
         const active = selectedFamily?.id === family.id;
         const variantCount = family.items.length;
+        const city = libraryFamilyCity(family.id);
         return `<button class="library-service ${theme(launch.routeId)}${active ? ' selected' : ''}" data-family="${escapeHtml(family.id)}" aria-pressed="${active}">
         <div class="library-card-image" style="background-image:url('${routeImage(launch.routeId)}')"></div>
-        <div class="library-card-label"><strong>${escapeHtml(family.title)}</strong><small>${variantCount} service ${variantCount === 1 ? 'variant' : 'variants'}</small></div></button>`;
+        <div class="library-card-label"><strong>${escapeHtml(family.title)}</strong><small>${city ? `${escapeHtml(city)} · ` : ''}${variantCount} service ${variantCount === 1 ? 'variant' : 'variants'}</small></div></button>`;
       }).join('')}</div>
       </section>
       <section class="library-briefing" aria-labelledby="briefing-heading">${selected ? `<div class="library-route-heading">

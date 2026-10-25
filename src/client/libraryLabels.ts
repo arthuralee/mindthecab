@@ -16,3 +16,20 @@ export function libraryVariantLabel(item: LibraryItem, label = item.title): stri
  const name = label.replace(/\s*[—–-]\s*Remastered\b/i, '').replace(/^Remastered\s+/i, '');
  return `[Remastered] ${name}`;
 }
+
+/** City labels follow stable route-family identities, independent of visual themes. */
+export function libraryFamilyCity(familyId: string): string | undefined {
+ switch (familyId) {
+  case 'island-line':
+  case 'tsuen-wan':
+  case 'kwun-tong':
+  case 'tseung-kwan-o':
+   return 'Hong Kong';
+  case 'nyc-f':
+   return 'New York';
+  case 'piccadilly-line':
+   return 'London';
+  default:
+   return undefined;
+ }
+}
