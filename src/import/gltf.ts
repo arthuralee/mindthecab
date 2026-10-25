@@ -106,9 +106,11 @@ export function toGltf(
           pbrMetallicRoughness: pbr,
           doubleSided: group.doubleSided,
           alphaMode:
-            mat.color[3] < 1 ? "BLEND" : mat.transparent ? "MASK" : "OPAQUE",
+            mat.alphaMode ?? (mat.color[3] < 1 ? "BLEND" : mat.transparent ? "MASK" : "OPAQUE"),
           ...(mat.transparent ? { alphaCutoff: 0.5 } : {}),
           extensions: { KHR_materials_unlit: {} },
+          ...(mat.emissive ? {emissiveFactor: mat.emissive} : {}),
+          ...(mat.blendMode ? {extras: {sourceBlendMode: mat.blendMode}} : {}),
         });
         materialIds.set(key, materialIndex);
       }

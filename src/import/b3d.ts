@@ -10,6 +10,9 @@ export interface MeshMaterial {
   color: [number, number, number, number];
   texture?: string;
   transparent?: [number, number, number];
+  alphaMode?: "MASK" | "BLEND";
+  emissive?: [number, number, number];
+  blendMode?: "normal" | "additive";
 }
 export interface MeshFace {
   indices: number[];
@@ -31,8 +34,8 @@ export function parseB3d(
   let mesh: LegacyMesh = { vertices: [], faces: [] };
   let materials = [material()];
   for (const [line, raw] of text.split(/\r?\n/).entries()) {
-    const s = raw.replace(/;.*/, "").trim();
-    if (!s) continue;
+    const s = raw.replace(/^\uFEFF/, "").replace(/;.*/, "").trim();
+    if (!s || (/\.csv$/i.test(sourceName) && /^[,\s]+$/.test(s))) continue;
     if (/^\[meshbuilder\]$/i.test(s)) {
       if (mesh.vertices.length || mesh.faces.length) meshes.push(mesh);
       mesh = { vertices: [], faces: [] };
@@ -43,8 +46,17 @@ export function parseB3d(
     const m = s.match(/^(\w+)\s*(.*)$/);
     if (!m)
       throw new Error(`${sourceName}:${line + 1}: invalid B3D syntax ${s}`);
-    const command = m[1].toLowerCase(),
-      args = m[2].split(",").map((x) => x.trim());
+    const aliases: Record<string, string> = {
+      createmeshbuilder: "meshbuilder", addvertex: "vertex", addface: "face", addface2: "face2",
+      settexturecoordinates: "coordinates", setcolor: "color", loadtexture: "load",
+      setdecaltransparentcolor: "transparent", setemissivecolor: "emissivecolor", setblendmode: "blendmode",
+    };
+    const sourceCommand = m[1].toLowerCase();
+    const command = aliases[sourceCommand] ?? sourceCommand;
+    const argumentText = /\.csv$/i.test(sourceName) || aliases[sourceCommand] ? m[2].replace(/^\s*,/, "") : m[2];
+    const args = argumentText.split(",").map((x) => x.trim());
+    if (/\.csv$/i.test(sourceName)) while (args.length && args.at(-1) === "") args.pop();
+    const targets = command.endsWith("all") ? [...meshes, mesh] : [mesh];
     const n = (i: number, fallback = 0) => {
       const x =
         args[i] === "" || args[i] === undefined
@@ -77,6 +89,40 @@ export function parseB3d(
       });
     };
     switch (command) {
+      case "meshbuilder":
+        if (mesh.vertices.length || mesh.faces.length) meshes.push(mesh);
+        mesh = { vertices: [], faces: [] };
+        materials = [material()];
+        break;
+      case "generatenormals":
+        // The common glTF exporter computes face normals for vertices without authored normals.
+        for (const vertex of mesh.vertices) delete vertex.normal;
+        break;
+      case "cube": {
+        const x = n(0, 1), y = n(1, 1), z = n(2, 1), base = mesh.vertices.length;
+        for (const position of [[-x,-y,-z],[-x,y,-z],[x,y,-z],[x,-y,-z],[-x,-y,z],[-x,y,z],[x,y,z],[x,-y,z]])
+          mesh.vertices.push({position: position as [number,number,number], uv:[0,0]});
+        for(const indices of [[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]])
+          face(indices.map(index=>base+index));
+        break;
+      }
+      case "scale":
+      case "scaleall": {
+        const scale: [number,number,number] = [n(0,1),n(1,1),n(2,1)];
+        if(scale.some(value=>value===0)) throw new Error(`${sourceName}:${line+1}: zero object scale`);
+        for(const target of targets) {
+          for(const vertex of target.vertices) {
+            vertex.position=vertex.position.map((value,index)=>value*scale[index]) as [number,number,number];
+            if(vertex.normal) {
+              const normal=vertex.normal.map((value,index)=>value/scale[index]);
+              const length=Math.hypot(...normal);
+              vertex.normal=normal.map(value=>length?value/length:0) as [number,number,number];
+            }
+          }
+          if(scale[0]*scale[1]*scale[2]<0) for(const item of target.faces) item.indices.reverse();
+        }
+        break;
+      }
       case "vertex":
         mesh.vertices.push({
           position: [n(0), n(1), n(2)],
@@ -112,6 +158,15 @@ export function parseB3d(
           ];
         materials.push(material());
         break;
+      case "emissivecolor":
+        for (const mat of materials) mat.emissive = [n(0)/255,n(1)/255,n(2)/255];
+        break;
+      case "blendmode": {
+        const mode=args[0]?.toLowerCase();
+        if(mode !== "normal" && mode !== "additive") throw new Error(`${sourceName}:${line+1}: unsupported blend mode ${args[0]}`);
+        for(const mat of materials) mat.blendMode=mode;
+        break;
+      }
       case "load":
         if (args[1])
           throw new Error(
@@ -123,14 +178,16 @@ export function parseB3d(
         for (const mat of materials) mat.transparent = [n(0), n(1), n(2)];
         break;
       case "translate":
-        for (const v of mesh.vertices)
+      case "translateall":
+        for (const v of targets.flatMap(target => target.vertices))
           v.position = [
             v.position[0] + n(0),
             v.position[1] + n(1),
             v.position[2] + n(2),
           ];
         break;
-      case "rotate": {
+      case "rotate":
+      case "rotateall": {
         const norm = Math.hypot(n(0), n(1), n(2)),
           axis = norm ? [n(0) / norm, n(1) / norm, n(2) / norm] : [1, 0, 0],
           a = (n(3) * Math.PI) / 180,
@@ -148,7 +205,7 @@ export function parseB3d(
             z * c + (u * y - w * x) * sin + t * d * (1 - c),
           ];
         };
-        for (const v of mesh.vertices) {
+        for (const v of targets.flatMap(target => target.vertices)) {
           v.position = rotate(v.position);
           if (v.normal) v.normal = rotate(v.normal);
         }

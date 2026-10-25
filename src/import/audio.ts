@@ -32,3 +32,22 @@ export function normalizeBrowserWav(input: Uint8Array): { bytes: Uint8Array; con
   if(bits===8)result.fill(128,44,44+align);
   return {bytes:result,conversion:{kind:"empty-pcm-silence",sourceFrames:0,runtimeFrames:1,channels,sampleRateHz:sampleRate,bitsPerSample:bits,peak:0}};
 }
+
+/** Exact PCM RIFF duration for source station-cue scheduling. */
+export function wavDurationSeconds(input: Uint8Array): number {
+  const bytes=Buffer.from(input);
+  if(bytes.length<12||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WAVE')throw new Error('Station cue must be a PCM WAV');
+  let rate:number|undefined,size:number|undefined;
+  for(let offset=12;offset+8<=bytes.length;) {
+    const length=bytes.readUInt32LE(offset+4),name=bytes.toString('ascii',offset,offset+4);
+    if(offset+8+length>bytes.length)throw new Error('Truncated station WAV');
+    if(name==='fmt '&&length>=16) {
+      if(bytes.readUInt16LE(offset+8)!==1)throw new Error('Station cue must use PCM');
+      rate=bytes.readUInt32LE(offset+16);
+    }
+    if(name==='data')size=length;
+    offset+=8+length+(length%2);
+  }
+  if(!rate||size===undefined)throw new Error('Missing station WAV format/data');
+  return size/rate;
+}
