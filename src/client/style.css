@@ -207,3 +207,16 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
 .delivery-notice { position: absolute; z-index: 30; top: 82px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 12px 18px; color: #f2eee2; background: #1b2423ee; border: 1px solid #8a9d83; border-radius: 8px; font-size: 14px; }
 .delivery-notice.hidden { display: none; }
+
+/* Signed chainage belongs beside the approach, away from handle state. */
+.stopping-panel { position:absolute; z-index:5; top:200px; left:28px; width:190px; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-left:2px solid var(--accent); }
+.stopping-panel>strong { display:block; font-size:30px; font-weight:500; line-height:1.25; font-variant-numeric:tabular-nums; }
+.stopping-panel strong small { font-size:12px; color:#b6c9d0; }
+.stopping-panel>b { display:block; margin-top:3px; font-size:10px; letter-spacing:.7px; color:var(--amber); }
+#stop-guide { margin-top:15px; }
+#stop-guide[hidden] { display:none; }
+.stop-scale { position:relative; height:17px; margin:0 4px; background:linear-gradient(transparent 7px,#aabdc666 7px,#aabdc666 9px,transparent 9px); }
+.stop-target { position:absolute; left:50%; top:0; width:2px; height:17px; background:#fff; transform:translateX(-50%); }
+#stop-marker { position:absolute; top:3px; width:10px; height:10px; border:2px solid #111a24; background:#c6ed66; transform:translateX(-50%) rotate(45deg); }
+.stop-scale-labels { display:flex; justify-content:space-between; gap:4px; margin-top:5px; font-size:8px; color:#d7e2e8; font-variant-numeric:tabular-nums; }
+.controls .handle>label { display:block; margin-bottom:4px; }

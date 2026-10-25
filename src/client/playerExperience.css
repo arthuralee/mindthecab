@@ -667,3 +667,39 @@ source checkpoints keep their layouts. */
     top: 166px;
   }
 }
+
+/* Compact instrument rail: keep the road ahead open and stopping feedback together. */
+.imported.player-session #status:empty { display:none; }
+.imported.player-session .stopping-panel {
+  top:120px; left:16px; width:186px; padding:11px 13px;
+  background:var(--game-panel); border-color:var(--game-line); border-left-color:var(--route-color);
+}
+.imported.player-session .stopping-panel>label { font-size:9px; letter-spacing:1px; }
+.imported.player-session .stopping-panel>strong { font-size:32px; }
+.imported.player-session .stopping-panel>b { color:var(--game-lime); }
+.imported.player-session .readouts { flex-basis:172px; grid-template-columns:repeat(3,1fr); }
+.imported.player-session .controls .handle {
+  display:block; padding-right:8px; margin-right:3px; border-right:1px solid var(--game-line);
+}
+.imported.player-session .controls .handle>label,
+.imported.player-session.art-prototype .controls .handle>label {
+  display:flex; justify-content:space-between; gap:10px; margin:0 0 5px;
+  font-size:9px; letter-spacing:1px; color:#d9e5ed;
+}
+.imported.player-session .controls .handle>label b { font-size:9px; color:var(--game-lime); }
+.imported.player-session .controls .handle button { display:flex; align-items:center; justify-content:space-between; gap:5px; font-size:10px; min-width:52px; }
+.imported.player-session .controls .handle kbd { display:inline-block; margin-left:2px; font-size:9px; }
+.imported.player-session .study-strip { top:285px; }
+@container game-frame (max-width:1100px) {
+  .imported.player-session .controls .handle button { min-width:48px; padding:6px; }
+  .imported.player-session .readouts { flex-basis:156px; gap:7px; padding:9px; }
+}
+@container game-frame (max-width:760px) {
+  .imported.player-session .stopping-panel { top:164px; left:10px; width:174px; padding:9px 11px; }
+  .imported.player-session .stopping-panel>strong { font-size:27px; }
+  .imported.player-session .controls .handle { grid-column:span 3; padding:0; margin:0; border:0; }
+  .imported.player-session .controls .handle button { min-width:0; padding:5px 7px; font-size:10px; }
+  .imported.player-session .controls .handle>label { font-size:9px; }
+  .imported.player-session .readouts { width:auto; flex:auto; }
+  .imported.player-session .study-strip { top:315px; }
+}

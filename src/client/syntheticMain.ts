@@ -3,7 +3,7 @@ import { syntheticRoute as route, syntheticTrain as train, syntheticScenario as 
 import { createSimulation, createFixedStepRunner } from '../core/simulation';
 import type { DriverCommand } from '../core/contracts';
 import { createWorld } from './world';
-import { instrumentValues } from './display';
+import { instrumentValues, stoppingPanel, updateStoppingPanel } from './display';
 import { fullServiceReplay } from '../content/fullServiceReplay';
 const destination = route.stations.find(station => station.id === scenario.destinationStationId)!;
 const origin = route.stations[0];
@@ -17,18 +17,18 @@ app.innerHTML = `
   </section>
   <section class="objective" aria-label="Service objective">
     <div class="objective-title">01 · ${origin.name} → ${destination.name}</div>
-    <div class="next"><div><label>NEXT STOP</label><h2>${destination.name}</h2></div><strong><span id="distance">${serviceLength}</span><small> m</small></strong></div>
+    <div class="next"><div><label>NEXT STOP</label><h2>${destination.name}</h2></div></div>
     <div class="route"><span>${origin.name}</span><div><b id="progress"></b></div><span>${destination.name}</span></div>
     <p id="status" role="status">Close doors before departure.</p>
   </section>
   <nav class="utility" aria-label="Session controls"><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
   <section class="instruments" aria-label="Driving instruments">
     <div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b>${Math.round(route.speedLimitMps * 3.6)}</b><small>LIMIT</small></div></div>
-    <div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B0</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div><div><label>STOP ERROR</label><b id="error">—</b></div></div>
+    <div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B0</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div></div>
   </section>
-  <section class="controls" aria-label="Controls">
-    <div class="handle"><label>POWER</label><div><button data-action="powerDown" aria-label="Decrease power">− <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power">+ <kbd>D</kbd></button></div></div>
-    <div class="handle"><label>BRAKE</label><div><button data-action="brakeDown" aria-label="Release brake">− <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake">+ <kbd>K</kbd></button></div></div>
+  ${stoppingPanel}<section class="controls" aria-label="Controls">
+    <div class="handle"><label>ACCELERATION</label><div><button data-action="powerDown" aria-label="Decrease power"><span>−</span> <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power"><span>+</span> <kbd>D</kbd></button></div></div>
+    <div class="handle"><label>BRAKING</label><div><button data-action="brakeDown" aria-label="Release brake"><span>−</span> <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake"><span>+</span> <kbd>K</kbd></button></div></div>
     <button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button>
     <details><summary>Developer</summary><div class="dev"><button id="assist">Run assisted service</button><button id="report">Copy report</button><pre id="metrics"></pre></div></details>
   </section>
@@ -83,6 +83,7 @@ function renderUi() {
     const values = instrumentValues(s, destination.stopPositionMeters);
     for (const [id, value] of Object.entries(values))
         byId(id).textContent = value;
+    updateStoppingPanel(s.positionMeters, destination.stopPositionMeters);
     byId('progress').style.width = `${Math.max(0, Math.min(100, (s.positionMeters - scenario.startPositionMeters) / serviceLength * 100))}%`;
     byId('pause').innerHTML = `${s.paused ? 'Resume' : 'Pause'} <kbd>Space</kbd>`;
     byId('overlay').classList.toggle('hidden', started && !s.paused);
