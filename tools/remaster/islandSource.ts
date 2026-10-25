@@ -1,5 +1,5 @@
 import {Matrix,Quaternion,Vector3} from '@babylonjs/core/Maths/math.vector';
-import type {ImportedPlacement} from '../content/imported';
+import type {ImportedPlacement} from '../../src/content/imported';
 
 /** The importer's glTF reflects source X; preserve its world placement exactly. */
 export function sourcePlacementMatrix(p:ImportedPlacement) {

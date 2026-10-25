@@ -2,7 +2,6 @@ import { selectMotorSounds, type ImportedTrain } from '../import/train';
 import type { ImportedService } from '../content/imported';
 import { AudioEventLedger } from './audioEvents';
 import { audioEnvironmentAt } from './audioEnvironment';
-import { crossfadeLoop } from './audioLoop';
 import {sampleImportedTrack} from '../import/track';
 import {spatialSoundPose} from './spatialAudio';
 export interface AudioState {
@@ -24,13 +23,11 @@ interface Voice {
     source: AudioBufferSourceNode;
     gain: GainNode;
     sample: string;
-    remastered: boolean;
     startedAt: number;
 }
 export class TrainAudio {
     private context: AudioContext | null = null;
     private buffers = new Map<string, AudioBuffer>();
-    private loopBuffers = new Map<string, AudioBuffer>();
     private outputHeadroom: GainNode | null = null;
     private names = new Map<string, string>();
     private loops = new Map<string, Voice>();
@@ -42,7 +39,6 @@ export class TrainAudio {
     private groups = {} as Record<'motor' | 'running' | 'effects' | 'announcements', GainNode>;
     private master: GainNode | null = null;
     private reflection: GainNode | null = null;
-    private remastered = false;
     private environmentDistanceM = 0;
     private captureDestination: MediaStreamAudioDestinationNode | null = null;
     private recorder: MediaRecorder | null = null;
@@ -72,7 +68,7 @@ export class TrainAudio {
             limiter.knee.value = 8;
             limiter.ratio.value = 6;
             this.master.connect(limiter);
-            const outputHeadroom=ctx.createGain();this.outputHeadroom=outputHeadroom;outputHeadroom.gain.value=this.remastered ? .6 : .75;
+            const outputHeadroom=ctx.createGain();this.outputHeadroom=outputHeadroom;outputHeadroom.gain.value=this.train.playback?.outputGain ?? .75;
             limiter.connect(outputHeadroom);outputHeadroom.connect(ctx.destination);
             this.captureDestination = ctx.createMediaStreamDestination();
             outputHeadroom.connect(this.captureDestination);
@@ -111,7 +107,6 @@ export class TrainAudio {
                 const ctx = this.context;
                 this.context = null;
                 this.buffers.clear();
-                this.loopBuffers.clear();
                 this.names.clear();
                 this.master = null;
                 this.reflection = null;
@@ -128,8 +123,6 @@ export class TrainAudio {
         this.applyEnvironment();
         this.syncTransport();
     }
-    /** Presentation only: never reads scenery residency or mutates simulation. */
-    setRemastered(enabled: boolean) { this.remastered = enabled; this.applyEnvironment(); }
     setEnvironment(distanceM: number) {
         if (Number.isFinite(distanceM)) this.environmentDistanceM = distanceM;
         this.applyEnvironment();
@@ -139,17 +132,17 @@ export class TrainAudio {
         if (!ctx || !this.master) return;
         // A quiet, filtered early reflection preserves the actual source recordings.
         // No feedback: finite tail, bounded gain, no invented environmental recording.
-        if (this.remastered && !this.reflection) {
-            const delay = ctx.createDelay(.2);
-            delay.delayTime.value = .073;
+        if (this.service.audioEnvironment && !this.reflection) {
+            const delay = ctx.createDelay(this.service.audioEnvironment!.reflection.delaySeconds);
+            delay.delayTime.value = this.service.audioEnvironment!.reflection.delaySeconds;
             const filter = ctx.createBiquadFilter();
-            filter.type = 'lowpass'; filter.frequency.value = 2400;
+            filter.type = 'lowpass'; filter.frequency.value = this.service.audioEnvironment!.reflection.lowpassHz;
             this.reflection = ctx.createGain(); this.reflection.gain.value = 0;
             this.groups.motor.connect(delay); this.groups.running.connect(delay);
             delay.connect(filter); filter.connect(this.reflection); this.reflection.connect(this.master);
         }
-        this.outputHeadroom!.gain.setTargetAtTime(this.remastered ? .6 : .75, ctx.currentTime, .05);
-        const mix = audioEnvironmentAt(this.environmentDistanceM, this.remastered);
+        this.outputHeadroom!.gain.setTargetAtTime(this.train.playback?.outputGain ?? .75, ctx.currentTime, .05);
+        const mix = audioEnvironmentAt(this.environmentDistanceM, this.service.audioEnvironment);
         this.reflection?.gain.setTargetAtTime(mix.reflectionGain, ctx.currentTime, .3);
         this.groups.motor.gain.setTargetAtTime(this.volumes.motor * mix.motorGain, ctx.currentTime, .3);
         this.groups.running.gain.setTargetAtTime(this.volumes.running * mix.runningGain, ctx.currentTime, .3);
@@ -213,23 +206,13 @@ export class TrainAudio {
             return;
         if (!name) { this.removeLoop(key); return; }
         const id = this.asset(name);
-        let buffer = this.buffers.get(id);
-        if (buffer && this.remastered) {
-            let prepared = this.loopBuffers.get(id);
-            if (!prepared) {
-                const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => crossfadeLoop(buffer!.getChannelData(channel), buffer!.sampleRate));
-                prepared = ctx.createBuffer(buffer.numberOfChannels, channels[0].length, buffer.sampleRate);
-                channels.forEach((data, channel) => prepared!.copyToChannel(data, channel));
-                this.loopBuffers.set(id, prepared);
-            }
-            buffer = prepared;
-        }
+        const buffer = this.buffers.get(id);
         if (!buffer || gain < .001) {
             this.removeLoop(key);
             return;
         }
         let voice = this.loops.get(key);
-        if (voice?.sample !== id || voice.remastered !== this.remastered) {
+        if (voice?.sample !== id) {
             const elapsed = voice ? Math.max(0, ctx.currentTime - voice.startedAt) : 0;
             this.removeLoop(key);
             const source = ctx.createBufferSource();
@@ -240,7 +223,7 @@ export class TrainAudio {
             source.connect(node);
             node.connect(this.groups[group]);
             source.start(0, elapsed % buffer.duration);
-            voice = { source, gain: node, sample: id, remastered: this.remastered, startedAt: ctx.currentTime - elapsed };
+            voice = { source, gain: node, sample: id, startedAt: ctx.currentTime - elapsed };
             this.loops.set(key, voice);
             this.allLoopVoices.add(voice);
             const tracked = voice;
@@ -351,5 +334,5 @@ export class TrainAudio {
             throw new Error('Capture is not running');
         return new Promise(resolve => { recorder.onstop = () => { this.lastRecording = new Blob(this.chunks, { type: recorder.mimeType }); this.recorder = null; resolve(this.lastRecording); }; recorder.stop(); });
     }
-    resources() { return { context: this.context?.state ?? 'not-started', contextTimeSeconds: this.context?.currentTime ?? 0, outputHeadroomGain:this.remastered ? .6 : .75, processedLoopBuffers: this.loopBuffers.size, processedLoopBytes: [...this.loopBuffers.values()].reduce((sum,b)=>sum+b.length*b.numberOfChannels*4,0), buffers: this.buffers.size, decodedBytes: [...this.buffers.values(), ...this.loopBuffers.values()].reduce((sum, b) => sum + b.length * b.numberOfChannels * 4, 0), durationSeconds: [...this.buffers.values()].reduce((sum, b) => sum + b.duration, 0), spatialVoices:[...this.spatialVoices].map(([id,v])=>({id,assetId:v.assetId,...v.pose})), loopVoices: this.loops.size, activeAndFadingLoops: this.allLoopVoices.size, oneShots: this.shots.size, environment: audioEnvironmentAt(this.environmentDistanceM, this.remastered), remastered: this.remastered, deliveryHeld: this.deliveryHeld, muted: this.muted, enabled: this.enabled, playCounts: this.playCounts, playLog: this.playLog, captureStartContextSeconds: this.captureStartContextSeconds, loopSamples: Object.fromEntries([...this.loops.entries()].map(([key, voice]) => [key, voice.sample])), errors: this.errors }; }
+    resources() { return { context: this.context?.state ?? 'not-started', contextTimeSeconds: this.context?.currentTime ?? 0, outputHeadroomGain:this.train.playback?.outputGain ?? .75, buffers: this.buffers.size, decodedBytes: [...this.buffers.values()].reduce((sum, b) => sum + b.length * b.numberOfChannels * 4, 0), durationSeconds: [...this.buffers.values()].reduce((sum, b) => sum + b.duration, 0), spatialVoices:[...this.spatialVoices].map(([id,v])=>({id,assetId:v.assetId,...v.pose})), loopVoices: this.loops.size, activeAndFadingLoops: this.allLoopVoices.size, oneShots: this.shots.size, environment: audioEnvironmentAt(this.environmentDistanceM, this.service.audioEnvironment), deliveryHeld: this.deliveryHeld, muted: this.muted, enabled: this.enabled, playCounts: this.playCounts, playLog: this.playLog, captureStartContextSeconds: this.captureStartContextSeconds, loopSamples: Object.fromEntries([...this.loops.entries()].map(([key, voice]) => [key, voice.sample])), errors: this.errors }; }
 }

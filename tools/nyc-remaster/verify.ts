@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { validateRemasterOverrides } from '../../src/remaster/overrides';
+import { validateRemasterOverrides } from '../remaster/overrides';
 const root=process.cwd(),saved=path.join(root,'reference-content/remaster/candidates/nyc-source-v1');
 const read=(file:string)=>readFileSync(path.join(saved,file));
 const manifest=JSON.parse(read('manifest.json').toString()),provenance=JSON.parse(read('provenance.json').toString());

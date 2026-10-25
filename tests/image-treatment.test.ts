@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {shouldSoftenTexture} from '../src/remaster/imageTreatment';
+import {shouldSoftenTexture} from '../tools/remaster/imageTreatment';
 describe('shared small-image softening policy',()=>{
     it('selects small photo and station-wall imagery without station-by-station mappings',()=>{
         for(const name of ['adv_001.bmp','People20.bmp','shw_001.bmp','cen_001.bmp','wac_001.bmp','xyz_101.bmp'])expect(shouldSoftenTexture(`route/texture/${name}`,192,96)).toBe(true);

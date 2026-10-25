@@ -2,7 +2,7 @@ import {
     Color3, DynamicTexture, FreeCamera, Mesh, MeshBuilder, PointLight, Scene,
     StandardMaterial, Texture, TransformNode, Vector3, VertexData,
 } from '@babylonjs/core';
-import type { CabState } from './cab';
+import type { CabState } from '../../../src/client/cab';
 
 import { artCabReadings, artCabNeedleRadians } from './cabReadings';
 export { artCabReadings, artCabNeedleRadians } from './cabReadings';

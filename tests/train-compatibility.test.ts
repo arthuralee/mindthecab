@@ -2,7 +2,7 @@ import {afterEach, expect, it, vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {withCompatibleRemasteredTrains, resolveLibraryLaunch, type ContentLibrary} from '../src/content/library';
-import {loadSessionContent, sessionAppearance} from '../src/client/sessionContent';
+import {loadSessionContent} from '../src/client/sessionContent';
 
 const catalog = (): ContentLibrary => ({schemaVersion: 1, defaultLaunchId: 'recommended',
   routes: [{id: 'route', title: 'Route', sourcePath: '', availability: 'supported'}],
@@ -42,10 +42,12 @@ it('loads the saved remastered A246 on compatible original services with origina
   source.trains.find(train => train.id === 'a246-remastered')!.remasterOfTrainIds = ['a246', 'train-island-line-a246'];
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal('fetch', async (url: string) => new Response(url === '/content/catalog.json' ? JSON.stringify(source) : readFileSync('public' + url)));
-  const additions = withCompatibleRemasteredTrains(source).launches.filter(launch => launch.id.startsWith('compatible:'));
-  expect(additions.map(launch => launch.routeId).sort()).toEqual(['island-line', 'route-1d9108616e2c03da', 'tsuen-wan']);
+  const additions = withCompatibleRemasteredTrains(source).launches.filter(launch => launch.id.startsWith('compatible:') && launch.trainId === 'a246-remastered');
+  const sourceIds = source.trains.find(train=>train.id==='a246-remastered')!.remasterOfTrainIds!;
+  const expected = source.launches.filter(launch=>sourceIds.includes(launch.trainId)&&!source.launches.some(other=>other.routeId===launch.routeId&&other.trainId==='a246-remastered'));
+  expect(additions.map(launch=>launch.routeId).sort()).toEqual([...new Set(expected.map(launch=>launch.routeId))].sort());
   for (const launch of additions) {
-    const original = source.launches.find(item => item.routeId === launch.routeId)!;
+    const original = source.launches.find(item => item.routeId === launch.routeId && sourceIds.includes(item.trainId))!;
     const baseline = await loadSessionContent('?service=' + encodeURIComponent(original.id));
     const session = await loadSessionContent('?service=' + encodeURIComponent(launch.id));
     expect(session.service.route).toEqual(baseline.service.route);
@@ -55,6 +57,5 @@ it('loads the saved remastered A246 on compatible original services with origina
     expect(session.service.scenario.trainId).toBe('a246-remastered');
     expect(session.deliveryManifest).toBeNull();
     expect(session.cabDeliveryManifest?.cab.resourceId).toBeTruthy();
-    expect(sessionAppearance(session, '')).toBe('original');
   }
 }, 30000);

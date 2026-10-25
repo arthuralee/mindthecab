@@ -8,8 +8,9 @@ try {
  await page.goto((process.env.BASE_URL??'http://127.0.0.1:5173')+'/tests/browser/m3-audio.html');
  const result=await page.evaluate(async()=>{
   const {TrainAudio}=await import('/src/client/audio.ts');
-  const [service,train]=await Promise.all([fetch('/content/island-line/service.json').then(r=>r.json()),fetch('/content/island-line/train.json').then(r=>r.json())]);
-  const audio=new TrainAudio(train,service);audio.setRemastered(true);audio.setEnvironment(650);await audio.start();audio.startCapture();
+  const {loadSessionContent}=await import('/src/client/sessionContent.ts');
+  const {service,train}=await loadSessionContent('?service=island-line-remastered-a246-remastered');
+  const audio=new TrainAudio(train,service);audio.setEnvironment(650);await audio.start();audio.startCapture();
   const state={speedMps:8,motorAccelerationMps2:1,actualBrakeNotch:0,paused:false,phase:'driving',brakeCylinderPressurePa:0};
   audio.update(state,[{id:'hold-announcement',type:'announcement',assetId:service.announcements[0].assetId}]);
   await new Promise(r=>setTimeout(r,300));const before=audio.resources();audio.setDeliveryHeld(true);

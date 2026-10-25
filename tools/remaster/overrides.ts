@@ -1,4 +1,4 @@
-import type { ImportedAsset } from '../content/imported';
+import type { ImportedAsset } from '../../src/content/imported';
 export interface RemasterOverride { id: string; targetId: string; expectedSourceSha256: string; replacementResourceId: string; reason: string }
 /** Reject ambiguous and stale mappings before publishing; never silently retarget by filename. */
 export function validateRemasterOverrides(assets: Record<string, ImportedAsset>, overrides: RemasterOverride[]): string[] {
@@ -18,7 +18,7 @@ export interface RangeOverride {
 }
 
 import { createHash } from 'node:crypto';
-import type { ImportedService } from '../content/imported';
+import type { ImportedService } from '../../src/content/imported';
 const digest = (value:unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 /** Capture the complete source dependency closure, including shared texture inputs. */
 export function captureRangeOverride(service:ImportedService, range:Pick<RangeOverride,'id'|'startMeters'|'endMeters'|'resourceId'>):RangeOverride {

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import type { ContentManifest,ImportedService } from '../src/content/imported';
-import type { RemasteredManifest } from '../src/content/remastered';
+import type { SavedDeliveryManifest } from '../src/content/delivery';
 import type { ImportedTrain } from '../src/import/train';
 import {verifyCanonicalContent} from '../tools/content/verify';
 import { exportCanonicalPair } from '../tools/content/package';
@@ -41,7 +41,7 @@ describe('self-contained owner packages',()=>{
  it('splits remaster scenery and cab resource IDs into separate owner closures',()=>{
   const f=fixture();try{
    const pin=f.input.manifest.files.find(file=>file.url.endsWith('mesh.gltf'))!;
-   const delivery={schemaVersion:3,id:'saved',buildId:'saved',serviceUrl:'unused',trainUrl:'unused',resources:{mesh:{...pin,id:'mesh',kind:'gltf',dependencies:[]}},chunks:[{id:'scenery',startMeters:0,endMeters:20,resourceId:'mesh'}],originalChunks:[],cab:{resourceId:'mesh',bindings:{}},sampleBounds:{startMeters:0,endMeters:20,platformEndMeters:10},provenance:{sourceBuildId:'original',tool:'saved',approvedStudy:'candidate',sourceHashes:{}}} as RemasteredManifest;
+   const delivery={schemaVersion:3,id:'saved',buildId:'saved',serviceUrl:'unused',trainUrl:'unused',resources:{mesh:{...pin,id:'mesh',kind:'gltf',dependencies:[]}},chunks:[{id:'scenery',startMeters:0,endMeters:20,resourceId:'mesh'}],originalChunks:[],cab:{resourceId:'mesh',bindings:{}},sampleBounds:{startMeters:0,endMeters:20,platformEndMeters:10},provenance:{sourceBuildId:'original',tool:'saved',approvedStudy:'candidate',sourceHashes:{}}} as SavedDeliveryManifest;
    const exported=exportCanonicalPair({...f.input,delivery});
    const route=JSON.parse(readFileSync(path.join(f.root,exported.routeManifestUrl),'utf8'));
    const train=JSON.parse(readFileSync(path.join(f.root,exported.trainManifestUrl),'utf8'));

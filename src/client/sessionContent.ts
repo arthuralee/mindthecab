@@ -1,3 +1,5 @@
+import {validateScenery,validateSceneryWindow,validatePlatformDoors} from '../content/scenery';
+import {validateAudioEnvironment} from '../content/audio';
 import { validateAnimatedCab } from '../content/cab';
 import {
   CONTENT_LIBRARY_URL, resolveLibraryLaunch,
@@ -6,7 +8,7 @@ import {
 import type { ContentManifest, ImportedService } from '../content/imported';
 import type { ImportedTrain, ImportedPanel } from '../import/train';
 import type { RoutePackage, TrainPackage, RouteService, RouteFamilyPackage, TrainFamilyPackage } from '../content/packages';
-import type { RemasteredManifest, CabDeliveryManifest } from '../content/remastered';
+import type { SavedDeliveryManifest, CabDeliveryManifest } from '../content/delivery';
 
 export async function readContentJson<T>(url: string, sha256?: string): Promise<T> {
   const response = await fetch(url);
@@ -21,17 +23,6 @@ export async function readContentJson<T>(url: string, sha256?: string): Promise<
     }
   }
   return JSON.parse(new TextDecoder().decode(bytes));
-}
-
-export function sessionAppearance(
-  session: { deliveryManifest: RemasteredManifest | null; launch: LibraryLaunch | null },
-  search = location.search,
-): 'original' | 'study' | 'remastered' {
-  if (session.deliveryManifest) return 'remastered';
-  // Saved checkpoint URLs keep their comparison modes; library packages own their appearance.
-  if (session.launch) return 'original';
-  const look = new URLSearchParams(search).get('look');
-  return look === 'study' || look === 'remastered' ? look : 'original';
 }
 
 export async function loadSessionContent(search = location.search) {
@@ -91,9 +82,9 @@ export async function loadSessionContent(search = location.search) {
   if (!panelUrl) throw new Error("Selected train is missing its panel.");
   if (deliveryUrl) ownUrl(panelUrl);
   const panel = await pinnedJson<ImportedPanel>(panelUrl);
-  let deliveryManifest: RemasteredManifest | null = null;
+  let deliveryManifest: SavedDeliveryManifest | null = null;
   if (deliveryUrl) {
-    deliveryManifest = await pinnedJson<RemasteredManifest>(deliveryUrl);
+    deliveryManifest = await pinnedJson<SavedDeliveryManifest>(deliveryUrl);
     if (
       deliveryManifest.schemaVersion !== 3 || deliveryManifest.id !== launch!.id ||
       service.id !== launch!.id || deliveryManifest.serviceUrl !== manifest.serviceUrl ||
@@ -162,15 +153,20 @@ async function loadOwnedPackages(launch: LibraryLaunch) {
   const source = await routeReader.json<RouteService>(route.serviceUrl);
   const train = await trainReader.json<ImportedTrain>(trainPackage.trainUrl);
   if (source.route.id !== route.id || train.definition.id !== trainPackage.id) throw new Error('Package definition identity does not match its owner.');
-  for (const asset of Object.values(source.assets)) routeReader.own(asset.url);
-  for (const asset of Object.values(trainPackage.assets)) trainReader.own(asset.url);
+  for (const asset of Object.values(source.assets)) asset.sha256=routeReader.own(asset.url).sha256;
+  for (const asset of Object.values(trainPackage.assets)) asset.sha256=trainReader.own(asset.url).sha256;
   if (!trainPackage.panelUrl) throw new Error('Selected train package is missing its panel.');
   const panel = await trainReader.json<ImportedPanel>(trainPackage.panelUrl);
+  if(source.scenery)validateScenery(source.scenery);
+  if(source.sceneryWindow)validateSceneryWindow(source.sceneryWindow);
+  if(source.platformDoors)validatePlatformDoors(source.platformDoors,source.placements);
+  if(source.audioEnvironment)validateAudioEnvironment(source.audioEnvironment);
+  if(train.playback&&(!Number.isFinite(train.playback.outputGain)||train.playback.outputGain<0||train.playback.outputGain>1))throw new Error('Invalid saved train output gain');
   if(panel.animatedCab)validateAnimatedCab(panel.animatedCab,trainPackage.assets);
   for (const id of Object.keys(trainPackage.assets)) if (source.assets[id] && source.assets[id].url !== trainPackage.assets[id].url) throw new Error(`Route/train asset identity collision: ${id}`);
   const service: ImportedService = { ...source, ...launch.scenarioOverride, trainUrl: trainPackage.trainUrl, panelUrl: trainPackage.panelUrl, assets: { ...source.assets, ...trainPackage.assets }, scenario: { ...(launch.scenarioOverride?.scenario ?? source.scenario), routeId: route.id, trainId: trainPackage.id } };
   if (!service.serviceStops.length) throw new Error('Selected service has no playable stops.');
-  type RouteDelivery = Omit<RemasteredManifest, 'cab' | 'serviceUrl' | 'trainUrl'>;
+  type RouteDelivery = Omit<SavedDeliveryManifest, 'cab' | 'serviceUrl' | 'trainUrl'>;
   const scenery = route.deliveryManifestUrl ? await routeReader.json<RouteDelivery>(route.deliveryManifestUrl) : null;
   const cab = trainPackage.cabDeliveryManifestUrl ? await trainReader.json<CabDeliveryManifest>(trainPackage.cabDeliveryManifestUrl) : null;
   for (const [delivery, reader, owner] of [[scenery, routeReader, route], [cab, trainReader, trainPackage]] as const) {
@@ -178,17 +174,9 @@ async function loadOwnedPackages(launch: LibraryLaunch) {
     if (delivery.schemaVersion !== 3 || delivery.id !== owner.id) throw new Error('Delivery identity does not match its owner.');
     for (const resource of Object.values(delivery.resources)) if (reader.own(resource.url).sha256 !== resource.sha256) throw new Error(`Delivery resource is not pinned consistently: ${resource.url}`);
   }
-  let deliveryManifest: RemasteredManifest | null = null;
+  let deliveryManifest: SavedDeliveryManifest | null = null;
   if (cab && !cab.resources[cab.cab.resourceId]) throw new Error('Selected delivery is missing its cab resource.');
-  if (scenery && cab) {
-    const resources = { ...scenery.resources };
-    for (const [id, resource] of Object.entries(cab.resources)) {
-      if (resources[id] && resources[id].url !== resource.url) throw new Error(`Delivery resource identity collision: ${id}`);
-      resources[id] = resource;
-    }
-    if (!resources[cab.cab.resourceId]) throw new Error('Selected delivery is missing its cab resource.');
-    deliveryManifest = { ...scenery, id: launch.id, serviceUrl: route.serviceUrl, trainUrl: trainPackage.trainUrl, resources, cab: cab.cab };
-  } else if (scenery) throw new Error('This streamed scenery package requires a dimensional cab delivery.');
+  if (scenery) throw new Error('Saved scenery requires offline migration to standard placed route assets. Rebuild the content through the offline package migration.');
   const manifest: ContentManifest = { schemaVersion: 2, id: launch.id, buildId: `${route.buildId}/${trainPackage.buildId}`, serviceUrl: route.serviceUrl, trainUrl: trainPackage.trainUrl, files: [...route.files, ...trainPackage.files], sources: [...route.sources, ...trainPackage.sources], referenceCommit: route.referenceCommit, presentation: { ...route.presentation, ...trainPackage.presentation } as ContentManifest['presentation'] };
   return { manifest, service, train, panel, launch, deliveryManifest, cabDeliveryManifest: cab && !scenery ? cab : null };
 }

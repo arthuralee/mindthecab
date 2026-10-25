@@ -1,9 +1,9 @@
 import path from 'node:path';
 const publicRoot=path.resolve(process.env.CONTENT_PUBLIC_ROOT??'reference-content/staging/public');
 import { readFile } from 'node:fs/promises';
-import { sha256 } from '../../src/remaster/package';
-import type { RemasteredManifest } from '../../src/content/remastered';
-const manifest:RemasteredManifest=JSON.parse(await readFile(path.join(publicRoot,'content/remastered/manifest.json'),'utf8'));
+import { sha256 } from './package';
+import type { SavedDeliveryManifest } from '../../src/content/delivery';
+const manifest:SavedDeliveryManifest=JSON.parse(await readFile(path.join(publicRoot,'content/remastered/manifest.json'),'utf8'));
 const unique=new Set<string>(), nodeNames=new Set<string>();
 const chunkNodes=new Map<string,number>(), chunkImages=new Set<string>();
 for(const resource of Object.values(manifest.resources)) {

@@ -16,6 +16,8 @@ export interface MotorEntry {
 }
 export type MotorTableName = "p1" | "p2" | "b1" | "b2";
 export interface ImportedTrain {
+    /** Saved train mix; sample preparation happens offline. */
+    playback?: { outputGain: number };
   schemaVersion: 1;
   sourceFormat: "BVE2000000" | "BVE2060000" | "OPENBVE";
   formation?: TrainFormation;

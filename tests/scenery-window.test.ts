@@ -21,4 +21,15 @@ describe('full route scenery resource window',()=>{
   const world=new SceneryWindow<string>([{id:'near',assetId:'near',positionMeters:0},{id:'far',assetId:'far',positionMeters:10000}],{load:id=>new Promise(resolve=>resolvers.set(id,resolve)),place:()=>{},remove:()=>{},unload:id=>unloaded.push(id)});
   world.update(0);world.update(10000);resolvers.get('near')!('near');resolvers.get('far')!('far');await world.ready(10000);expect(unloaded).toContain('near');expect(world.resources().loadedAssets).toBe(1);
  });
+ it('retains a saved scene throughout its extent and requires the visible adjacent scene before advancing',async()=>{
+  const resolvers=new Map<string,(value:string)=>void>(),removed:string[]=[];
+  const placements=[{id:'first',assetId:'first',positionMeters:200,endMeters:350},{id:'next',assetId:'next',positionMeters:350,endMeters:500},{id:'later',assetId:'later',positionMeters:500,endMeters:650}];
+  const world=new SceneryWindow<string>(placements,{load:id=>new Promise(resolve=>resolvers.set(id,resolve)),place:()=>{},remove:id=>removed.push(id),unload:()=>{}},1,{behindMeters:30,aheadMeters:220,visibleBehindMeters:3,visibleAheadMeters:105,concurrency:1});
+  expect(world.update(345)).toBe(false);resolvers.get('first')!('first');while(!resolvers.has('next'))await new Promise(resolve=>setTimeout(resolve,0));
+  expect(world.update(345)).toBe(false);resolvers.get('next')!('next');while(!resolvers.has('later'))await new Promise(resolve=>setTimeout(resolve,0));
+  expect(world.update(345)).toBe(true);expect(world.resources().resident).toContain('first');
+  world.update(600);expect(removed).toContain('first');
+  resolvers.get('later')!('later');await world.ready(600);expect(world.resources().resident).toEqual(['later']);
+ });
+
 });

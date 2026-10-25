@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
 const out = 'reference-content/evidence/separate-remaster/runtime';
 const launchId = 'island-line-remastered-a246-remastered';
-const packageRoot = `/content/library/${launchId}/`;
+const routeRoot='/content/routes/island-line-remastered/',trainRoot='/content/trains/a246-remastered/';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
   headless: true,
@@ -28,11 +28,11 @@ try {
   assert.equal(ready.serviceId, launchId);
   assert.equal(ready.routeId, 'island-line-remastered');
   assert.equal(ready.trainId, 'a246-remastered');
-  assert.equal(ready.appearance, 'remastered');
-  assert.equal(ready.cabKind, 'remastered');
-  assert.ok(ready.deliveryManifestUrl.startsWith(packageRoot));
-  assert.ok(ready.world.cabBindings.speedNeedle);
-  assert.ok(ready.world.cabBindings.brakeNeedle);
+  assert.equal(ready.world.renderer, 'shared-route');
+  assert.equal(ready.cabKind, 'saved-dimensional');
+  assert.equal(ready.deliveryManifestUrl,null);
+  assert.ok(ready.cab.instruments.some(i=>i.node.includes('speed primary needle')));
+  assert.ok(ready.cab.instruments.some(i=>i.node.includes('pressure primary needle')));
   assert.equal(await page.locator('.study-strip').count(), 0);
   assert.equal(await page.locator('#look-original').count(), 0);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -45,10 +45,10 @@ try {
   assert.equal(departure.snapshot.doorsOpen, false);
   assert.equal(departure.snapshot.brakeNotch, 0);
   assert.ok(departure.snapshot.powerNotch > 0);
-  assert.equal(departure.audio.remastered, true);
+  assert.equal(departure.audio.outputHeadroomGain,.6);
   assert.ok(departure.audio.buffers > 0);
   assert.ok(Object.keys(departure.audio.playCounts).length > 0);
-  assert.notDeepEqual(departure.world.cabBindings.handle, ready.world.cabBindings.handle);
+  assert.notDeepEqual(departure.cab.instruments.find(i=>i.node.includes('combined power brake handle')),ready.cab.instruments.find(i=>i.node.includes('combined power brake handle')));
   assert.deepEqual(departure.audio.errors, []);
   await page.screenshot({ path: `${out}/remaster-departed.png` });
 
@@ -61,19 +61,12 @@ try {
   }, {}, { timeout: 90000 });
   await page.locator('details').evaluate(element => { element.open = false; });
   const continuation = await page.evaluate(() => window.mindthecabDebug.report());
-  const fullRoute = continuation.world.platformDoors.stations?.length === 3;
-  if (fullRoute) {
-    assert.ok(continuation.world.delivery.resident.every(id => id.startsWith('remastered/')));
-    assert.equal(continuation.world.sharedAssets, 0);
-    assert.equal(continuation.world.lighting.station, 'Central');
-  } else {
-    assert.ok(continuation.world.delivery.resident.some(id => id.startsWith('original/')));
-    assert.ok(continuation.world.sharedAssets > 0);
-  }
-  assert.equal(continuation.appearance, 'remastered');
+  assert.equal(continuation.world.platformDoors.stations.length,3);
+  assert.ok(continuation.world.delivery.resident.every(id=>id.startsWith('scene/')));
+  assert.equal(continuation.world.lighting.zone,'Central');
   await page.screenshot({ path: `${out}/source-continuation-1420.png` });
   assert.ok(requests.length > 20);
-  assert.deepEqual(requests.filter(path => path !== '/content/library/catalog.json' && !path.startsWith(packageRoot)), []);
+  assert.deepEqual(requests.filter(path => path !== '/content/catalog.json' && !path.startsWith(routeRoot)&&!path.startsWith(trainRoot)), []);
   trackRequests = false;
 
   // A stale look flag cannot change the independently selectable original package.
@@ -82,9 +75,9 @@ try {
   const original = await page.evaluate(() => window.mindthecabDebug.report());
   assert.equal(original.routeId, 'island-line');
   assert.equal(original.trainId, 'a246');
-  assert.equal(original.appearance, 'original');
+  assert.equal(original.world.renderer,'shared-route');
   assert.equal(original.deliveryManifestUrl, null);
-  assert.equal(original.audio.remastered, false);
+  assert.equal(original.audio.outputHeadroomGain,.75);
   assert.equal(await page.locator('#look-original').count(), 0);
   assert.deepEqual(errors, []);
   await writeFile(`${out}/results.json`, JSON.stringify({

@@ -1,7 +1,7 @@
 /** Explicit creative authoring. The publisher consumes the saved glTF, never this scene. */
 import { Engine, Scene, FreeCamera, Vector3, Color3, Color4, MeshBuilder, Mesh, PBRMaterial, StandardMaterial, Texture, DynamicTexture, TransformNode, DirectionalLight, PointLight } from '@babylonjs/core';
 import { GLTF2Export } from '@babylonjs/serializers/glTF';
-import type { SavedCabControl } from '../../src/content/remastered';
+import type { SavedCabControl } from '../../src/content/delivery';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
 const engine = new Engine(canvas, true, { preserveDrawingBuffer: true });

@@ -1,15 +1,14 @@
-/** Authored acoustic interpretation of the approved 390–870 m study; not a measured impulse response. */
-export function audioEnvironmentAt(distanceM: number, remastered: boolean) {
-    const smooth = (a: number, b: number) => {
-        const x = Math.max(0, Math.min(1, (distanceM - a) / (b - a)));
-        return x * x * (3 - 2 * x);
-    };
-    const coverage = remastered ? smooth(390, 410) * (1 - smooth(850, 870)) : 0;
-    const tunnel = smooth(505, 535);
-    return {
-        distanceM, coverage, tunnel,
-        reflectionGain: coverage * (.045 + .085 * tunnel),
-        motorGain: 1 - coverage * .08,
-        runningGain: 1 - coverage * (.18 - .08 * tunnel),
-    };
+import type { AudioEnvironment } from '../content/audio';
+/** Interpolate saved route mix values. An absent profile preserves the source mix. */
+export function audioEnvironmentAt(distanceM: number, environment?: AudioEnvironment) {
+  const frames = environment?.keyframes ?? [];
+  const right = frames.findIndex(frame => frame.positionMeters >= distanceM);
+  const first = frames[0], last = frames.at(-1);
+  const a = right < 0 ? last : frames[Math.max(0, right - 1)];
+  const b = right < 0 ? last : frames[right];
+  if (!a || !b || !first || distanceM < first.positionMeters || distanceM > last!.positionMeters) return { distanceM, reflectionGain: 0, motorGain: 1, runningGain: 1 };
+  const t = a === b ? 0 : (distanceM - a.positionMeters) / (b.positionMeters - a.positionMeters);
+  const weight = t * t * (3 - 2 * t);
+  const mix = (key: 'reflectionGain' | 'motorGain' | 'runningGain') => a[key] + (b[key] - a[key]) * weight;
+  return { distanceM, reflectionGain: mix('reflectionGain'), motorGain: mix('motorGain'), runningGain: mix('runningGain') };
 }

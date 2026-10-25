@@ -16,7 +16,7 @@ The existing package contains a manifest, normalized service and train JSON, cab
 | Cab | Supported display elements and their bindings to simulation values |
 | Visual assets | glTF meshes/materials, texture files and explicit state bindings |
 | Import report | `IMPORT-REPORT.md` groups recovery categories and examples; `IMPORT-REPORT.json` preserves complete source recovery and future remaster records |
-| Delivery manifest | Optional immutable scenery chunks and saved remaster assets |
+| Cab delivery manifest | Saved dimensional cab glTF resources and declarative controls; legacy scene deliveries are offline migration inputs |
 
 Runtime schemas may retain compatibility readers for earlier packages. Format-specific syntax belongs in source adapters. New cab or signal behavior should be represented by typed fields and finite supported behaviors, rather than by preserving executable source expressions for the browser to interpret.
 
@@ -46,3 +46,13 @@ Reimporting source is a deliberate update, not an implicit reset of authored wor
 The historical curated first F/R46 service targets Stillwell Avenue–Coney Island, West 8th Street and Neptune Avenue from the supplied SMEE local route. The work adds the source adapters and supported operating/display behaviors needed for that slice, then publishes through the same library and runtime used by the existing services. That checkpoint alone does not establish compatibility with all F-route variants or native-plugin features. Bulk import targets every selected route’s full declared extent and stop list; it does not reuse the three-stop slice as a shortcut. Current full-service outcomes and remaining limitations are recorded in the canonical catalog and import reports.
 
 Verification covers source-derived geometry and events, train controls and brakes, cab readings, sounds, package dependency integrity, a complete service replay and an actual browser drive. Existing Hong Kong package identities and handling checkpoints remain regression checks. The separate NYC art preview and its saved candidates are not modified or presented as the playable imported route.
+
+## Shared presentation data
+
+Ordinary route placements may include `endMeters` when one saved glTF spans a route interval. Optional `sceneryWindow` specifies residency and required-visibility distances plus load concurrency. These control delivery only; track and operating data remain complete.
+
+A service can carry `scenery` with clear/fog colours, far clip, anisotropy/FXAA and a light rig with distance zones. Every appearance parameter is saved in the route. `platformDoors` maps placement-local named nodes to slide vectors, travel and operational stop positions. The common renderer animates those bindings from the simulation. No route identity or remaster edition selects rendering behavior.
+
+`audioEnvironment` carries ordered route-distance keyframes for reflection/motor/running gains and reflection delay/filter settings. A missing profile preserves the source mix. `ImportedTrain.playback.outputGain` is an explicit train setting. Any loop editing occurs offline and produces pinned saved audio.
+
+Saved cab controls support calibrated rotations (optional clamping/piecewise detents), visibility, PBR indicator colours and camera-relative viewport framing. They contain finite supported simulation subjects rather than executable expressions. Source cabs, saved dimensional cabs and ordinary scenery share the same route renderer.

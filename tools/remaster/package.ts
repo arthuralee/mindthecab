@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
 import type { RangeOverride } from './overrides';
-import type { DeliveryChunk, RemasteredManifest, RemasteredResource } from '../content/remastered';
-import type { ContentManifest, ImportedService } from '../content/imported';
+import type { DeliveryChunk, SavedDeliveryManifest, DeliveryResource } from '../../src/content/delivery';
+import type { ContentManifest, ImportedService } from '../../src/content/imported';
 export const sha256 = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
 /** Repackage saved approved output; filenames and JSON ordering are deterministic. */
 export function packageRemaster(saved: Record<string,Uint8Array>, service: ImportedService, source: ContentManifest, sourceHashes: Record<string,string>, ranges?: RangeOverride[]) {
- const files = new Map<string,Uint8Array>(), resources: Record<string,RemasteredResource> = {};
+ const files = new Map<string,Uint8Array>(), resources: Record<string,DeliveryResource> = {};
  const text = (s:string)=>new TextEncoder().encode(s);
- const add = (id:string, bytes:Uint8Array, ext:string, kind:RemasteredResource['kind'], dependencies:string[]=[]) => {
+ const add = (id:string, bytes:Uint8Array, ext:string, kind:DeliveryResource['kind'], dependencies:string[]=[]) => {
   const hash=sha256(bytes), name=`${hash}.${ext}`; files.set(name,bytes);
   resources[id]={id,url:name,sha256:hash,bytes:bytes.length,kind,dependencies}; return id;
  };
@@ -35,7 +35,7 @@ export function packageRemaster(saved: Record<string,Uint8Array>, service: Impor
   add(resourceId,text(JSON.stringify(placements.map(p=>p.id))),'json','metadata');
   originalChunks.push({id,startMeters:start,endMeters:start+250,resourceId,placementIds:placements.map(p=>p.id),presentation:'original'});
  }
- const manifest:RemasteredManifest={schemaVersion:3,id:'island-line-a246-remastered',buildId:'',serviceUrl:source.serviceUrl,trainUrl:source.trainUrl,resources,chunks,originalChunks,
+ const manifest:SavedDeliveryManifest={schemaVersion:3,id:'island-line-a246-remastered',buildId:'',serviceUrl:source.serviceUrl,trainUrl:source.trainUrl,resources,chunks,originalChunks,
   cab:{resourceId:'cab/cab.gltf',bindings:{root:'art cab / camera-local assembly',speedNeedle:'art cab / speed primary needle',brakeNeedle:'art cab / pressure primary needle',reservoirNeedle:'art cab / main reservoir needle',handle:'art cab / combined power brake handle',leftFrame:'art cab / left window jamb',rightFrame:'art cab / right window jamb',doorsMaterial:'art cab / doors proved lens',emergencyMaterial:'art cab / emergency lens'}},
   sampleBounds:{startMeters:390,endMeters:870,platformEndMeters:520},provenance:{sourceBuildId:source.buildId,tool:'Mind The Cab offline study export 1 / Babylon 8.56.2',approvedStudy:'docs/reports/art-study-handoff.md',sourceHashes}};
  const route = saved['route.json'] ? JSON.parse(new TextDecoder().decode(saved['route.json'])) : null;

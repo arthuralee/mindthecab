@@ -1,10 +1,11 @@
 """Analyze actual browser captures and source loop joins; never a perceptual listening claim.
 Usage: python3 tests/browser/m3-audio-analyze.py original.webm remastered.webm --output report.json
-Requires ffmpeg. Source loop audit uses the current service's original PCM WAV files.
+Requires ffmpeg. Loop audit resolves canonical original and remastered train owners and inspects the actual saved WAV files.
 """
 import argparse
 import array
 import json
+import hashlib
 import math
 from pathlib import Path
 import subprocess
@@ -42,7 +43,11 @@ def measure(path):
 
 
 def loop_joins():
-    service = json.loads(Path('public/content/island-line/service.json').read_text())
+    owner = json.loads(Path('public/content/trains/a246/manifest.json').read_text())
+    assets = owner['variants']['a246']['assets']
+    service = {'assets': assets}
+    prepared_owner = json.loads(Path('public/content/trains/a246-remastered/manifest.json').read_text())
+    prepared_assets = prepared_owner['variants']['a246-remastered']['assets']
     result = []
     for asset in service['assets'].values():
         name = asset['sourcePath'].replace('\\', '/').split('/')[-1]
@@ -59,7 +64,13 @@ def loop_joins():
         for i in range(overlap):
             x=i/(overlap-1); weight=x*x*(3-2*x)
             processed.append(data[len(data)-overlap+i]*(1-weight)+data[i]*weight)
-        result.append({'processedEndpointJump':abs(processed[0]-processed[-1]),
+        saved = prepared_assets[asset['id']]
+        saved_path = Path('public') / saved['url'].lstrip('/')
+        saved_data = pcm(saved_path)
+        result.append({'savedOutputSha256': hashlib.sha256(saved_path.read_bytes()).hexdigest(),
+                       'savedEndpointJump': abs(saved_data[0]-saved_data[-1]),
+                       'savedFrameCount48kMono': len(saved_data),
+                       'processedEndpointJump':abs(processed[0]-processed[-1]),
                        'processedJoinToDerivativeRatio':abs(processed[0]-processed[-1])/derivative_rms if derivative_rms else None,
                        'overlapMilliseconds':overlap/48,
                        'source': name, 'endpointJump': jump, 'adjacentDifferenceRms': derivative_rms,

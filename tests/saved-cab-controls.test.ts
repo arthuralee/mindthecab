@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { savedCabControlValue, savedCabValue, validateSavedCabControls } from '../src/client/savedCabControls';
 import type { CabState } from '../src/client/cab';
-import type { SavedCabControl } from '../src/content/remastered';
+import type { SavedCabControl } from '../src/content/delivery';
 const state:CabState={speedMps:20,doorsOpen:true,doorSide:'left',powerNotch:3,brakeNotch:0,emergencyBrake:false,brakeCylinderPressurePa:0,mainReservoirPressurePa:700000,brakePipePressurePa:550000,straightAirPipePressurePa:250000};
 describe('source-calibrated saved cab controls',()=>{
  it('uses source MPH digits and individual door sides',()=>{

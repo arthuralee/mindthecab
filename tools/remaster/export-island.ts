@@ -1,11 +1,12 @@
+import {islandScenery,islandAudioEnvironment} from './islandPresentation';
 /** Explicit offline source-faithful authoring. Normal builds consume the saved result. */
 import {mkdir,readFile,readdir,writeFile,copyFile,rm} from 'node:fs/promises';
 import path from 'node:path';
 import {VertexData} from '@babylonjs/core';
-import {sha256} from '../../src/remaster/package';
-import {captureRangeOverride} from '../../src/remaster/overrides';
-import {ISLAND_REMASTER,ISLAND_CHUNKS,stationAt} from '../../src/remaster/islandLine';
-import {readAccessor,mergeSourcePrimitives,remasterSourceMaterial,sourcePlacementMatrix,splitSourceDoor} from '../../src/remaster/islandSource';
+import {sha256} from './package';
+import {captureRangeOverride} from './overrides';
+import {ISLAND_REMASTER,ISLAND_CHUNKS,stationAt} from './islandLine';
+import {readAccessor,mergeSourcePrimitives,remasterSourceMaterial,sourcePlacementMatrix,splitSourceDoor} from './islandSource';
 import type {ImportedService,ContentManifest} from '../../src/content/imported';
 const directory=process.env.REMASTER_EXPORT_DIRECTORY??'reference-content/remaster/candidates/island-source-v1';
 const source:ContentManifest=JSON.parse(await readFile('public/content/island-line/manifest.json','utf8'));
@@ -110,10 +111,11 @@ for(const chunk of ISLAND_CHUNKS){
 }
 await mkdir(`${directory}/cab`,{recursive:true});
 for(const name of await readdir('reference-content/remaster/approved/cab'))await copyFile(`reference-content/remaster/approved/cab/${name}`,`${directory}/cab/${name}`);
-await writeFile(`${directory}/world-bindings.json`,JSON.stringify({platformDoors:allBindings,stations:ISLAND_REMASTER.stations}));
+const worldBindings={platformDoors:allBindings,stations:[...ISLAND_REMASTER.stations]};
+await writeFile(`${directory}/world-bindings.json`,JSON.stringify({...worldBindings,scenery:islandScenery({worldBindings,chunks:ISLAND_CHUNKS}),audioEnvironment:islandAudioEnvironment}));
 await writeFile(`${directory}/route.json`,JSON.stringify(ISLAND_REMASTER));
 await writeFile(`${directory}/ranges.json`,JSON.stringify(ISLAND_CHUNKS.map(c=>captureRangeOverride(service,c)),null,2));
-const toolFiles=['tools/remaster/export-island.ts','src/remaster/islandSource.ts','src/remaster/islandLine.ts'];
+const toolFiles=['tools/remaster/islandPresentation.ts','tools/remaster/export-island.ts','tools/remaster/islandSource.ts','tools/remaster/islandLine.ts'];
 const provenance={sourceBuildId:source.buildId,description:'Source-faithful three-stop scenery remaster: exact imported placements and station artwork; dimensional rail/sleeper/PSD details, source-textured sliding panels; saved cab unchanged',dependencies:[...sourceLocks].map(([path,sha256])=>({path,sha256})),...Object.fromEntries(await Promise.all(toolFiles.map(async p=>[p,sha256(await readFile(p))])))};
 await writeFile(`${directory}/provenance.json`,JSON.stringify(provenance,null,2));
 const oldApproval=JSON.parse(await readFile('reference-content/remaster/approved/approval.json','utf8'));

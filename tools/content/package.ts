@@ -3,11 +3,11 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ContentManifest, ImportedService, ImportedAsset } from '../../src/content/imported';
 import type { ImportedTrain } from '../../src/import/train';
-import type { RemasteredManifest } from '../../src/content/remastered';
+import type { SavedDeliveryManifest } from '../../src/content/delivery';
 const hash = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
 const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 export interface CanonicalPairInput {
- publicRoot: string; routeId: string; trainId: string; manifest: ContentManifest; service: ImportedService; train: ImportedTrain; panel?: unknown; delivery?: RemasteredManifest;
+ publicRoot: string; routeId: string; trainId: string; manifest: ContentManifest; service: ImportedService; train: ImportedTrain; panel?: unknown; delivery?: SavedDeliveryManifest;
  resolveInputUrl?: (url: string) => string; dryRun?: boolean; writeRoute?: boolean; writeTrain?: boolean;
 }
 /** Copy dependency closures into their owner. Never changes or deletes source packages. */

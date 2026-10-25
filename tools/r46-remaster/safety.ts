@@ -2,7 +2,7 @@
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import type { SavedCabControl, SavedCabSubject } from '../../src/content/remastered';
+import type { SavedCabControl, SavedCabSubject } from '../../src/content/delivery';
 
 export interface Pin { bytes: number; sha256: string }
 export const sha256 = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
@@ -54,7 +54,7 @@ export function validateControls(controls: SavedCabControl[], gltf: { nodes?: { 
   for (const control of controls) {
     if (!control || typeof control.node !== 'string' || gltf.nodes.filter(node => node.name === control.node).length !== 1 || targets.has(control.node)) throw Error('Missing or ambiguous saved cab control node ' + control?.node);
     targets.add(control.node);
-    if (!validSubject(control.subject)) throw Error('Invalid saved cab control subject');
+    if (!('subject' in control) || !validSubject(control.subject)) throw Error('Invalid saved cab control subject');
     if (control.kind === 'rotation') {
       if (!['x', 'y', 'z'].includes(control.axis) || ![control.minimum, control.maximum, control.initialRadians, control.finalRadians].every(Number.isFinite) || control.minimum >= control.maximum) throw Error('Invalid saved cab control range');
     } else if (control.kind !== 'visibility' || !Number.isFinite(control.equals)) throw Error('Invalid saved cab control kind/state');

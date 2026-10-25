@@ -14,8 +14,8 @@ try {
   console.log('Capturing', remastered ? 'remastered' : 'original');
   const result = await page.evaluate(async remastered => {
    const [{ TrainAudio }, { createService }, { serviceDrivingCommands }] = await Promise.all([import('/src/client/audio.ts'), import('/src/core/service.ts'), import('/src/core/serviceReplay.ts')]);
-   const manifest = await fetch('/content/island-line/manifest.json').then(r=>r.json());
-   const [service, train] = await Promise.all([fetch(manifest.serviceUrl).then(r=>r.json()), fetch(manifest.trainUrl).then(r=>r.json())]);
+   const {loadSessionContent}=await import('/src/client/sessionContent.ts');
+   const {manifest,service,train}=await loadSessionContent('?service='+(remastered?'island-line-remastered-a246-remastered':'island-line-a246'));
    const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents};
    const sim=createService(service.route,train,configuration), frames=[], commands=[];
    let arrivedTick=null, events=sim.drainEvents();
@@ -27,7 +27,7 @@ try {
     if(arrivedTick && sim.state.tick>arrivedTick+22*60) break;
    }
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({frames,commands}))))).map(v=>v.toString(16).padStart(2,'0')).join('');
-   const audio=new TrainAudio(train,service);audio.setRemastered(remastered);await audio.start();audio.startCapture();
+   const audio=new TrainAudio(train,service);await audio.start();audio.startCapture();
    const started=performance.now(), checkpoints=[], cues=[];
    for(let i=0;i<frames.length;i++) {
     const frame=frames[i];const target=started+i*50;const wait=target-performance.now();if(wait>0) await new Promise(r=>setTimeout(r,wait));

@@ -1,3 +1,5 @@
+import {createSceneEnvironment} from './sceneEnvironment';
+import {advanceDoorFraction,platformDoorTarget} from './platformDoors';
 import { sourcePanelCamera } from './cabLayout';
 import type { NormalizedCab } from '../content/cab';
 import {backgroundAtDistance} from '../content/background';
@@ -82,8 +84,12 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     if (sun) sun.intensity = 2;
     // Analytic sky/ground radiance, owned by this renderer; no authoring viewer dependency.
     const environment = daylight ? createSceneryEnvironment(scene) : null;
+    const environmentRig=service.scenery?createSceneEnvironment(scene,camera,service.scenery,sample):null;
+    const platformLeaves=new Map<string,{node:TransformNode;closed:Vector3}>();
+    const doorStates=new Map((service.platformDoors??[]).map(door=>[door.stopMeters,{fraction:0,target:0}]));
+    let lastDoorFrame=performance.now();
     const sourcePlacements=new Map(service.placements.map(placement=>[placement.id,placement]));
-    let baselineEnabled = true;
+
     const signalStateById=new Map<string,number>();
     const signalPlacementStates=new Map<string,{signalId:string;state:number}>();
     for(const binding of service.signalVisualBindings??[])for(const state of binding.states)for(const id of state.placementIds)signalPlacementStates.set(id,{signalId:binding.signalId,state:state.visualState});
@@ -100,7 +106,9 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         const response = await fetch(asset.url);
         if (!response.ok)
             throw new Error(`Mesh ${response.status}: ${asset.url}`);
-        const document = await response.json();
+        const bytes=await response.arrayBuffer();
+        if(asset.sha256){const digest=await crypto.subtle.digest('SHA-256',bytes);const actual=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');if(actual!==asset.sha256)throw new Error(`Pinned scenery hash mismatch: ${asset.url}`);}
+        const document = JSON.parse(new TextDecoder().decode(bytes));
         // Resolve standard glTF URIs before passing an in-memory document to Babylon.
         // This preserves root-relative manifest URLs and avoids loader root concatenation.
         for (const resource of [...(document.images ?? []), ...(document.buffers ?? [])])
@@ -127,6 +135,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
                 }
             }
         }
+        environmentRig?.filter(container.textures);
         loadedAssets++;
         return {id,container,preservePbr};
     };
@@ -151,18 +160,23 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
                     }
                 }
             }
+            for(const door of service.platformDoors??[])if(door.placementId===placement.id)for(const name of [door.leftNode,door.rightNode]){
+                const node=[parent,...parent.getDescendants()].find(node=>node.name===`${placement.id}/${name}`);
+                if(!(node instanceof TransformNode))throw new Error(`Missing platform door node: ${name}`);
+                platformLeaves.set(`${placement.id}/${name}`,{node,closed:node.position.clone()});
+            }
             parent.computeWorldMatrix(true);
             parent.freezeWorldMatrix();
             if(preservePbr){if(skyFill)skyFill.includedOnlyMeshes=pbrMeshes;if(sun)sun.includedOnlyMeshes=pbrMeshes;}
     };
     const updatePlacementVisibility=(id:string)=>{
         const binding=signalPlacementStates.get(id);
-        placementNodes.get(id)?.setEnabled(baselineEnabled&&(!binding||binding.state===(signalStateById.get(binding.signalId)??0)));
+        placementNodes.get(id)?.setEnabled((!binding||binding.state===(signalStateById.get(binding.signalId)??0)));
     };
     const windowed=new SceneryWindow(service.placements,{
         load:loadAsset,
         place:(placement,loaded)=>{place(sourcePlacements.get(placement.id)!,loaded);updatePlacementVisibility(placement.id);},
-        remove:id=>{const node=placementNodes.get(id);node?.dispose();placementNodes.delete(id);for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}},
+        remove:id=>{for(const [name,leaf]of platformLeaves)if(name.startsWith(id+'/'))platformLeaves.delete(name);const node=placementNodes.get(id);node?.dispose();placementNodes.delete(id);for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}},
         unload:loaded=>{
             const ownedMaterials=new Set(loaded.container.materials);
             loaded.container.dispose();
@@ -170,46 +184,34 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);
             const idIndex=pbrAssetIds.indexOf(loaded.id);if(idIndex>=0)pbrAssetIds.splice(idIndex,1);
         },
-    });
+    },service.sceneryWindow?.concurrency??4,service.sceneryWindow);
     await windowed.ready(service.scenario.startPositionMeters);
     await scene.whenReadyAsync();
+    if(environmentRig)light.setEnabled(false);
     light.includedOnlyMeshes = scene.meshes.filter(mesh => !pbrMeshes.includes(mesh));
     if (skyFill) skyFill.includedOnlyMeshes = pbrMeshes;
     if (sun) sun.includedOnlyMeshes = pbrMeshes;
-    // Capture only the imported roots before optional visual studies add any nodes.
-    const baselineRoots = scene.rootNodes.filter(node => node !== camera && node !== light && node !== skyFill && node !== sun);
-    const baselineRootEnabled = baselineRoots.map(node => node.isEnabled());
-    const baselineFog = { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.clone() };
-    const studyFogColor = new Color3(.025, .033, .028);
-    let studyAtmosphere = false;
-    return { engine, scene, camera, baselineRoots,
+    return { engine, scene, camera,
+        updatePresentation(state:{doorsOpen:boolean;positionMeters:number;speedMps:number}){
+            const now=performance.now(),dt=(now-lastDoorFrame)/1000;lastDoorFrame=now;
+            for(const [stop,door]of doorStates){door.target=platformDoorTarget(state,stop);door.fraction=advanceDoorFraction(door.fraction,door.target,dt);}
+            for(const door of service.platformDoors??[])for(const [name,sign]of [[door.leftNode,-1],[door.rightNode,1]] as const){const leaf=platformLeaves.get(`${door.placementId}/${name}`);if(leaf){leaf.node.position.copyFrom(leaf.closed);leaf.node.position.addInPlace(Vector3.FromArray(door.slideVector).scale(sign*door.travelMeters*(doorStates.get(door.stopMeters)?.fraction??0)));}}
+        },
         update(distance:number,_speed=0){return windowed.update(distance);},
         retryDelivery(){windowed.retry();},
         getDeliveryErrors(){return Object.values(windowed.resources().failures);},
         setSignalStates(states: readonly {id: string; visualState: number;aspect?:'stop'|'clear';sourceAspect?:number}[]) {
-            for(const state of states){signalStateById.set(state.id,state.visualState);genericSignals.get(state.id)?.update({aspect:state.aspect??'stop',sourceAspect:state.sourceAspect??0},baselineEnabled);}
+            for(const state of states){signalStateById.set(state.id,state.visualState);genericSignals.get(state.id)?.update({aspect:state.aspect??'stop',sourceAspect:state.sourceAspect??0},true);}
             for(const id of placementNodes.keys())if(signalPlacementStates.has(id))updatePlacementVisibility(id);
         },
-        setStudyAtmosphere(enabled: boolean) {
-            if (studyAtmosphere === enabled) return;
-            studyAtmosphere = enabled;
-            scene.fogMode = enabled ? Scene.FOGMODE_EXP2 : baselineFog.mode;
-            scene.fogDensity = enabled ? .011 : baselineFog.density;
-            scene.fogColor.copyFrom(enabled ? studyFogColor : baselineFog.color);
-        },
-        setBaselineEnabled(enabled: boolean) {
-            if (baselineEnabled === enabled) return;
-            baselineEnabled = enabled;
-            baselineRoots.forEach((node, index) => {if(!node.isDisposed())node.setEnabled(enabled && baselineRootEnabled[index]);});
-            for(const id of placementNodes.keys())updatePlacementVisibility(id);
-        }, render(distance: number, beforeSceneRender?: () => void) { updateBackground(distance); const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians + panelPitch - pose.pitchRadians, pose.headingRadians + panelYaw, 0); beforeSceneRender?.();
+        render(distance: number, beforeSceneRender?: () => void) { updateBackground(distance); environmentRig?.render(distance); const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians + panelPitch - pose.pitchRadians, pose.headingRadians + panelYaw, 0); beforeSceneRender?.();
             for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}
             for (const glow of glowMaterials) {
                 const distance = Vector3.Distance(camera.position, glow.node.getBoundingInfo().boundingSphere.centerWorld);
                 const value = distance ** glow.exponent;
                 glow.material.alpha = value / (value + glow.halfDistanceMeters ** glow.exponent);
             }
-            scene.render(); }, resize: () => { engine.resize(); updatePanelProjection(); }, resources: () => ({ sourcePanelProjection: panelProjection, genericNativeSignalHeads:genericSignals.size, delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, activeBackgroundAssetId, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
+            scene.render(); }, resize: () => { engine.resize(); updatePanelProjection(); }, resources: () => ({ renderer:'shared-route', lighting:environmentRig?.resources()??null,platformDoors:{stations:[...doorStates].map(([stopMeters,state])=>({stopMeters,...state})),leaves:[...platformLeaves].map(([name,leaf])=>({name,position:leaf.node.position.asArray(),closed:leaf.closed.asArray()}))}, sourcePanelProjection: panelProjection, genericNativeSignalHeads:genericSignals.size, delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, activeBackgroundAssetId, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
 }
 
 /** A tiny analytic daylight cube, applied per saved material rather than globally. */

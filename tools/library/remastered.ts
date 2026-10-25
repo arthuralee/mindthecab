@@ -3,9 +3,9 @@ import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {ContentManifest,ImportedService} from '../../src/content/imported';
-import type {RemasteredManifest} from '../../src/content/remastered';
+import type {SavedDeliveryManifest} from '../../src/content/delivery';
 import type {ImportedTrain} from '../../src/import/train';
-import {publishImmutable} from '../../src/remaster/publish';
+import {publishImmutable} from '../remaster/immutable';
 export const REMASTERED_LAUNCH_ID='island-line-remastered-a246-remastered';
 export const REMASTERED_ROUTE_ID='island-line-remastered';
 export const REMASTERED_TRAIN_ID='a246-remastered';
@@ -16,7 +16,7 @@ export async function buildIndependentRemaster(publicRoot=path.resolve('public')
  const local=(url:string)=>{if(!url.startsWith('/content/')||url.split('/').includes('..')||/[?#\\]/.test(url))throw new Error(`Unsafe content URL ${url}`);return path.join(publicRoot,url);};
  let inputBytes:Buffer;
  try {inputBytes=readFileSync(local(sourceManifestUrl));} catch {throw new Error("Saved remaster delivery is missing. Run npm run build:content, then npm run build:remaster with the intended saved candidate selection, then npm run build:library. Packaging does not generate or approve new art.");}
- const input:RemasteredManifest=JSON.parse(inputBytes.toString());
+ const input:SavedDeliveryManifest=JSON.parse(inputBytes.toString());
  if(input.schemaVersion!==3)throw new Error('Expected saved remaster delivery schema3');
  const originalManifestBytes=readFileSync(local('/content/island-line/manifest.json'));
  const originalManifest:ContentManifest=JSON.parse(originalManifestBytes.toString());
@@ -26,7 +26,7 @@ export async function buildIndependentRemaster(publicRoot=path.resolve('public')
  const prefix=REMASTERED_LIBRARY_PREFIX+version+'/';
  const rewrite=(value:unknown):unknown=>typeof value==='string' ? (value.startsWith(oldBase)?prefix+value.slice(oldBase.length):value) : Array.isArray(value)?value.map(rewrite):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([k,v])=>[k,rewrite(v)])):value;
  const files=new Map<string,Uint8Array>();
- const delivery=rewrite(input) as RemasteredManifest;
+ const delivery=rewrite(input) as SavedDeliveryManifest;
  delivery.id=REMASTERED_LAUNCH_ID;
  for(const [id,resource] of Object.entries(input.resources)) {
   if(!resource.url.startsWith(oldBase))throw new Error(`Resource outside saved package: ${resource.url}`);
@@ -90,7 +90,7 @@ export function verifyIndependentRemaster(publicRoot=path.resolve('public')) {
  const deliveryUrl=outer.presentation?.deliveryManifestUrl;
  if(!deliveryUrl||!pinned.has(deliveryUrl))throw new Error('Independent delivery manifest is not pinned');
  const validate=(url:string,expected:{sha256:string;bytes:number})=>{if(!url.startsWith(REMASTERED_LIBRARY_PREFIX)||url.split('/').includes('..'))throw new Error(`Escaping independent namespace: ${url}`);const bytes=read(url);if(bytes.length!==expected.bytes||sha(bytes)!==expected.sha256)throw new Error(`Independent hash mismatch: ${url}`);return bytes;};
- const delivery:RemasteredManifest=JSON.parse(validate(deliveryUrl,pinned.get(deliveryUrl)!).toString());
+ const delivery:SavedDeliveryManifest=JSON.parse(validate(deliveryUrl,pinned.get(deliveryUrl)!).toString());
  if(outer.id!==REMASTERED_LAUNCH_ID||delivery.id!==outer.id||delivery.serviceUrl!==outer.serviceUrl||delivery.trainUrl!==outer.trainUrl)throw new Error('Independent delivery identity mismatch');
  for(const resource of Object.values(delivery.resources)) {
   const pin=pinned.get(resource.url);

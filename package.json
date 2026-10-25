@@ -17,6 +17,7 @@
     "build:content": "node --import tsx tools/build-content.ts",
     "verify:content": "node --import tsx tools/verify-content.ts",
     "prepare:reference": "node --import tsx tools/prepare-reference.ts",
+    "migrate:island-runtime": "node --import tsx tools/remaster/standardize.ts",
     "build:remaster": "node --import tsx tools/remaster/build.ts",
     "verify:remaster": "node --import tsx tools/remaster/verify.ts",
     "soften:island-remaster": "node --import tsx tools/remaster/soften-island.ts",

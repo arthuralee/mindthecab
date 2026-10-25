@@ -1,3 +1,4 @@
+import {islandAudioEnvironment} from '../tools/remaster/islandPresentation';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { TrainAudio } from '../src/client/audio';
 import type { ImportedTrain } from '../src/import/train';
@@ -125,13 +126,13 @@ describe('WebAudio lifecycle', () => {
         expect(audio.resources().buffers).toBe(11);
     });
 
-    it('crossfades acoustic presentation without refetch, event duplication or buffer disposal', async () => {
+    it('reads saved route acoustics without refetch, event duplication or buffer disposal', async () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
-        const audio = new TrainAudio(train, service);
+        const audio = new TrainAudio({...train,playback:{outputGain:.6}}, {...service,audioEnvironment:islandAudioEnvironment});
         await audio.start(); audio.update(state, [{ id: 'one', type: 'doorsOpened' }]);
         const before = audio.resources();
-        audio.setRemastered(true); audio.setEnvironment(650);
+        audio.setEnvironment(650);
         audio.update(state, [{ id: 'one', type: 'doorsOpened' }]);
         expect(audio.resources().environment.reflectionGain).toBeCloseTo(.13);
         expect(audio.resources().loopSamples).toEqual(before.loopSamples);
@@ -146,13 +147,11 @@ describe('WebAudio lifecycle', () => {
         audio.setDeliveryHeld(false);
         await new Promise(resolve => setTimeout(resolve, 0));
         expect(audio.resources().context).toBe('running');
-        audio.setRemastered(false);
+        audio.setEnvironment(2000);
         expect(audio.resources().environment.reflectionGain).toBe(0);
-        const processed = audio.resources().processedLoopBuffers;
-        expect(processed).toBeGreaterThan(0);
-        audio.setRemastered(true); audio.update(state, []);
-        expect(audio.resources().processedLoopBuffers).toBe(processed);
-        audio.pause(); expect(audio.resources().decodedBytes).toBeGreaterThan(before.decodedBytes);
+        expect(audio.resources().outputHeadroomGain).toBe(.6);
+        audio.setEnvironment(650); audio.update(state, []);
+        audio.pause(); expect(audio.resources().decodedBytes).toBe(before.decodedBytes);
         audio.resume(); audio.update(state, []); audio.reset();
         expect(audio.resources().buffers).toBe(before.buffers);
         expect(fetch).toHaveBeenCalledTimes(10);

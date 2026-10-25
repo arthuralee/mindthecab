@@ -2,9 +2,9 @@ import {publishSavedIslandRemaster} from './publish';
 import path from 'node:path';
 const publicRoot=path.resolve(process.env.CONTENT_PUBLIC_ROOT??'reference-content/staging/public');
 import { readFile, readdir } from 'node:fs/promises';
-import { publishImmutable } from '../../src/remaster/publish';
-import { validateRangeOverrides } from '../../src/remaster/overrides';
-import { packageRemaster, sha256 } from '../../src/remaster/package';
+import { publishImmutable } from './immutable';
+import { validateRangeOverrides } from './overrides';
+import { packageRemaster, sha256 } from './package';
 const saved:Record<string,Uint8Array>={};
 const approved=process.env.REMASTER_APPROVED_DIRECTORY??'reference-content/remaster/candidates/island-softened-v1';
 for(const file of (await readdir(approved,{recursive:true})).sort()) if(/\.(gltf|bin|png|json)$/.test(file)&&!['ranges.json','provenance.json','approval.json','runtime-review.json'].includes(file)) saved[file]=await readFile(`${approved}/${file}`);
@@ -27,7 +27,7 @@ if(saved['route.json']) {
  if(!approval.outputs?.length)throw Error('Complete route candidate requires saved output hashes');
 }
 
-const {manifest,files}=packageRemaster(saved,service,source,{...sourceHashes,currentSourceManifest:sha256(JSON.stringify(source)),packagerSha256:sha256(await readFile('src/remaster/package.ts')),builderSha256:sha256(await readFile('tools/remaster/build.ts')),validatorSha256:sha256(await readFile('src/remaster/overrides.ts')),publisherSha256:sha256(await readFile('src/remaster/publish.ts'))},ranges);
+const {manifest,files}=packageRemaster(saved,service,source,{...sourceHashes,currentSourceManifest:sha256(JSON.stringify(source)),packagerSha256:sha256(await readFile('tools/remaster/package.ts')),builderSha256:sha256(await readFile('tools/remaster/build.ts')),validatorSha256:sha256(await readFile('tools/remaster/overrides.ts')),publisherSha256:sha256(await readFile('tools/remaster/immutable.ts'))},ranges);
 const sourcePrefix=`/content/remastered/${manifest.buildId}/source/`;
 manifest.serviceUrl=source.serviceUrl.replace('/content/island-line/',sourcePrefix);
 manifest.trainUrl=source.trainUrl.replace('/content/island-line/',sourcePrefix);

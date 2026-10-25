@@ -2,10 +2,10 @@
 import { calibrateCabMaterials } from './materialRecipe';
 import { Engine, Scene, FreeCamera, Vector3 } from '@babylonjs/core';
 import { GLTF2Export } from '@babylonjs/serializers/glTF';
-import { createArtWorld } from '../client/artWorld';
-import { createArtCab } from '../client/artCab';
-import { sampleImportedTrack } from '../import/track';
-import type { ImportedService } from '../content/imported';
+import { createArtWorld } from './study/artWorld';
+import { createArtCab } from './study/artCab';
+import { sampleImportedTrack } from '../../src/import/track';
+import type { ImportedService } from '../../src/content/imported';
 export async function exportApprovedStudy(options: { movingPlatformDoors?: boolean } = {}) {
  const service: ImportedService = await (await fetch('/content/island-line/service.json')).json();
  const canvas = document.createElement('canvas'); canvas.width=1280; canvas.height=720; document.body.append(canvas);

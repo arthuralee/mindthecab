@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {Matrix,Quaternion,Vector3} from '@babylonjs/core';
-import {mergeSourcePrimitives,remasterSourceMaterial,sourcePlacementMatrix,splitSourceDoor} from '../src/remaster/islandSource';
-import {ISLAND_CHUNKS,ISLAND_REMASTER,stationAt} from '../src/remaster/islandLine';
+import {mergeSourcePrimitives,remasterSourceMaterial,sourcePlacementMatrix,splitSourceDoor} from '../tools/remaster/islandSource';
+import {ISLAND_CHUNKS,ISLAND_REMASTER,stationAt} from '../tools/remaster/islandLine';
 import type {ImportedPlacement} from '../src/content/imported';
 describe('source-faithful Island Line scenery',()=>{
     it('batches static geometry without changing triangle positions or assigning another surface material',()=>{

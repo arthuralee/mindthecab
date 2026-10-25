@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { FreeCamera, NullEngine, Scene, Vector3, VertexBuffer } from '@babylonjs/core';
-import { artCabNeedleRadians, artCabReadings, createArtCab } from '../src/client/artCab';
+import { artCabNeedleRadians, artCabReadings, createArtCab } from '../tools/remaster/study/artCab';
 import type { CabState } from '../src/client/cab';
 
 const initial: CabState = { speedMps: 0, doorsOpen: false, brakeCylinderPressurePa: 0,

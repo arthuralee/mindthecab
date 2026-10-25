@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadSessionContent, sessionAppearance } from '../src/client/sessionContent';
+import { loadSessionContent } from '../src/client/sessionContent';
 import { createHash, webcrypto } from 'node:crypto';
 const files = {
   '/content/test/service.json': { schemaVersion: 2, id: 'route-two', scenario: { trainId: 'train-two', routeId: 'r2' }, route: { id: 'r2' }, trainUrl: '/content/test/train.json', panelUrl: '/content/test/panel.json', serviceStops: [{ name: 'First' }] },
@@ -138,20 +138,6 @@ describe('independent delivery packages', () => {
   });
 });
 
-describe('package-owned appearance', () => {
-  it('ignores appearance flags on selected originals and keeps delivery packages remastered', () => {
-    const launch = catalog.launches[0] as unknown as import('../src/content/library').LibraryLaunch;
-    for (const look of ['study', 'remastered']) {
-      expect(sessionAppearance({ launch, deliveryManifest: null }, `?look=${look}`)).toBe('original');
-    }
-    const deliveryManifest = {} as import('../src/content/remastered').RemasteredManifest;
-    expect(sessionAppearance({ launch, deliveryManifest }, '?look=original')).toBe('remastered');
-  });
-  it('preserves the explicit no-service study and remaster checkpoints', () => {
-    expect(sessionAppearance({ launch: null, deliveryManifest: null }, '?look=study')).toBe('study');
-    expect(sessionAppearance({ launch: null, deliveryManifest: null }, '?look=remastered')).toBe('remastered');
-  });
-});
 
 
 describe('separate route and train owners', () => {
@@ -248,7 +234,7 @@ describe('separate route and train owners', () => {
     mockContent(ownedFixture(true));
     await expect(loadSessionContent('?service=second')).rejects.toThrow('escapes the selected package');
   });
-  it.each([false, true])('composes route scenery and train cab delivery while preserving owner pins (family=%s)', async (family) => {
+  it.each([false, true])('requires offline migration of historical streamed scenery without cab coupling (family=%s)', async (family) => {
     const content = ownedFixture() as Record<string, any>;
     const route = content['/content/routes/r2/manifest.json'];
     const train = content['/content/trains/train-two/manifest.json'];
@@ -272,11 +258,7 @@ describe('separate route and train owners', () => {
       for (const url of ['/content/routes/r2/manifest.json', '/content/trains/train-two/manifest.json']) content[url].edition = 'remastered';
     }
     mockContent(content);
-    const session = await loadSessionContent('?service=second');
-    expect(session.deliveryManifest?.cab.resourceId).toBe('cab');
-    expect(session.deliveryManifest?.serviceUrl).toBe('/content/routes/r2/service.json');
-    expect(session.deliveryManifest?.trainUrl).toBe('/content/trains/train-two/train.json');
-    expect(session.deliveryManifest?.resources.cab.url).toBe(cabUrl);
+    await expect(loadSessionContent('?service=second')).rejects.toThrow('offline migration');
   });
 
 });

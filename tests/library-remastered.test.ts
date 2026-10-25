@@ -7,21 +7,22 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {buildIndependentRemaster,verifyIndependentRemaster,REMASTERED_LIBRARY_PREFIX,REMASTERED_LAUNCH_ID} from '../tools/library/remastered';
 const hash=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
+const cabBindings=Object.fromEntries(['speedNeedle','brakeNeedle','reservoirNeedle','handle','doorsMaterial','emergencyMaterial','leftFrame','rightFrame'].map(key=>[key,key]));
 function fixture(){
  const root=mkdtempSync(path.join(tmpdir(),'mindthecab-separate-'));
  const put=(url:string,value:unknown)=>{const file=path.join(root,url);mkdirSync(path.dirname(file),{recursive:true});const bytes=Buffer.from(JSON.stringify(value));writeFileSync(file,bytes);return bytes;};
  put('/content/island-line/manifest.json',{buildId:'original1',referenceCommit:'pinned-reference'});
  const base='/content/remastered/saved1/';
  const sources:Record<string,{value:unknown;kind:string}>={
-  'source/service.json':{kind:'metadata',value:{id:'island-first-service',route:{id:'island-line'},scenario:{id:'island-first-service',routeId:'island-line',trainId:'a246'},trainUrl:base+'source/train.json',panelUrl:base+'source/panel.json',assets:{}}},
+  'source/service.json':{kind:'metadata',value:{id:'island-first-service',route:{id:'island-line'},scenario:{id:'island-first-service',routeId:'island-line',trainId:'a246'},trainUrl:base+'source/train.json',panelUrl:base+'source/panel.json',assets:{},placements:[],serviceStops:[{positionMeters:445}],geometry:[]}},
   'source/train.json':{kind:'metadata',value:{definition:{id:'a246',name:'A246'},sounds:{motor0:'Motor0.wav'}}},
   'source/panel.json':{kind:'metadata',value:{schemaVersion:1,elements:[]}},
   'approval.json':{kind:'metadata',value:{exportedCandidate:{status:'awaiting-runtime-and-user-review'}}},
-  'station.gltf':{kind:'gltf',value:{asset:{version:'2.0'},buffers:[],images:[]}},
+  'station.gltf':{kind:'gltf',value:{asset:{version:'2.0'},buffers:[],images:[],nodes:Object.keys(cabBindings).filter(name=>!name.endsWith('Material')).map(name=>({name})),materials:['doorsMaterial','emergencyMaterial'].map(name=>({name}))}},
   'continuation.json':{kind:'metadata',value:{placements:[]}},
  };
  const resources=Object.fromEntries(Object.entries(sources).map(([id,s])=>{const bytes=put(base+id,s.value);return[id,{id,url:base+id,sha256:hash(bytes),bytes:bytes.length,kind:s.kind,dependencies:[]}];}));
- const delivery={schemaVersion:3,id:'old-remastered',buildId:'saved1',serviceUrl:base+'source/service.json',trainUrl:base+'source/train.json',resources,chunks:[{id:'remastered/station',startMeters:390,endMeters:870,resourceId:'station.gltf'}],originalChunks:[{id:'original/continuation',startMeters:870,endMeters:2350,resourceId:'continuation.json'}],cab:{resourceId:'station.gltf',bindings:{}},sampleBounds:{startMeters:390,endMeters:870,platformEndMeters:534},provenance:{sourceBuildId:'original1',tool:'saved',approvedStudy:'candidate',sourceHashes:{}}};
+ const delivery={schemaVersion:3,id:'old-remastered',buildId:'saved1',serviceUrl:base+'source/service.json',trainUrl:base+'source/train.json',resources,chunks:[{id:'remastered/station',startMeters:390,endMeters:870,resourceId:'station.gltf'}],originalChunks:[{id:'original/continuation',startMeters:870,endMeters:2350,resourceId:'continuation.json'}],cab:{resourceId:'station.gltf',bindings:cabBindings},worldBindings:{platformDoors:[],stations:[{id:'s',name:'Station',startMeters:390,endMeters:870,stopMeters:445,side:-1}]},sampleBounds:{startMeters:390,endMeters:870,platformEndMeters:534},provenance:{sourceBuildId:'original1',tool:'saved',approvedStudy:'candidate',sourceHashes:{}}};
  put('/content/remastered/manifest.json',delivery);
  return {root,put,delivery};
 }

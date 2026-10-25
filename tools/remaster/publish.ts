@@ -1,3 +1,4 @@
+import {standardizeIslandOwners} from './standardize';
 import {migrateCurrentContent} from '../content/migrate';
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
@@ -25,7 +26,7 @@ export async function publishSavedIslandRemaster(publicRoot = path.resolve(proce
   const temporary = `${catalogPath}.${process.pid}.tmp`;
   writeFileSync(temporary, JSON.stringify(catalog, null, 2) + '\n');
   renameSync(temporary, catalogPath);
-  const canonicalCatalog=migrateCurrentContent(publicRoot,'/content/library/catalog.json',destinationRoot);
+  const canonicalCatalog=migrateCurrentContent(publicRoot,'/content/library/catalog.json',destinationRoot,{prepareOwners:standardizeIslandOwners});
   return { manifest, catalog:canonicalCatalog };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

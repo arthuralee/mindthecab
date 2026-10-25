@@ -1,4 +1,4 @@
-import type { CabState } from './cab';
+import type { CabState } from '../../../src/client/cab';
 
 const DEG = Math.PI / 180;
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, Number.isFinite(value) ? value : 0));

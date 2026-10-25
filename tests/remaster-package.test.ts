@@ -1,6 +1,6 @@
 import { describe,it,expect } from 'vitest';
-import { packageRemaster } from '../src/remaster/package';
-import { validateRemasterOverrides } from '../src/remaster/overrides';
+import { packageRemaster } from '../tools/remaster/package';
+import { validateRemasterOverrides } from '../tools/remaster/overrides';
 import type { ImportedService,ContentManifest,ImportedAsset } from '../src/content/imported';
 const asset={id:'wall',sourceSha256:'abc'} as ImportedAsset;
 const mapping={id:'upgrade',targetId:'wall',expectedSourceSha256:'abc',replacementResourceId:'station/station.gltf',reason:'approved'};

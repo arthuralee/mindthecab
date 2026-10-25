@@ -3,8 +3,8 @@ import {readFile,writeFile,readdir,cp,rm,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {homedir} from 'node:os';
 import {createRequire} from 'node:module';
-import {sha256} from '../../src/remaster/package';
-import {shouldSoftenTexture} from '../../src/remaster/imageTreatment';
+import {sha256} from './package';
+import {shouldSoftenTexture} from './imageTreatment';
 const require=createRequire(import.meta.url);
 const sharp=require(process.env.REMASTER_SHARP_MODULE??path.join(homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp'));
 const input=process.env.REMASTER_SOURCE_DIRECTORY??'reference-content/remaster/candidates/island-source-v1';
@@ -52,11 +52,12 @@ for(const model of models){
 }
 const bindings=JSON.parse(await readFile(`${output}/world-bindings.json`,'utf8'));
 bindings.imageTreatment={name:'soften-v1',anisotropy:8,fxaa:true};
+if(bindings.scenery)bindings.scenery.textureFiltering={anisotropy:8,fxaa:true};
 await writeFile(`${output}/world-bindings.json`,JSON.stringify(bindings));
 await writeFile(`${output}/softening.json`,JSON.stringify({schemaVersion:1,inputCandidate:input,inputApprovalSha256:sha256(await readFile(`${input}/approval.json`)),recipe,images:[...replacements.values()].map(r=>r.record),tool:{sharp:sharp.versions.sharp,node:process.version,sourceSha256:sha256(await readFile('tools/remaster/soften-island.ts'))}},null,2));
 const provenance=JSON.parse(await readFile(`${output}/provenance.json`,'utf8'));
 provenance.description='80/20 image softening of the source-faithful three-stop Island Line: saved geometry, layouts, cab, operations and audio retained';
-provenance['src/remaster/imageTreatment.ts']=sha256(await readFile('src/remaster/imageTreatment.ts'));
+provenance['tools/remaster/imageTreatment.ts']=sha256(await readFile('tools/remaster/imageTreatment.ts'));
 provenance['tools/remaster/soften-island.ts']=sha256(await readFile('tools/remaster/soften-island.ts'));
 await writeFile(`${output}/provenance.json`,JSON.stringify(provenance,null,2));
 const outputs=[];

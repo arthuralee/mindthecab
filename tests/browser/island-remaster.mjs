@@ -28,10 +28,9 @@ try {
         await page.evaluate(()=>{document.querySelectorAll('dialog').forEach(dialog=>dialog.close());document.querySelectorAll('.imported > :not(.viewport)').forEach(el=>el.style.visibility='hidden');});
         const report=await page.evaluate(()=>window.mindthecabDebug.report()); views.push({distance,world:report.world,snapshot:report.snapshot});
         if(mode==='after') {
-            assert.ok(report.world.delivery.resident.every(id=>id.startsWith('remastered/')));
-            assert.equal(report.world.sharedAssets,0);
-            assert.deepEqual(report.world.delivery.errors,{});
-            if(report.world.imageTreatment){assert.equal(report.world.imageTreatment.fxaaActive,true);assert.ok(report.world.imageTreatment.sceneryFilterLevels.includes(8));}
+            assert.ok(report.world.delivery.resident.every(id=>id.startsWith('scene/')));
+            assert.deepEqual(report.world.delivery.failures,{});
+            assert.equal(report.world.renderer,'shared-route');if(report.world.lighting?.filtering)assert.equal(report.world.lighting.filtering.fxaaActive,true);
         }
         await page.screenshot({path:`${out}/${distance}.png`});
     }
@@ -44,7 +43,6 @@ try {
         const repeated=await page.evaluate(()=>window.mindthecabDebug.report());
         assert.equal(repeated.world.sceneMeshes,expected.sceneMeshes);
         assert.equal(repeated.world.estimatedTextureDecodedBytes,expected.estimatedTextureDecodedBytes);
-        assert.equal(repeated.world.materials,expected.materials);
     }
     await writeFile(`${out}/views.json`,JSON.stringify({browser:browser.version(),ready,views,requests,errors},null,2));
     assert.deepEqual(errors,[]);
@@ -56,6 +54,7 @@ try {
     else {
         await page.goto(`${base}/?service=${process.env.REVIEW_LAUNCH??'island-line-remastered-a246-remastered'}`);
         await page.getByRole('button',{name:'Play',exact:true}).click({timeout:120000});
+        await page.waitForFunction(()=>!window.mindthecabDebug.snapshot().paused,null,{timeout:60000});
         await page.locator('details').evaluate(element=>{element.open=true;});
         await page.locator('#assist').click();
         await page.locator('details').evaluate(element=>{element.open=false;});
@@ -65,7 +64,7 @@ try {
             const report=await page.evaluate(()=>window.mindthecabDebug.report());arrivals.push(report);
             assert.ok(report.world.platformDoors.leaves.length>0);
             assert.ok(report.world.platformDoors.leaves.some(leaf=>Math.hypot(...leaf.position.map((v,i)=>v-leaf.closed[i]))>1));
-            assert.equal(report.world.lighting.station,stop===445?'Sheung Wan':stop===1420?'Central':'Admiralty');
+            assert.equal(report.world.lighting.zone,stop===445?'Sheung Wan':stop===1420?'Central':'Admiralty');
             assert.equal(report.world.lighting.ambient,.48);
             assert.ok(report.world.platformDoors.stations.filter(s=>s.stopMeters!==stop).every(s=>s.target===0&&s.fraction===0));
             assert.deepEqual(report.audio.errors,[]);
@@ -74,7 +73,7 @@ try {
         await page.waitForFunction(()=>window.mindthecabDebug.snapshot().phase==='completed',null,{timeout:60000});
         const completed=await page.evaluate(()=>window.mindthecabDebug.report());
         assert.equal(completed.snapshot.completedStopIds.length,3);
-        assert.ok(completed.world.delivery.requested.every(id=>id.startsWith('remastered/')));
+        assert.ok(completed.world.delivery.resident.every(id=>id.startsWith('scene/')));
         assert.deepEqual(errors,[]);
         await page.screenshot({path:`${out}/completed.png`});
         await page.getByRole('button',{name:'Restart',exact:true}).click();

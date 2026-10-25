@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { crossfadeLoop } from '../src/client/audioLoop';
+import { crossfadeLoop } from '../tools/remaster/audioLoop';
 describe('nondestructive loop overlap', () => {
  it('replaces an artificial discontinuity with original adjacent-sample continuity and no energy hump', () => {
   const data=Float32Array.from({length:1000},(_,i)=>i/999-.5), original=data.slice();

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { localRead, savedName, pinnedRead, pinIndex, validateControls } from './safety';
 import { publishFamilyOverlay } from '../content/families';
 import { withCompatibleRemasteredTrains, type ContentLibrary } from '../../src/content/library';
-import type { SavedCabControl } from '../../src/content/remastered';
+import type { SavedCabControl } from '../../src/content/delivery';
 const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const FAMILY='r46-remastered',prefix='/content/trains/'+FAMILY+'/';
@@ -79,7 +79,7 @@ export function buildR46Overlay(publicRoot=path.resolve('public'),directory=cand
    controls.push({kind:'rotation',node,subject:instrument.subject,axis:'z',minimum:instrument.minimum,maximum:instrument.maximum,initialRadians:-instrument.initialRadians,finalRadians:-instrument.finalRadians});
   }
   validateControls(controls,cabGeometry);
-  const controller=controls.find(control=>control.subject.kind==='controller');
+  const controller=controls.find(control=>'subject' in control&&control.subject.kind==='controller');
   if(controller?.kind!=='rotation'||controller.minimum!==-train.definition.maxBrakeNotch-1||controller.maximum!==train.definition.maxPowerNotch)throw Error('Source controller range mismatch '+sourceId);
   const id=lock.remasteredId,originalItem=catalog.trains.find(t=>t.id===sourceId);if(!originalItem||originalItem.manifestUrl!==sourcePrefix+'manifest.json'||(originalItem.familyId&&originalItem.familyId!=='r46'))throw Error('Missing or conflicting source catalog configuration '+sourceId);
   train.definition.id=id;train.definition.name=originalItem.title.replace(' · source cab','')+' · Remastered cab';

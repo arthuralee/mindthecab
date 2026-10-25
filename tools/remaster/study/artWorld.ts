@@ -1,5 +1,5 @@
 import { Color3, HemisphericLight, Mesh, PBRMaterial, PointLight, RawTexture, Scene, Texture, TransformNode, Vector3, VertexData } from '@babylonjs/core';
-import type { TrackSample } from '../core/contracts';
+import type { TrackSample } from '../../../src/core/contracts';
 
 /** A deliberately bounded visual study. Positions remain in the imported route's frame. */
 export const ART_WORLD_BOUNDS = { start: 390, platformStart: 400, platformEnd: 520, end: 870 } as const;

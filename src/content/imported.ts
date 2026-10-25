@@ -52,6 +52,7 @@ export interface ImportedPlacement {
   id: string;
   assetId: string;
   positionMeters: number;
+  endMeters?: number;
   position: Vector3;
   yawRadians: number;
   pitchRadians: number;
@@ -65,6 +66,8 @@ export interface ImportedAsset {
   kind: "mesh" | "texture" | "audio";
   sourcePath: string;
   sourceSha256: string;
+  /** Selected owner pin, attached by the loader after validating ownership. */
+  sha256?: string;
   bytes: number;
   dependencies: string[];
   /** Preserve saved glTF PBR materials instead of legacy source unlit rendering. */
@@ -107,6 +110,10 @@ export interface ImportedService {
   backgroundAssetId?: string;
   backgroundEvents?: {positionMeters: number; assetId: string; sourceLine: number}[];
   speedLimitEvents?: {positionMeters: number; speedMps: number}[];
+  scenery?: import('./scenery').ScenerySettings;
+  sceneryWindow?: import('./scenery').SceneryWindowSettings;
+  platformDoors?: import('./scenery').PlatformDoorBinding[];
+  audioEnvironment?: import('./audio').AudioEnvironment;
   routeSignals?: import("../core/routeSignals").RouteSignalDefinition[];
   signalVisualBindings?: {signalId: string; states: {visualState: number; placementIds: string[]}[]}[];
 }

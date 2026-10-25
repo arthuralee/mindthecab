@@ -8,7 +8,7 @@ export async function recordExportCandidate(browserVersion:string,directory='ref
  const rangeBytes=await readFile(`${directory}/ranges.json`);
  const sourceRanges={sha256:sha256(rangeBytes),ranges:JSON.parse(rangeBytes.toString('utf8'))};
  const exporterHashes:Record<string,string>={};
- for(const path of ['src/remaster/author.ts','src/remaster/materialRecipe.ts','tools/remaster/export.ts'])exporterHashes[path]=sha256(await readFile(path));
+ for(const path of ['tools/remaster/author.ts','tools/remaster/materialRecipe.ts','tools/remaster/export.ts'])exporterHashes[path]=sha256(await readFile(path));
  const references=[];
  for(const name of ['cab-photo.png','platform-frame.png','tunnel-frame.png','visual-target.png']) {
   const path=`reference-content/art-study/${name}`, bytes=await readFile(path);

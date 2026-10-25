@@ -1,3 +1,4 @@
+import {standardizeIslandOwners} from '../remaster/standardize';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -7,11 +8,11 @@ import { pathToFileURL } from 'node:url';
 import type { ContentLibrary } from '../../src/content/library';
 import type { ContentManifest, ImportedService } from '../../src/content/imported';
 import type { ImportedTrain } from '../../src/import/train';
-import type { RemasteredManifest } from '../../src/content/remastered';
+import type { SavedDeliveryManifest } from '../../src/content/delivery';
 import { exportCanonicalPair } from './package';
 
 /** Migrate existing working packages by copying only; legacy inputs remain intact. */
-export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceCatalogUrl='/content/library/catalog.json', destinationRoot=publicRoot, options:{updateRemasterNotes?:boolean}={}) {
+export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceCatalogUrl='/content/library/catalog.json', destinationRoot=publicRoot, options:{updateRemasterNotes?:boolean;prepareOwners?:(root:string)=>void}={}) {
  const finalRoot=destinationRoot;
  const scratch=mkdtempSync(path.join(tmpdir(),'mindthecab-curated-overlay-'));
  destinationRoot=scratch;
@@ -25,7 +26,7 @@ export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceC
   const manifest=read<ContentManifest>(launch.manifestUrl);
   const service=read<ImportedService>(manifest.serviceUrl),train=read<ImportedTrain>(manifest.trainUrl);
   const panel=service.panelUrl?read(service.panelUrl):undefined;
-  const delivery=manifest.presentation?.deliveryManifestUrl?read<RemasteredManifest>(manifest.presentation.deliveryManifestUrl):undefined;
+  const delivery=manifest.presentation?.deliveryManifestUrl?read<SavedDeliveryManifest>(manifest.presentation.deliveryManifestUrl):undefined;
   const exported=exportCanonicalPair({publicRoot:destinationRoot,resolveInputUrl:url=>path.join(publicRoot,url),routeId:launch.routeId,trainId:launch.trainId,manifest,service,train,panel,delivery,writeRoute:!routeManifests.has(launch.routeId),writeTrain:!trainManifests.has(launch.trainId)});
   if(launch.routeId.endsWith('-remastered'))remasterFacts.set(launch.routeId,{sourceManifest:launch.manifestUrl,sourceBuildId:manifest.buildId,notes:launch.notes??'Candidate awaiting user review.',description:launch.description});
   if(launch.trainId.endsWith('-remastered'))remasterFacts.set(launch.trainId,{sourceManifest:launch.manifestUrl,sourceBuildId:manifest.buildId,notes:launch.notes??'Candidate awaiting user review.',description:'Saved dimensional A246 cab. Original train handling and recordings retained.'});
@@ -87,6 +88,8 @@ export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceC
   if(catalog.launches.some(launch=>launch.id===previous.defaultLaunchId))catalog.defaultLaunchId=previous.defaultLaunchId;
  }
  mkdirSync(path.join(destinationRoot,'content'),{recursive:true});writeFileSync(path.join(destinationRoot,'content/catalog.json'),JSON.stringify(catalog,null,2)+'\n');
+ if(options.prepareOwners)options.prepareOwners(destinationRoot);
+ else if(existsSync(path.join(destinationRoot,'content/routes/island-line-remastered/manifest.json'))&&existsSync(path.join(destinationRoot,'content/trains/a246-remastered/manifest.json')))standardizeIslandOwners(destinationRoot);
  publishFamilyOverlay(finalRoot,destinationRoot,catalog);
  return JSON.parse(readFileSync(path.join(finalRoot,'content/catalog.json'),'utf8')) as ContentLibrary;
  } finally {rmSync(scratch,{recursive:true,force:true});}

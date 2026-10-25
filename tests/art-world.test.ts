@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FreeCamera, HemisphericLight, MeshBuilder, NullEngine, Scene, Vector3 } from '@babylonjs/core';
-import { ART_WORLD_BOUNDS, createArtWorld } from '../src/client/artWorld';
+import { ART_WORLD_BOUNDS, createArtWorld } from '../tools/remaster/study/artWorld';
 import type { TrackSample } from '../src/core/contracts';
 
 function track(distance: number): TrackSample {

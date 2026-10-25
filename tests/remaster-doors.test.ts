@@ -1,6 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import { NullEngine, Scene, Vector3 } from '@babylonjs/core';
-import { createArtWorld } from '../src/client/artWorld';
+import { createArtWorld } from '../tools/remaster/study/artWorld';
 import type { TrackSample } from '../src/core/contracts';
 const sample=(d:number):TrackSample=>({position:{x:d*Math.sin(.3),y:d*Math.sin(.02),z:d*Math.cos(.3)},headingRadians:.3,pitchRadians:.02,tangent:{x:Math.sin(.3),y:Math.sin(.02),z:Math.cos(.3)},gradient:.02,segmentId:'test',distanceMeters:d});
 describe('optional offline platform leaf authoring',()=>{

@@ -4,8 +4,8 @@ import {readFileSync, realpathSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {ContentManifest, ImportedService} from '../../src/content/imported';
-import {publishImmutable} from '../../src/remaster/publish';
-import {validateRemasterOverrides, type RemasterOverride} from '../../src/remaster/overrides';
+import {publishImmutable} from '../remaster/immutable';
+import {validateRemasterOverrides, type RemasterOverride} from '../remaster/overrides';
 export const STILLWELL_LAUNCH_ID='nyc-f-remastered-r46';
 export const STILLWELL_ROUTE_ID='nyc-f-remastered';
 /** Legacy combined packages are recovery inputs; canonical publication uses family tools. */
