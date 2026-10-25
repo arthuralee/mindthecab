@@ -26,7 +26,7 @@ export function normalizeTimetable(stops: ImportedStop[], note: (line:number,mes
     const travel=i?Math.ceil(Math.abs(stop.positionMeters-stops[i-1].positionMeters)/ (40/3.6)+20):0;
     const fallback=previous+travel;
     if(arrival===undefined){arrival=departure===undefined?fallback:Math.max(previous,departure-stop.dwellSeconds);note(stop.sourceLine,`Missing arrival: deterministic target ${arrival}s from distance at 40km/h plus 20s acceleration/braking allowance.`);}
-    if(arrival<previous){note(stop.sourceLine,`Nonmonotonic source arrival ${arrival}s raised to previous departure ${previous}s.`);arrival=previous;}
+    if(i>0&&arrival<=previous){note(stop.sourceLine,`Source arrival ${arrival}s does not follow previous departure ${previous}s; distance-based target ${fallback}s used.`);arrival=fallback;}
     if(departure===undefined){departure=arrival+stop.dwellSeconds;note(stop.sourceLine,`Missing departure: arrival plus source/default dwell ${stop.dwellSeconds}s.`);}
     if(departure<arrival){note(stop.sourceLine,`Departure ${departure}s precedes arrival; raised to arrival plus dwell.`);departure=arrival+stop.dwellSeconds;}
     stop.arrivalSeconds=arrival;stop.departureSeconds=departure;previous=departure;

@@ -53,3 +53,10 @@ it('drives all twelve normalized stops to completion through ordinary service co
  expect(sim.state.completedStopIds).toEqual(route.serviceStops.map(s=>s.id));
  expect(sim.state.speedMps).toBe(0);
 });
+it('repairs late source clock conflicts with a positive distance-based trip instead of zero-duration travel',()=>{
+ const route=importRwRoute('[Railway]\n0 @station(A,10.0000,10.0015)\n5 @stop(0)\n1000 @station(B,,)\n1005 @stop(0)\n3000 @station(C,10.0030,10.0040)\n3005 @stop(0)',options);
+ expect(route.serviceStops[2].arrivalSeconds).toBeGreaterThan(route.serviceStops[1].departureSeconds);
+ expect(route.serviceStops[2].arrivalSeconds-route.serviceStops[1].departureSeconds).toBe(200);
+ expect(route.serviceStops[2].departureSeconds).toBeGreaterThan(route.serviceStops[2].arrivalSeconds);
+ expect(route.report.diagnostics.some(d=>d.message.includes('distance-based target'))).toBe(true);
+});
