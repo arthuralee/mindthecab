@@ -62,6 +62,10 @@ async function boot() {
         document.querySelector('#overlay small')!.textContent = remastered ? 'Remastered A246 cab · 390–870 m scene sample; original scenery continues beyond' : genericCab ? 'Generic instruments · animated source cab unsupported' : 'Imported source cab and train handling';
         document.querySelector('#compatibility-report p')!.textContent = launch.description;
         document.querySelector('#compatibility-report ul')!.textContent = remastered ? 'This package includes the remastered A246 cab, acoustic mix and 390–870 m scene sample. Imported source scenery continues outside the sample. Train handling and the authored service are unchanged.' : genericCab ? 'The source animated cab and native plugins are unsupported. This service explicitly uses generic instruments; imported train handling and available source sounds are retained.' : 'Imported route, cab, train handling and available source sounds. Timetable and dwell are authored compatibility data.';
+        if (service.routeSignals?.length) {
+            document.querySelector('.dev > p')!.textContent = 'Normalized source signals use single-train clear sections, station departure holds and approach timers. Native plugin safety, rain and wipers are unsupported.';
+            document.querySelector('#compatibility-report ul')!.textContent = 'Source cab instruments, declared handling, route speed limits and source approach timers are normalized. Native ATS plugin safety, rain and wipers are unsupported; pipe propagation is an aggregate approximation.';
+        }
         const views = byReferenceViews(service);
         document.querySelector('#reference-view')!.innerHTML = views;
         document.querySelector('.dev a')!.setAttribute('href', manifest.serviceUrl);
@@ -80,7 +84,7 @@ async function boot() {
     let recording = false;
     let player: ReturnType<typeof mountPlayerExperience> | null = null;
     let resultsShown = false;
-    const configuration = () => ({ startPositionMeters: service.scenario.startPositionMeters, stops: service.serviceStops, announcements: service.announcements, adhesionEvents: service.adhesionEvents, trainingOverspeedProtection: training, trainingSignal: training ? { id: 'training-red', positionMeters: 1800, protectedSectionStartMeters: 1800, protectedSectionEndMeters: 1950, releaseSeconds: 185 } : undefined });
+    const configuration = () => ({ startPositionMeters: service.scenario.startPositionMeters, stops: service.serviceStops, announcements: service.announcements, speedLimits: service.speedLimitEvents, routeSignals: service.routeSignals, adhesionEvents: service.adhesionEvents, trainingOverspeedProtection: training, trainingSignal: training ? { id: 'training-red', positionMeters: 1800, protectedSectionStartMeters: 1800, protectedSectionEndMeters: 1950, releaseSeconds: 185 } : undefined });
     const makeSimulation = () => createService(service.route, train, configuration());
     let sim = makeSimulation();
     sim.dispatch({ type: 'pause' });
@@ -103,10 +107,10 @@ async function boot() {
     let movingFrames: number[] = [];
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
     const streamed = deliveryManifest ? await createRemasteredWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, deliveryManifest) : null;
-    const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians);
+    const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground);
     const artWorld = studyAvailable ? (await import('./artWorld')).createArtWorld(world.scene, distance => sampleImportedTrack(service.geometry, distance)) : null;
     const artCab = studyAvailable ? (await import('./artCab')).createArtCab(world.scene, world.camera) : null;
-    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, train.definition.name)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix);
+    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, train.definition.name)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch);
     let cab = remastered ? null : await makeCab();
     let cabLoading: Promise<void> | null = null;
     function ensureOriginalCab() { cabLoading ??= makeCab().then(value => { cab = value; }); return cabLoading; }
@@ -118,6 +122,7 @@ async function boot() {
     }
     function renderVisuals(distance: number) {
         viewDistance = distance;
+        if ('setSignalStates' in world) world.setSignalStates(sim.state.routeSignals ?? []);
         if (streamed) { streamed.update(distance, sim.state.speedMps); streamed.setCabEnabled(cabVisible); streamed.renderCab(sim.state); }
         const sampleVisible = artStudy && distance >= 390 && distance <= 850;
         world.setBaselineEnabled(!sampleVisible);
@@ -273,7 +278,7 @@ async function boot() {
         byId('progress').style.width = `${Math.min(100, Math.max(0, (s.positionMeters - first.positionMeters) / (lastStop.positionMeters - first.positionMeters) * 100))}%`;
         byId('status').textContent = serviceStatus(s, lastStop.positionMeters);
         byId('schedule').textContent = `Authored timetable · ${Math.floor(s.timeSeconds / 60)}:${Math.floor(s.timeSeconds % 60).toString().padStart(2, '0')} elapsed · ${s.scheduleErrorSeconds === null ? `depart in ${Math.ceil(Math.max(0, (s.nextStop?.departureSeconds ?? 0) - s.timeSeconds))}s` : `arrival ${s.scheduleErrorSeconds >= 0 ? '+' : ''}${s.scheduleErrorSeconds.toFixed(0)}s`}`;
-        byId('signal').textContent = training ? `TRAINING FIXTURE · signal ${s.signalAspect.toUpperCase()} at 1800m` : 'Source signalling unverified · no operational source beacons';
+        byId('signal').textContent = service.routeSignals?.length ? `Source signal ${s.signalAspect.toUpperCase()} · single train, ahead sections clear` : training ? `TRAINING FIXTURE · signal ${s.signalAspect.toUpperCase()} at 1800m` : 'Source signalling unverified · no operational source beacons';
         byId('overlay').classList.toggle('hidden', started && !s.paused);
         byId('pause').innerHTML = `${s.paused ? 'Resume' : 'Pause'} <kbd>Space</kbd>`;
         byId('start').textContent = started ? 'Resume service' : 'Enter cab · enable audio';

@@ -1,3 +1,4 @@
+import { createNormalizedCab } from './normalizedCab';
 import type { ImportedPanel } from '../import/train';
 import type { ImportedService } from '../content/imported';
 export interface CabState {
@@ -8,10 +9,14 @@ export interface CabState {
     powerNotch: number;
     brakeNotch: number;
     emergencyBrake: boolean;
+    straightAirPipePressurePa?: number;
+    brakePipePressurePa?: number;
+    doorSide?: "left" | "right" | "both" | "none";
 }
 export function needleAngle(value: number, maximum: number, angleDegrees: number): number { return (angleDegrees * Math.PI / 180) + Math.PI + 2 * (Math.PI - angleDegrees * Math.PI / 180) * value / maximum; }
 export function indicatorFrame(s: Pick<CabState, 'powerNotch' | 'brakeNotch' | 'emergencyBrake'>, maxPower = 3, maxBrake = 3): number { return s.emergencyBrake ? maxPower + 1 + maxBrake : s.brakeNotch > 0 ? maxPower + s.brakeNotch : maxPower - s.powerNotch; }
-export async function createCab(canvas: HTMLCanvasElement, service: ImportedService, panel: ImportedPanel, assetSourcePrefix = 'Trains/Island Line A246/') {
+export async function createCab(canvas: HTMLCanvasElement, service: ImportedService, panel: ImportedPanel, assetSourcePrefix = 'Trains/Island Line A246/', maxBrake = 3) {
+    if (panel.cab) return createNormalizedCab(canvas, service, panel.cab, maxBrake);
     canvas.width = 480;
     canvas.height = 480;
     const ctx = canvas.getContext('2d')!;
