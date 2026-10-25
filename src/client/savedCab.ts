@@ -79,6 +79,6 @@ export async function createSavedCab(scene: Scene, camera: Camera, manifest: Cab
       if (left) left.position.x = -halfWidth + .018;
       if (right) right.position.x = halfWidth - .018;
     },
-    resources: () => ({ format: 'saved-dimensional-cab', buildId: manifest.buildId, meshes: cab.meshes.length, images: cab.textures.length, controls: controls.length }),
+    resources: () => ({ format: 'saved-dimensional-cab', buildId: manifest.buildId, meshes: cab.meshes.length, images: cab.textures.length, controls: controls.length, instruments: controls.map(control => ({ node: control.node, value: control.kind === 'rotation' ? nodes.get(control.node)!.rotation[control.axis] : nodes.get(control.node)!.isEnabled() })) }),
   };
 }
