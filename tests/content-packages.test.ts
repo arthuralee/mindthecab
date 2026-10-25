@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import type { ContentManifest,ImportedService } from '../src/content/imported';
 import type { RemasteredManifest } from '../src/content/remastered';
 import type { ImportedTrain } from '../src/import/train';
+import {verifyCanonicalContent} from '../tools/content/verify';
 import { exportCanonicalPair } from '../tools/content/package';
 const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 function fixture(){
@@ -49,6 +50,15 @@ describe('self-contained owner packages',()=>{
    expect(scenery.chunks[0].resourceId).toBe('route/mesh');expect(cab.cab.resourceId).toBe('train/mesh');
    expect(scenery.resources['route/mesh'].url).toMatch(/^\/content\/routes\/original\//);
    expect(cab.resources['train/mesh'].url).toMatch(/^\/content\/trains\/source-train\//);
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+ });
+ it('verifies catalog train owners without launches and ignores unrelated owner directories',()=>{
+  const f=fixture();try{
+   const exported=exportCanonicalPair(f.input);
+   writeFileSync(path.join(f.root,'content/catalog.json'),JSON.stringify({schemaVersion:1,defaultLaunchId:'',routes:[],trains:[{id:'source-train',title:'Standalone',availability:'supported',sourcePath:'Trains/Source'}],launches:[]}));
+   expect(verifyCanonicalContent(f.root)).toEqual({launches:0,packages:1});
+   const owner=JSON.parse(readFileSync(path.join(f.root,exported.trainManifestUrl),'utf8'));writeFileSync(path.join(f.root,owner.trainUrl),'changed');
+   expect(()=>verifyCanonicalContent(f.root)).toThrow('Owner package hash mismatch');
   }finally{rmSync(f.root,{recursive:true,force:true});}
  });
  it('dry runs validate inputs without writing owner trees',()=>{
