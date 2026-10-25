@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bulk:convert": "node --import tsx tools/bulk/run.ts",
+    "bulk:verify": "node --import tsx tools/bulk/verify.ts",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
