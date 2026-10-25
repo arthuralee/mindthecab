@@ -63,6 +63,8 @@ export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceC
    const url=`/content/routes/${route.id}/preview${path.extname(source)}`;
    addOwnedFile(manifestUrl,path.posix.basename(url),readFileSync(path.join(publicRoot,source)));
    route.presentation={...route.presentation,previewImage:url};
+  } else if(route.presentation?.previewImage){
+   delete route.presentation.previewImage;
   }
  }
  for(const train of catalog.trains) {const manifestUrl=trainManifests.get(train.id);if(manifestUrl)Object.assign(train,{manifestUrl});}
