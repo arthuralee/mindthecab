@@ -703,3 +703,27 @@ source checkpoints keep their layouts. */
   .imported.player-session .readouts { width:auto; flex:auto; }
   .imported.player-session .study-strip { top:315px; }
 }
+
+/* Separate corner instruments leave a shallow rail for route and departure status. */
+.player-hud {
+  display:block;
+  right:220px;
+  min-height:52px;
+  padding:9px 12px;
+}
+.imported.player-session .objective-title { margin:0; }
+.imported.player-session #status { margin-top:5px; }
+.player-toolbar { top:24px; right:16px; }
+.imported.player-session .instruments.player-speed {
+  position:absolute;
+  z-index:5;
+  top:82px;
+  right:16px;
+  bottom:auto;
+  width:186px;
+  padding:12px;
+  background:var(--game-panel);
+  border:1px solid var(--game-line);
+  border-top:2px solid var(--route-color);
+}
+.imported.player-session .stopping-panel { top:82px; }

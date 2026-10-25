@@ -87,9 +87,10 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   const originalPositions = [objective, instruments, controls, readouts, ...diagnostics].map(element => ({
     element, parent: element.parentNode!, next: element.nextSibling,
   }));
-  hud.append(objective, instruments);
+  hud.append(objective);
+  instruments.classList.add('player-speed');
   driving.append(controls, readouts);
-  host.append(hud, driving);
+  host.append(hud, instruments, driving);
   const developer = controls.querySelector('.dev')!;
   const developerSummary = controls.querySelector('summary')!;
   const previousSummaryText = developerSummary.textContent;
@@ -385,6 +386,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       developerSummary.textContent = previousSummaryText;
       developerSummary.removeAttribute('aria-label');
       developerSummary.removeAttribute('title');
+      instruments.classList.remove('player-speed');
       hud.remove();
       driving.remove();
       if (previousRoute === undefined) delete host.dataset.route;
