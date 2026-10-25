@@ -1,6 +1,35 @@
 import {describe,it,expect} from 'vitest';
 import {SceneryWindow} from '../src/client/sceneryWindow';
 describe('full route scenery resource window',()=>{
+ it('spreads placement work across frames and holds readiness until visible scenery exists',async()=>{
+  let now=0,yields=0;const placed:string[]=[];
+  const placements=Array.from({length:4},(_,index)=>({id:`p${index}`,assetId:'shared',positionMeters:0}));
+  const world=new SceneryWindow(placements,{load:async()=>true,place:p=>{placed.push(p.id);now+=4;},remove:()=>{},unload:()=>{}},4,undefined,{milliseconds:5,now:()=>now,yield:async()=>{yields++;}});
+  world.update(0);await new Promise(resolve=>setTimeout(resolve,0));
+  expect(placed).toEqual([]);
+  expect(world.update(0)).toBe(false);expect(placed).toHaveLength(2);
+  expect(world.update(0)).toBe(true);expect(placed).toHaveLength(4);
+  expect(yields).toBe(0);
+  // Startup's ready() also yields rather than monopolizing one task.
+  now=0;placed.length=0;
+  const startup=new SceneryWindow(placements,{load:async()=>true,place:p=>{placed.push(p.id);now+=4;},remove:()=>{},unload:()=>{}},4,undefined,{milliseconds:5,now:()=>now,yield:async()=>{yields++;}});
+  expect(await startup.ready(0)).toBe(true);expect(yields).toBeGreaterThan(0);
+ });
+ it('drops unfinished placement batches when jumping to a different window',async()=>{
+  let now=0;const placed:string[]=[],removed:string[]=[];
+  const placements=[...Array.from({length:4},(_,index)=>({id:`near${index}`,assetId:'shared',positionMeters:0})),{id:'far',assetId:'shared',positionMeters:10000}];
+  const world=new SceneryWindow(placements,{load:async()=>true,place:p=>{placed.push(p.id);now+=10;},remove:id=>removed.push(id),unload:()=>{}},4,undefined,{milliseconds:5,now:()=>now,yield:async()=>{}});
+  world.update(0);await new Promise(resolve=>setTimeout(resolve,0));world.update(0);
+  expect(world.update(10000)).toBe(true);
+  expect(placed).toEqual(['near0','far']);expect(removed).toEqual(['near0']);
+  expect(world.resources().resident).toEqual(['far']);
+ });
+ it('keeps placement errors retryable without an endless startup loop',async()=>{
+  let fail=true;const removed:string[]=[];
+  const world=new SceneryWindow([{id:'p',assetId:'asset',positionMeters:0}],{load:async()=>true,place:()=>{if(fail)throw new Error('placement failed');},remove:id=>removed.push(id),unload:()=>{}});
+  expect(await world.ready(0)).toBe(false);expect(world.resources().failures.asset).toContain('placement failed');expect(removed).toEqual(['p']);
+  fail=false;world.retry();expect(await world.ready(0)).toBe(true);
+ });
  it('starts at nonzero chainage, shares assets and unloads old resources without changing source',async()=>{
   const placements=Array.from({length:400},(_,i)=>({id:`p${i}`,assetId:`asset${Math.floor(i/4)}`,positionMeters:i*100}));
   const loaded:string[]=[],placed:string[]=[],removed:string[]=[],unloaded:string[]=[];

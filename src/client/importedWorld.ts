@@ -7,6 +7,7 @@ import {createGenericSignalHead} from './genericSignal';
 import {SceneryWindow} from './sceneryWindow';
 import {configureSceneryLightLayers, markSavedScenery} from './sceneryLighting';
 import {RuntimePerformance} from './runtimePerformance';
+import {cloneSceneryGlowMaterial, freezeSceneryPlacement} from './sceneryPlacement';
 import '@babylonjs/loaders/glTF';
 import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
@@ -156,20 +157,21 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
                     const original = mesh.material;
                     const glow = original?.metadata?.gltf?.extras?.sourceGlow;
                     if (original instanceof PBRMaterial && glow && glow.halfDistanceMeters > 0 && (glow.exponent === 2 || glow.exponent === 4)) {
-                        const material = original.clone(`${placement.id}/${original.name}/glow`)!;
+                        const material = cloneSceneryGlowMaterial(original, `${placement.id}/${original.name}/glow`);
                         mesh.material = material;
                         if (mesh.material !== material) throw new Error('Source glow material requires an independent mesh');
                         glowMaterials.push({material, node: mesh, halfDistanceMeters: glow.halfDistanceMeters, exponent: glow.exponent});
                     }
                 }
             }
+            const movingNodes=new Set<TransformNode>();
             for(const door of service.platformDoors??[])if(door.placementId===placement.id)for(const name of [door.leftNode,door.rightNode]){
                 const node=[parent,...parent.getDescendants()].find(node=>node.name===`${placement.id}/${name}`);
                 if(!(node instanceof TransformNode))throw new Error(`Missing platform door node: ${name}`);
                 platformLeaves.set(`${placement.id}/${name}`,{node,closed:node.position.clone()});
+                movingNodes.add(node);
             }
-            parent.computeWorldMatrix(true);
-            parent.freezeWorldMatrix();
+            freezeSceneryPlacement(parent,movingNodes);
     };
     const updatePlacementVisibility=(id:string)=>{
         const binding=signalPlacementStates.get(id);
