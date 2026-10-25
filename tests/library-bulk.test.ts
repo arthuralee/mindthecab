@@ -5,6 +5,12 @@ const item = (id: string, availability: LibraryItem['availability'], sourcePath 
 const base: ContentLibrary = { schemaVersion: 1, defaultLaunchId: 'demo', routes: [item('demo-route', 'supported')], trains: [item('demo-train', 'supported'), item('old-disabled', 'unsupported', 'Trains/Source')], launches: [{ id: 'demo', title: 'Demo', routeId: 'demo-route', trainId: 'demo-train', manifestUrl: '/content/demo/manifest.json', description: '' }] };
 const bulk = { routes: [item('route-full', 'experimental')], trains: [item('train-source', 'experimental', 'Trains/Source')], launches: [{ id: 'bulk-full-source', title: 'Full source', routeId: 'route-full', trainId: 'train-source', manifestUrl: '/content/library/bulk/full/manifest.json', description: 'Experimental full route' }] };
 describe('experimental library publication', () => {
+  it('adds an audited batch while preserving other installed bulk services and revokes only its own blocked routes',()=>{
+    const installed=mergeBulkCatalog(base,bulk),added={routes:[item('piccadilly','experimental')],trains:[item('lt1973','experimental')],launches:[{...bulk.launches[0],id:'bulk-piccadilly',routeId:'piccadilly',trainId:'lt1973'}]};
+    const merged=mergeBulkCatalog(installed,added,true);expect(merged.launches.map(l=>l.id)).toEqual(['demo','bulk-full-source','bulk-piccadilly']);expect(merged.routes).toContainEqual(bulk.routes[0]);
+    const blocked=mergeBulkCatalog(merged,{...added,routes:[{...added.routes[0],availability:'unsupported',reason:'Missing stock'}],launches:[]},true);
+    expect(blocked.launches.map(l=>l.id)).toEqual(['demo','bulk-full-source']);expect(blocked.trains.find(t=>t.id==='train-source')).toEqual(bulk.trains[0]);
+  });
   it('replaces unsupported folder placeholders with concrete source variants', () => {
     const old={...base,routes:[...base.routes,{id:'folder-placeholder',title:'Full Island',availability:'unsupported' as const,sourcePath:'Routes/Island'}]};
     const merged=mergeBulkCatalog(old,{...bulk,routes:[{...bulk.routes[0],sourcePath:'Routes/Island/Route/full.rw'}]});

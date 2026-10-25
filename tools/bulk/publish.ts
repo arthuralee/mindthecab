@@ -44,7 +44,8 @@ export function acceptedRecoveryCategory(message:string):string|undefined {
  return undefined;
 }
 /** Prefer source railway families; configuration variants remain selectable within that family. */
-export function trainMatchesRoute(sourcePath:string,trainId:string):boolean {
+export function trainMatchesRoute(sourcePath:string,trainId:string,requiredFolder?:string,assetRoot?:string):boolean {
+ if(requiredFolder)return path.posix.basename((assetRoot??'').replaceAll('\\','/')).toLowerCase()===requiredFolder.replaceAll('\\','/').replace(/\/$/,'').toLowerCase();
  const source=sourcePath.toLowerCase();
  if(source.includes('nyc subway'))return trainId.startsWith('train-r46-');
  if(source.includes('tsuen wan'))return trainId.includes('kwun-tong');
@@ -59,7 +60,7 @@ export function flangeCompatibilityMessage(declarations:{section:string;name:str
  return count?`OPTIONAL_FLANGE_AUDIO: ${count} source flange-index declarations retained in source IR; runtime uses the selected train recordings without dedicated route-index flange switching.`:undefined;
 }
 function backgroundPathMissing(p:string|undefined,match:(p:string,k:string)=>string|undefined){return !!p&&!match(p,'texture');}
-export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decisions?:CompatibilityDecision[];reportDirectory?:string;convertedRoot?:string}={}):PublishReport {
+export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decisions?:CompatibilityDecision[];reportDirectory?:string;convertedRoot?:string;incremental?:boolean}={}):PublishReport {
  const root=path.resolve(options.publicRoot??'public'),bulk=path.resolve(options.convertedRoot??'reference-content/converted');
  const scratch=options.dryRun?null:mkdtempSync(path.join(tmpdir(),'mtr-bulk-overlay-')),outputRoot=scratch??root;
  try {
@@ -105,6 +106,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
    if(!n.geometry.length||JSON.stringify(n.geometry).includes('null')){feature(result.id,'Route geometry is absent or contains invalid numeric values.','Repair route geometry conversion.',true);ok=false;}
   }
   if(result.sourceIrPath){const sourceIr=read<{declarations?:{section:string;name:string}[]}>(path.join(bulk,result.sourceIrPath)),message=flangeCompatibilityMessage(sourceIr.declarations);if(message)feature(result.id,message,'User authorized optional source sound approximation; source alignment remains normalized.');}
+  if(result.requiredTrainFolder&&![...usable].some(([trainId,t])=>trainMatchesRoute(result.sourceFile,trainId,result.requiredTrainFolder,t.result.assetRoot))){feature(result.id,`Missing required source train folder ${result.requiredTrainFolder}; no compatible train is installed.`,'Download the declared source train and convert it; no substitute pairing is inferred.',true);ok=false;}
   routes.push({id:result.id,title:routeTitle(result.sourceFile),sourcePath:result.sourceFile,availability:ok?(pending.some(f=>f.sourceId===result.id&&f.accepted)?'experimental':'supported'):'unsupported',...(!ok?{reason:blockingReason(result.id)}:{})});
   if(!ok||!saved)continue;
   const n=saved.normalized,assets:Record<string,ImportedAsset>={},assetFiles:ContentManifest['files']=[];
@@ -117,7 +119,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
   for(const cue of sourceOperations?.stationSounds??[])for(const resource of [cue.arrivalPath,cue.departurePath])if(resource&&!match(resource,'audio'))feature(result.id,`Missing station audio: ${cue.stopId}: ${resource}; cue muted.`);
   if(unresolved.length)feature(result.id,`audio/marker fallback: ${unresolved.length} unresolved resources omitted.`);
   for(const sound of sourceOperations?.ambientSounds??[])if(!match(sound.path,'audio'))feature(result.id,`Missing ambient audio: ${sound.path}; cue muted.`);
-  for(const [trainId,t]of [...usable].filter(([trainId])=>trainMatchesRoute(result.sourceFile,trainId)).sort(([a],[b])=>Number(!a.startsWith('train-r46-2014-8-car'))-Number(!b.startsWith('train-r46-2014-8-car'))||a.length-b.length||a.localeCompare(b))){const id=`bulk-${result.id}-${trainId}`,prefix=`converted:/services/${id}/`;
+  for(const [trainId,t]of [...usable].filter(([trainId,t])=>trainMatchesRoute(result.sourceFile,trainId,result.requiredTrainFolder,t.result.assetRoot)).sort(([a],[b])=>Number(!a.startsWith('train-r46-2014-8-car'))-Number(!b.startsWith('train-r46-2014-8-car'))||a.length-b.length||a.localeCompare(b))){const id=`bulk-${result.id}-${trainId}`,prefix=`converted:/services/${id}/`;
    const {objectDefinitions,pendingAnnouncements,pendingMarkers,pendingBackgrounds,backgroundPath,...base}=n;
    if('sourceOperations' in base)delete base.sourceOperations;
    const serviceStops=n.serviceStops.map(stop=>{
@@ -151,7 +153,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
   if(!options.dryRun){const target=path.join(outputRoot,'content/trains',trainId),items=pending.filter(item=>item.sourceId===trainId);writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify({schemaVersion:1,sourceId:trainId,sourcePath:t.result.sourcePath,items,futureRemaster:items.map(item=>item.message)},null,2)+'\n');writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${trainId}\n\nSource: ${t.result.sourcePath}\n\nTrain owner exported independently; a compatible route is required for driving. Native ATS plugins are not executed. See IMPORT-REPORT.json for complete recovery and future remaster records.\n\n`+[...new Set(items.map(item=>acceptedRecoveryCategory(item.message)??'reviewed limitation'))].map(category=>'- '+category).join('\n')+'\n');}
  }
  const report:PublishReport={schemaVersion:1,launches:launches.map(l=>l.id),pending,dryRun:!!options.dryRun,summary:{runnableServices:launches.length,pendingSources:new Set(pending.filter(f=>!f.accepted).map(f=>f.sourceId)).size,requiredConverterOrCoreRepairs:pending.filter(f=>!f.canAcceptLimitation).length}};
- if(!options.dryRun){const catalogFile=path.join(root,'content/catalog.json');const existing=existsSync(catalogFile)?read<ContentLibrary>(catalogFile):{schemaVersion:1 as const,defaultLaunchId:'',routes:[],trains:[],launches:[]};write(path.join(outputRoot,'content/catalog.json'),mergeBulkCatalog(existing,{routes,trains,launches}));publishFamilyOverlay(root,outputRoot,read<ContentLibrary>(path.join(outputRoot,'content/catalog.json')));const a279File=path.join(root,'content/trains/a279/manifest.json');if(existsSync(a279File)){const a279=read<any>(a279File);if(a279.variants?.a279&&a279.variants?.['train-kwun-tong-line-a279-a262']&&read<any>(path.join(root,a279.variants['train-kwun-tong-line-a279-a262'].panelUrl)).animatedCab)recoverPreparedSourceCab(root);}}
+ if(!options.dryRun){const catalogFile=path.join(root,'content/catalog.json');const existing=existsSync(catalogFile)?read<ContentLibrary>(catalogFile):{schemaVersion:1 as const,defaultLaunchId:'',routes:[],trains:[],launches:[]};write(path.join(outputRoot,'content/catalog.json'),mergeBulkCatalog(existing,{routes,trains,launches},options.incremental));publishFamilyOverlay(root,outputRoot,read<ContentLibrary>(path.join(outputRoot,'content/catalog.json')),{preserveUnchangedFamilies:options.incremental});const a279File=path.join(root,'content/trains/a279/manifest.json');if(!options.incremental&&existsSync(a279File)){const a279=read<any>(a279File);if(a279.variants?.a279&&a279.variants?.['train-kwun-tong-line-a279-a262']&&read<any>(path.join(root,a279.variants['train-kwun-tong-line-a279-a262'].panelUrl)).animatedCab)recoverPreparedSourceCab(root);}}
  const reportDirectory=path.resolve(options.reportDirectory??(options.publicRoot?path.join(root,'reports'):'reference-content/bulk-conversion'));mkdirSync(reportDirectory,{recursive:true});writeFileSync(path.join(reportDirectory,'publish-report.json'),JSON.stringify(report,null,2)+'\n');
  return report;
  } finally {if(scratch)rmSync(scratch,{recursive:true,force:true});}

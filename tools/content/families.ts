@@ -14,6 +14,7 @@ export function familyIdentity(kind:'route'|'train',item:{id:string;title?:strin
  let baseFamilyId:string,title:string;
  if(kind==='route') {
   if(/nyc|nyct|^nyc-f/.test(label)){baseFamilyId='nyc-f';title='NYC Subway F';}
+  else if(/piccadill?y/.test(label)){baseFamilyId='piccadilly-line';title='Piccadilly Line';}
   else if(/island[ -]line/.test(label)){baseFamilyId='island-line';title='Island Line';}
   else if(/kwun tong/.test(label)){baseFamilyId='kwun-tong';title='Kwun Tong Line';}
   else if(/tsuen/.test(label)){baseFamilyId='tsuen-wan';title='Tsuen Wan Line';}
@@ -21,6 +22,7 @@ export function familyIdentity(kind:'route'|'train',item:{id:string;title?:strin
   else {baseFamilyId=item.id.replace(/-remastered$/,'');title=item.title??item.id;}
  }else {
   if(/r46/.test(label)){baseFamilyId='r46';title='NYCT R46';}
+  else if(/lt1973/.test(label)){baseFamilyId='lt1973';title='London Underground 1973 Stock';}
   else if(/a246/.test(label)){baseFamilyId='a246';title='MTR A246';}
   else if(/a279/.test(label)){baseFamilyId='a279';title='MTR A279–A262';}
   else if(/tseung/.test(label)){baseFamilyId='tseung-kwan-o-k-train';title='Tseung Kwan O K-Train';}
@@ -111,11 +113,29 @@ export function activateFamilyContent(publicRoot:string,stagedRoot:string,snapsh
  return {snapshotRoot,displaced};
 }
 /** Publish a completed mechanical overlay without ever overwriting the existing family inputs. */
-export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalog:unknown) {
+export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalog:unknown,options:{preserveUnchangedFamilies?:boolean}={}) {
  mkdirSync(path.join(overlayRoot,'content'),{recursive:true});writeFileSync(path.join(overlayRoot,'content/catalog.json'),json(catalog));
  const stageParent=path.resolve('reference-content/family-publication-staging');mkdirSync(stageParent,{recursive:true});
  const stage=mkdtempSync(path.join(stageParent,'stage-'));
  const stats=aggregateFamilyContent(publicRoot,stage,{overlayRoot});
+ if(options.preserveUnchangedFamilies){
+  const previous=JSON.parse(read(publicRoot,'/content/catalog.json').toString()),next=JSON.parse(read(stage,'/content/catalog.json').toString());
+  const affected=new Set<string>();
+  for(const plural of ['routes','trains']){
+   const directory=path.join(overlayRoot,'content',plural);if(!existsSync(directory))continue;
+   for(const id of readdirSync(directory)){
+    const file=path.join(directory,id,'manifest.json');if(!existsSync(file))continue;const manifest=JSON.parse(readFileSync(file,'utf8'));
+    for(const variant of manifest.schemaVersion===2?Object.keys(manifest.variants):[manifest.id]){const item=next[plural].find((item:any)=>item.id===variant);if(item?.familyId)affected.add(plural+'/'+item.familyId);}
+   }
+  }
+  for(const plural of ['routes','trains']){
+   for(const id of readdirSync(path.join(publicRoot,'content',plural)))if(!affected.has(plural+'/'+id)){const target=path.join(stage,'content',plural,id);rmSync(target,{recursive:true,force:true});cpSync(path.join(publicRoot,'content',plural,id),target,{recursive:true});}
+   next[plural]=next[plural].map((item:any)=>{const old=previous[plural].find((old:any)=>old.id===item.id);return old&&!affected.has(plural+'/'+item.familyId)?old:item;});
+  }
+  next.launches=next.launches.map((launch:any)=>{const old=previous.launches.find((old:any)=>old.id===launch.id);return old&&!affected.has('routes/'+launch.routeFamilyId)&&!affected.has('trains/'+launch.trainFamilyId)?old:launch;});
+  writeFileSync(path.join(stage,'content/catalog.json'),json(next));
+  const measure=(dir:string):{files:number;bytes:number}=>readdirSync(dir,{withFileTypes:true}).reduce((total,e)=>{const p=path.join(dir,e.name),item=e.isDirectory()?measure(p):{files:1,bytes:statSync(p).size};return{files:total.files+item.files,bytes:total.bytes+item.bytes};},{files:0,bytes:0});stats.after=measure(path.join(stage,'content'));
+ }
  const verification=verifyCanonicalContent(stage);
  const snapshotRoot=path.resolve('reference-content/family-publication-snapshots',`${Date.now()}-${hash(json(catalog)).slice(0,8)}`);
  const result=activateFamilyContent(publicRoot,stage,snapshotRoot);rmSync(result.displaced,{recursive:true});rmSync(stage,{recursive:true});

@@ -26,6 +26,22 @@ function fixture(){
  return {root,save,result,route,catalog};
 }
 describe('standard bulk service publication',()=>{
+ it('preserves unrelated family files and launch text byte-for-byte during incremental publication',()=>{
+  const first=fixture();publishBulk({publicRoot:first.root,convertedRoot:path.join(first.root,'converted')});
+  const ownerPath=path.join(first.root,'content/routes/route-fixture/manifest.json'),owner=JSON.parse(readFileSync(ownerPath,'utf8'));owner.buildId='a'.repeat(64);writeFileSync(ownerPath,JSON.stringify(owner));
+  const before=readFileSync(ownerPath,'utf8'),oldCatalog=JSON.parse(readFileSync(path.join(first.root,'content/catalog.json'),'utf8'));
+  const second=fixture();second.result.id='route-added';second.result.sourceFile='Routes/Added/route.csv';second.save('content/bulk/routes/route-fixture/result.json',second.result);
+  publishBulk({publicRoot:first.root,convertedRoot:path.join(second.root,'converted'),incremental:true});
+  expect(readFileSync(ownerPath,'utf8')).toBe(before);
+  const current=JSON.parse(readFileSync(path.join(first.root,'content/catalog.json'),'utf8'));expect(current.launches).toHaveLength(oldCatalog.launches.length+1);
+  for(const launch of oldCatalog.launches)expect(current.launches.find((l:any)=>l.id===launch.id)).toEqual(launch);
+ });
+ it('honors explicit source train folders and blocks missing stock instead of inferring a substitute',()=>{
+  const f=fixture();Object.assign(f.result,{requiredTrainFolder:'lt1938'});f.save('content/bulk/routes/route-fixture/result.json',f.result);
+  let report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true});expect(report.launches).toHaveLength(0);expect(report.pending.some(p=>p.message.includes('lt1938')&&!p.canAcceptLimitation)).toBe(true);
+  Object.assign(f.result,{requiredTrainFolder:'fixture'});f.save('content/bulk/routes/route-fixture/result.json',f.result);
+  report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true});expect(report.launches).toHaveLength(1);
+ });
  it('publishes a pinned service that the real session loader and controls can run, preserving demos',async()=>{
   const f=fixture(),demo=readFileSync(path.join(f.root,'content/demo/manifest.json'),'utf8');const report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')});expect(report.pending.filter(item=>!item.accepted)).toEqual([]);expect(report.launches).toHaveLength(1);
   vi.stubGlobal('crypto',webcrypto);vi.stubGlobal('fetch',async(url:string)=>{const file=path.join(f.root,url.slice(1));return existsSync(file)?new Response(readFileSync(file)):new Response('',{status:404});});
