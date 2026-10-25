@@ -46,6 +46,7 @@ export type ServiceEventType =
   | "intervention"
   | "brakeRelease"
   | "stationArrived"
+  | "stationMissed"
   | "departed"
   | "completed"
   | "reset"
@@ -78,6 +79,7 @@ export interface ServiceState extends SimulationState {
   currentStopIndex: number;
   nextStop: ImportedStop | null;
   completedStopIds: string[];
+  missedStopIds: string[];
   scheduleErrorSeconds: number | null;
   doorSide: ImportedStop["doorSide"];
   speedLimitMps: number;
@@ -96,6 +98,8 @@ export interface ServiceSimulation {
 }
 const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value));
+const STOP_SHORT_TOLERANCE_METERS = 5;
+const STOP_OVERSHOOT_TOLERANCE_METERS = 10;
 const approach = (value: number, target: number, amount: number) =>
   value < target
     ? Math.min(target, value + amount)
@@ -200,6 +204,7 @@ export function createService(
     ...state,
     nextStop: state.nextStop ? { ...state.nextStop } : null,
     completedStopIds: [...state.completedStopIds],
+    missedStopIds: [...state.missedStopIds],
     occupiedSectionIds: [...state.occupiedSectionIds],
   });
   const reset = () => {
@@ -245,6 +250,7 @@ export function createService(
       currentStopIndex: 0,
       nextStop: stops[0]!,
       completedStopIds: [],
+      missedStopIds: [],
       scheduleErrorSeconds: null,
       doorSide: stops[0]!.doorSide,
       speedLimitMps: route.speedLimitMps,
@@ -269,7 +275,7 @@ export function createService(
     if (!configuration.routeSignals?.length) return;
     const heldSignals = new Set(configuration.routeSignals.filter(definition => {
       const nextStop = state.nextStop;
-      if(!definition.departureStopId||state.completedStopIds.includes(definition.departureStopId))return false;
+      if(!definition.departureStopId||state.completedStopIds.includes(definition.departureStopId)||state.missedStopIds.includes(definition.departureStopId))return false;
       const departure=stops.find(stop=>stop.id===definition.departureStopId);
       if(!departure)return false;
       return departure.id!==nextStop?.id||!(dwellSatisfied && state.timeSeconds >= departure.departureSeconds && !state.doorsOpen);
@@ -472,7 +478,7 @@ export function createService(
       oldSpeed = state.speedMps;
     updateSourceSignals(dt);
     const stopForCue = state.nextStop;
-    if (stoppedAtStation && oldSpeed === 0 && stopForCue?.arrivalAssetId && Math.abs(oldPosition - stopForCue.positionMeters) <= 5 && !arrivalCues.has(stopForCue.id)) {
+    if (stoppedAtStation && oldSpeed === 0 && stopForCue?.arrivalAssetId && !arrivalCues.has(stopForCue.id)) {
       arrivalCues.add(stopForCue.id);
       emit('arrivalCue', { assetId: stopForCue.arrivalAssetId, stationId: stopForCue.id });
     }
@@ -756,10 +762,30 @@ export function createService(
       state.stopErrorMeters = null;
       state.doorSide = "none";
     }
+    // Retire missed targets while still moving, including multiple markers in one tick.
+    while (!stoppedAtStation && state.nextStop &&
+      state.positionMeters > state.nextStop.positionMeters + STOP_OVERSHOOT_TOLERANCE_METERS) {
+      const missed = state.nextStop;
+      state.missedStopIds.push(missed.id);
+      emit("stationMissed", { stationId: missed.id });
+      state.currentStopIndex++;
+      state.nextStop = stops[state.currentStopIndex] ?? null;
+      state.dwellSeconds = 0;
+      dwellSatisfied = false;
+      state.stopErrorMeters = null;
+      state.scheduleErrorSeconds = null;
+      state.doorSide = "none";
+      if (!state.nextStop) {
+        state.phase = "completed";
+        emit("completed");
+      }
+      updateSourceSignals(0);
+    }
     const stop = state.nextStop;
     if (stop && !stoppedAtStation && speed === 0) {
       state.stopErrorMeters = state.positionMeters - stop.positionMeters;
-      if (Math.abs(state.stopErrorMeters) <= 5) {
+      if (state.stopErrorMeters >= -STOP_SHORT_TOLERANCE_METERS &&
+        state.stopErrorMeters <= STOP_OVERSHOOT_TOLERANCE_METERS) {
         stoppedAtStation = true;
         state.phase = "arrived";
         state.scheduleErrorSeconds = state.timeSeconds - stop.arrivalSeconds;

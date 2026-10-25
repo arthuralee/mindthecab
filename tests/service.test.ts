@@ -8,6 +8,7 @@ import {
 } from "../src/core/service";
 import { parseTrainDat } from "../src/import/train";
 import { createFixedStepRunner } from "../src/core/simulation";
+import { serviceDrivingCommands } from "../src/core/serviceReplay";
 import { a246Characteristics } from "./fixtures/a246-characteristics";
 const train = parseTrainDat(a246Characteristics);
 const stops: ImportedStop[] = [
@@ -351,6 +352,108 @@ describe("authored operations and event boundaries", () => {
   });
 });
 
+
+describe('stop overshoots', () => {
+  it.each([-5, 0, 5.01, 9.99, 10])('accepts a stationary stop at marker offset %s meters with normal dwell and arrival audio', offset => {
+    const sim = rolling({startPositionMeters:1420 + offset, initialSpeedMps:0,
+      stops:stops.map(stop=>({...stop, arrivalAssetId:`arrival-${stop.id}`}))});
+    sim.step();
+    expect(sim.state).toMatchObject({phase:'arrived', currentStopIndex:1, missedStopIds:[]});
+    expect(sim.state.stopErrorMeters).toBeCloseTo(offset, 9);
+    expect(sim.drainEvents().filter(event=>event.type==='stationArrived'||event.type==='arrivalCue')
+      .map(event=>[event.type,event.stationId])).toEqual([['stationArrived','central'],['arrivalCue','central']]);
+    sim.dispatch({type:'toggleDoors'});
+    expect(sim.state.doorsOpen).toBe(true);
+    step(sim,20*60);
+    expect(sim.state.dwellSeconds).toBeCloseTo(20);
+    sim.dispatch({type:'toggleDoors'});
+    expect(sim.state.doorsOpen).toBe(false);
+    // The original timetable hold still applies after an accepted overshoot.
+    sim.dispatch({type:'setPower',notch:3});
+    expect(sim.state.powerNotch).toBe(0);
+    expect(sim.drainEvents().filter(event=>event.type==='arrivalCue')).toEqual([]);
+  });
+
+  it('keeps the existing five-meter allowance before the marker', () => {
+    const sim=rolling({startPositionMeters:1414.99, initialSpeedMps:0});
+    sim.step();
+    expect(sim.state.phase).toBe('driving');
+    expect(sim.state.nextStop?.id).toBe('central');
+    sim.dispatch({type:'toggleDoors'});
+    expect(sim.state.doorsOpen).toBe(false);
+  });
+
+  it.each([0, 10])('advances immediately past ten meters at speed %s without serving or announcing the missed stop', initialSpeedMps => {
+    const sim=rolling({startPositionMeters:1430.01,initialSpeedMps,
+      stops:stops.map(stop=>({...stop,arrivalAssetId:`arrival-${stop.id}`,departureAssetId:`departure-${stop.id}`}))});
+    sim.step();
+    expect(sim.state).toMatchObject({phase:'driving',paused:false,currentStopIndex:2,
+      missedStopIds:['central'],completedStopIds:[],dwellSeconds:0,scheduleErrorSeconds:null,doorSide:'none'});
+    expect(sim.state.nextStop?.id).toBe('admiralty');
+    expect(sim.drainEvents().map(event=>[event.type,event.stationId])).toEqual([['stationMissed','central']]);
+    sim.step();
+    expect(sim.drainEvents()).toEqual([]);
+    if (initialSpeedMps === 0) {
+      sim.dispatch({type:'toggleDoors'});
+      expect(sim.state.doorsOpen).toBe(false);
+      sim.dispatch({type:'setPower',notch:3});
+      step(sim,120);
+      expect(sim.state.speedMps).toBeGreaterThan(0);
+    }
+    sim.reset();
+    expect(sim.state.missedStopIds).toEqual([]);
+  });
+
+  it('switches targets on the tick that a moving train crosses the boundary', () => {
+    const sim=rolling({startPositionMeters:1430,initialSpeedMps:1});
+    expect(sim.state.nextStop?.id).toBe('central');
+    sim.step();
+    expect(sim.state.positionMeters).toBeGreaterThan(1430);
+    expect(sim.state.nextStop?.id).toBe('admiralty');
+    expect(sim.state.speedMps).toBeGreaterThan(0);
+  });
+
+  it('can serve the next station after a miss and never credits the missed stop', () => {
+    const sim=rolling({startPositionMeters:1430.01});
+    sim.step(); sim.drainEvents();
+    const configuration={...config};
+    for(let tick=0;tick<30000 && sim.state.phase!=='completed';tick++) {
+      for(const command of serviceDrivingCommands(sim.state,train,configuration))sim.dispatch(command);
+      sim.step();
+    }
+    expect(sim.state.phase).toBe('completed');
+    expect(sim.state.completedStopIds).toEqual(['admiralty']);
+    expect(sim.state.missedStopIds).toEqual(['central']);
+    expect(sim.drainEvents().filter(event=>event.type==='stationArrived').map(event=>event.stationId)).toEqual(['admiralty']);
+  });
+
+  it('ends once when the final stop is missed, including multiple passed markers', () => {
+    const sim=rolling({startPositionMeters:2280.01});
+    sim.step();
+    expect(sim.state).toMatchObject({phase:'completed',nextStop:null,completedStopIds:[],missedStopIds:['central','admiralty']});
+    expect(sim.drainEvents().map(event=>[event.type,event.stationId])).toEqual([
+      ['stationMissed','central'],['stationMissed','admiralty'],['completed',undefined],
+    ]);
+    const ended=sim.state;
+    step(sim,60);
+    expect(sim.state).toEqual(ended);
+    expect(sim.drainEvents()).toEqual([]);
+  });
+
+  it('releases a missed station departure hold while retaining upcoming station holds', () => {
+    const sim=rolling({startPositionMeters:1430.01,routeSignals:[
+      {id:'central-exit',positionMeters:1440,clearAspect:4,departureStopId:'central'},
+      {id:'terminal-exit',positionMeters:2290,clearAspect:4,departureStopId:'admiralty'},
+    ]});
+    sim.step();
+    expect(sim.state.routeSignals!.map(signal=>signal.aspect)).toEqual(['clear','stop']);
+    step(sim,120);
+    expect(sim.state.safetyStatus).toBe('normal');
+    sim.jumpToStop('central');
+    expect(sim.state.missedStopIds).toEqual([]);
+    expect(sim.state.routeSignals!.map(signal=>signal.aspect)).toEqual(['stop','stop']);
+  });
+});
 
 describe('source station departure sections',()=>{
  it('keeps an upcoming skipped stop exit restrictive and trips a train crossing it',()=>{

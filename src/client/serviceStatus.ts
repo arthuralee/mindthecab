@@ -5,7 +5,6 @@ export function serviceStatus(s: Readonly<ServiceState>, destinationMeters: numb
     if (s.phase === 'completed') return 'Service complete · reset to drive again.';
     if (s.safetyStatus === 'intervention') return 'Safety intervention · stop, then press Q to reset safety.';
     if (s.emergencyBrake) return 'Emergency brake applied · press Q to release.';
-    if (s.positionMeters > (s.nextStop?.positionMeters ?? destinationMeters) + 5) return 'Stop marker passed · reset to retry.';
     const atStation = s.phase === 'boarding' || s.phase === 'arrived';
     const dwellRemaining = Math.ceil(Math.max(0, (s.nextStop?.dwellSeconds ?? 0) - s.dwellSeconds - 1e-9));
     const departureRemaining = Math.ceil(Math.max(0, (s.nextStop?.departureSeconds ?? 0) - s.timeSeconds - 1e-9));

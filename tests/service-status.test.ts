@@ -89,10 +89,10 @@ describe('departure guidance', () => {
         }
     });
 
-    it('preserves safety, emergency, missed-stop and completion guidance while paused', () => {
+    it('preserves safety, emergency and completion guidance while paused without prompting an overshoot restart', () => {
         expect(status({ paused: true, safetyStatus: 'intervention' })).toContain('Safety intervention');
         expect(status({ paused: true, emergencyBrake: true })).toContain('Emergency brake');
-        expect(status({ paused: true, positionMeters: 451 })).toContain('Stop marker passed');
+        expect(status({ paused: true, phase: 'driving', positionMeters: 456 })).toBe('');
         expect(status({ paused: true, phase: 'completed' })).toContain('Service complete');
         expect(status({ dwellSeconds: 15, doorsOpen: false, safetyStatus: 'signal-warning' })).toContain('wait for clearance');
         expect(status({ phase: 'driving', safetyStatus: 'signal-warning', speedMps: 10 })).toContain('prepare to stop');
