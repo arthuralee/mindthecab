@@ -1,4 +1,5 @@
 import {parseAnimatedParts,compileAnimatedSignalModel} from './animated';
+import {nativeSignalAspects} from './nativeSignals';
 import {importRouteCommands,type RouteImportOptions,type NormalizedRoute} from './route';
 import type {RouteCommand,RouteDeclaration} from './text';
 import type {ImportDiagnostic} from '../content/imported';
@@ -86,6 +87,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   }
   if(name==='limit') {if(distanceMeters<=end){const speed=Number(args[0]);if(!Number.isFinite(speed)||speed<0)throw new Error(`CSV line ${line}: invalid speed limit`);speedLimitEvents.push({positionMeters:distanceMeters,speedMps:speed===0?120/3.6:speed*unitOfSpeed});if(speed===0)note(operation,'UNLIMITED_SPEED_BOUNDARY','Source unlimited speed uses authored finite120km/h simulation boundary.','info');}continue;}
   if(name==='section') {if(distanceMeters<=end){const aspects=args.map(Number);if(!aspects.length||!aspects.every(Number.isFinite))throw new Error(`CSV line ${line}: invalid section aspects`);sections.push({positionMeters:distanceMeters,aspects,sourceLine:line});}continue;}
+  if(name==='signal'||name==='sig'){if(distanceMeters<=end)sections.push({positionMeters:distanceMeters,aspects:nativeSignalAspects(Number(args[0]||-2)),sourceLine:line});commands.push(operation);continue;}
   if(name==='sigf') {
    if(distanceMeters<=end){const model=Number(args[0]),sectionOffset=Number(args[1]||0);if(!Number.isInteger(model)||model<0||!Number.isInteger(sectionOffset)||!args.slice(2).every(value=>Number.isFinite(Number(value||0))))throw new Error(`CSV line ${line}: invalid signal index, section offset or coordinates`);const definition=parsed.signals[model];if(!definition)throw new Error(`CSV line ${line}: missing signal definition ${model}`);
     const key=100000000+model;declarations.push({section:'object',name:'freeobj',index:key,value:definition.path,line:definition.line});
@@ -121,7 +123,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   // OpenBVE Track.cs binds CurrentSection + offset, in expression order.
   // Section zero is implicit; each preceding .Section increments CurrentSection.
   const signalOrder=parsed.operations.indexOf(signal);
-  const currentSection=parsed.operations.slice(0,signalOrder).filter(operation=>operation.name==='section').length;
+  const currentSection=parsed.operations.slice(0,signalOrder).filter(operation=>['section','signal','sig'].includes(operation.name)).length;
   const sectionIndex=currentSection+sectionOffset;
   const boundSection=sections[sectionIndex-1];
   const clearAspect=boundSection?Math.max(...boundSection.aspects):sectionIndex===0?4:0;
@@ -142,9 +144,9 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   const data=stationData.get(stop.sourceLine);if(Number(data?.args[5]||0)!==1)continue;
   const stationOrder=parsed.operations.findIndex(operation=>operation.line===stop.sourceLine&&operation.name==='sta');
   const stopOrder=parsed.operations.findIndex((operation,index)=>index>stationOrder&&operation.name==='stop'&&operation.distanceMeters===stop.positionMeters);
-  const sectionOrder=parsed.operations.findIndex((operation,index)=>index>stopOrder&&operation.name==='section');
+  const sectionOrder=parsed.operations.findIndex((operation,index)=>index>stopOrder&&['section','signal','sig'].includes(operation.name));
   if(stopOrder<0||sectionOrder<0)continue;
-  const sectionIndex=parsed.operations.slice(0,sectionOrder+1).filter(operation=>operation.name==='section').length;
+  const sectionIndex=parsed.operations.slice(0,sectionOrder+1).filter(operation=>['section','signal','sig'].includes(operation.name)).length;
   for(const signal of normalized.routeSignals??[])if(signal.sectionIndex===sectionIndex)signal.departureStopId=stop.id;
  }
 

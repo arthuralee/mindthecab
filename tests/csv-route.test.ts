@@ -87,6 +87,13 @@ describe('CSV source adapter to shared route IR',()=>{
   const invalid=importCsvRoute(source.replace('.SigF 31;1;2;3','.SigF 31;5;2;3'),options).routeSignals![0];expect(invalid.sectionIndex).toBe(5);expect(invalid.clearAspect).toBe(0);
   const previous=importCsvRoute(source.replace('.SigF 31;1;2;3,.Section 0;2;4','.Section 0;2,.SigF 31;-1;2;3'),options).routeSignals![0];expect(previous.sectionIndex).toBe(0);expect(previous.clearAspect).toBe(4);
  });
+ it('counts legacy signal-created sections when binding BVE4 platform monitors',()=>{
+  const mixed=source.replace('.Section 0;2;4','.Signal -2;label;2;3');
+  const route=importCsvRoute(mixed,options);
+  expect(route.sourceOperations.sections).toEqual([{positionMeters:50,aspects:[0,4],sourceLine:16}]);
+  expect(route.routeSignals!.find(signal=>signal.modelIndex===31)).toMatchObject({sectionIndex:1,clearAspect:4});
+  expect(route.routeSignals).toHaveLength(2);
+ });
  it('rejects macros, unsupported operational commands and unknown source signal semantics',()=>{
   expect(()=>tokenizeCsvRoute('$Include(path)')).toThrow('unsupported macro');
   const route=importCsvRoute(source+'175,.unknownOperation 21;0;0\n',options);expect(route.report.diagnostics.some(d=>d.code==='UNSUPPORTED_COMMAND'&&d.severity==='error')).toBe(true);
