@@ -294,8 +294,8 @@ async function boot() {
     });
     byId('compatibility').addEventListener('click', () => { pause(); byId('compatibility-report').classList.remove('hidden'); });
     byId('close-compatibility').addEventListener('click', () => byId('compatibility-report').classList.add('hidden'));
-    byId('retry-delivery')?.addEventListener('click', () => streamed?.retry());
-    byId('start').addEventListener('click', () => { streamed?.retry(); void resume(); });
+    byId('retry-delivery')?.addEventListener('click', () => {streamed?.retry();if('retryDelivery' in world)world.retryDelivery();});
+    byId('start').addEventListener('click', () => { streamed?.retry(); if('retryDelivery' in world)world.retryDelivery(); void resume(); });
     byId('pause').addEventListener('click', () => sim.state.paused ? void resume() : pause());
     byId('reset').addEventListener('click', reset);
     byId('mute').addEventListener('click', () => { muted = !muted; audio.setMuted(muted); byId('mute').textContent = muted ? 'Sound muted' : 'Sound on'; byId('mute').title = muted ? 'Brake release and other effects are muted. Click to enable sound.' : 'Audio enabled; effect volume is adjustable in Developer.'; });
@@ -386,7 +386,7 @@ async function boot() {
                 if (movingFrames.length > 3600) movingFrames.shift();
             }
         }
-        const contentReady = streamed?.update(comparisonDistance ?? sim.state.positionMeters, sim.state.speedMps) ?? true;
+        const contentReady = world.update(comparisonDistance ?? sim.state.positionMeters, sim.state.speedMps);
         if (contentReady) { startupReadyMs ??= performance.now(); runner.advance(delta); }
         else runner.reset();
         events.push(...sim.drainEvents());
@@ -399,7 +399,7 @@ async function boot() {
         firstFrame ??= performance.now();
         renderUi();
         byId('delivery-notice')?.classList.toggle('hidden', contentReady);
-        if (!contentReady) { byId('overlay').classList.remove('hidden'); byId('intro-text').textContent = 'Loading the railway ahead. Your train and timetable are held safely. Retry if delivery failed.'; byId('start').textContent = 'Retry scenery'; }
+        if (!contentReady) { byId('overlay').classList.remove('hidden'); byId('intro-text').textContent = 'getDeliveryErrors' in world && world.getDeliveryErrors().length ? `Scenery could not load. Your train and timetable are held. Retry scenery to continue. ${world.getDeliveryErrors()[0]}` : 'Loading the railway ahead. Your train and timetable are held safely.'; byId('start').textContent = 'Retry scenery'; }
         if (now - metricsTime > 250) {
             byId('metrics').textContent = JSON.stringify(report(), null, 2);
             metricsTime = now;

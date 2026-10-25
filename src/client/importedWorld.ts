@@ -1,3 +1,4 @@
+import {SceneryWindow} from './sceneryWindow';
 import '@babylonjs/loaders/glTF';
 import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
@@ -45,14 +46,18 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     if (sun) sun.intensity = 2;
     // Analytic sky/ground radiance, owned by this renderer; no authoring viewer dependency.
     const environment = daylight ? createSceneryEnvironment(scene) : null;
-    const meshIds = [...new Set(service.placements.map(p => p.assetId))];
+    const sourcePlacements=new Map(service.placements.map(placement=>[placement.id,placement]));
+    let baselineEnabled = true;
+    const signalStateById=new Map<string,number>();
+    const signalPlacementStates=new Map<string,{signalId:string;state:number}>();
+    for(const binding of service.signalVisualBindings??[])for(const state of binding.states)for(const id of state.placementIds)signalPlacementStates.set(id,{signalId:binding.signalId,state:state.visualState});
     const placementNodes = new Map<string, TransformNode>();
     let loadedAssets = 0;
     let additiveMaterials = 0;
     const glowMaterials: { material: PBRMaterial; node: AbstractMesh; halfDistanceMeters: number; exponent: number }[] = [];
     const textureUrls = new Set<string>();
     let geometryBytes = 0;
-    for (const id of meshIds) {
+    const loadAsset=async(id:string)=>{
         const asset = service.assets[id];
         if (!asset)
             throw new Error(`Missing placed mesh ${id}`);
@@ -86,7 +91,11 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
                 }
             }
         }
-        for (const placement of service.placements.filter(p => p.assetId === id)) {
+        loadedAssets++;
+        return {container,preservePbr};
+    };
+    const place=(placement:ImportedService['placements'][number],loaded:Awaited<ReturnType<typeof loadAsset>>)=>{
+            const {container,preservePbr}=loaded;
             const parent = new TransformNode(placement.id, scene);
             placementNodes.set(placement.id, parent);
             parent.position.set(placement.position.x, placement.position.y, placement.position.z);
@@ -108,9 +117,19 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             }
             parent.computeWorldMatrix(true);
             parent.freezeWorldMatrix();
-        }
-        loadedAssets++;
-    }
+            if(preservePbr){if(skyFill)skyFill.includedOnlyMeshes=pbrMeshes;if(sun)sun.includedOnlyMeshes=pbrMeshes;}
+    };
+    const updatePlacementVisibility=(id:string)=>{
+        const binding=signalPlacementStates.get(id);
+        placementNodes.get(id)?.setEnabled(baselineEnabled&&(!binding||binding.state===(signalStateById.get(binding.signalId)??0)));
+    };
+    const windowed=new SceneryWindow(service.placements,{
+        load:loadAsset,
+        place:(placement,loaded)=>{place(sourcePlacements.get(placement.id)!,loaded);updatePlacementVisibility(placement.id);},
+        remove:id=>{const node=placementNodes.get(id);node?.dispose();placementNodes.delete(id);for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}},
+        unload:loaded=>{loaded.container.dispose();},
+    });
+    await windowed.ready(service.scenario.startPositionMeters);
     await scene.whenReadyAsync();
     light.includedOnlyMeshes = scene.meshes.filter(mesh => !pbrMeshes.includes(mesh));
     if (skyFill) skyFill.includedOnlyMeshes = pbrMeshes;
@@ -118,18 +137,16 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     // Capture only the imported roots before optional visual studies add any nodes.
     const baselineRoots = scene.rootNodes.filter(node => node !== camera && node !== light && node !== skyFill && node !== sun);
     const baselineRootEnabled = baselineRoots.map(node => node.isEnabled());
-    let baselineEnabled = true;
     const baselineFog = { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.clone() };
     const studyFogColor = new Color3(.025, .033, .028);
     let studyAtmosphere = false;
     return { engine, scene, camera, baselineRoots,
+        update(distance:number,_speed=0){return windowed.update(distance);},
+        retryDelivery(){windowed.retry();},
+        getDeliveryErrors(){return Object.values(windowed.resources().failures);},
         setSignalStates(states: readonly {id: string; visualState: number}[]) {
-            for (const binding of service.signalVisualBindings ?? []) {
-                const state = states.find(item => item.id === binding.signalId);
-                for (const variant of binding.states) for (const id of variant.placementIds) {
-                    placementNodes.get(id)?.setEnabled(baselineEnabled && variant.visualState === (state?.visualState ?? 0));
-                }
-            }
+            for(const state of states)signalStateById.set(state.id,state.visualState);
+            for(const id of placementNodes.keys())if(signalPlacementStates.has(id))updatePlacementVisibility(id);
         },
         setStudyAtmosphere(enabled: boolean) {
             if (studyAtmosphere === enabled) return;
@@ -141,14 +158,16 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         setBaselineEnabled(enabled: boolean) {
             if (baselineEnabled === enabled) return;
             baselineEnabled = enabled;
-            baselineRoots.forEach((node, index) => node.setEnabled(enabled && baselineRootEnabled[index]));
+            baselineRoots.forEach((node, index) => {if(!node.isDisposed())node.setEnabled(enabled && baselineRootEnabled[index]);});
+            for(const id of placementNodes.keys())updatePlacementVisibility(id);
         }, render(distance: number, beforeSceneRender?: () => void) { const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians - pose.pitchRadians, pose.headingRadians, 0); beforeSceneRender?.();
+            for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}
             for (const glow of glowMaterials) {
                 const distance = Vector3.Distance(camera.position, glow.node.getBoundingInfo().boundingSphere.centerWorld);
                 const value = distance ** glow.exponent;
                 glow.material.alpha = value / (value + glow.halfDistanceMeters ** glow.exponent);
             }
-            scene.render(); }, resize: () => engine.resize(), resources: () => ({ sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
+            scene.render(); }, resize: () => engine.resize(), resources: () => ({ delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
 }
 
 /** A tiny analytic daylight cube, applied per saved material rather than globally. */
