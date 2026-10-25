@@ -56,6 +56,8 @@ describe("content library selection", () => {
    const read=(url:string)=>JSON.parse(readFileSync('public'+url,'utf8'));
    const canonical=(value:any):any=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().filter(key=>!['sha256','bytes'].includes(key)).map(key=>[key,canonical(value[key])])):typeof value==='string'&&value.startsWith('/content/')?'CONTENT_URL':value;
    const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+   for(const kind of ['routes','trains'] as const)expect(catalog[kind].map(item=>item.id).sort()).toEqual(Object.keys(baseline.hashes[kind]).sort());
+   expect(catalog.launches.map(({id,routeId,trainId})=>({id,routeId,trainId}))).toEqual(baseline.catalog.launches.map(({id,routeId,trainId}:any)=>({id,routeId,trainId})));
    for(const kind of ['routes','trains'] as const)for(const item of catalog[kind]){
     if(!baseline.hashes[kind][item.id])continue;
     const owner=read(item.manifestUrl??`/content/${kind}/${item.id}/manifest.json`);
