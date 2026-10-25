@@ -8,7 +8,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(process.env.BASE_URL ?? 'http://127.0.0.1:4173');
+    await page.goto(process.env.BASE_URL ?? 'http://127.0.0.1:4173/?demo=imported');
     await page.getByRole('button', { name: 'Enter cab' }).waitFor({ timeout: 90000 });
     await page.getByRole('button', { name: 'Enter cab' }).click();
     await page.waitForFunction(() => window.mtrDebug?.snapshot().paused === false);

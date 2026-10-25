@@ -54,6 +54,31 @@ const service = { assets: Object.fromEntries(['Motor0.wav', 'Motor1.wav', 'Loop.
 const state = { speedMps: 5, motorAccelerationMps2: 1, actualBrakeNotch: 0, paused: false, phase: 'driving', brakeCylinderPressurePa: 0, rollingSoundIndex: 4 };
 afterEach(() => { vi.unstubAllGlobals(); });
 describe('WebAudio lifecycle', () => {
+    it('allows source trains without optional departure or equipment sounds', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const selected = { ...train, sounds: { doorClose: 'DoorCls.wav' } };
+        const audio = new TrainAudio(selected, service, 'A246/');
+        await audio.start();
+        expect(() => audio.update(state, [{ id: 'closed', type: 'doorsClosed' }])).not.toThrow();
+        expect(audio.resources().playCounts['DoorCls.wav']).toBe(1);
+        expect(audio.resources().errors).toEqual([]);
+    });
+    it('resolves conventional sounds from the selected train even when route names collide and decode later', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        const routeAsset = { id: 'route-motor', kind: 'audio', url: 'route-motor', sourcePath: 'Routes/Other/Motor0.wav' };
+        const selectedService = { assets: { ...service.assets, route: routeAsset } } as unknown as ImportedService;
+        vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+            if (url === 'route-motor') await new Promise(resolve => setTimeout(resolve, 10));
+            return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) };
+        }));
+        const audio = new TrainAudio(train, selectedService, 'A246/');
+        await audio.start(); audio.update(state, []);
+        expect(Object.values(audio.resources().loopSamples)).toContain('Motor0.wav');
+        expect(Object.values(audio.resources().loopSamples)).not.toContain('route-motor');
+        expect(audio.resources().buffers).toBe(11);
+    });
+
     it('crossfades acoustic presentation without refetch, event duplication or buffer disposal', async () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));

@@ -1,5 +1,8 @@
-if (new URLSearchParams(location.search).get('demo') === 'synthetic') {
+const params = new URLSearchParams(location.search);
+if (params.get('demo') === 'synthetic') {
   void import('./client/syntheticMain');
-} else {
+} else if (params.has('service') || params.get('demo') === 'imported' || params.has('look')) {
   void import('./client/importedMain');
+} else {
+  void import('./client/libraryMain');
 }

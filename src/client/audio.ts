@@ -45,6 +45,7 @@ export class TrainAudio {
     private recorder: MediaRecorder | null = null;
     private chunks: Blob[] = [];
     private muted = false;
+    private masterVolume = 1;
     private deliveryHeld = false;
     private transport: Promise<void> = Promise.resolve();
     private enabled = false;
@@ -57,7 +58,7 @@ export class TrainAudio {
     }[] = [];
     private captureStartContextSeconds: number | null = null;
     lastRecording: Blob | null = null;
-    constructor(private train: ImportedTrain, private service: ImportedService) { }
+    constructor(private train: ImportedTrain, private service: ImportedService, private assetSourcePrefix?: string) { }
     private async initialize(): Promise<void> {
         if (!this.context) {
             this.context = new AudioContext();
@@ -84,9 +85,13 @@ export class TrainAudio {
                 const response = await fetch(asset.url);
                 if (!response.ok)
                     throw new Error(`Audio ${response.status}: ${asset.sourcePath}`);
-                const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+                let buffer: AudioBuffer;
+                try { buffer = await ctx.decodeAudioData(await response.arrayBuffer()); }
+                catch (error) { throw new Error(`${asset.sourcePath}: ${error}`); }
                 decodedBuffers.set(asset.id, buffer);
-                decodedNames.set(asset.sourcePath.replaceAll('\\', '/').split('/').at(-1)!.toLowerCase(), asset.id);
+                const source = asset.sourcePath.replaceAll('\\', '/').toLowerCase();
+                if (!this.assetSourcePrefix || source.startsWith(this.assetSourcePrefix.replaceAll('\\', '/').toLowerCase()))
+                    decodedNames.set(source.split('/').at(-1)!, asset.id);
             }));
             this.buffers = decodedBuffers;
             this.names = decodedNames;
@@ -158,6 +163,7 @@ export class TrainAudio {
             else if (this.enabled) await ctx.resume();
         }).catch(error => { this.errors.push(`Audio transport: ${error}`); });
     }
+    setMasterVolume(value: number) { this.masterVolume = Math.max(0, Math.min(1, value)); this.applyMaster(); }
     setMuted(muted: boolean) { this.muted = muted; this.applyMaster(); }
     setVolume(group: keyof typeof this.volumes, value: number) {
         this.volumes[group] = Math.max(0, Math.min(1, value));
@@ -167,7 +173,7 @@ export class TrainAudio {
     }
     private applyMaster() {
         if (this.master)
-            this.master.gain.setTargetAtTime((this.enabled && !this.muted) ? .75 : 0, this.context!.currentTime, .05);
+            this.master.gain.setTargetAtTime((this.enabled && !this.muted) ? .75 * this.masterVolume : 0, this.context!.currentTime, .05);
     }
     private stopAll() {
         for (const voice of this.allLoopVoices)
@@ -191,10 +197,11 @@ export class TrainAudio {
     resume() { this.enabled = true; this.syncTransport(); this.applyMaster(); }
     reset() { this.deliveryHeld = false; this.syncTransport(); this.stopAll(); this.ledger.reset(); this.playCounts = {}; this.playLog = []; }
     private asset(name: string): string { return this.names.get(name.toLowerCase()) ?? name; }
-    private loop(key: string, name: string, rate: number, gain: number, group: keyof typeof this.volumes) {
+    private loop(key: string, name: string | undefined, rate: number, gain: number, group: keyof typeof this.volumes) {
         const ctx = this.context;
         if (!ctx || !this.enabled)
             return;
+        if (!name) { this.removeLoop(key); return; }
         const id = this.asset(name);
         let buffer = this.buffers.get(id);
         if (buffer && this.remastered) {
@@ -241,9 +248,9 @@ export class TrainAudio {
         voice.gain.gain.setTargetAtTime(0, t, .02);
         voice.source.stop(t + .12);
     }
-    private shot(name: string, group: keyof typeof this.volumes) {
+    private shot(name: string | undefined, group: keyof typeof this.volumes) {
         const ctx = this.context;
-        if (!ctx || !this.enabled)
+        if (!ctx || !this.enabled || !name)
             return;
         const buffer = this.buffers.get(this.asset(name));
         if (!buffer) {

@@ -10,42 +10,60 @@ import { createImportedWorld } from './importedWorld';
 import { createCab } from './cab';
 import { TrainAudio } from './audio';
 import { serviceStatus } from './serviceStatus';
+import { loadSessionContent, readContentJson } from './sessionContent';
+import { createGenericCab } from './genericCab';
+import { mountPlayerExperience } from './playerExperience';
 const app = document.querySelector<HTMLDivElement>('#app')!;
-app.innerHTML = '<main class="loading"><div class="intro"><p class="eyebrow">IMPORTED ISLAND LINE · A246</p><h1>Preparing the railway</h1><p id="loading-status">Loading original route, cab and sounds…</p><small>Local compatibility prototype · comparison in progress</small></div></main>';
-async function json<T>(url: string, sha256?: string): Promise<T> {
-    const response = await fetch(url);
-    if (!response.ok)
-        throw new Error(`${url}: HTTP ${response.status}`);
-    const bytes = await response.arrayBuffer();
-    if (sha256) {
-        const digest = await crypto.subtle.digest('SHA-256', bytes);
-        const actual = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-        if (actual !== sha256)
-            throw new Error(`Content version changed while loading ${url}; reload to begin a consistent session.`);
-    }
-    return JSON.parse(new TextDecoder().decode(bytes));
+app.innerHTML = '<main class="loading"><div class="intro"><p class="eyebrow">CONTENT LIBRARY</p><h1>Preparing the railway</h1><p id="loading-status">Loading selected route, cab and sounds…</p><small>Local compatibility prototype · comparison in progress</small></div></main>';
+function byReferenceViews(service: ImportedService) {
+    return '<option value="live">Live cab</option>' + service.serviceStops.map(stop => `<option value="${stop.positionMeters}">${stop.name} · ${stop.positionMeters}m</option>`).join('');
 }
 async function boot() {
-    const manifest = await json<ContentManifest>('/content/island-line/manifest.json');
-    const pinnedJson = <T>(url: string) => json<T>(url, Object.values(deliveryManifest?.resources ?? {}).find(file => file.url === url)?.sha256 ?? manifest.files.find(file => file.url === url)?.sha256);
-    const remastered = new URLSearchParams(location.search).get('look') === 'remastered';
-    const deliveryManifest = remastered ? await json<RuntimeManifest>('/content/remastered/manifest.json') : null;
-    const service = await pinnedJson<ImportedService>(deliveryManifest?.serviceUrl ?? manifest.serviceUrl);
-    const train = await pinnedJson<ImportedTrain>(deliveryManifest?.trainUrl ?? service.trainUrl);
-    const panel = await pinnedJson<ImportedPanel>(service.panelUrl ?? '/content/island-line/panel.json');
-    const studyAvailable = new URLSearchParams(location.search).get('look') === 'study';
+    const session = await loadSessionContent();
+    let { service, train, panel } = session;
+    const { manifest, launch } = session;
+    const selected = launch !== null;
+    const baseline = !selected || launch.id === 'island-line-a246';
+    const remastered = baseline && new URLSearchParams(location.search).get('look') === 'remastered';
+    const deliveryManifest = remastered ? await readContentJson<RuntimeManifest>('/content/remastered/manifest.json') : null;
+    if (deliveryManifest) {
+        const pinned = <T>(url: string) => {
+            const resource = Object.values(deliveryManifest.resources).find(file => file.url === url);
+            if (!resource?.sha256) throw new Error(`Content metadata is absent from the delivery manifest: ${url}`);
+            return readContentJson<T>(url, resource.sha256);
+        };
+        service = await pinned<ImportedService>(deliveryManifest.serviceUrl);
+        train = await pinned<ImportedTrain>(deliveryManifest.trainUrl);
+        if (!service.panelUrl) throw new Error('Versioned service is missing its cab panel.');
+        panel = await pinned<ImportedPanel>(service.panelUrl);
+    }
+    const studyAvailable = baseline && new URLSearchParams(location.search).get('look') === 'study';
+    const genericCab = manifest.presentation?.cabKind === 'generic';
+    const cameraEye = manifest.presentation?.cameraEye ?? train.cockpit;
+    const cameraPitchRadians = manifest.presentation?.cameraPitchRadians ?? (baseline ? .191986217719376 : 0);
     let artStudy = studyAvailable;
     let restoredLook = remastered;
     let cabVisible = true;
     const first = service.serviceStops[0], lastStop = service.serviceStops.at(-1)!;
-    app.innerHTML = `<main class="imported${(studyAvailable || remastered) ? ' art-prototype art-study' : ''}"><section class="viewport" aria-label="Imported Island Line forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="Original A246 cab with live speed, brake pressure and door indications"></canvas></section>
+    app.innerHTML = `<main class="imported${(studyAvailable || remastered) ? ' art-prototype art-study' : ''}"><section class="viewport" aria-label="${service.title} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${genericCab ? 'Generic instruments' : train.definition.name} cab with live speed, brake pressure and door indications"></canvas></section>
   ${(studyAvailable || remastered) ? `<aside class="study-strip" aria-label="Visual study"><div><span class="study-kicker">SHEUNG WAN / VISUAL PROTOTYPE</span><span id="study-status">Platform → tunnel · 400–850 m</span></div><div class="look-switch" role="group" aria-label="Visual appearance"><button id="look-original" aria-pressed="false">Original</button><button id="look-study" aria-pressed="true">Art study</button></div></aside>` : ''}
-  <section class="objective" aria-label="Service objective"><div class="objective-title">ISLAND LINE · A246 SUBSTITUTE</div><div class="next"><div><label id="stop-label">BOARDING</label><h2 id="station">${first.name}</h2></div><strong><span id="distance">0</span><small> m</small></strong></div><div class="route"><span>${first.name}</span><div><b id="progress"></b></div><span>${lastStop.name}</span></div><p id="status" role="status">Preparing cab…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
+  <section class="objective" aria-label="Service objective"><div class="objective-title">${service.route.name} · ${train.definition.name}</div><div class="next"><div><label id="stop-label">BOARDING</label><h2 id="station">${first.name}</h2></div><strong><span id="distance">0</span><small> m</small></strong></div><div class="route"><span>${first.name}</span><div><b id="progress"></b></div><span>${lastStop.name}</span></div><p id="status" role="status">Preparing cab…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
   <nav class="utility" aria-label="Session controls"><button id="compatibility">Comparison</button><button id="cab-toggle">Cab on</button><button id="mute">Sound on</button><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
   <div id="route-markers" aria-label="Original route marker cards">${service.markers.map(marker => `<img data-marker="${marker.id}" src="${service.assets[marker.assetId].url}" alt="Source route marker" hidden>`).join('')}</div><section class="instruments" aria-label="Driving instruments"><div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b id="limit">60</b><small>LIMIT</small></div></div><div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B3</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div><div><label>STOP ERROR</label><b id="error">0.0m</b></div></div></section>
   <section class="controls" aria-label="Driving controls"><div class="handle"><label>POWER${(studyAvailable || remastered) ? '<b id="power-handle">P0</b>' : ''}</label><div><button data-action="powerDown" aria-label="Decrease power">− <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power">+ <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKE${(studyAvailable || remastered) ? '<b id="brake-handle">B3</b>' : ''}</label><div><button data-action="brakeDown" aria-label="Release brake">− <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake">+ <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view"><option value="live">Live cab</option><option value="420">Screen doors · 420m</option><option value="430">Screen doors · 430m</option><option value="445">Sheung Wan · 445m</option>${(studyAvailable || remastered) ? '<option value="505">Platform exit · 505m</option><option value="650">Art study tunnel · 650m</option><option value="820">Boundary approach · 820m</option><option value="860">Sample boundary · 860m</option><option value="890">Original continuation · 890m</option>' : ''}<option value="1420">Central · 1420m</option><option value="2270">Admiralty · 2270m</option></select></label><button id="assist">Run assisted service</button><button id="training">Restrictive signal training</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored timetable and training signal; original source has decorative signal models only.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="/content/island-line/service.json" target="_blank">Normalized source and diagnostics</a> · <a href="?demo=synthetic">M1 synthetic demo</a></p></div></details></section>
   <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close comparison</button><h2>${(studyAvailable || remastered) ? 'Bounded visual study / original baseline' : 'Original baseline / deliberate differences'}</h2><p>${(studyAvailable || remastered) ? 'The Art study replaces the cab and the 400–850 m platform-to-tunnel view. The imported route, service simulation and sound remain the comparison baseline. Original assets still load; this prototype does not implement scenery streaming.' : 'Imported Island Line geometry and original textures: Sheung Wan → Central → Admiralty. This is a private compatibility prototype, not a remaster.'}</p><ul><li>A246 explicitly replaces absent mtr_p1_rn. Four native OpenBVE handling cases met the declared 2m/0.05m/s tolerance. Source front-car flag0 is explicitly repaired to1 to retain eight powered cars; per-car physics and wheel slip remain approximations.</li><li>Departure times and dwell are authored because the source timetable fields are blank.</li><li>Source signal and beacon objects are decorative. Optional restrictive-signal training is an authored scenario.</li><li>The original 2D cab uses live speed, BC/MR pressure, doors and combined-handle readings. Other painted buttons and lamps remain static source artwork.</li><li>Motor samples follow the four imported tables. Running mix and global gain/crossfades are browser adaptations; perceptual audio comparison is pending.</li></ul><p>Use Developer → Reference camera for exact source-chainage views. Original content notices are preserved in the content build.</p></aside><div id="overlay"><div class="intro"><p class="eyebrow">${(studyAvailable || remastered) ? 'SHEUNG WAN · ART DIRECTION SAMPLE' : 'ORIGINAL ASSETS · BVE2 COMPATIBILITY STUDY'}</p><h1>Sheung Wan to Admiralty</h1><p id="intro-text">Board at Sheung Wan, call at Central, then Admiralty. Keep doors open for dwell; close and depart when the timetable permits.</p><button id="start" disabled>Preparing scenery…</button><small>${(studyAvailable || remastered) ? '400–850 m visual sample · same service, controls and sound. Switch Original / Art study to compare.' : 'A246 replaces absent source train · four native handling cases verified. Audio listening review pending.'}</small></div></div></main>`;
     if (remastered) { const notice = document.createElement('aside'); notice.id = 'delivery-notice'; notice.className = 'delivery-notice hidden'; notice.setAttribute('role', 'status'); notice.innerHTML = '<span>Loading railway ahead · train and timetable held</span><button id="retry-delivery">Retry scenery</button>'; document.querySelector('main')!.append(notice); }
+    if (selected) {
+        document.querySelector('#overlay h1')!.textContent = service.title;
+        document.querySelector('#overlay .eyebrow')!.textContent = train.definition.name;
+        document.querySelector('#overlay small')!.textContent = genericCab ? 'Generic instruments · animated source cab unsupported' : 'Imported source cab and train handling';
+        document.querySelector('#compatibility-report p')!.textContent = launch.description;
+        document.querySelector('#compatibility-report ul')!.textContent = genericCab ? 'The source animated cab and native plugins are unsupported. This service explicitly uses generic instruments; imported train handling and available source sounds are retained.' : 'Imported route, cab, train handling and available source sounds. Timetable and dwell are authored compatibility data.';
+        const views = byReferenceViews(service);
+        document.querySelector('#reference-view')!.innerHTML = views;
+        document.querySelector('.dev a')!.setAttribute('href', manifest.serviceUrl);
+        if (!baseline) { const trainingButton = document.querySelector<HTMLButtonElement>('#training')!; trainingButton.disabled = true; trainingButton.title = 'This authored training fixture is available only on the Island Line checkpoint.'; }
+    }
     const byId = (id: string) => document.getElementById(id)!;
     const errors: string[] = [];
     window.addEventListener('error', event => errors.push(event.message));
@@ -57,12 +75,14 @@ async function boot() {
     let latestResumeIntent = 0;
     let muted = false;
     let recording = false;
+    let player: ReturnType<typeof mountPlayerExperience> | null = null;
+    let resultsShown = false;
     const configuration = () => ({ startPositionMeters: service.scenario.startPositionMeters, stops: service.serviceStops, announcements: service.announcements, adhesionEvents: service.adhesionEvents, trainingOverspeedProtection: training, trainingSignal: training ? { id: 'training-red', positionMeters: 1800, protectedSectionStartMeters: 1800, protectedSectionEndMeters: 1950, releaseSeconds: 185 } : undefined });
     const makeSimulation = () => createService(service.route, train, configuration());
     let sim = makeSimulation();
     sim.dispatch({ type: 'pause' });
     let previous = sim.state;
-    const audio = new TrainAudio(train, service);
+    const audio = new TrainAudio(train, service, manifest.presentation?.assetSourcePrefix ?? 'Trains/Island Line A246/');
     audio.setRemastered(remastered);
     let events = sim.drainEvents();
     let last = performance.now();
@@ -79,13 +99,14 @@ async function boot() {
     let recentlyStreamingUntil = 0;
     let movingFrames: number[] = [];
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
-    const streamed = deliveryManifest ? await createRemasteredWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), train.cockpit, deliveryManifest) : null;
-    const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), train.cockpit);
+    const streamed = deliveryManifest ? await createRemasteredWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, deliveryManifest) : null;
+    const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians);
     const artWorld = studyAvailable ? (await import('./artWorld')).createArtWorld(world.scene, distance => sampleImportedTrack(service.geometry, distance)) : null;
     const artCab = studyAvailable ? (await import('./artCab')).createArtCab(world.scene, world.camera) : null;
-    let cab = remastered ? null : await createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel);
+    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, train.definition.name)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix);
+    let cab = remastered ? null : await makeCab();
     let cabLoading: Promise<void> | null = null;
-    function ensureOriginalCab() { cabLoading ??= createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel).then(value => { cab = value; }); return cabLoading; }
+    function ensureOriginalCab() { cabLoading ??= makeCab().then(value => { cab = value; }); return cabLoading; }
     await world.scene.whenReadyAsync();
     let viewDistance = sim.state.positionMeters;
     function updateStudyBeforeSceneRender() {
@@ -139,7 +160,7 @@ async function boot() {
             (byId('capture') as HTMLButtonElement).disabled = false;
             if (intent !== resumeEpoch) {
                 if (latestResumeIntent === intent) audio.pause();
-                return;
+                return false;
             }
             started = true;
             everStarted = true;
@@ -147,11 +168,14 @@ async function boot() {
             runner.reset();
             last = performance.now();
             renderUi();
+            return true;
         }
         catch (error) {
             errors.push(String(error));
             byId('intro-text').textContent = `Audio could not initialize: ${error}`;
             byId('start').textContent = 'Retry start';
+            if (selected) throw error;
+            return false;
         }
     }
     function reset() {
@@ -162,6 +186,7 @@ async function boot() {
         recordedPlayer.removeAttribute('src');
         recordedPlayer.hidden = true;
         resumeEpoch++;
+        resultsShown = false;
         comparisonDistance = null;
         document.querySelector('main')!.classList.remove('comparison');
         (byId('reference-view') as HTMLSelectElement).value = 'live';
@@ -214,6 +239,11 @@ async function boot() {
     }
     function renderUi() {
         const s = sim.state;
+        player?.update({ paused: s.paused, phase: s.phase, timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length });
+        if (s.phase === 'completed' && !resultsShown && player) {
+            resultsShown = true;
+            player.showResults({ timeSeconds: s.timeSeconds, servedStops: s.completedStopIds.length, totalStops: service.serviceStops.length });
+        }
         const viewedDistance = comparisonDistance ?? s.positionMeters;
         const studyStatus = document.getElementById('study-status');
         if (studyStatus && remastered) studyStatus.textContent = restoredLook ? 'Remastered · versioned scenery delivery' : 'Original · lazy source comparison';
@@ -243,8 +273,8 @@ async function boot() {
         byId('overlay').classList.toggle('hidden', started && !s.paused);
         byId('pause').innerHTML = `${s.paused ? 'Resume' : 'Pause'} <kbd>Space</kbd>`;
         byId('start').textContent = started ? 'Resume service' : 'Enter cab · enable audio';
-        document.querySelector('h1')!.textContent = started ? 'Service paused' : 'Sheung Wan to Admiralty';
-        byId('intro-text').textContent = started ? 'The train is held. Resume when ready; audio will resume from the current state.' : remastered ? 'Keep doors open for 15 seconds, then O to close. C releases the brake; D adds power. The remastered sample continues to 870 m; scenery loads on approach.' : studyAvailable ? 'Keep doors open for 15 seconds, then O to close. C releases the brake; D adds power. The visual sample continues into the tunnel.' : 'Board at Sheung Wan, call at Central, then Admiralty. Keep doors open for dwell; close and depart when the timetable permits.';
+        document.querySelector('h1')!.textContent = started ? 'Service paused' : service.title;
+        byId('intro-text').textContent = started ? 'The train is held. Resume when ready; audio will resume from the current state.' : remastered ? 'Keep doors open for 15 seconds, then O to close. C releases the brake; D adds power. The remastered sample continues to 870 m; scenery loads on approach.' : studyAvailable ? 'Keep doors open for 15 seconds, then O to close. C releases the brake; D adds power. The visual sample continues into the tunnel.' : `Board at ${first.name}, then continue to ${lastStop.name}. Keep doors open for dwell; close and depart when the timetable permits.${genericCab ? ' Generic instruments are used because this train’s animated source cab is unsupported.' : ''}`;
     }
     byId('reference-view').addEventListener('change', () => {
         const value = (byId('reference-view') as HTMLSelectElement).value;
@@ -265,6 +295,7 @@ async function boot() {
     document.querySelectorAll<HTMLInputElement>('[data-group]').forEach(input => input.addEventListener('input', () => audio.setVolume(input.dataset.group as 'motor' | 'running' | 'effects' | 'announcements', Number(input.value))));
     const keys: Record<string, string> = { a: 'powerDown', d: 'powerUp', j: 'brakeDown', k: 'brakeUp', c: 'coast', o: 'doors', e: 'emergency', h: 'horn', q: 'ack' };
     window.addEventListener('keydown', event => {
+        if (document.querySelector('dialog[open]')) return;
         if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement))
             return;
         const key = event.key.toLowerCase();
@@ -286,7 +317,7 @@ async function boot() {
             pause();
     });
     window.addEventListener('blur', () => {
-        if (started)
+        if (started || selected)
             pause();
     });
     window.addEventListener('resize', world.resize);
@@ -314,10 +345,17 @@ async function boot() {
             byId('audio-message').textContent = `Recording could not start: ${error}. Enter the cab first.`;
         }
     });
-    const report = () => ({ serviceId: service.id, buildId: deliveryManifest?.buildId ?? manifest.buildId, sourceBuildId: manifest.buildId, backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance, appearance: remastered && restoredLook ? 'remastered' : artStudy ? 'study' : 'original', artStudy: artWorld && artCab ? { sampleStartMeters: 400, sampleEndMeters: 850, world: artWorld.resources(), cab: artCab.resources(), cabVisible } : null, camera: { verticalFovDegrees: 45, driverEye: train.cockpit, sourceDriverPitchRadians: -.191986217719376 }, startupReadyMs, traversalFrameCount:traversalFrames.length,traversalP95Ms:[...traversalFrames].sort((a,b)=>a-b)[Math.floor(traversalFrames.length*.95)]??0,traversalStreamingMaxFrameMs:Math.max(0,...traversalStreamingFrames),traversalStreamingFramesOver100Ms:traversalStreamingFrames.filter(ms=>ms>100).length,startupStreamingMaxFrameMs:Math.max(0,...startupStreamingFrames),startupStreamingFramesOver100Ms:startupStreamingFrames.filter(ms=>ms>100).length,allFrameCount: allFrames.length, allFrameP95Ms: [...allFrames].sort((a,b)=>a-b)[Math.floor(allFrames.length*.95)] ?? 0, maxFrameMs: Math.max(0,...allFrames), streamingMaxFrameMs: Math.max(0,...streamingFrames), streamingFramesOver100Ms: streamingFrames.filter(ms=>ms>100).length, heapBytes: (performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize ?? null, frameCount: frames.length, p95Ms: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .95)] ?? 0, movingFrameCount: movingFrames.length, movingP95Ms: [...movingFrames].sort((a, b) => a - b)[Math.floor(movingFrames.length * .95)] ?? 0, firstFrameSinceNavigationMs: firstFrame, world: world.resources(), cab: cab?.resources() ?? { images: 0, estimatedDecodedBytes: 0 }, audio: audio.resources(), contentBytes: Object.values(service.assets).reduce((sum, a) => sum + a.bytes, 0), assetCount: Object.keys(service.assets).length, errors });
+    const report = () => ({ serviceId: service.id, launchId: launch?.id ?? null, trainId: train.definition.id, trainName: train.definition.name, cabKind: genericCab ? 'generic' : 'source', buildId: deliveryManifest?.buildId ?? manifest.buildId, sourceBuildId: manifest.buildId, backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance, appearance: remastered && restoredLook ? 'remastered' : artStudy ? 'study' : 'original', artStudy: artWorld && artCab ? { sampleStartMeters: 400, sampleEndMeters: 850, world: artWorld.resources(), cab: artCab.resources(), cabVisible } : null, camera: { verticalFovDegrees: 45, driverEye: cameraEye, sourceDriverPitchRadians: -cameraPitchRadians }, startupReadyMs, traversalFrameCount:traversalFrames.length,traversalP95Ms:[...traversalFrames].sort((a,b)=>a-b)[Math.floor(traversalFrames.length*.95)]??0,traversalStreamingMaxFrameMs:Math.max(0,...traversalStreamingFrames),traversalStreamingFramesOver100Ms:traversalStreamingFrames.filter(ms=>ms>100).length,startupStreamingMaxFrameMs:Math.max(0,...startupStreamingFrames),startupStreamingFramesOver100Ms:startupStreamingFrames.filter(ms=>ms>100).length,allFrameCount: allFrames.length, allFrameP95Ms: [...allFrames].sort((a,b)=>a-b)[Math.floor(allFrames.length*.95)] ?? 0, maxFrameMs: Math.max(0,...allFrames), streamingMaxFrameMs: Math.max(0,...streamingFrames), streamingFramesOver100Ms: streamingFrames.filter(ms=>ms>100).length, heapBytes: (performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize ?? null, frameCount: frames.length, p95Ms: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .95)] ?? 0, movingFrameCount: movingFrames.length, movingP95Ms: [...movingFrames].sort((a, b) => a - b)[Math.floor(movingFrames.length * .95)] ?? 0, firstFrameSinceNavigationMs: firstFrame, world: world.resources(), cab: cab?.resources() ?? { images: 0, estimatedDecodedBytes: 0 }, audio: audio.resources(), contentBytes: Object.values(service.assets).reduce((sum, a) => sum + a.bytes, 0), assetCount: Object.keys(service.assets).length, errors });
     byId('report').addEventListener('click', () => void navigator.clipboard.writeText(JSON.stringify(report(), null, 2)));
     Object.defineProperty(window, 'mtrDebug', { value: Object.freeze({ snapshot: () => sim.state, report, recording: () => audio.lastRecording }), writable: false });
     (byId('start') as HTMLButtonElement).disabled = false;
+    if (selected) player = mountPlayerExperience({
+        serviceName: service.title, trainName: train.definition.name,
+        setPaused: value => value ? pause() : resume(),
+        setVolume: value => audio.setMasterVolume(value),
+        setQuality: value => { world.engine.setHardwareScalingLevel(value === 'low' ? 2 : 1); world.resize(); },
+        replay: reset, returnToLibrary: () => { pause(); location.assign('/'); },
+    });
     renderUi();
     world.engine.runRenderLoop(() => {
         const now = performance.now(), delta = (now - last) / 1000;
@@ -360,10 +398,8 @@ async function boot() {
     });
 }
 void boot().catch(error => {
-    const status = document.querySelector('#loading-status');
-    if (status)
-        status.textContent = `Could not load imported service: ${error}`;
-    else
-        app.innerHTML = `<main class="loading"><div class="intro"><h1>Service could not load</h1><p>${String(error)}</p><a href="?demo=synthetic">Open M1 synthetic demo</a></div></main>`;
+    app.innerHTML = '<main class="loading"><div class="intro"><h1>Service could not load</h1><p id="load-error" role="alert"></p><button id="retry-session">Retry service</button><a href="/">Return to library</a></div></main>';
+    document.getElementById('load-error')!.textContent = String(error);
+    document.getElementById('retry-session')!.addEventListener('click', () => location.reload());
     console.error(error);
 });

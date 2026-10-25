@@ -11,12 +11,12 @@ export interface CabState {
 }
 export function needleAngle(value: number, maximum: number, angleDegrees: number): number { return (angleDegrees * Math.PI / 180) + Math.PI + 2 * (Math.PI - angleDegrees * Math.PI / 180) * value / maximum; }
 export function indicatorFrame(s: Pick<CabState, 'powerNotch' | 'brakeNotch' | 'emergencyBrake'>, maxPower = 3, maxBrake = 3): number { return s.emergencyBrake ? maxPower + 1 + maxBrake : s.brakeNotch > 0 ? maxPower + s.brakeNotch : maxPower - s.powerNotch; }
-export async function createCab(canvas: HTMLCanvasElement, service: ImportedService, panel: ImportedPanel) {
+export async function createCab(canvas: HTMLCanvasElement, service: ImportedService, panel: ImportedPanel, assetSourcePrefix = 'Trains/Island Line A246/') {
     canvas.width = 480;
     canvas.height = 480;
     const ctx = canvas.getContext('2d')!;
     const images = new Map<string, HTMLImageElement>();
-    const cabAssets = Object.values(service.assets).filter(a => a.kind === 'texture' && a.sourcePath.toLowerCase().includes('a246'));
+    const cabAssets = Object.values(service.assets).filter(a => a.kind === 'texture' && a.sourcePath.replaceAll('\\', '/').toLowerCase().startsWith(assetSourcePrefix.replaceAll('\\', '/').toLowerCase()));
     await Promise.all(cabAssets.map(async (asset) => { const image = new Image(); image.src = asset.url; await image.decode(); images.set(asset.sourcePath.replaceAll('\\', '/').split('/').at(-1)!.replace(/\.[^.]+$/, '').toLowerCase(), image); }));
     const image = (name: string | undefined) => name ? images.get(name.toLowerCase().replace(/\.[^.]+$/, '')) : undefined;
     function centerImage(name: string | undefined, x: number, y: number) {

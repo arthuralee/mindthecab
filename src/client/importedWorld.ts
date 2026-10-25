@@ -7,11 +7,11 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     xMeters: number;
     yMeters: number;
     zMeters: number;
-}) {
+}, cameraPitchRadians = .191986217719376) {
     const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, disableWebGL2Support: false });
     const scene = new Scene(engine);
     scene.clearColor = new Color4(.015, .02, .025, 1);
-    const camera = new FreeCamera('A246 driver', new Vector3(0, 2.5, 0), scene);
+    const camera = new FreeCamera('Imported train driver', new Vector3(0, 2.5, 0), scene);
     camera.minZ = .08;
     camera.maxZ = 800;
     camera.fov = Math.PI / 4;
@@ -78,5 +78,5 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             if (baselineEnabled === enabled) return;
             baselineEnabled = enabled;
             baselineRoots.forEach((node, index) => node.setEnabled(enabled && baselineRootEnabled[index]));
-        }, render(distance: number, beforeSceneRender?: () => void) { const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(.191986217719376 - pose.pitchRadians, pose.headingRadians, 0); beforeSceneRender?.(); scene.render(); }, resize: () => engine.resize(), resources: () => ({ meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
+        }, render(distance: number, beforeSceneRender?: () => void) { const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians - pose.pitchRadians, pose.headingRadians, 0); beforeSceneRender?.(); scene.render(); }, resize: () => engine.resize(), resources: () => ({ meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
 }
