@@ -1,0 +1,96 @@
+/** Package saved deterministic conversions into the standard loader contract. No generation. */
+import {readFileSync,readdirSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import type {ImportedAsset,ImportedService,ContentManifest} from '../../src/content/imported';
+import type {ContentLibrary} from '../../src/content/library';
+import type {NormalizedRoute} from '../../src/import/route';
+import type {BulkRouteResult} from './routes';
+import type {BulkTrainResult} from './trains';
+import type {ImportedTrain,ImportedPanel} from '../../src/import/train';
+import {wavDurationSeconds} from '../../src/import/audio';
+import type {CsvNormalizedRoute} from '../../src/import/csvRoute';
+import {mergeBulkCatalog} from './catalog';
+import {convertedRelative} from './paths';
+import {exportCanonicalPair} from '../content/package';
+const hash=(value:string|Uint8Array)=>createHash('sha256').update(value).digest('hex');
+export interface CompatibilityDecision {featureId:string;decision:'accept-limitation';reason:string;userEvidence:string;scopeSha256:string}
+export interface PendingFeature {featureId:string;sourceId:string;message:string;resolution:string;accepted:boolean;scopeSha256:string;canAcceptLimitation:boolean}
+export interface PublishReport {schemaVersion:1;launches:string[];pending:PendingFeature[];dryRun:boolean;summary:{runnableServices:number;pendingSources:number;requiredConverterOrCoreRepairs:number}}
+function backgroundPathMissing(p:string|undefined,match:(p:string,k:string)=>string|undefined){return !!p&&!match(p,'texture');}
+export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decisions?:CompatibilityDecision[];reportDirectory?:string;convertedRoot?:string}={}):PublishReport {
+ const root=path.resolve(options.publicRoot??'public'),bulk=path.resolve(options.convertedRoot??'reference-content/converted');
+ const read=<T>(file:string):T=>JSON.parse(readFileSync(file,'utf8'));
+ const inputUrl=(url:string)=>path.join(bulk,convertedRelative(url));
+ const writtenRoutes=new Set<string>(),writtenTrains=new Set<string>();
+ const pending:PendingFeature[]=[],launches:ContentLibrary['launches']=[],routes:ContentLibrary['routes']=[],trains:ContentLibrary['trains']=[];
+ const converterScope=hash(['publish.ts','routes.ts','trains.ts'].map(name=>readFileSync(new URL(name,import.meta.url),'utf8')).join('\n'));
+ const scopes=new Map<string,string>();
+ const accepted=new Map((options.decisions??[]).filter(d=>d.decision==='accept-limitation'&&d.reason?.trim()&&d.userEvidence?.trim()).map(d=>[d.featureId,d.scopeSha256]));
+ function feature(sourceId:string,message:string,resolution='Implement core support or explicitly accept this exact limitation in the saved compatibility decisions.',hard=false){const scopeSha256=scopes.get(sourceId)!,featureId=`${sourceId}:${hash(message).slice(0,20)}`,ok=!hard&&accepted.get(featureId)===scopeSha256;pending.push({featureId,sourceId,message,resolution,accepted:ok,scopeSha256,canAcceptLimitation:!hard});return ok;}
+ function blockingReason(sourceId:string){
+  const items=pending.filter(f=>f.sourceId===sourceId&&!f.accepted);
+  const priority=(f:PendingFeature)=>/signal model .*explicit state semantics/i.test(f.message)?0:!f.canAcceptLimitation?1:/native|panel|cab|missing sound/i.test(f.message)?2:3;
+  const messages=[...items].sort((a,b)=>priority(a)-priority(b)).map(f=>f.message.replace(/^[A-Z_]+: .*?:\d+: /,''));
+  return [...new Set(messages)].slice(0,3).map(m=>m.length>240?m.slice(0,237)+'...':m).join(' ');
+ }
+ const trainTitle=(r:BulkTrainResult)=>{const folder=path.posix.basename(r.assetRoot),configuration=path.posix.dirname(path.posix.relative(r.assetRoot,r.sourcePath));return configuration==='.'?folder:`${folder} · ${configuration}`;};
+ const routeTitle=(source:string)=>{const folder=source.split('/')[1]??'Imported route',file=path.posix.basename(source).replace(/\.(?:rw|csv)$/i,'');return `${folder} · ${file}`;};
+ const trainResults=read<{trains:BulkTrainResult[]}>(path.join(bulk,'trains/index.json')).trains;
+ const usable=new Map<string,{result:BulkTrainResult;train:ImportedTrain;panel:ImportedPanel;assets:Record<string,ImportedAsset>;files:ContentManifest['files'];sources:ContentManifest['sources']}>();
+ for(const result of trainResults){scopes.set(result.id,hash(converterScope+JSON.stringify(result)+(result.manifestUrl&&existsSync(inputUrl(result.manifestUrl))?readFileSync(inputUrl(result.manifestUrl),'utf8'):'')));let ok=true;for(const d of result.diagnostics)if(!feature(result.id,d))ok=false;
+  if(!result.trainUrl||!result.panelUrl||!result.manifestUrl){feature(result.id,'Conversion has no complete train/panel manifest.','Repair deterministic train conversion.',true);ok=false;}
+  if(ok){const train=read<ImportedTrain>(inputUrl(result.trainUrl!)),panel=read<ImportedPanel>(inputUrl(result.panelUrl!)),assets=read<{assets:Record<string,ImportedAsset>}>(path.join(bulk,'trains',result.id,'assets.json')).assets,manifest=read<{files:ContentManifest['files'];dependencyClosure:{sourceFiles:ContentManifest['sources']}}>(inputUrl(result.manifestUrl!));
+   if(Object.values(train.definition).some(v=>typeof v==='number'&&!Number.isFinite(v))||train.definition.massKg<=0){feature(result.id,'Train physics is non-finite or has no positive mass.','Repair train conversion.',true);ok=false;}
+   if(!panel.cab&&!/island-line-a246/.test(result.id)&&!feature(result.id,'Source cab has no normalized implementation; use the runtime generic cab.'))ok=false;
+   if(ok)usable.set(result.id,{result,train,panel,assets,files:manifest.files,sources:manifest.dependencyClosure.sourceFiles});
+  }
+  trains.push({id:result.id,title:trainTitle(result),sourcePath:result.sourcePath,availability:ok?(pending.some(f=>f.sourceId===result.id&&f.accepted)?'experimental':'supported'):'unsupported',...(!ok?{reason:blockingReason(result.id)}:{})});
+ }
+ const write=(file:string,value:unknown)=>{const bytes=JSON.stringify(value,null,2)+'\n';if(!options.dryRun){mkdirSync(path.dirname(file),{recursive:true});writeFileSync(file,bytes);}return {url:'/'+path.relative(root,file).split(path.sep).join('/'),sha256:hash(bytes),bytes:Buffer.byteLength(bytes)};};
+ for(const dir of readdirSync(path.join(bulk,'routes')).sort()){
+  const result=read<BulkRouteResult>(path.join(bulk,'routes',dir,'result.json'));
+  if(!result.sourceFile.startsWith('Routes/')||/\/object\/|back.?up/i.test(result.sourceFile))continue;
+  scopes.set(result.id,hash(converterScope+JSON.stringify(result)+(result.normalizedPath?readFileSync(path.join(bulk,result.normalizedPath),'utf8'):'')));
+  let ok=true;for(const d of result.diagnostics)if(d.severity!=='info'&&!feature(result.id,`${d.code}: ${d.file}:${d.line}: ${d.message}`))ok=false;
+  if(!result.normalizedPath){feature(result.id,'Route has no normalized service geometry.','Implement the reported required route features and rerun conversion.',true);ok=false;}
+  let saved:{normalized:NormalizedRoute;unboundScenario:ImportedService['scenario'];assetBindings:Record<string,string>}|undefined;
+  if(result.normalizedPath){saved=read(path.join(bulk,result.normalizedPath));const n=saved!.normalized;
+   if(n.serviceStops.length<2||n.serviceStops.some((s,i,a)=>!Number.isFinite(s.arrivalSeconds)||!Number.isFinite(s.departureSeconds)||!Number.isFinite(s.positionMeters)||!Number.isFinite(s.dwellSeconds)||s.departureSeconds<s.arrivalSeconds||(i>0&&(s.arrivalSeconds<=a[i-1].departureSeconds||s.positionMeters<=a[i-1].positionMeters)))){feature(result.id,'Saved timetable is not a finite, strictly monotonic operational schedule; RW adapter baseline/zero defaults require a core conversion decision.','Implement source timetable semantics or explicitly author and review a separate service timetable before packaging.',true);ok=false;}
+   if(/turn.?back|siding/i.test(n.serviceStops[0]?.name??'')){feature(result.id,'Source begins at a turnback/siding stop with no reviewed operational start selection.','Review the source operational stop semantics and save an explicit service start before packaging.',true);ok=false;}
+   const available=new Set(result.assets.map(a=>a.id));const missing=n.placements.filter(p=>!available.has(saved!.assetBindings[p.assetId]));if(missing.length){feature(result.id,`${missing.length} scenery placements have unresolved asset bindings.`, 'Repair asset conversion or review an explicit placement omission policy before packaging.',true);ok=false;}
+   if(!n.geometry.length||JSON.stringify(n.geometry).includes('null')){feature(result.id,'Route geometry is absent or contains invalid numeric values.','Repair route geometry conversion.',true);ok=false;}
+  }
+  routes.push({id:result.id,title:routeTitle(result.sourceFile),sourcePath:result.sourceFile,availability:ok?(pending.some(f=>f.sourceId===result.id&&f.accepted)?'experimental':'supported'):'unsupported',...(!ok?{reason:blockingReason(result.id)}:{})});
+  if(!ok||!saved)continue;
+  const n=saved.normalized,assets:Record<string,ImportedAsset>={},assetFiles:ContentManifest['files']=[];
+  for(const a of result.assets){const file=a.files.find(f=>a.kind!=='mesh'||f.path.endsWith('.gltf'))!;assets[a.id]={id:a.id,kind:a.kind,url:'converted:/'+file.path,sourcePath:a.sourceFile,sourceSha256:a.sourceSha256,bytes:file.bytes,dependencies:a.dependencies};for(const f of a.files)assetFiles.push({url:'converted:/'+f.path,sha256:f.sha256,bytes:f.bytes});}
+  const match=(p:string,kind:string)=>Object.values(assets).find(a=>a.kind===kind&&a.sourcePath.replaceAll('\\','/').toLowerCase().endsWith('/'+p.replaceAll('\\','/').replace(/^\//,'').toLowerCase()))?.id;
+  const sourceOperations=(n as Partial<CsvNormalizedRoute>).sourceOperations;
+  if(sourceOperations?.stationSounds.some(c=>c.arrivalPath)){feature(result.id,'Station arrival audio requires reviewed trigger timing semantics.','Implement station arrival cue timing in the core before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
+  if(sourceOperations?.signals.length&&!n.routeSignals?.length){feature(result.id,'Source signal operations have no normalized core signal definitions.','Implement and verify source signal semantics before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
+  const unresolved=[...n.pendingAnnouncements.filter(a=>!match(a.path,'audio')),...n.pendingMarkers.filter(a=>!match(a.path,'texture'))];
+  if(backgroundPathMissing(n.backgroundPath,match)||sourceOperations?.stationSounds.some(c=>c.departurePath&&!match(c.departurePath,'audio'))){feature(result.id,'Saved background or station departure audio resource is unresolved.','Repair resource conversion and binding before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
+  if(unresolved.length){feature(result.id,`${unresolved.length} announcement/marker resources are unresolved.`,'Repair resource binding before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
+  for(const [trainId,t]of usable){const id=`bulk-${result.id}-${trainId}`,prefix=`converted:/services/${id}/`;
+   const {objectDefinitions,pendingAnnouncements,pendingMarkers,backgroundPath,...base}=n;
+   if('sourceOperations' in base)delete base.sourceOperations;
+   const serviceStops=n.serviceStops.map(stop=>{const cue=sourceOperations?.stationSounds.find(c=>c.stopId===stop.id);if(!cue?.departurePath)return stop;const assetId=match(cue.departurePath,'audio')!;return {...stop,departureAssetId:assetId,departureSoundDurationSeconds:wavDurationSeconds(readFileSync(inputUrl(assets[assetId].url)))};});
+   const service:ImportedService={...base,schemaVersion:2,id,serviceStops,scenario:{...saved.unboundScenario,id,routeId:result.id,trainId,startPositionMeters:n.serviceStops[0].positionMeters},route:{...n.route,id:result.id},assets:{...assets,...t.assets},trainUrl:t.result.trainUrl!,panelUrl:prefix+'panel.json',placements:n.placements.map(p=>({...p,assetId:saved!.assetBindings[p.assetId]})),announcements:pendingAnnouncements.map(({path:p,...a})=>({...a,assetId:match(p,'audio')!})),markers:pendingMarkers.map(({path:p,...a})=>({...a,assetId:match(p,'texture')!})),...(backgroundPath&&match(backgroundPath,'texture')?{backgroundAssetId:match(backgroundPath,'texture')}:{})};
+   const files=[...assetFiles,...t.files];
+   const listed=new Set(files.map(f=>f.url));
+   for(const asset of Object.values(service.assets)){if(!listed.has(asset.url)||asset.dependencies.some(id=>!service.assets[id]))throw new Error(`Incomplete saved asset closure ${asset.id}`);}
+   // Verify closure before publishing metadata; shared assets stay in their existing tree.
+   for(const file of files){const bytes=readFileSync(inputUrl(file.url));if(hash(bytes)!==file.sha256)throw new Error(`Saved asset hash mismatch ${file.url}`);}
+   const manifest:ContentManifest={schemaVersion:2,id,buildId:hash(JSON.stringify(files)),serviceUrl:prefix+'service.json',trainUrl:t.result.trainUrl!,files,sources:[{path:result.sourceFile,sha256:result.sourceSha256!},...t.sources],referenceCommit:'saved-bulk-conversion',presentation:{cabKind:t.panel.cab||/island-line-a246/.test(trainId)?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/'}};
+   const canonical=exportCanonicalPair({publicRoot:root,routeId:result.id,trainId,manifest,service,train:t.train,panel:t.panel,resolveInputUrl:inputUrl,dryRun:!!options.dryRun,writeRoute:!writtenRoutes.has(result.id),writeTrain:!writtenTrains.has(trainId)});writtenRoutes.add(result.id);writtenTrains.add(trainId);
+   launches.push({id,title:`${n.route.name} · ${t.train.definition.name}`,routeId:result.id,trainId,manifestUrl:canonical.routeManifestUrl,scenarioOverride:canonical.scenarioOverride,routeManifestUrl:canonical.routeManifestUrl,trainManifestUrl:canonical.trainManifestUrl,description:pending.some(f=>f.accepted&&(f.sourceId===result.id||f.sourceId===trainId))?'Experimental import with explicitly accepted limitations.':'Deterministically converted source content.',notes:pending.filter(f=>f.accepted&&(f.sourceId===result.id||f.sourceId===trainId)).map(f=>f.message).join('\n'),stops:n.serviceStops.map(s=>s.name)});
+  }
+ }
+ const report:PublishReport={schemaVersion:1,launches:launches.map(l=>l.id),pending,dryRun:!!options.dryRun,summary:{runnableServices:launches.length,pendingSources:new Set(pending.filter(f=>!f.accepted).map(f=>f.sourceId)).size,requiredConverterOrCoreRepairs:pending.filter(f=>!f.canAcceptLimitation).length}};
+ if(!options.dryRun){const catalogFile=path.join(root,'content/catalog.json');const existing=existsSync(catalogFile)?read<ContentLibrary>(catalogFile):{schemaVersion:1 as const,defaultLaunchId:'',routes:[],trains:[],launches:[]};write(catalogFile,mergeBulkCatalog(existing,{routes,trains,launches}));}
+ const reportDirectory=path.resolve(options.reportDirectory??(options.publicRoot?path.join(root,'reports'):'reference-content/bulk-conversion'));mkdirSync(reportDirectory,{recursive:true});writeFileSync(path.join(reportDirectory,'publish-report.json'),JSON.stringify(report,null,2)+'\n');
+ return report;
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const decisionIndex=process.argv.indexOf('--decisions'),decisions=decisionIndex>=0?JSON.parse(readFileSync(process.argv[decisionIndex+1],'utf8')):[];const report=publishBulk({dryRun:process.argv.includes('--dry-run')||process.argv.includes('--check'),decisions});const groups=new Map<string,number>();for(const f of report.pending.filter(f=>!f.accepted)){const key=f.message.split(':')[0];groups.set(key,(groups.get(key)??0)+1);}console.log(`Runnable services: ${report.launches.length}; pending feature/repair records: ${report.pending.filter(f=>!f.accepted).length}. Full scoped decisions: reference-content/bulk-conversion/publish-report.json`);for(const [key,count]of [...groups].sort((a,b)=>b[1]-a[1]).slice(0,12))console.log(`  ${count} × ${key}`);if(report.pending.some(f=>!f.accepted))process.exitCode=2;}

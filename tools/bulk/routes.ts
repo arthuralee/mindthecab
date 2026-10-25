@@ -84,7 +84,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
      else {
       if(/\.animated$/i.test(file))throw new Error('Animated object requires runtime state/expression preservation; static flattening intentionally refused');
       const meshes=parseB3d(decodeLegacy(original).text,relative(file));if(!meshes.some(m=>m.faces.length))throw new Error('Source object has no renderable faces');
-      const gltf=toGltf(meshes,material=>{if(!material.texture)return undefined;const texture=convert(required(path.dirname(file),material.texture),'texture',material.transparent);asset.dependencies.push(texture.id);if(alpha.get(texture.id))material.alphaMode=alpha.get(texture.id);return `/content/bulk/${texture.files[0].path}`;});
+      const gltf=toGltf(meshes,material=>{if(!material.texture)return undefined;const texture=convert(required(path.dirname(file),material.texture),'texture',material.transparent);asset.dependencies.push(texture.id);if(alpha.get(texture.id))material.alphaMode=alpha.get(texture.id);return `converted:/${texture.files[0].path}`;});
       const binary=save(`assets/meshes/${hash(gltf.binary)}.bin`,gltf.binary);(gltf.json.buffers as {uri:string}[])[0].uri=path.basename(binary.path);const json=JSON.stringify(gltf.json);asset.files.push(binary,save(`assets/meshes/${hash(json)}.gltf`,json));
      }
      asset.dependencies=[...new Set(asset.dependencies)].sort();cache.set(cacheKey,asset);byId.set(asset.id,asset);used.set(asset.id,asset);return asset;

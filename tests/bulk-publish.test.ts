@@ -1,0 +1,49 @@
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createHash,webcrypto} from 'node:crypto';
+import {publishBulk} from '../tools/bulk/publish';
+import {parseTrainDat} from '../src/import/train';
+import {a246Characteristics} from './fixtures/a246-characteristics';
+import {loadSessionContent} from '../src/client/sessionContent';
+import {createService} from '../src/core/service';
+const roots:string[]=[];
+afterEach(()=>{vi.unstubAllGlobals();for(const r of roots.splice(0))rmSync(r,{recursive:true,force:true});});
+function fixture(){
+ const root=mkdtempSync(path.join(tmpdir(),'bulk-publish-'));roots.push(root);
+ const save=(name:string,value:unknown)=>{const isConverted=name.startsWith('content/bulk/');const relative=isConverted?name.replace('content/bulk/','converted/'):name;const file=path.join(root,relative);mkdirSync(path.dirname(file),{recursive:true});const bytes=JSON.stringify(value);writeFileSync(file,bytes);return {url:isConverted?'converted:/'+name.slice('content/bulk/'.length):'/'+name,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length};};
+ const tid='train-island-line-a246',train=parseTrainDat(a246Characteristics,'fixture',{id:tid,name:'Fixture A246'});
+ const tf=save(`content/bulk/trains/${tid}/train.json`,train),pf=save(`content/bulk/trains/${tid}/panel.json`,{schemaVersion:1,elements:[]});
+ save(`content/bulk/trains/${tid}/assets.json`,{assets:{}});save(`content/bulk/trains/${tid}/manifest.json`,{files:[tf,pf],dependencyClosure:{sourceFiles:[]}});
+ save('content/bulk/trains/index.json',{trains:[{id:tid,assetRoot:'Trains/Fixture',sourcePath:'Trains/Fixture/train.dat',status:'partial',diagnostics:[],trainUrl:tf.url,panelUrl:pf.url,manifestUrl:`converted:/trains/${tid}/manifest.json`}]});
+ const stops=[{id:'one',name:'One',positionMeters:0,arrivalSeconds:0,departureSeconds:15,dwellSeconds:15,doorSide:'left',sourceLine:1},{id:'two',name:'Two',positionMeters:1000,arrivalSeconds:120,departureSeconds:140,dwellSeconds:20,doorSide:'left',sourceLine:2}];
+ const normalized={schemaVersion:2,id:'route-fixture',title:'Fixture',route:{schemaVersion:1,id:'route-fixture',name:'Fixture',speedLimitMps:20,segments:[{id:'segment',lengthMeters:1000,curvaturePerMeter:0,gradient:0}],stations:stops.map(s=>({id:s.id,name:s.name,stopPositionMeters:s.positionMeters,platformSide:'left',dwellSeconds:s.dwellSeconds}))},serviceStops:stops,geometry:[{startMeters:0,lengthMeters:1000,position:{x:0,y:0,z:0},headingRadians:0,entryHeadingRadians:0,radiusMeters:0,gradient:0,heightMeters:0}],placements:[],announcements:[],markers:[],pendingAnnouncements:[],pendingMarkers:[],objectDefinitions:{},report:{importerVersion:'fixture',sourceSha256:'a'.repeat(64),sourceEncoding:'utf-8',diagnostics:[],supportedCommands:[],overrides:[]}};
+ const route={normalized,unboundScenario:{schemaVersion:1,id:'unbound',routeId:'route-fixture',trainId:'unbound',startPositionMeters:0,destinationStationId:'two'},assetBindings:{}};
+ const result={id:'route-fixture',sourceFile:'Routes/Fixture/route.csv',sourceSha256:'a'.repeat(64),normalizedPath:'routes/route-fixture/route.json',assets:[],diagnostics:[] as any[]};
+ save('content/bulk/routes/route-fixture/route.json',route);save('content/bulk/routes/route-fixture/result.json',result);
+ const catalog={schemaVersion:1,defaultLaunchId:'demo',routes:[{id:'demo-route',title:'Demo',availability:'supported',sourcePath:'demo'}],trains:[{id:'demo-train',title:'Demo',availability:'supported',sourcePath:'demo'}],launches:[{id:'demo',title:'Demo',routeId:'demo-route',trainId:'demo-train',manifestUrl:'/content/demo/manifest.json',description:'existing'}]};save('content/catalog.json',catalog);save('content/demo/manifest.json',{untouched:true});
+ return {root,save,result,route,catalog};
+}
+describe('standard bulk service publication',()=>{
+ it('publishes a pinned service that the real session loader and controls can run, preserving demos',async()=>{
+  const f=fixture(),demo=readFileSync(path.join(f.root,'content/demo/manifest.json'),'utf8');const report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')});expect(report.pending).toEqual([]);expect(report.launches).toHaveLength(1);
+  vi.stubGlobal('crypto',webcrypto);vi.stubGlobal('fetch',async(url:string)=>{const file=path.join(f.root,url.slice(1));return existsSync(file)?new Response(readFileSync(file)):new Response('',{status:404});});
+  const loaded=await loadSessionContent('?service='+report.launches[0]);expect(loaded.service.geometry).toHaveLength(1);expect(loaded.train.definition.id).toBe(loaded.service.scenario.trainId);
+  const sim=createService(loaded.service.route,loaded.train,{startPositionMeters:loaded.service.scenario.startPositionMeters,stops:loaded.service.serviceStops});for(let i=0;i<1000;i++)sim.step();sim.dispatch({type:'toggleDoors'});sim.dispatch({type:'setBrake',notch:0});sim.dispatch({type:'setPower',notch:1});for(let i=0;i<1800;i++)sim.step();expect(Number.isFinite(sim.state.speedMps)).toBe(true);expect(sim.state.positionMeters).toBeGreaterThan(0);
+  const manifest=readFileSync(path.join(f.root,loaded.launch!.manifestUrl.slice(1)),'utf8');expect(JSON.stringify(loaded.service.assets)).not.toContain('/content/bulk/');expect(existsSync(path.join(f.root,'content/bulk'))).toBe(false);publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')});expect(readFileSync(path.join(f.root,loaded.launch!.manifestUrl.slice(1)),'utf8')).toBe(manifest);expect(readFileSync(path.join(f.root,'content/demo/manifest.json'),'utf8')).toBe(demo);expect(JSON.parse(readFileSync(path.join(f.root,'content/catalog.json'),'utf8')).launches[0]).toEqual(f.catalog.launches[0]);
+ });
+ it('surfaces unknown features, accepts only the reviewed exact message, and leaves dry runs untouched',()=>{
+  const f=fixture();f.result.diagnostics.push({severity:'warning',code:'UNKNOWN',file:'route.csv',line:4,message:'Needs native behavior'});f.save('content/bulk/routes/route-fixture/result.json',f.result);const before=readFileSync(path.join(f.root,'content/catalog.json'),'utf8');const report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true});expect(report.launches).toEqual([]);expect(report.pending[0].message).toContain('UNKNOWN');expect(readFileSync(path.join(f.root,'content/catalog.json'),'utf8')).toBe(before);const decisions=[{featureId:report.pending[0].featureId,decision:'accept-limitation' as const,reason:'User approved exact fixture omission',userEvidence:'Fixture user approval',scopeSha256:report.pending[0].scopeSha256}];expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true,decisions}).launches).toHaveLength(1);f.route.normalized.title='Saved conversion changed';f.save('content/bulk/routes/route-fixture/route.json',f.route);expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true,decisions}).launches).toEqual([]);f.result.diagnostics[0].message+=' changed';f.save('content/bulk/routes/route-fixture/result.json',f.result);expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true,decisions}).launches).toEqual([]);
+ });
+
+ it('revokes previously published bulk launches while retaining curated services when review becomes pending',()=>{
+  const f=fixture();expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')}).launches).toHaveLength(1);f.result.diagnostics.push({severity:'warning',code:'NEW_FEATURE',file:'route.csv',line:7,message:'New unknown source operation'});f.save('content/bulk/routes/route-fixture/result.json',f.result);expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')}).launches).toEqual([]);const catalog=JSON.parse(readFileSync(path.join(f.root,'content/catalog.json'),'utf8'));expect(catalog.launches).toEqual(f.catalog.launches);
+ });
+ it('keeps typed station arrival timing and unresolved background features pending',()=>{
+  const f=fixture();Object.assign(f.route.normalized,{sourceOperations:{sections:[],signals:[],stationSounds:[{stopId:'one',arrivalPath:'arrival.wav',sourceLine:1}]}});f.save('content/bulk/routes/route-fixture/route.json',f.route);const report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true});expect(report.launches).toEqual([]);expect(report.pending.some(p=>p.message.includes('arrival audio'))).toBe(true);expect(existsSync(path.join(f.root,'content/routes'))).toBe(false);
+ });
+ it('refuses timetable and unresolved geometry repairs even if a diagnostic is accepted',()=>{
+  const f=fixture();f.route.normalized.serviceStops[1].arrivalSeconds=0;f.save('content/bulk/routes/route-fixture/route.json',f.route);const report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true});expect(report.launches).toEqual([]);expect(report.pending.some(p=>p.message.includes('timetable'))).toBe(true);const decisions=report.pending.map(p=>({featureId:p.featureId,decision:'accept-limitation' as const,reason:'Not sufficient to repair an invalid service',userEvidence:'Fixture approval',scopeSha256:p.scopeSha256}));expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true,decisions}).launches).toEqual([]);
+ });
+});

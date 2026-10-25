@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "bulk:convert": "node --import tsx tools/bulk/run.ts",
+    "bulk:publish": "node --import tsx tools/bulk/publish.ts",
     "bulk:verify": "node --import tsx tools/bulk/verify.ts",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
@@ -20,7 +21,9 @@
     "export:island-remaster": "node --import tsx tools/remaster/export-island.ts",
     "export:remaster": "node --import tsx tools/remaster/export.ts",
     "build:library": "node --import tsx tools/library/build.ts",
-    "verify:library": "node --import tsx tools/library/verify.ts"
+    "verify:library": "node --import tsx tools/content/verify.ts",
+    "publish:remaster": "node --import tsx tools/remaster/publish.ts",
+    "migrate:content": "node --import tsx tools/content/migrate.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",

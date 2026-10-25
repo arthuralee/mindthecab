@@ -33,7 +33,7 @@ export function convertAllTrains(options:{libraryRoot:string;outputRoot:string})
 }
 export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrainResult{
  const diagnostics:string[]=[];const result:BulkTrainResult={...v,status:'partial',diagnostics,assetCount:0};
- const root=path.join(library,v.assetRoot),dest=path.join(out,v.id),prefix=`/content/bulk/trains/${v.id}/`;
+ const root=path.join(library,v.assetRoot),dest=path.join(out,v.id),prefix=`converted:/trains/${v.id}/`;
  const sources=new Map<string,string>(),outputs=new Map<string,{sha256:string;bytes:number}>();const assets:Record<string,any>={};
  const read=(f:string)=>{const b=readFileSync(f);sources.set(slash(path.relative(library,f)),hash(b));return b};
  const write=(f:string,b:Uint8Array|string)=>{mkdirSync(path.dirname(path.join(dest,f)),{recursive:true});writeFileSync(path.join(dest,f),b);outputs.set(f,{sha256:hash(b),bytes:typeof b==='string'?Buffer.byteLength(b):b.length})};
@@ -73,4 +73,4 @@ export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrain
  const manifest={schemaVersion:1,id:v.id,source:v,conversion:'deterministic-offline-no-generation',status:'partial',dependencyClosure:{sourceFiles:[...sources].sort(([a],[b])=>a.localeCompare(b,'en')).map(([path,sha256])=>({path,sha256})),assets},files:[...outputs].sort(([a],[b])=>a.localeCompare(b,'en')).map(([file,info])=>({url:prefix+file,...info})),diagnostics};json('manifest.json',manifest);
  }catch(e){result.status='failed';diagnostics.push(String(e));json('failure.json',result)}return result;
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const results=convertAllTrains({libraryRoot:process.argv[2]??'reference-content/library',outputRoot:process.argv[3]??'public/content/bulk/trains'});console.log(JSON.stringify(results,null,2))}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const results=convertAllTrains({libraryRoot:process.argv[2]??'reference-content/library',outputRoot:process.argv[3]??'reference-content/converted/trains'});console.log(JSON.stringify(results,null,2))}

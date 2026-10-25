@@ -1,5 +1,6 @@
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import path from 'node:path';
+import {convertedRelative} from './paths';
 import {snapshot,sha256,inventory,walk} from './inventory';
 export function verifyBulk({library,output,reportDirectory}:{library:string;output:string;reportDirectory:string}){
  const read=(name:string)=>JSON.parse(readFileSync(path.join(reportDirectory,name),'utf8'));
@@ -25,8 +26,8 @@ export function verifyBulk({library,output,reportDirectory}:{library:string;outp
  }
  for(const result of report.routes)for(const asset of result.assets)for(const dep of asset.dependencies)if(!assetIds.has(dep))errors.push(`Unbound asset dependency ${dep}`);
  const trainSources=new Set(report.trains.map((t:any)=>t.sourcePath));if(trainSources.size!==current.trains.length)errors.push('Duplicate or missing train configuration results');for(const variant of current.trains)if(!trainSources.has(variant.sourceFile))errors.push(`Train configuration unattempted ${variant.sourceFile}`);
- const fromUrl=(url:string)=>{if(!url.startsWith('/content/bulk/'))throw new Error(`Unexpected artifact URL ${url}`);return url.slice('/content/bulk/'.length);};
- for(const file of outputFiles.filter((f:any)=>f.path.endsWith('.gltf'))){const gltf=JSON.parse(readFileSync(path.join(output,file.path),'utf8'));for(const dependency of [...(gltf.buffers??[]),...(gltf.images??[])]){if(!dependency.uri||dependency.uri.startsWith('data:'))continue;const relative=dependency.uri.startsWith('/content/bulk/')?fromUrl(dependency.uri):path.posix.normalize(path.posix.join(path.posix.dirname(file.path),dependency.uri));if(!outputHashes.has(relative))errors.push(`Broken glTF reference ${file.path} -> ${dependency.uri}`);}}
+ const fromUrl=convertedRelative;
+ for(const file of outputFiles.filter((f:any)=>f.path.endsWith('.gltf'))){const gltf=JSON.parse(readFileSync(path.join(output,file.path),'utf8'));for(const dependency of [...(gltf.buffers??[]),...(gltf.images??[])]){if(!dependency.uri||dependency.uri.startsWith('data:'))continue;const relative=(dependency.uri.startsWith('/content/bulk/')||dependency.uri.startsWith('converted:/'))?fromUrl(dependency.uri):path.posix.normalize(path.posix.join(path.posix.dirname(file.path),dependency.uri));if(!outputHashes.has(relative))errors.push(`Broken glTF reference ${file.path} -> ${dependency.uri}`);}}
  for(const train of report.trains){
   for(const key of ['trainUrl','panelUrl','manifestUrl'])if(train[key]&&!outputHashes.has(fromUrl(train[key])))errors.push(`Missing train ${key}: ${train.id}`);
   if(!train.manifestUrl)continue;
@@ -38,4 +39,4 @@ export function verifyBulk({library,output,reportDirectory}:{library:string;outp
  }
  return {schemaVersion:1,passed:errors.length===0,sourceFilesChecked:after.length,outputFilesChecked:outputFiles.length,routeResultsChecked:report.routes.length,trainResultsChecked:report.trains.length,errors};
 }
-if(process.argv[1]?.endsWith('/verify.ts')){const result=verifyBulk({library:path.resolve('reference-content/library'),output:path.resolve('public/content/bulk'),reportDirectory:path.resolve('reference-content/bulk-conversion')});console.log(JSON.stringify(result,null,2));if(!result.passed)process.exitCode=1;}
+if(process.argv[1]?.endsWith('/verify.ts')){const result=verifyBulk({library:path.resolve('reference-content/library'),output:path.resolve('reference-content/converted'),reportDirectory:path.resolve('reference-content/bulk-conversion')});console.log(JSON.stringify(result,null,2));if(!result.passed)process.exitCode=1;}
