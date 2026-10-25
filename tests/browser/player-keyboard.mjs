@@ -29,12 +29,12 @@ try {
   const press = key => page.keyboard.press(key);
 
   assert.equal(await focused(), 'Play');
-  await press('End'); assert.equal(await focused(), 'Routes');
+  await press('End'); assert.equal(await focused(), 'Back to main menu');
   await press('ArrowDown'); assert.equal(await focused(), 'Play');
-  await press('ArrowUp'); assert.equal(await focused(), 'Routes');
+  await press('ArrowUp'); assert.equal(await focused(), 'Back to main menu');
   await press('Home'); assert.equal(await focused(), 'Play');
   assert.equal(await page.evaluate(() => document.activeElement.matches(':focus-visible')), true);
-  await press('Shift+Tab'); assert.equal(await focused(), 'Routes');
+  await press('Shift+Tab'); assert.equal(await focused(), 'Back to main menu');
   await press('Tab'); assert.equal(await focused(), 'Play');
   await press('ArrowDown'); await press('Enter');
   await dialog.getByRole('heading', {name: 'Controls', exact: true}).waitFor();
@@ -98,7 +98,7 @@ try {
   await page.evaluate(() => window.player.showResults({servedStops: 3, totalStops: 3}));
   assert.equal(await focused(), 'Restart');
   await press('Escape'); assert.equal(await dialog.isVisible(), true);
-  await press('ArrowUp'); assert.equal(await focused(), 'Routes');
+  await press('ArrowUp'); assert.equal(await focused(), 'Back to main menu');
   await press('Enter'); assert.equal(await page.evaluate(() => window.routes), 2);
   await press('ArrowDown'); await press('Enter');
   assert.equal(await focused(), 'Play');

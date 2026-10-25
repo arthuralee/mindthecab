@@ -160,6 +160,12 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     element.addEventListener('click', action);
     return element;
   }
+  function mainMenuButton() {
+    const element = button('Back to main menu', options.returnToLibrary);
+    element.className = 'player-return';
+    element.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>');
+    return element;
+  }
   function menuItems() {
     return [...dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled)')]
       .filter(element => element.getClientRects().length > 0);
@@ -232,7 +238,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
         button('Controls', () => submenu('help')),
         button('Settings', () => submenu('settings')),
         ...(hasStations ? [button('Stations', () => submenu('stations'))] : []),
-        button('Routes', options.returnToLibrary),
+        mainMenuButton(),
       );
     } else if (next === 'stations') {
       dialog.append(heading('Stations'));
@@ -313,7 +319,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       dialog.append(
         button('Restart', () => { void options.replay(); show('ready'); }, true),
         ...(hasStations ? [button('Stations', () => submenu('stations'))] : []),
-        button('Routes', options.returnToLibrary),
+        mainMenuButton(),
       );
     } else {
       dialog.append(
@@ -323,7 +329,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
         button('Settings', () => submenu('settings')),
         ...(hasStations ? [button('Stations', () => submenu('stations'))] : []),
         button('Restart', () => { void options.replay(); show('ready'); }),
-        button('Routes', options.returnToLibrary),
+        mainMenuButton(),
       );
     }
     if (!dialog.open) {

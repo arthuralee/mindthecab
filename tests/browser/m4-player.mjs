@@ -35,5 +35,5 @@ await page.getByRole('button',{name:'Back'}).click(); await page.getByRole('butt
 await page.locator('dialog').waitFor({state:'hidden'}); await page.keyboard.press('Escape'); await page.getByRole('heading',{name:'Paused'}).waitFor();
 await page.getByRole('button',{name:'Restart'}).click(); await page.getByRole('heading',{name:'Start'}).waitFor();
 await page.screenshot({path:'/private/tmp/m4-player-dialog.png'});
-await page.getByRole('button',{name:'Controls'}).click();await page.getByRole('button',{name:'Back'}).click();await page.getByRole('button',{name:'Routes'}).click(); await page.getByRole('heading',{name:'Routes'}).waitFor();
+await page.getByRole('button',{name:'Controls'}).click();await page.getByRole('button',{name:'Back'}).click();await page.getByRole('button',{name:'Back to main menu'}).click(); await page.getByRole('heading',{name:'Routes'}).waitFor();
 console.log('OK');await browser.close();

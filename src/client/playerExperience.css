@@ -748,3 +748,5 @@ source checkpoints keep their layouts. */
 .player-station-list li { counter-increment:station; }
 .player-station-list button { display:flex; align-items:center; gap:14px; }
 .player-station-list button:before { content:counter(station,decimal-leading-zero); color:#a2b6c4; font-size:10px; flex-shrink:0; }
+.player-dialog button.player-return { display:flex; align-items:center; gap:10px; }
+.player-return svg { flex-shrink:0; }
