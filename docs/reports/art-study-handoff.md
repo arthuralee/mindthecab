@@ -1,5 +1,7 @@
 # Playable art study handoff
 
+Historical checkpoint: Arthur's 25 October feedback identified that this conceptual scene moves the source left-hand platform to the right and removes station-specific artwork. It remains a legacy appearance study, not the layout authority for route remastering. The [source-faithful three-stop completion](island-complete-remaster.md) replaces it in the default remastered service. New work must follow the original route's station side, geometry and identity textures.
+
 This is the small pre-Milestone-3 visual prototype requested after reviewing the generated concept. It adds a dimensional cab and a reference-inspired platform-to-tunnel section to the existing Island Line / A246 simulation. Full M3 remains pending user review.
 
 ## Demo

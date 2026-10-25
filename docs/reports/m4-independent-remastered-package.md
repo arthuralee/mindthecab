@@ -1,5 +1,7 @@
 # Independent remastered library route and train
 
+Historical packaging handoff: the default saved delivery is now the [source-faithful complete three-stop candidate](island-complete-remaster.md), covering 200–2350 m. The resource counts, IDs and partial 390–870 m coverage below describe the earlier M3 snapshot.
+
 The library now defaults to `island-line-remastered-a246-remastered`, a separate route (`island-line-remastered`) and train (`a246-remastered`). It has its own schema2 outer manifest at `/content/library/island-line-remastered-a246-remastered/manifest.json`. No launch appearance field is used. Only this curated remastered route/train pair is offered initially; the four original service/train combinations remain available with unchanged build IDs.
 
 `tools/library/remastered.ts` mechanically copies the existing published saved M3 snapshot `4ec6c3a5e05b4aa4593461dc`. It verifies every input resource's SHA256 and byte count and refuses missing logical dependencies. No export, generation, source download mutation or saved-candidate mutation occurs. The packaged approval record remains intact in meaning: source study approved; exported candidate status `awaiting-runtime-and-user-review`. Packaging and hash verification do not approve the candidate's appearance or sound.

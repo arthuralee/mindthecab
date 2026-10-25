@@ -52,7 +52,7 @@ try {
   assert.deepEqual(departure.audio.errors, []);
   await page.screenshot({ path: `${out}/remaster-departed.png` });
 
-  // A paused reference view loads the actual imported continuation beyond the 870 m sample.
+  // A paused reference view verifies the selected package at Central, beyond the legacy sample.
   await page.locator('details').evaluate(element => { element.open = true; });
   await page.locator('#reference-view').selectOption('1420');
   await page.waitForFunction(() => {
@@ -61,8 +61,15 @@ try {
   }, {}, { timeout: 90000 });
   await page.locator('details').evaluate(element => { element.open = false; });
   const continuation = await page.evaluate(() => window.mtrDebug.report());
-  assert.ok(continuation.world.delivery.resident.some(id => id.startsWith('original/')));
-  assert.ok(continuation.world.sharedAssets > 0);
+  const fullRoute = continuation.world.platformDoors.stations?.length === 3;
+  if (fullRoute) {
+    assert.ok(continuation.world.delivery.resident.every(id => id.startsWith('remastered/')));
+    assert.equal(continuation.world.sharedAssets, 0);
+    assert.equal(continuation.world.lighting.station, 'Central');
+  } else {
+    assert.ok(continuation.world.delivery.resident.some(id => id.startsWith('original/')));
+    assert.ok(continuation.world.sharedAssets > 0);
+  }
   assert.equal(continuation.appearance, 'remastered');
   await page.screenshot({ path: `${out}/source-continuation-1420.png` });
   assert.ok(requests.length > 20);
@@ -83,7 +90,7 @@ try {
   await writeFile(`${out}/results.json`, JSON.stringify({
     browser: browser.version(), ready, departure, continuation, original, requests, errors,
   }, null, 2));
-  console.log('PASS independent remaster identity, pinned own-namespace cab/audio/scenery, departure, source continuation and original isolation');
+  console.log('PASS independent remaster identity, pinned own-namespace cab/audio/scenery, departure, Central coverage and original isolation');
 } catch (error) {
   const report = await page?.evaluate(() => window.mtrDebug?.report()).catch(() => null);
   await writeFile(`${out}/failure.json`, JSON.stringify({ error: String(error), report }, null, 2));

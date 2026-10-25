@@ -6,6 +6,8 @@ Status: 25 October 2026. M1 and M2 established the playable/imported baseline. [
 
 ## Product boundaries
 
+The current [Island Line remaster candidate](reports/island-complete-remaster.md) completes scenery for the existing three-stop service, preserving source station layouts and identity artwork. Its full production drive and recorded streaming budgets pass; user visual/gameplay acceptance remains pending. The older right-hand-platform concept remains a historical study and is not the authority for station layout.
+
 The original first-release baseline covers one selected train and short service. The authorized M4 A/B increment expands this to a curated set of verified local route/train combinations, each with an explicit bounded service and compatibility status. One time/weather setting per service and desktop browsers on a recorded reference machine remain the target. The core experience includes power and brake controls, convincing handling and audio, doors, station stops, timetable feedback, and the signaling and safety behavior required by that service.
 
 The game runs in JavaScript with optional browser-compatible WebAssembly. Players never install .NET, native helpers, or a desktop launcher. The importer also defaults to TypeScript; useful OpenBVE C# algorithms can be ported without retaining a required C# executable. Node.js is development and build tooling, not a player prerequisite.

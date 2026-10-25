@@ -1,5 +1,7 @@
 # Independent remaster runtime
 
+Current follow-up: the [three-stop completion](island-complete-remaster.md) replaces the partial sample in the default library package. It retains source left-hand platforms and station artwork, adds per-stop door bindings and extends the lighting/streaming coverage through Admiralty. The earlier sample measurements below are historical.
+
 The library remaster is a separate package and launch, not an appearance flag on the original service:
 
 - Launch: `island-line-remastered-a246-remastered`

@@ -4,6 +4,7 @@ import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color4, Color3, Hemisp
 import type { RemasteredManifest } from '../content/remastered';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
+import { stationAt } from '../remaster/islandLine';
 import { advanceDoorFraction, platformDoorTarget } from './platformDoors';
 import { artCabReadings, artCabNeedleRadians } from './cabReadings';
 import { ContentDelivery, type DeliveryChunk } from './contentDelivery';
@@ -18,7 +19,10 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
     const lamps=[0,1,2].map(i=>{const l=new PointLight(`art/local practical ${i}`,Vector3.Zero(),scene);l.range=22;l.falloffType=PointLight.FALLOFF_PHYSICAL;return l;});
     let original = false, cabVisible = true;
     const platformLeaves=new Map<string,{node:TransformNode;closed:Vector3}>();
-    let doorFraction=0,doorTarget=0,lastDoorFrame=performance.now();
+    const doorStates = new Map((manifest.worldBindings?.platformDoors??[]).map(door=>[door.stopMeters,{fraction:0,target:0}]));
+    const sourceLayout=!!manifest.worldBindings?.stations?.length;
+    const stations = manifest.worldBindings?.stations ?? [{id:'study',name:'Sheung Wan',startMeters:390,endMeters:520,stopMeters:445,accent:'orange'}];
+    let lastDoorFrame=performance.now();
     const textures = new Map<string,{ texture:BaseTexture; refs:number }>();
     const assets = new Map<string,{ container:AssetContainer; refs:number }>();
     const pendingAssets=new Map<string,{promise:Promise<{container:AssetContainer;refs:number}>;claims:number}>();
@@ -90,15 +94,17 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
                     }
                 }
             }else{const r=manifest.resources[chunk.resourceId];const container=await loadContainer(r.url,signal,r.sha256);container.addAllToScene();
-                for(const binding of manifest.worldBindings?.platformDoors??[])for(const name of [binding.leftNode,binding.rightNode]){const node=container.transformNodes.find(n=>n.name===name);if(node)platformLeaves.set(name,{node,closed:node.position.clone()});}
-                instances.push({dispose(){for(const [name,leaf] of platformLeaves)if(container.transformNodes.includes(leaf.node))platformLeaves.delete(name);container.dispose();}});}
+                for(const binding of manifest.worldBindings?.platformDoors??[])for(const name of [binding.leftNode,binding.rightNode]){const node=[...container.transformNodes,...container.meshes].find(n=>n.name===name);if(node)platformLeaves.set(name,{node,closed:node.position.clone()});}
+                instances.push({dispose(){for(const [name,leaf] of platformLeaves)if((container.transformNodes.includes(leaf.node)||container.meshes.includes(leaf.node as import('@babylonjs/core').AbstractMesh)))platformLeaves.delete(name);container.dispose();}});}
         }catch(error){for(const i of instances)i.dispose();for(const id of acquired){const a=assets.get(id)!;if(--a.refs===0){a.container.dispose();assets.delete(id);}}throw error;}
         return {dispose(){for(const i of instances)i.dispose();for(const id of acquired){const a=assets.get(id)!;if(--a.refs===0){a.container.dispose();assets.delete(id);}}}};
     }
     const primary=manifest.chunks as Chunk[], baseline=(manifest.originalChunks??[]) as Chunk[];
     const start=primary[0].startMeters,end=primary.at(-1)!.endMeters;
     const outside:Chunk[]=baseline.flatMap(c=>[...(c.startMeters<start?[{...c,id:c.id+'-before',endMeters:Math.min(c.endMeters,start),...(c.endMeters>start?{clipBoundary:{distance:start,side:'before' as const},placementIds:c.placementIds?.filter(id=>service.placements.some(p=>p.id===id&&p.positionMeters<start))}: {})}]:[]),...(c.endMeters>end?[{...c,id:c.id+'-after',startMeters:Math.max(c.startMeters,end),...(c.startMeters<end?{clipBoundary:{distance:end,side:'after' as const},placementIds:c.placementIds?.filter(id=>service.placements.some(p=>p.id===id&&p.positionMeters>=end-25))}: {})}]:[])]);
-    let delivery=new ContentDelivery([...primary,...outside].sort((a,b)=>a.startMeters-b.startMeters),load);
+    const routeEnd=service.geometry.at(-1)!.startMeters+service.geometry.at(-1)!.lengthMeters;
+    const continuation=outside.filter(chunk=>chunk.startMeters<routeEnd);
+    let delivery=new ContentDelivery([...primary,...continuation].sort((a,b)=>a.startMeters-b.startMeters),load);
     const cabResource=manifest.resources[manifest.cab.resourceId];
     const cab=await loadContainer(cabResource.url,undefined,cabResource.sha256);cab.addAllToScene();
     for(const root of cab.rootNodes)root.parent=camera;
@@ -106,13 +112,13 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
     for(const light of cab.lights) light.includedOnlyMeshes=cab.meshes;
     function binding(name:string){const node=cab.transformNodes.find(n=>n.name===manifest.cab.bindings[name])??cab.meshes.find(n=>n.name===manifest.cab.bindings[name]);if(node?.rotationQuaternion){node.rotation.copyFrom(node.rotationQuaternion.toEulerAngles());node.rotationQuaternion=null;}return node;}
     return {engine,scene,camera, baselineRoots:[],
-        setOriginal(value:boolean){if(original===value)return;original=value;delivery.dispose();delivery=new ContentDelivery(value?baseline:[...primary,...outside].sort((a,b)=>a.startMeters-b.startMeters),load);},
+        setOriginal(value:boolean){if(original===value)return;original=value;delivery.dispose();delivery=new ContentDelivery(value?baseline:[...primary,...continuation].sort((a,b)=>a.startMeters-b.startMeters),load);},
         setCabEnabled(value:boolean){cabVisible=value;for(const root of cab.rootNodes)root.setEnabled(value&&!original);},
         update(distance:number,speed:number){return delivery.update(distance,speed);},retry(){delivery.retry();},
         renderCab(state:{positionMeters:number;speedMps:number;brakeCylinderPressurePa:number;mainReservoirPressurePa:number;powerNotch:number;brakeNotch:number;doorsOpen:boolean;emergencyBrake:boolean}){
             const now=performance.now(),dt=(now-lastDoorFrame)/1000;lastDoorFrame=now;
-            doorTarget=platformDoorTarget(state,manifest.worldBindings?.platformDoors[0]?.stopMeters??445);doorFraction=advanceDoorFraction(doorFraction,doorTarget,dt);
-            for(const binding of manifest.worldBindings?.platformDoors??[])for(const [name,sign] of [[binding.leftNode,-1],[binding.rightNode,1]] as const){const leaf=platformLeaves.get(name);if(leaf){leaf.node.position.copyFrom(leaf.closed);leaf.node.position.addInPlace(Vector3.FromArray(binding.slideVector).scale(sign*binding.travelMeters*doorFraction));}}
+            for(const [stopMeters,door] of doorStates) {door.target=platformDoorTarget(state,stopMeters);door.fraction=advanceDoorFraction(door.fraction,door.target,dt);}
+            for(const binding of manifest.worldBindings?.platformDoors??[])for(const [name,sign] of [[binding.leftNode,-1],[binding.rightNode,1]] as const){const leaf=platformLeaves.get(name);if(leaf){leaf.node.position.copyFrom(leaf.closed);leaf.node.position.addInPlace(Vector3.FromArray(binding.slideVector).scale(sign*binding.travelMeters*(doorStates.get(binding.stopMeters)?.fraction??0)));}}
             const reading=artCabReadings(state);
             const speed=binding('speedNeedle');if(speed)speed.rotation.z=-artCabNeedleRadians(reading.speedKmh,120);
             for(const [key,kpa] of [['brakeNeedle',reading.brakeCylinderKpa],['reservoirNeedle',reading.mainReservoirKpa]] as const){const n=binding(key);if(n)n.rotation.z=-artCabNeedleRadians(kpa,1000);}
@@ -122,6 +128,6 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
             for(const root of cab.rootNodes)root.setEnabled(cabVisible&&!original);
         },
         setBaselineEnabled(_value:boolean){},setStudyAtmosphere(_value:boolean){},
-        render(distance:number,before?:()=>void){ambient.intensity=original?1:distance<520?.22:.085;for(let i=0;i<lamps.length;i++){const d=Math.max(392,Math.min(866,distance+[0,13,34][i]));const p=sample(d),platform=d<520,x=platform?2.2:0;lamps[i].position.set(p.position.x+Math.cos(p.headingRadians)*x-Math.sin(p.headingRadians)*Math.sin(p.pitchRadians)*3.7,p.position.y+Math.cos(p.pitchRadians)*3.7,p.position.z-Math.sin(p.headingRadians)*x-Math.cos(p.headingRadians)*Math.sin(p.pitchRadians)*3.7);lamps[i].intensity=original?0:platform?17:5;lamps[i].diffuse.set(1,platform?.87:.94,platform?.66:.85);lamps[i].excludedMeshes=cab.meshes;}scene.fogMode=original?Scene.FOGMODE_NONE:Scene.FOGMODE_EXP2;const pose=sample(Math.max(0,distance+eye.zMeters));camera.position.set(pose.position.x+Math.cos(pose.headingRadians)*eye.xMeters,pose.position.y+eye.yMeters,pose.position.z-Math.sin(pose.headingRadians)*eye.xMeters);camera.rotation.set(.191986217719376-pose.pitchRadians,pose.headingRadians,0);before?.();scene.render();},resize:()=>engine.resize(),
-        resources:()=>({platformDoors:{fraction:doorFraction,target:doorTarget,leaves:[...platformLeaves].map(([name,leaf])=>({name,position:leaf.node.position.asArray(),closed:leaf.closed.asArray()}))},cabBindings:Object.fromEntries(['speedNeedle','brakeNeedle','reservoirNeedle','handle'].map(key=>{const n=binding(key);return [key,n?{rotation:n.rotation.asArray(),quaternion:n.rotationQuaternion?.asArray()??null}:null];})),buildId:manifest.buildId,delivery:delivery.resources(),sceneMeshes:scene.meshes.length,estimatedGeometryBytes:scene.geometries.reduce((sum,g)=>sum+['position','normal','uv','color'].reduce((n,k)=>n+(g.getVerticesData(k)?.length??0)*4,0)+(g.getIndices()?.length??0)*4,0),materials:scene.materials.length,sharedAssets:assets.size,sharedTextures:[...textures].map(([url,t])=>({url,refs:t.refs})),estimatedTextureDecodedBytes:[...textures.values()].reduce((sum,t)=>{const size=t.texture.getSize();return sum+size.width*size.height*4;},0),fetchedDocumentBytes:fetchedBytes})};
+        render(distance:number,before?:()=>void){ambient.intensity=original?1:stationAt(stations,distance)?(sourceLayout ? .48 : .22):.085;for(let i=0;i<lamps.length;i++){const d=Math.max(start+2,Math.min(end-4,distance+[0,13,34][i]));const p=sample(d),platform=!!stationAt(stations,d),x=platform?(sourceLayout?(stationAt(stations,d)?.side??1)*3.2:2.2):0;lamps[i].position.set(p.position.x+Math.cos(p.headingRadians)*x-Math.sin(p.headingRadians)*Math.sin(p.pitchRadians)*3.7,p.position.y+Math.cos(p.pitchRadians)*3.7,p.position.z-Math.sin(p.headingRadians)*x-Math.cos(p.headingRadians)*Math.sin(p.pitchRadians)*3.7);lamps[i].intensity=original?0:platform?(sourceLayout?24:17):5;lamps[i].diffuse.set(1,platform?.87:.94,platform?.66:.85);lamps[i].excludedMeshes=cab.meshes;}scene.fogMode=original?Scene.FOGMODE_NONE:Scene.FOGMODE_EXP2;const pose=sample(Math.max(0,distance+eye.zMeters));camera.position.set(pose.position.x+Math.cos(pose.headingRadians)*eye.xMeters,pose.position.y+eye.yMeters,pose.position.z-Math.sin(pose.headingRadians)*eye.xMeters);camera.rotation.set(.191986217719376-pose.pitchRadians,pose.headingRadians,0);before?.();scene.render();},resize:()=>engine.resize(),
+        resources:()=>({lighting:{station:stationAt(stations,delivery.position??0)?.name??null,ambient:ambient.intensity,lamps:lamps.map(l=>({position:l.position.asArray(),intensity:l.intensity}))},platformDoors:{fraction:doorStates.values().next().value?.fraction??0,target:doorStates.values().next().value?.target??0,stations:[...doorStates].map(([stopMeters,state])=>({stopMeters,...state})),leaves:[...platformLeaves].map(([name,leaf])=>({name,position:leaf.node.position.asArray(),closed:leaf.closed.asArray()}))},cabBindings:Object.fromEntries(['speedNeedle','brakeNeedle','reservoirNeedle','handle'].map(key=>{const n=binding(key);return [key,n?{rotation:n.rotation.asArray(),quaternion:n.rotationQuaternion?.asArray()??null}:null];})),buildId:manifest.buildId,delivery:delivery.resources(),sceneMeshes:scene.meshes.length,estimatedGeometryBytes:scene.geometries.reduce((sum,g)=>sum+['position','normal','uv','color'].reduce((n,k)=>n+(g.getVerticesData(k)?.length??0)*4,0)+(g.getIndices()?.length??0)*4,0),materials:scene.materials.length,sharedAssets:assets.size,sharedTextures:[...textures].map(([url,t])=>({url,refs:t.refs})),estimatedTextureDecodedBytes:[...textures.values()].reduce((sum,t)=>{const size=t.texture.getSize();return sum+size.width*size.height*4;},0),fetchedDocumentBytes:fetchedBytes})};
 }
