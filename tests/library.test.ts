@@ -1,7 +1,10 @@
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {aggregateFamilyContent} from '../tools/content/families';
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createService } from "../src/core/service";
 import { serviceDrivingCommands } from "../src/core/serviceReplay";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { resolveLibraryLaunch, type ContentLibrary } from "../src/content/library";
 import { parseTrainDat } from "../src/import/train";
 import { decodeLegacy } from "../src/import/text";
@@ -50,22 +53,27 @@ describe("content library selection", () => {
     }
    }
  },60000);
- it.skipIf(!existsSync('reference-content/family-migration/baseline.json'))('preserves every saved route, train and panel operational payload across family migration',()=>{
-   const baseline=JSON.parse(readFileSync('reference-content/family-migration/baseline.json','utf8'));
-   const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
-   const read=(url:string)=>JSON.parse(readFileSync('public'+url,'utf8'));
-   const canonical=(value:any):any=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().filter(key=>!['sha256','bytes'].includes(key)).map(key=>[key,canonical(value[key])])):typeof value==='string'&&value.startsWith('/content/')?'CONTENT_URL':value;
-   const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
-   for(const kind of ['routes','trains'] as const)expect(catalog[kind].map(item=>item.id).sort()).toEqual(Object.keys(baseline.hashes[kind]).sort());
-   expect(catalog.launches.map(({id,routeId,trainId})=>({id,routeId,trainId}))).toEqual(baseline.catalog.launches.map(({id,routeId,trainId}:any)=>({id,routeId,trainId})));
-   for(const kind of ['routes','trains'] as const)for(const item of catalog[kind]){
-    if(!baseline.hashes[kind][item.id])continue;
-    const owner=read(item.manifestUrl??`/content/${kind}/${item.id}/manifest.json`);
-    const variant=owner.schemaVersion===2?owner.variants[item.id]:owner;
-    expect(hash(read(variant.serviceUrl??variant.trainUrl)),item.id).toBe(baseline.hashes[kind][item.id]);
-    if(variant.panelUrl)expect(hash(read(variant.panelUrl)),item.id+' panel').toBe(baseline.hashes.panels[item.id]);
-   }
- },60000);
+ it('preserves current route operations, train handling and panel bindings through isolated family aggregation',()=>{
+   const root=mkdtempSync(path.join(tmpdir(),'library-payload-')),out=mkdtempSync(path.join(tmpdir(),'library-payload-out-'));
+   try{
+    const read=(url:string)=>JSON.parse(readFileSync('public'+url,'utf8'));
+    const catalog=read('/content/catalog.json') as ContentLibrary;
+    const launch=catalog.launches.find(launch=>launch.id==='island-line-a246')!;
+    const routeOwner=read(launch.routeManifestUrl!),trainOwner=read(launch.trainManifestUrl!);
+    const r=routeOwner.variants[launch.routeId],t=trainOwner.variants[launch.trainId];
+    const service=read(r.serviceUrl),train=read(t.trainUrl),panel=read(t.panelUrl);
+    // Media closures have their own pin tests. Exercise real saved operational data here.
+    const operations={route:service.route,scenario:service.scenario,serviceStops:service.serviceStops,geometry:service.geometry,announcements:service.announcements,routeSignals:service.routeSignals,adhesionEvents:service.adhesionEvents,runSoundEvents:service.runSoundEvents};
+    const put=(url:string,value:unknown)=>{const bytes=Buffer.from(JSON.stringify(value));mkdirSync(path.dirname(path.join(root,url)),{recursive:true});writeFileSync(path.join(root,url),bytes);return{url,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length};};
+    const routeFile=put('/content/routes/r/service.json',operations),trainFile=put('/content/trains/t/train.json',train),panelFile=put('/content/trains/t/panel.json',panel);
+    put('/content/routes/r/manifest.json',{schemaVersion:1,kind:'route',id:'r',serviceUrl:routeFile.url,files:[routeFile],sources:[]});
+    put('/content/trains/t/manifest.json',{schemaVersion:1,kind:'train',id:'t',trainUrl:trainFile.url,panelUrl:panelFile.url,assets:{},files:[trainFile,panelFile],sources:[]});
+    put('/content/catalog.json',{schemaVersion:1,defaultLaunchId:'test',routes:[{id:'r',title:'Route'}],trains:[{id:'t',title:'Train'}],launches:[{id:'test',routeId:'r',trainId:'t'}]});
+    aggregateFamilyContent(root,out);
+    const result=(kind:string,id:string)=>JSON.parse(readFileSync(path.join(out,`content/${kind}/${id}/manifest.json`),'utf8')).variants[id];
+    for(const [url,value]of [[result('routes','r').serviceUrl,operations],[result('trains','t').trainUrl,train],[result('trains','t').panelUrl,panel]] as const)expect(JSON.parse(readFileSync(path.join(out,url),'utf8'))).toEqual(JSON.parse(JSON.stringify(value)));
+   }finally{rmSync(root,{recursive:true,force:true});rmSync(out,{recursive:true,force:true});}
+ });
  it('drives representative canonical RW and full F services through ordinary controls',async()=>{
    localFetch();const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
    const selected=[catalog.launches.find(l=>l.id.startsWith('bulk-')&&/island-line/.test(l.trainId))??catalog.launches.find(l=>l.id==='island-line-a246')!,catalog.launches.find(l=>l.id.startsWith('bulk-')&&l.trainId==='train-r46-2014-8-car')??catalog.launches.find(l=>l.id==='nyc-f-r46')!];

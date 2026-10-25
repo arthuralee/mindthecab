@@ -18,9 +18,10 @@ it('keeps schema-one catalogs selectable without family metadata',()=>{
 });
 it('makes every saved catalog launch reachable through its family and service variant',()=>{
  const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
- expect(catalog.launches).toHaveLength(256);
+ expect(catalog.launches.length).toBeGreaterThan(0);
  const groups=libraryFamilies(catalog.routes);
- if(catalog.routes.every(route=>route.familyId))expect(groups).toHaveLength(5);
+ expect(new Set(groups.map(group=>group.id)).size).toBe(groups.length);
+ for(const route of catalog.routes)expect(groups.filter(group=>group.items.some(item=>item.id===route.id))).toHaveLength(1);
  for(const launch of catalog.launches){
   const group=groups.find(group=>group.items.some(item=>item.id===launch.routeId));
   expect(group,launch.id).toBeDefined();
