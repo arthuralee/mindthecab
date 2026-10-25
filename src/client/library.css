@@ -696,3 +696,24 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     min-height: 0;
   }
 }
+.rail-library.nyc,
+.library-service.nyc {
+  --route: #f28b35;
+}
+@media (max-height: 800px) and (min-width: 901px) {
+  .library-card-image {
+    height: 48px;
+  }
+  .library-card-label {
+    padding: 7px 13px;
+  }
+  .library-card-label strong {
+    font-size: 17px;
+  }
+  .library-card-label > span {
+    margin-top: 6px;
+  }
+  .library-service-list {
+    gap: 10px;
+  }
+}

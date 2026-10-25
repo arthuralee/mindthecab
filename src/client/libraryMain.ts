@@ -6,10 +6,11 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
     const paint = () => {
         const routeTitle = (id: string) => catalog.routes.find(route => route.id === id)?.title ?? id;
         const shortTitle = (id: string) => routeTitle(id).split(' · ')[0];
-        const routeClass = selected?.routeId.includes('tsuen') ? 'tsuen' : 'island';
+        const routeClass = selected?.routeId === 'nyc-f' ? 'nyc' : selected?.routeId.includes('tsuen') ? 'tsuen' : 'island';
         const previews: Record<string, { image: string; caption: string }> = {
             'island-line': { image: '/content/ui/library-island-original.png', caption: 'SHEUNG WAN · ORIGINAL PREVIEW' },
             'island-line-remastered': { image: '/content/ui/library-island.png', caption: 'SHEUNG WAN · REMASTERED PREVIEW' },
+            'nyc-f': { image: '/content/ui/library-nyc-f.png', caption: 'CONEY ISLAND · ORIGINAL IN-GAME PREVIEW' },
             'tsuen-wan': { image: '/content/ui/library-tsuen.png', caption: 'TSUEN WAN · IN-GAME PREVIEW' },
         };
         const routeImage = (id: string) => previews[id]?.image ?? '';
@@ -21,7 +22,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <a href="/" aria-label="Railway simulator home">MTR<span>SIM</span>
       </a>
       <span class="library-header-section">SELECT SERVICE</span>
-      <span class="library-header-note">HONG KONG RAILWAY SIMULATOR</span>
+      <span class="library-header-note">RAILWAY SIMULATOR</span>
       </header>
       <div class="library-layout">
       <section class="library-services" aria-labelledby="library-heading">
@@ -29,7 +30,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <h1 id="library-heading">Take the driving seat.</h1>
       <span>${String(routeCount).padStart(2, '0')} ROUTES</span>
       </div>
-      <div class="library-service-list">${catalog.launches.filter((launch, index, list) => list.findIndex(item => item.routeId === launch.routeId) === index).map((launch, index) => `<button class="library-service ${launch.routeId.includes('tsuen') ? 'tsuen' : 'island'}${launch.routeId === 'island-line-remastered' ? ' library-remastered-service' : ''}${selected?.routeId === launch.routeId ? ' selected' : ''}" data-launch="${escapeHtml(launch.id)}" aria-pressed="${selected?.routeId === launch.routeId}">
+      <div class="library-service-list">${catalog.launches.filter((launch, index, list) => list.findIndex(item => item.routeId === launch.routeId) === index).map((launch, index) => `<button class="library-service ${launch.routeId === 'nyc-f' ? 'nyc' : launch.routeId.includes('tsuen') ? 'tsuen' : 'island'}${launch.routeId === 'island-line-remastered' ? ' library-remastered-service' : ''}${selected?.routeId === launch.routeId ? ' selected' : ''}" data-launch="${escapeHtml(launch.id)}" aria-pressed="${selected?.routeId === launch.routeId}">
       <div class="library-card-image" style="background-image:url('${routeImage(launch.routeId)}')">
       <span class="service-number">${String(index + 1).padStart(2, '0')}</span>
       <span class="library-card-selected">${selected?.routeId === launch.routeId ? 'SELECTED' : 'SELECT ROUTE'}</span>
