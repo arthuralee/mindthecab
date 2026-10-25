@@ -37,6 +37,14 @@ describe('CSV source adapter to shared route IR',()=>{
  it('preserves backwards inline source chainage and records it instead of inventing a repair',()=>{
   const tokens=tokenizeCsvRoute('With Track\n100,.stop 0,6,.pitch 20');expect(tokens.operations[1]).toMatchObject({name:'pitch',distanceMeters:6});expect(tokens.diagnostics).toHaveLength(1);
  });
+ it('maps CSV texture backgrounds to shared back declarations and resolves the selected index',()=>{
+  const backgroundSource=source.replace('With Cycle', 'Texture.Background(0) daytime.bmp\nTexture.Background(2) sky.bmp\nWith Cycle').replace('0,.railtype 0;0', '0,.back 2,.railtype 0;0');
+  const tokens=tokenizeCsvRoute(backgroundSource);
+  expect(tokens.declarations.find(declaration=>declaration.name==='back'&&declaration.index===2)).toMatchObject({section:'object',value:'sky.bmp'});
+  const route=importCsvRoute(backgroundSource,options);
+  expect(route.backgroundPath).toBe('sky.bmp');
+  expect(route.objectDefinitions['back:2'].path).toBe('sky.bmp');
+ });
  it('rejects invalid source clock minutes/seconds and nonfinite signal metadata',()=>{
   expect(()=>importCsvRoute(source.replace('11.0430','11.6030'),options)).toThrow('Invalid CSV station time');
   expect(()=>importCsvRoute(source.replace('11.0430','11.0460'),options)).toThrow('Invalid CSV station time');
@@ -54,6 +62,8 @@ describe('CSV source adapter to shared route IR',()=>{
  it.skipIf(!existsSync(actual))('imports the real first three F-line stops and source timer restrictions',()=>{
   const bytes=readFileSync(actual);const route=importCsvRoute(bytes.toString(),{...options,sourceFile:actual,sourceSha256:createHash('sha256').update(bytes).digest('hex'),endMeters:2350,service:{...options.service,startMeters:1145,lastStopMeters:2349}});
   expect(route.serviceStops.map(s=>[s.name,s.positionMeters])).toEqual([['Stillwell Av-Coney Island',1145],['West 8th Street - New York Aquarium',1723],['Neptune Avenue',2349]]);
+  expect(route.backgroundPath).toBe('8thAve\\Back_Mt.bmp');
+  expect(route.objectDefinitions['back:2']).toEqual({path:'8thAve\\Back_Mt.bmp',line:1811});
   expect(route.routeSignals).toHaveLength(11);expect(route.routeSignals?.filter(s=>s.approachTimer).map(s=>[s.positionMeters,s.approachTimer?.distanceMeters,s.approachTimer?.secondsToClear])).toEqual([[1297,55,4.53],[1297,55,4.53],[1872,40,4.53]]);
   expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);expect(route.report.overrides.some(o=>o.id==='nyc-f-missing-null-rail')).toBe(true);
  });

@@ -29,6 +29,7 @@ export function tokenizeCsvRoute(text:string) {
    const namespace=(match[1]??section).toLowerCase(),name=match[2].toLowerCase(),index=Number(match[3]??0),value=(match[4]??'').trim();
    if(namespace==='track')operations.push({name,args:value.split(';').map(x=>x.trim()),distanceMeters:distance,line});
    else if(name==='signal'||namespace==='signal')signals[index]={path:value.split(';')[0],line};
+   else if(namespace==='texture'&&(name==='background'||name==='back'))declarations.push({section:'object',name:'back',index,value:value.split(';')[0],line});
    else if(namespace==='structure')declarations.push({section:'object',name,index,value:value.split(';')[0],line});
    else metadata.push({section:namespace,name,index,value:value.split(';')[0],line});
   }
