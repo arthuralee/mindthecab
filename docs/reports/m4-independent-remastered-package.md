@@ -18,6 +18,6 @@ Verification commands:
 - `npm run typecheck` — passed.
 - `node --import tsx tools/library/replay.ts --save` — all five launches complete all three stops using public controls and normal physics. Independent remaster matches original Island/A246 at 235s and 2271.941940768623m. Results are saved in `m4-library-replay.json`.
 
-Independent outer build ID at handoff: `7172fdf0bd688b95415d`; delivery build ID `6d283419acf4f5cc95289507`; version directory `f283493c6daef7b0e613ae9f`. Original build IDs remain Island/A246 `2b6ba42ef1adc6ecd9f1`, Island/A279 `875a7e845953a97fbf47`, Tsuen/A246 `75eccf4f25e788bd62ff`, Tsuen/A279 `a8b458b83f1c87f78d56`.
+Independent outer build ID at handoff: `7edda7fa65019fa63d40`; delivery build ID `c29366dd0657d573abf0c4d4`; version directory `b5cc78a46084b19442338aa8`. Original build IDs remain Island/A246 `2b6ba42ef1adc6ecd9f1`, Island/A279 `875a7e845953a97fbf47`, Tsuen/A246 `75eccf4f25e788bd62ff`, Tsuen/A279 `a8b458b83f1c87f78d56`.
 
 Fresh content setup requires original content first, then the intended saved remaster candidate, then the library: `npm run build:content`, `npm run build:remaster` with the intended saved candidate selection, and `npm run build:library`. Missing saved delivery fails with that actionable sequence rather than silently falling back or generating new assets. The separate runtime integration review covers actual browser rendering, audio and streaming; packaging tests establish integrity and operational equivalence.

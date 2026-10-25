@@ -39,10 +39,10 @@ export async function buildIndependentRemaster(publicRoot=path.resolve('public')
    if(resource.url===input.serviceUrl) {
     const service=json as ImportedService;
     service.id=REMASTERED_LAUNCH_ID;service.title='Island Line Remastered · Sheung Wan → Central → Admiralty';
-    service.route.id=REMASTERED_ROUTE_ID;service.route.name='Island Line Remastered (bounded saved candidate)';
+    service.route.id=REMASTERED_ROUTE_ID;service.route.name='Island Line — Remastered';
     service.scenario.id=REMASTERED_LAUNCH_ID;service.scenario.routeId=REMASTERED_ROUTE_ID;service.scenario.trainId=REMASTERED_TRAIN_ID;
    }
-   if(resource.url===input.trainUrl){const train=json as ImportedTrain;train.definition.id=REMASTERED_TRAIN_ID;train.definition.name='MTR A246 Remastered · saved dimensional cab';}
+   if(resource.url===input.trainUrl){const train=json as ImportedTrain;train.definition.id=REMASTERED_TRAIN_ID;train.definition.name='MTR A246 — Remastered cab';}
    output=Buffer.from(JSON.stringify(json));
   }
   const target=delivery.resources[id];
