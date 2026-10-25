@@ -1,0 +1,41 @@
+# Canonical railway content
+
+The simulator's source of truth is a saved, versioned modern content package. BVE files are import inputs and provenance; the browser does not interpret RW/CSV commands, train configuration files, native DLLs or animation expressions. New source formats should add adapters to the importer rather than new game runtimes.
+
+## Data boundary
+
+The existing package contains a manifest, normalized service and train JSON, cab data, glTF geometry, converted textures and browser audio. Keep those contracts shared across Hong Kong and NYC content. Numeric operating fields use SI units. Source paths, hashes and line numbers remain available for diagnostics, without controlling browser behavior.
+
+| Saved data | Meaning |
+| --- | --- |
+| Manifest | Package identity, build identity, file hashes, provenance and presentation references |
+| Service | Track geometry, scenery placements, stations, timetable, route events and selected train |
+| Train | Traction curves, brakes, mass/formation, controls, motor tables and sound bindings |
+| Cab | Supported display elements and their bindings to simulation values |
+| Visual assets | glTF meshes/materials, texture files and explicit state bindings |
+| Delivery manifest | Optional immutable scenery chunks and saved remaster assets |
+
+Runtime schemas may retain compatibility readers for earlier packages. Format-specific syntax belongs in source adapters. New cab or signal behavior should be represented by typed fields and finite supported behaviors, rather than by preserving executable source expressions for the browser to interpret.
+
+The current manifest and service use schema version 2; train and panel use version 1. New typed cab data has its own version 1 contract inside the panel. This increment extends these contracts additively instead of invalidating reviewed existing packages. Legacy cab data remains readable during migration; newly supported panel2 content is normalized to image, lamp, digit-strip and needle primitives with explicit simulation subjects.
+
+Source adapters currently cover the validated RW/CSV route subsets, B3D/CSV objects, BMP/PNG textures, train.dat, panel.cfg/panel2.cfg, sound.cfg and the selected extensions.cfg formation fields. Selected animated signal expressions compile offline to finite states and timed rules; arbitrary animation scripts and native DLLs remain unsupported. This is extensible format coverage, not a claim that every file using those extensions is supported.
+
+Saved service JSON carries speed restrictions in metres per second, source signal definitions and their glTF placement bindings, and station cue asset IDs/durations. Train JSON carries resolved sound roles and the supported brake/formation data. Source filenames may remain as diagnostic provenance; playback and signal behavior depend on normalized fields and package resources.
+
+## Import and remaster workflow
+
+1. Inspect an input package and choose an explicit service scope. Resolve its dependencies, units, encoding and supported semantics.
+2. Convert source syntax into normalized route, train, cab and asset data. RW and CSV route adapters share construction semantics where they agree; source-specific differences remain explicit in the adapter.
+3. Validate required references and operating behavior. Unknown required features fail with actionable diagnostics. Explicit omissions or substitutions are recorded as compatibility limits.
+4. Save the normalized package with stable identities and provenance. Normal game builds consume these saved files; importing again is an explicit content operation.
+5. A remastering agent works from the saved geometry and data, references and current review records. It saves its reviewed outputs and mappings. Generation and creative iteration are separate from ordinary packaging.
+6. Publish a remastered route and train under their own IDs, manifests and asset namespace. Partial remasters include the unchanged continuation in that package and state their coverage.
+
+Reimporting source is a deliberate update, not an implicit reset of authored work. Source-bound replacement mappings must reject changed or ambiguous targets. Saved remaster assets remain authoritative for their visual treatment; reproducing an old generation prompt is not a rebuild strategy.
+
+## NYC compatibility increment
+
+The first F/R46 service targets Stillwell Avenue–Coney Island, West 8th Street and Neptune Avenue from the supplied SMEE local route. The work adds the source adapters and supported operating/display behaviors needed for that slice, then publishes through the same library and runtime used by the existing services. It does not establish compatibility with all 36 F-route variants or every native-plugin feature.
+
+Verification covers source-derived geometry and events, train controls and brakes, cab readings, sounds, package dependency integrity, a complete service replay and an actual browser drive. Existing Hong Kong package identities and handling checkpoints remain regression checks. The separate NYC art preview and its saved candidates are not modified or presented as the playable imported route.

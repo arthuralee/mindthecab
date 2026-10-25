@@ -2,7 +2,7 @@
 
 Build a high-quality train driving game that runs entirely in the browser. Use selected BVE routes and trains as source material, convert supported features into an explicit internal format, and modernize their presentation. Use OpenBVE as a reference for compatibility while keeping the new runtime independent.
 
-Status: 24 October 2026. M1 and M2 established the playable/imported baseline. [M3](reports/milestone-3-handoff.md) is technically verified with streamed saved assets and revised audio; Arthur’s listening/gameplay review remains pending. Arthur authorized M4 areas A/B, prioritizing loading other routes and trains, before that review. Implementation remains delegated to Sol agents with independent integration review. The current increment adds a curated local route/train catalog and player flow; it does not authorize public release or claim complete remaster coverage.
+Status: 25 October 2026. M1 and M2 established the playable/imported baseline. [M3](reports/milestone-3-handoff.md) is technically verified with streamed saved assets and revised audio; Arthur’s listening/gameplay review remains pending. Arthur authorized M4 areas A/B, prioritizing loading other routes and trains, before that review. Implementation remains delegated to Sol agents with independent integration review. The catalog now includes the selected three-stop [F/R46 service](reports/nyc-f-handoff.md) alongside the HK services. These increments do not authorize public release or claim complete remaster coverage.
 
 ## Product boundaries
 
@@ -47,6 +47,8 @@ flowchart TD
 ```
 
 The importer and builder run before play. The browser runs the simulation and presentation. Hosting supplies content; it does not participate in each simulation tick.
+
+The saved modern content package is the source of truth for play and remaster integration. Multiple source formats enter through offline adapters; they do not require parallel format-specific runtimes. See [canonical railway content](content-format.md) for current versioned contracts, format coverage and the boundary between reimporting and saved creative work.
 
 ### Content importer and builder
 

@@ -11,10 +11,11 @@ Open the local preview at http://127.0.0.1:4173/. Choose a route and train, then
 | Island Line | Sheung Wan → Central → Admiralty | A246, A279–A262 | Original imported scenery |
 | Tsuen Wan Line | Yau Ma Tei → Mong Kok → Prince Edward | A246, A279–A262 | Original imported scenery |
 | Island Line — Remastered | Sheung Wan → Central → Admiralty | A246 — Remastered cab | Separate package; upgraded scenery at 390–870 m, original scenery beyond |
+| NYC Subway F | Stillwell Avenue–Coney Island → West 8th Street → Neptune Avenue | R46 | Original source scenery and normalized source cab |
 
 Original A246 uses its source 2D cab; the separate remastered A246 uses the saved dimensional cab and revised acoustics with the same handling data. A279 uses generic instruments because the active source animated cab and native plugins are unsupported. Selecting A279 loads its own train parameters, motor tables and available recordings; it is not an A246 relabel. Journeys take about four to six minutes under the assisted command-driven replay. Authored timetables and dwell rules remain explicit compatibility substitutions.
 
-The catalog lists other downloaded content with reasons it cannot yet be selected. NYC CSV routes, R46, and unvalidated HK variants are not presented as playable. The supported slices do not imply full original-route coverage or arbitrary BVE support. Detailed source evidence, omitted source cues and import limits are in [content compatibility](m4-content-library.md).
+The catalog lists other downloaded content with reasons it cannot yet be selected. The NYC compatibility increment adds one selected F CSV service and the eight-car R46 package; other F variants, the four-car R46 and unvalidated HK variants remain outside the supported scope. The supported slices do not imply full original-route coverage or arbitrary BVE support. Detailed source evidence, omitted source cues and import limits are in [HK content compatibility](m4-content-library.md) and [F source compatibility](nyc-f-source-dependencies.md). The shared package boundary is documented in [canonical railway content](../content-format.md).
 
 ## Player flow
 
@@ -39,6 +40,8 @@ The remastered library entry now has separate route and train IDs and an indepen
 Source content stays in `~/Downloads/bve`, accessed through ignored `reference-content/library`. Converted packages live under ignored `public/content`. Code, tests, tooling and reports are committed; source assets, remasters and browser captures are not. Normal library builds do not generate art. A saved remaster from the side agent needs explicit route coverage, compatible bindings and packaging/review before it is offered for a selected service.
 
 ## Verification
+
+The later F/R46 increment is recorded in [its handoff](nyc-f-handoff.md). Final verification passes 169 tests, all six package checks and six full service replays. A full F browser journey verifies keyboard controls, signals, source audio, completion and restart; a subsequent scenery-only extension has its own terminal-view check. All existing HK content identities and replay timings remain unchanged. The remaining paragraphs preserve the earlier checkpoint evidence.
 
 The separate-remaster follow-up passes 141 tests across 29 files, all five package verifications and all five full headless service replays. The new remaster matches original A246 handling at 235 simulated seconds. Browser checks verify its own route/train identities, live cab, 29 decoded sound buffers, keyboard departure and streamed original continuation at 1420m; all 149 content requests stay within its own namespace except the catalog. Legacy M2/M3 checkpoints also pass. See [runtime evidence and exact tested versions](separate-remaster-runtime.md).
 
