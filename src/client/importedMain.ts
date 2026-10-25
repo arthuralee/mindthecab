@@ -114,7 +114,7 @@ async function boot() {
     let movingFrames: number[] = [];
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
     const streamed = deliveryManifest ? await createRemasteredWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, deliveryManifest) : null;
-    const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting);
+    const world = streamed ?? await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !remastered && !genericCab && !session.cabDeliveryManifest ? panel.cab : undefined);
     if (!remastered && !session.cabDeliveryManifest && panel.animatedCab && !genericCab) world.camera.fov = Math.PI / 3;
     const artWorld = studyAvailable ? (await import('./artWorld')).createArtWorld(world.scene, distance => sampleImportedTrack(service.geometry, distance)) : null;
     const artCab = studyAvailable ? (await import('./artCab')).createArtCab(world.scene, world.camera) : null;

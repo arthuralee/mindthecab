@@ -24,10 +24,18 @@ export type CabPrimitive =
     minimum: number; maximum: number; initialRadians: number; finalRadians: number;
     color: [number, number, number];
   });
+/** Source Panel2 coordinates; bounds restrict the visible panel, never rescale its art. */
+export interface SourcePanelProjection {
+  resolution: number;
+  center: [number, number];
+  origin: [number, number];
+  bounds: { left: number; right: number; top: number; bottom: number };
+}
 export interface NormalizedCab {
   schemaVersion: 1;
   viewport: { width: number; height: number };
   projection: 'width-bottom';
+  sourcePanel?: SourcePanelProjection;
   elements: CabPrimitive[];
   limitations: string[];
 }

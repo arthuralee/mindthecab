@@ -59,6 +59,8 @@ export async function createNormalizedCab(canvas: HTMLCanvasElement, service: Im
     render(state: CabState) {
       layout();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      if (cab.sourcePanel) ctx.translate(-cab.sourcePanel.bounds.left, -cab.sourcePanel.bounds.top);
       for (const element of cab.elements) {
         const source = image(element), [x, y] = element.position;
         if (element.type === 'image') ctx.drawImage(source, x, y);
@@ -76,6 +78,7 @@ export async function createNormalizedCab(canvas: HTMLCanvasElement, service: Im
           ctx.drawImage(source, -element.origin[0], -element.origin[1]); ctx.restore();
         }
       }
+      ctx.restore();
     },
     resources: () => ({ images: raw.size, preparedImages: prepared.size, estimatedDecodedBytes: [...raw.values(), ...prepared.values()].reduce((sum, item) => sum + item.width * item.height * 4, 0), format: 'normalized-cab' }),
   };

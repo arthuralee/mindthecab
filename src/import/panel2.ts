@@ -33,7 +33,10 @@ export function parsePanel2Cfg(text: string): ImportedPanel {
   const settings = sections.find(element => element.type === 'this')?.properties;
   if (!settings?.daytimeimage) throw new Error('Panel2: [This] and DaytimeImage are required');
   const width = number(settings.resolution, 1024);
-  const height = number(settings.bottom, 720) - number(settings.top);
+  const bounds = { left: number(settings.left), right: number(settings.right, width), top: number(settings.top), bottom: number(settings.bottom, 1024) };
+  const height = bounds.bottom - bounds.top;
+  if (bounds.right <= bounds.left) throw new Error('Panel2: invalid horizontal bounds');
+  const sourcePanel = { resolution: width, center: pair(settings.center, [0, 512]), origin: pair(settings.origin, [0, 512]), bounds };
   if (width < 100 || height <= 0) throw new Error('Panel2: invalid viewport');
   const image = (properties: Record<string, string>): CabImage => ({
     assetId: properties.daytimeimage.replaceAll('\\', '/'),
@@ -69,10 +72,10 @@ export function parsePanel2Cfg(text: string): ImportedPanel {
   }
   const limitations = [
     ...[...omissions].map(([reason, count]) => `${reason}: ${count} elements omitted.`),
-    'Source panel artwork uses a browser width-fit, bottom-aligned projection; native panel camera restriction/origin offsets are not reproduced.',
+    'Source panel bounds use a contain-fit browser frame; native camera movement restrictions are not simulated.',
     'Daytime artwork is used; no authored night-light transition or needle damping is simulated.',
   ];
-  return { schemaVersion: 1, elements: [], cab: { schemaVersion: 1, viewport: { width, height }, projection: 'width-bottom', elements: elements.sort((a, b) => a.layer - b.layer), limitations } };
+  return { schemaVersion: 1, elements: [], cab: { schemaVersion: 1, viewport: { width: bounds.right - bounds.left, height }, projection: 'width-bottom', sourcePanel, elements: elements.sort((a, b) => a.layer - b.layer), limitations } };
 }
 
 export function panelImagePaths(panel: ImportedPanel): string[] {

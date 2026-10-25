@@ -1,8 +1,10 @@
+import { sourcePanelCamera } from './cabLayout';
+import type { NormalizedCab } from '../content/cab';
 import {backgroundAtDistance} from '../content/background';
 import {createGenericSignalHead} from './genericSignal';
 import {SceneryWindow} from './sceneryWindow';
 import '@babylonjs/loaders/glTF';
-import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh } from '@babylonjs/core';
+import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
 /** Asset placement is owned by the importer. The renderer only applies its poses. */
@@ -10,7 +12,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     xMeters: number;
     yMeters: number;
     zMeters: number;
-}, cameraPitchRadians = .191986217719376, sourceBackground?: {repeatX: number; keepAspectRatio: boolean}, sceneryLighting?: "daylight") {
+}, cameraPitchRadians = .191986217719376, sourceBackground?: {repeatX: number; keepAspectRatio: boolean}, sceneryLighting?: "daylight", panelCab?: NormalizedCab) {
     const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, disableWebGL2Support: false });
     const scene = new Scene(engine);
     scene.clearColor = new Color4(.015, .02, .025, 1);
@@ -19,6 +21,22 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     camera.minZ = .08;
     camera.maxZ = 800;
     camera.fov = Math.PI / 4;
+    let panelYaw = 0, panelPitch = 0;
+    let panelProjection: ReturnType<typeof sourcePanelCamera>;
+    function updatePanelProjection() {
+      if (!panelCab?.sourcePanel) return;
+      const width = engine.getRenderWidth(), height = engine.getRenderHeight();
+      if (!width || !height) return;
+      const lens = sourcePanelCamera(panelCab, width, height)!;
+      panelProjection = lens;
+      camera.fov = lens.verticalFov;
+      panelYaw = lens.yaw; panelPitch = lens.pitch;
+      const projection = Matrix.PerspectiveFovLH(camera.fov, width / height, camera.minZ, camera.maxZ);
+      // Clip-space translation moves the principal point without tilting the track.
+      projection.setRowFromFloats(2, lens.offsetX, lens.offsetY, projection.m[10], projection.m[11]);
+      camera.freezeProjectionMatrix(projection);
+    }
+    updatePanelProjection();
     let background: Mesh | undefined;
     const backgroundTextures = new Map<string, Texture>();
     let backgroundMaterial: StandardMaterial | undefined;
@@ -184,14 +202,14 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             baselineEnabled = enabled;
             baselineRoots.forEach((node, index) => {if(!node.isDisposed())node.setEnabled(enabled && baselineRootEnabled[index]);});
             for(const id of placementNodes.keys())updatePlacementVisibility(id);
-        }, render(distance: number, beforeSceneRender?: () => void) { updateBackground(distance); const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians - pose.pitchRadians, pose.headingRadians, 0); beforeSceneRender?.();
+        }, render(distance: number, beforeSceneRender?: () => void) { updateBackground(distance); const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians + panelPitch - pose.pitchRadians, pose.headingRadians + panelYaw, 0); beforeSceneRender?.();
             for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}
             for (const glow of glowMaterials) {
                 const distance = Vector3.Distance(camera.position, glow.node.getBoundingInfo().boundingSphere.centerWorld);
                 const value = distance ** glow.exponent;
                 glow.material.alpha = value / (value + glow.halfDistanceMeters ** glow.exponent);
             }
-            scene.render(); }, resize: () => engine.resize(), resources: () => ({ genericNativeSignalHeads:genericSignals.size, delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, activeBackgroundAssetId, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
+            scene.render(); }, resize: () => { engine.resize(); updatePanelProjection(); }, resources: () => ({ sourcePanelProjection: panelProjection, genericNativeSignalHeads:genericSignals.size, delivery:windowed.resources(), sceneryLighting: sceneryLighting ?? "legacy", pbrAssetIds, savedPbrMaterials: savedPbrMaterials.map(material => ({name: material.name, unlit: material.unlit, metallic: material.metallic, roughness: material.roughness, alpha: material.alpha, environment: !!material.reflectionTexture})), pbrPlacementMeshes: pbrMeshes.length, sourceBackground: !!background, activeBackgroundAssetId, additiveMaterials, attenuatedGlowMaterials: glowMaterials.length, glowMaterialAssignmentsValid: glowMaterials.every(glow => glow.node.material === glow.material), glowAlphaRange: glowMaterials.length ? [Math.min(...glowMaterials.map(glow => glow.material.alpha)), Math.max(...glowMaterials.map(glow => glow.material.alpha))] : [], signalVisuals: service.signalVisualBindings?.map(binding => ({signalId: binding.signalId, enabledPlacementIds: binding.states.flatMap(variant => variant.placementIds.filter(id => placementNodes.get(id)?.isEnabled()))})), meshAssets: loadedAssets, placements: service.placements.length, sceneMeshes: scene.meshes.length, meshTextureUrls: textureUrls.size, estimatedGeometryBytes: geometryBytes, estimatedTextureDecodedBytes: Object.values(service.assets).filter(a => a.kind === 'texture' && a.width && a.height).reduce((sum, a) => sum + a.width! * a.height! * 4, 0), activeMeshes: scene.getActiveMeshes().length, fog: { mode: scene.fogMode, density: scene.fogDensity, color: scene.fogColor.asArray() } }) };
 }
 
 /** A tiny analytic daylight cube, applied per saved material rather than globally. */
