@@ -34,6 +34,7 @@ export function acceptedRecoveryCategory(message:string):string|undefined {
 export function trainMatchesRoute(sourcePath:string,trainId:string):boolean {
  const source=sourcePath.toLowerCase();
  if(source.includes('nyc subway'))return trainId.startsWith('train-r46-');
+ if(source.includes('tsuen wan'))return trainId.includes('kwun-tong');
  if(source.includes('kwun tong'))return trainId.includes('kwun-tong');
  if(source.includes('island line'))return trainId.includes('island-line');
  if(source.includes('tseung kwan'))return trainId.includes('tseung-kwan');

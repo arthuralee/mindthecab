@@ -12,7 +12,7 @@ describe('authorized optional content recovery',()=>{
   const bound=bindPanelImages(p,s=>{if(s==='bad.png')throw Error('missing');return 'asset:'+s});expect(bound.cab?.elements).toHaveLength(2);expect(bound.cab?.limitations.join(' ')).toContain('bad.png');
   expect(bindPanelImages(p,()=>{throw Error('missing')}).cab).toBeUndefined();
  });
- it('selects native train families with deterministic configuration options',()=>{expect(trainMatchesRoute('Routes/NYC Subway F Line/Route/F.csv','train-r46-2014-8-car')).toBe(true);expect(trainMatchesRoute('Routes/NYC Subway F Line/Route/F.csv','train-island-line-a246')).toBe(false);expect(trainMatchesRoute('Routes/Island Line/route.rw','train-island-line-a246')).toBe(true);});
+ it('selects native train families with deterministic configuration options',()=>{expect(trainMatchesRoute('Routes/NYC Subway F Line/Route/F.csv','train-r46-2014-8-car')).toBe(true);expect(trainMatchesRoute('Routes/NYC Subway F Line/Route/F.csv','train-island-line-a246')).toBe(false);expect(trainMatchesRoute('Routes/Island Line/route.rw','train-island-line-a246')).toBe(true);expect(trainMatchesRoute('Routes/Tsuen Wan Line/route.rw','train-kwun-tong-line-a279-a262')).toBe(true);expect(trainMatchesRoute('Routes/Tsuen Wan Line/route.rw','train-r46-2014-8-car')).toBe(false);});
  it('accepts scoped scenery/media/cab defaults while unknown operations remain decisions',()=>{
   expect(acceptedRecoveryCategory('TEXTURE_FALLBACK: geometry retained with neutral material.')).toBe('scenery');
   expect(acceptedRecoveryCategory('Missing sound doorClose: door.wav')).toBe('audio');
