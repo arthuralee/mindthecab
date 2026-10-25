@@ -9,6 +9,13 @@ import {
 import { a246Characteristics } from "./fixtures/a246-characteristics";
 
 describe("selected A246 BVE2060000 import", () => {
+  it("retains BVE2000000 physics and direct acceleration exponents without rewriting its source header", () => {
+    const modern = parseTrainDat(a246Characteristics);
+    const old = parseTrainDat(a246Characteristics.replace("BVE2060000", "BVE2000000"));
+    expect(old.sourceFormat).toBe("BVE2000000");
+    expect({...old, sourceFormat: modern.sourceFormat}).toEqual(modern);
+    expect(old.accelerationCurves[2]!.exponent).toBe(4);
+  });
   it("converts source units/defaults and preserves configured systems", () => {
     const t = parseTrainDat(a246Characteristics);
     expect(t.definition.massKg).toBe(120000);
