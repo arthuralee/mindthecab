@@ -97,6 +97,7 @@ export interface ImportedService {
   placements: ImportedPlacement[];
   assets: Record<string, ImportedAsset>;
   announcements: ImportedAnnouncement[];
+  ambientSounds?: {id:string;positionMeters:number;xMeters:number;yMeters:number;radiusMeters:number;assetId:string;sourceLine:number}[];
   markers: ImportedMarker[];
   trainUrl: string;
   panelUrl?: string;

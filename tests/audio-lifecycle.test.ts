@@ -36,6 +36,7 @@ class Context {
     state = 'suspended';
     destination = new Node();
     sources: Source[] = [];
+    createPanner(){return {...new Node(),positionX:new Param(),positionY:new Param(),positionZ:new Param(),connect(){},disconnect(){},panningModel:'',distanceModel:'',refDistance:0,rolloffFactor:0,maxDistance:0};}
     createGain() { return new Node(); }
     createDelay() { return { ...new Node(), delayTime: new Param(), connect() {} }; }
     createBiquadFilter() { return { ...new Node(), frequency: new Param(), type: '', connect() {} }; }
@@ -54,6 +55,16 @@ const service = { assets: Object.fromEntries(['Motor0.wav', 'Motor1.wav', 'Loop.
 const state = { speedMps: 5, motorAccelerationMps2: 1, actualBrakeNotch: 0, paused: false, phase: 'driving', brakeCylinderPressurePa: 0, rollingSoundIndex: 4 };
 afterEach(() => { vi.unstubAllGlobals(); });
 describe('WebAudio lifecycle', () => {
+    it('keeps a route ambient loop world-fixed, applies approach/recession pitch, and cleans up on pause/reset',async()=>{
+        vi.stubGlobal('AudioContext',Context);vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})));
+        const selected={...service,geometry:[{startMeters:0,lengthMeters:1000,position:{x:0,y:0,z:0},headingRadians:0,entryHeadingRadians:0,radiusMeters:0,gradient:0,heightMeters:0}],ambientSounds:[{id:'crowd',assetId:'Loop.wav',positionMeters:500,xMeters:4,yMeters:0,radiusMeters:15,sourceLine:4}]} as unknown as ImportedService;
+        const audio=new TrainAudio({...train,cockpit:{xMeters:0,yMeters:2,zMeters:0}},selected);await audio.start();
+        audio.setEnvironment(400);audio.update({...state,speedMps:20},[]);let voices=audio.resources().spatialVoices;
+        expect(voices).toHaveLength(1);expect(voices[0]).toMatchObject({id:'crowd',assetId:'Loop.wav',x:4,y:-2,z:-100});expect(voices[0].playbackRate).toBeGreaterThan(1);
+        audio.update(state,[]);expect(audio.resources().spatialVoices).toHaveLength(1);
+        audio.setEnvironment(600);audio.update({...state,speedMps:20},[]);voices=audio.resources().spatialVoices;expect(voices[0].z).toBe(100);expect(voices[0].playbackRate).toBeLessThan(1);
+        audio.pause();expect(audio.resources().spatialVoices).toEqual([]);audio.resume();audio.update(state,[]);expect(audio.resources().spatialVoices).toHaveLength(1);audio.reset();expect(audio.resources().spatialVoices).toEqual([]);
+    });
     it('uses canonical motor asset IDs from normalized source sound.cfg roles', async () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));

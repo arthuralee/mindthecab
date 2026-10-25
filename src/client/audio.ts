@@ -3,6 +3,8 @@ import type { ImportedService } from '../content/imported';
 import { AudioEventLedger } from './audioEvents';
 import { audioEnvironmentAt } from './audioEnvironment';
 import { crossfadeLoop } from './audioLoop';
+import {sampleImportedTrack} from '../import/track';
+import {spatialSoundPose} from './spatialAudio';
 export interface AudioState {
     speedMps: number;
     motorAccelerationMps2: number;
@@ -34,6 +36,7 @@ export class TrainAudio {
     private loops = new Map<string, Voice>();
     private shots = new Set<AudioBufferSourceNode>();
     private allLoopVoices = new Set<Voice>();
+    private spatialVoices = new Map<string,{source:AudioBufferSourceNode;panner:PannerNode;assetId:string;pose:ReturnType<typeof spatialSoundPose>}>();
     private initialization: Promise<void> | null = null;
     private ledger = new AudioEventLedger();
     private groups = {} as Record<'motor' | 'running' | 'effects' | 'announcements', GainNode>;
@@ -181,6 +184,8 @@ export class TrainAudio {
             this.master.gain.setTargetAtTime((this.enabled && !this.muted) ? .75 * this.masterVolume : 0, this.context!.currentTime, .05);
     }
     private stopAll() {
+        for(const voice of this.spatialVoices.values()){voice.source.stop();voice.source.disconnect();voice.panner.disconnect();}
+        this.spatialVoices.clear();
         for (const voice of this.allLoopVoices)
             try {
                 voice.source.stop();
@@ -278,6 +283,7 @@ export class TrainAudio {
         }
         if (!this.enabled || !this.context)
             return;
+        this.updateSpatialSounds(state);
         const voices = selectMotorSounds(this.train, state.speedMps, state.motorAccelerationMps2);
         const keys = new Set<string>();
         for (const voice of voices) {
@@ -310,6 +316,22 @@ export class TrainAudio {
                 this.shot(event.assetId, 'announcements');
         }
     }
+    private updateSpatialSounds(state:AudioState){
+        const ctx=this.context!;
+        for(const sound of this.service.ambientSounds??[]){
+            const buffer=this.buffers.get(sound.assetId);if(!buffer)continue;
+            const pose=spatialSoundPose(sampleImportedTrack(this.service.geometry,sound.positionMeters),sampleImportedTrack(this.service.geometry,this.environmentDistanceM),sound,{x:this.train.cockpit.xMeters,y:this.train.cockpit.yMeters,z:this.train.cockpit.zMeters},state.speedMps);
+            let voice=this.spatialVoices.get(sound.id);
+            if(!voice){
+                const source=ctx.createBufferSource(),panner=ctx.createPanner();source.buffer=buffer;source.loop=true;
+                panner.panningModel='HRTF';panner.distanceModel='inverse';panner.refDistance=sound.radiusMeters;panner.rolloffFactor=1;panner.maxDistance=100000;
+                source.connect(panner);panner.connect(this.groups.effects);source.start();
+                voice={source,panner,assetId:sound.assetId,pose};this.spatialVoices.set(sound.id,voice);
+            }
+            voice.pose=pose;voice.panner.positionX.setTargetAtTime(pose.x,ctx.currentTime,.035);voice.panner.positionY.setTargetAtTime(pose.y,ctx.currentTime,.035);voice.panner.positionZ.setTargetAtTime(pose.z,ctx.currentTime,.035);
+            voice.source.playbackRate.setTargetAtTime(pose.playbackRate,ctx.currentTime,.035);
+        }
+    }
     startCapture() {
         if (!this.captureDestination)
             throw new Error('Start audio before capture');
@@ -329,5 +351,5 @@ export class TrainAudio {
             throw new Error('Capture is not running');
         return new Promise(resolve => { recorder.onstop = () => { this.lastRecording = new Blob(this.chunks, { type: recorder.mimeType }); this.recorder = null; resolve(this.lastRecording); }; recorder.stop(); });
     }
-    resources() { return { context: this.context?.state ?? 'not-started', contextTimeSeconds: this.context?.currentTime ?? 0, outputHeadroomGain:this.remastered ? .6 : .75, processedLoopBuffers: this.loopBuffers.size, processedLoopBytes: [...this.loopBuffers.values()].reduce((sum,b)=>sum+b.length*b.numberOfChannels*4,0), buffers: this.buffers.size, decodedBytes: [...this.buffers.values(), ...this.loopBuffers.values()].reduce((sum, b) => sum + b.length * b.numberOfChannels * 4, 0), durationSeconds: [...this.buffers.values()].reduce((sum, b) => sum + b.duration, 0), loopVoices: this.loops.size, activeAndFadingLoops: this.allLoopVoices.size, oneShots: this.shots.size, environment: audioEnvironmentAt(this.environmentDistanceM, this.remastered), remastered: this.remastered, deliveryHeld: this.deliveryHeld, muted: this.muted, enabled: this.enabled, playCounts: this.playCounts, playLog: this.playLog, captureStartContextSeconds: this.captureStartContextSeconds, loopSamples: Object.fromEntries([...this.loops.entries()].map(([key, voice]) => [key, voice.sample])), errors: this.errors }; }
+    resources() { return { context: this.context?.state ?? 'not-started', contextTimeSeconds: this.context?.currentTime ?? 0, outputHeadroomGain:this.remastered ? .6 : .75, processedLoopBuffers: this.loopBuffers.size, processedLoopBytes: [...this.loopBuffers.values()].reduce((sum,b)=>sum+b.length*b.numberOfChannels*4,0), buffers: this.buffers.size, decodedBytes: [...this.buffers.values(), ...this.loopBuffers.values()].reduce((sum, b) => sum + b.length * b.numberOfChannels * 4, 0), durationSeconds: [...this.buffers.values()].reduce((sum, b) => sum + b.duration, 0), spatialVoices:[...this.spatialVoices].map(([id,v])=>({id,assetId:v.assetId,...v.pose})), loopVoices: this.loops.size, activeAndFadingLoops: this.allLoopVoices.size, oneShots: this.shots.size, environment: audioEnvironmentAt(this.environmentDistanceM, this.remastered), remastered: this.remastered, deliveryHeld: this.deliveryHeld, muted: this.muted, enabled: this.enabled, playCounts: this.playCounts, playLog: this.playLog, captureStartContextSeconds: this.captureStartContextSeconds, loopSamples: Object.fromEntries([...this.loops.entries()].map(([key, voice]) => [key, voice.sample])), errors: this.errors }; }
 }

@@ -11,6 +11,7 @@ export interface CsvNormalizedRoute extends NormalizedRoute {
   sections:{positionMeters:number;aspects:number[];sourceLine:number}[];
   signals:{positionMeters:number;modelIndex:number;sectionOffset:number;xMeters:number;yMeters:number;sourceLine:number;objectPath:string;placementId:string}[];
   stationSounds:{stopId:string;arrivalPath?:string;departurePath?:string;sourceLine:number}[];
+  ambientSounds?: {id:string;positionMeters:number;xMeters:number;yMeters:number;radiusMeters:number;path:string;sourceLine:number}[];
  };
 }
 /** CSV is a source syntax adapter only; geometry and placements use the same IR as RW. */
@@ -43,7 +44,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  const parsed=tokenizeCsvRoute(text),end=options.endMeters??Math.max(...tokenizeCsvRoute(text).operations.map(o=>o.distanceMeters),0)+25;
  const extra:ImportDiagnostic[]=[];
  const note=(operation:CsvSourceOperation,code:string,message:string,severity:ImportDiagnostic['severity']='warning')=>extra.push({file:options.sourceFile,line:operation.line,scope:operation.distanceMeters<=end?'service':'outside-service',severity,code,message});
- const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[];
+ const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[],ambientSounds:NonNullable<CsvNormalizedRoute['sourceOperations']['ambientSounds']>=[];
  const objectKinds=new Set(['rail','walll','wallr','dikel','diker','ground','back','freeobj','forml','formr','formcl','formcr','roofl','roofr','roofcl','roofcr','crackl','crackr']);
  const declarations=parsed.declarations.filter(d=>objectKinds.has(d.name));
  const exactSource=options.sourceSha256==='fd4c76b49dde06c079c646c4a5b79d5a213d7fc4e695ed8941c2f7e6313cc3a2';
@@ -69,6 +70,12 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  for(const operation of parsed.operations) {
   const {name,args,distanceMeters,line}=operation;
   if(name==='sta') {stationData.set(line,operation);commands.push({name:'sta',args,distanceMeters,line});continue;}
+  if(name==='doppler'){
+   const xMeters=Number(args[1]||0),yMeters=Number(args[2]||0);
+   if(!args[0]||![xMeters,yMeters].every(Number.isFinite))throw new Error(`CSV line ${line}: invalid Doppler sound position or path`);
+   if(distanceMeters<=end)ambientSounds.push({id:`ambient-${line}`,positionMeters:distanceMeters,xMeters,yMeters,radiusMeters:15,path:args[0].replace(/^[/\\]+/,''),sourceLine:line});
+   continue;
+  }
   if(name==='beacon') {
    const values=args.map(value=>Number(value||0));
    if(values.some(value=>!Number.isFinite(value))||!values.slice(0,3).every(Number.isInteger))throw new Error(`CSV line ${line}: invalid plugin beacon`);
@@ -144,7 +151,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  normalized.pendingAnnouncements=normalized.pendingAnnouncements.map(a=>({...a,path:a.path.replace(/^[/\\]+/,'')}));
  normalized.speedLimitEvents=speedLimitEvents.sort((a,b)=>a.positionMeters-b.positionMeters);
  normalized.runSoundEvents=runSoundEvents.filter(e=>e.positionMeters<=end).sort((a,b)=>a.positionMeters-b.positionMeters);
- normalized.sourceOperations={sections,signals:signalOperations,stationSounds};
+ normalized.sourceOperations={sections,signals:signalOperations,stationSounds,...(ambientSounds.length?{ambientSounds}:{})};
  if(exactSource){
   for(const change of compatibilityChanges){const count=normalized.placements.filter(p=>p.assetId===change.key).length;if(!count)continue;const empty=normalizePath(change.original).endsWith('/nothing.b3d')||normalizePath(change.original).endsWith('/null.b3d');normalized.report.overrides.push({id:empty&&change.key==='rail:0'?'nyc-f-missing-null-rail':`nyc-f-compatibility-${change.key}`,reason:`${count} placements: missing ${change.original} → ${change.replacement}. ${empty?'Verified bundled empty geometry, four coincident vertices and no faces.':'Bundled same-name compatibility substitute of inspected intended object type; not verified identical to missing original.'}`,source:{file:options.sourceFile,line:change.line}});}
   const omitted=new Map<string,number>();

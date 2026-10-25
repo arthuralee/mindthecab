@@ -26,6 +26,12 @@ With Track
 150,.stop 0,.dikeend 0,.announce arrival.wav
 `;
 describe('CSV source adapter to shared route IR',()=>{
+ it('retains Doppler ambient source position and native 15m radius independently of announcements',()=>{
+  const route=importCsvRoute(source+'175,.Doppler station.wav;2;3\n',options);
+  expect(route.sourceOperations.ambientSounds).toEqual([{id:'ambient-19',positionMeters:175,path:'station.wav',xMeters:2,yMeters:3,radiusMeters:15,sourceLine:19}]);
+  expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);
+  expect(()=>importCsvRoute(source+'175,.Doppler station.wav;NaN;3\n',options)).toThrow('invalid Doppler');
+ });
  it('keeps plugin beacons as explicit training-system limitations with their trackside meshes',()=>{
   const route=importCsvRoute(source.replace('With Track','With Structure\n.Beacon(2) tripcock.x\nWith Track')+'175,.Beacon 44003;2;0;0\n',options);
   expect(route.report.diagnostics.some(d=>d.code==='SOURCE_NATIVE_PLUGIN_BEACON')).toBe(true);

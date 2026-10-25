@@ -49,13 +49,13 @@ describe('standard bulk service publication',()=>{
  });
  it('binds station arrival audio to its matching source stop in the published owner',()=>{
   const f=fixture(),bytes=Buffer.from('arrival audio fixture'),relative='assets/arrival.wav',target=path.join(f.root,'converted',relative);mkdirSync(path.dirname(target),{recursive:true});writeFileSync(target,bytes);
-  Object.assign(f.route.normalized,{sourceOperations:{sections:[],signals:[],stationSounds:[{stopId:'two',arrivalPath:'arrival.wav',sourceLine:2}]}});
+  Object.assign(f.route.normalized,{sourceOperations:{sections:[],signals:[],stationSounds:[{stopId:'two',arrivalPath:'arrival.wav',sourceLine:2}],ambientSounds:[{id:'crowd',positionMeters:50,xMeters:2,yMeters:0,radiusMeters:15,path:'arrival.wav',sourceLine:3}]}});
   (f.result.assets as any[]).push({id:'arrival-audio',kind:'audio',sourceFile:'Routes/Fixture/Sound/arrival.wav',sourceSha256:'a'.repeat(64),dependencies:[],files:[{path:relative,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length}]});
   f.save('content/bulk/routes/route-fixture/route.json',f.route);f.save('content/bulk/routes/route-fixture/result.json',f.result);
   expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')}).launches).toHaveLength(1);
   const owner=JSON.parse(readFileSync(path.join(f.root,'content/routes/route-fixture/manifest.json'),'utf8'));
   const route=JSON.parse(readFileSync(path.join(f.root,owner.variants['route-fixture'].serviceUrl),'utf8'));
-  expect(route.serviceStops[0].arrivalAssetId).toBeUndefined();expect(route.serviceStops[1].arrivalAssetId).toBe('arrival-audio');expect(route.assets['arrival-audio'].url).toContain('/content/routes/route-fixture/');
+  expect(route.serviceStops[0].arrivalAssetId).toBeUndefined();expect(route.serviceStops[1].arrivalAssetId).toBe('arrival-audio');expect(route.ambientSounds).toEqual([{id:'crowd',positionMeters:50,xMeters:2,yMeters:0,radiusMeters:15,assetId:'arrival-audio',sourceLine:3}]);expect(route.assets['arrival-audio'].url).toContain('/content/routes/route-fixture/');
  });
  it('publishes source station audio omissions under the authorized recovery policy',()=>{
   const f=fixture();Object.assign(f.route.normalized,{sourceOperations:{sections:[],signals:[],stationSounds:[{stopId:'one',arrivalPath:'arrival.wav',sourceLine:1}]}});f.save('content/bulk/routes/route-fixture/route.json',f.route);const report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true});expect(report.launches).toHaveLength(1);expect(report.pending.some(p=>p.message.includes('Missing station audio')&&p.accepted)).toBe(true);expect(existsSync(path.join(f.root,'content/routes'))).toBe(false);
