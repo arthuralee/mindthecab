@@ -53,8 +53,21 @@ const normalized = (csvRoute ? importCsvRoute : importRwRoute)(decoded.text, {
     sourceSha256: sha(source),
     encoding: decoded.encoding,
     commandOverrides: additional ? [] : ISLAND_COMMAND_OVERRIDES,
-    ...(!baseline ? { endMeters: routeConfig.end, service: { id: selection, title: routeConfig.title, routeId: config.route, routeName: routeConfig.title, trainId: config.train, startMeters: routeConfig.start, lastStopMeters: routeConfig.last } } : {}),
+    endMeters: routeConfig.end, service: { id: baseline ? "island-first-service" : selection, title: routeConfig.title, routeId: config.route, routeName: routeConfig.title, trainId: config.train, startMeters: routeConfig.start, lastStopMeters: routeConfig.last },
 });
+// Curated checkpoint timetables are an explicit authored selection contract.
+// General imports derive their entire schedule from source fields or reported fallback.
+if (!csvRoute) {
+    const schedule = [{arrival:0,departure:15,dwell:15},{arrival:105,departure:125,dwell:20},{arrival:215,departure:235,dwell:20}];
+    if (normalized.serviceStops.length !== schedule.length || normalized.serviceStops.some((stop,index)=>stop.name !== routeConfig.stops[index]))
+        throw new Error(`Curated ${selection} source stop selection changed; review its authored timetable before rebuilding.`);
+    for (const [index,stop] of normalized.serviceStops.entries()) {
+        stop.arrivalSeconds=schedule[index].arrival;stop.departureSeconds=schedule[index].departure;stop.dwellSeconds=schedule[index].dwell;
+        normalized.route.stations[index].dwellSeconds=stop.dwellSeconds;
+    }
+    normalized.report.diagnostics=normalized.report.diagnostics.filter(d=>d.code!=="TIMETABLE_REPAIR");
+    normalized.report.overrides.push({id:"curated-checkpoint-timetable",reason:"Explicit three-stop curated checkpoint: arrivals 0/105/215s, departures 15/125/235s. General full imports use source or reported distance timetable.",source:{file:path.relative(library,routeFile),line:0}});
+}
 if (normalized.report.diagnostics.some((d) => d.severity === "error"))
     throw new Error(JSON.stringify(normalized.report.diagnostics.filter((d) => d.severity === "error")));
 const transaction = createContentOutput(requestedOutput, library, path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), selection);
