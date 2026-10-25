@@ -1,3 +1,4 @@
+import {compileTrack} from './track';
 import type {
   DriverCommand,
   RouteDefinition,
@@ -158,7 +159,8 @@ export function createService(
     throw new Error(
       "Service stops must be finite, ordered, and have valid schedules",
     );
-  const length = route.segments.reduce((sum, s) => sum + s.lengthMeters, 0);
+  const track=compileTrack(route);
+  const length = track.lengthMeters;
   const carCount = train.car.motorCars + train.car.trailerCars;
   const trainLength = train.formation?.lengthMeters ??
     carCount * train.car.lengthMeters +
@@ -621,14 +623,7 @@ export function createService(
     const pneumaticDeceleration =
       (state.brakeCylinderPressurePa / train.brake.servicePressurePa) *
       train.serviceDecelerationMps2;
-    const gradientAt = (position: number) => {
-      let chainage = Math.max(0, position);
-      for (const segment of route.segments) {
-        if (chainage < segment.lengthMeters) return segment.gradient;
-        chainage -= segment.lengthMeters;
-      }
-      return route.segments[route.segments.length - 1]?.gradient ?? 0;
-    };
+    const gradientAt = track.gradientAt;
     let gravityAcceleration = 0;
     for (let car = 0; car < carCount; car++) {
       const unit = train.formation?.units[car];
