@@ -59,6 +59,12 @@ describe('CSV source adapter to shared route IR',()=>{
   expect(importCsvRoute(source.replace('.stop 0,.limit 36','.stop 0,.limit 0'),options).speedLimitEvents?.[0].speedMps).toBe(120/3.6);
   expect(importCsvRoute(source.replace('0;-1;1;ats','0;0;1;ats'),options).serviceStops[0].doorSide).toBe('none');
  });
+ it('binds section offsets in source expression order, including implicit and invalid sections',()=>{
+  const before=importCsvRoute(source,options).routeSignals![0];expect(before.sectionIndex).toBe(1);expect(before.clearAspect).toBe(4);
+  const implicit=importCsvRoute(source.replace('.SigF 31;1;2;3','.SigF 31;0;2;3'),options).routeSignals![0];expect(implicit.sectionIndex).toBe(0);expect(implicit.clearAspect).toBe(4);
+  const invalid=importCsvRoute(source.replace('.SigF 31;1;2;3','.SigF 31;5;2;3'),options).routeSignals![0];expect(invalid.sectionIndex).toBe(5);expect(invalid.clearAspect).toBe(0);
+  const previous=importCsvRoute(source.replace('.SigF 31;1;2;3,.Section 0;2;4','.Section 0;2,.SigF 31;-1;2;3'),options).routeSignals![0];expect(previous.sectionIndex).toBe(0);expect(previous.clearAspect).toBe(4);
+ });
  it('rejects macros, unsupported operational commands and unknown source signal semantics',()=>{
   expect(()=>tokenizeCsvRoute('$Include(path)')).toThrow('unsupported macro');
   const route=importCsvRoute(source+'175,.beacon 21;0;0\n',options);expect(route.report.diagnostics.some(d=>d.code==='UNSUPPORTED_COMMAND'&&d.severity==='error')).toBe(true);

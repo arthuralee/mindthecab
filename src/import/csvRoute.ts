@@ -71,7 +71,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   if(name==='limit') {if(distanceMeters<=end){const speed=Number(args[0]);if(!Number.isFinite(speed)||speed<0)throw new Error(`CSV line ${line}: invalid speed limit`);speedLimitEvents.push({positionMeters:distanceMeters,speedMps:speed===0?120/3.6:speed*unitOfSpeed});if(speed===0)note(operation,'UNLIMITED_SPEED_BOUNDARY','Source unlimited speed uses authored finite120km/h simulation boundary.','info');}continue;}
   if(name==='section') {if(distanceMeters<=end){const aspects=args.map(Number);if(!aspects.length||!aspects.every(Number.isFinite))throw new Error(`CSV line ${line}: invalid section aspects`);sections.push({positionMeters:distanceMeters,aspects,sourceLine:line});}continue;}
   if(name==='sigf') {
-   if(distanceMeters<=end){const model=Number(args[0]),sectionOffset=Number(args[1]||0);if(!Number.isInteger(model)||model<0||!Number.isInteger(sectionOffset)||sectionOffset<0||!args.slice(2).every(value=>Number.isFinite(Number(value||0))))throw new Error(`CSV line ${line}: invalid signal index, section offset or coordinates`);const definition=parsed.signals[model];if(!definition)throw new Error(`CSV line ${line}: missing signal definition ${model}`);
+   if(distanceMeters<=end){const model=Number(args[0]),sectionOffset=Number(args[1]||0);if(!Number.isInteger(model)||model<0||!Number.isInteger(sectionOffset)||!args.slice(2).every(value=>Number.isFinite(Number(value||0))))throw new Error(`CSV line ${line}: invalid signal index, section offset or coordinates`);const definition=parsed.signals[model];if(!definition)throw new Error(`CSV line ${line}: missing signal definition ${model}`);
     const key=100000000+model;declarations.push({section:'object',name:'freeobj',index:key,value:definition.path,line:definition.line});
     commands.push({name:'freeobj',args:['0',String(key),args[2]||'0',args[3]||'0',args[4]||'0',args[5]||'0',args[6]||'0'],distanceMeters,line});signalData.push(operation);
    }continue;
@@ -106,9 +106,10 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   // Section zero is implicit; each preceding .Section increments CurrentSection.
   const signalOrder=parsed.operations.indexOf(signal);
   const currentSection=parsed.operations.slice(0,signalOrder).filter(operation=>operation.name==='section').length;
-  const boundSection=sections[currentSection+sectionOffset-1];
-  const clearAspect=boundSection?Math.max(...boundSection.aspects):4;
-  normalized.routeSignals.push({id,positionMeters:signal.distanceMeters,clearAspect,sectionOffset:Number(signal.args[1]||0),...(modelParts?{modelParts}:{}),...(approachTimer?{approachTimer}:{}),sourceLine:signal.line,modelIndex,placementId:placement.id});
+  const sectionIndex=currentSection+sectionOffset;
+  const boundSection=sections[sectionIndex-1];
+  const clearAspect=boundSection?Math.max(...boundSection.aspects):sectionIndex===0?4:0;
+  normalized.routeSignals.push({id,positionMeters:signal.distanceMeters,clearAspect,sectionIndex,sectionOffset:Number(signal.args[1]||0),...(modelParts?{modelParts}:{}),...(approachTimer?{approachTimer}:{}),sourceLine:signal.line,modelIndex,placementId:placement.id});
   signalOperations.push({positionMeters:signal.distanceMeters,modelIndex,sectionOffset:Number(signal.args[1]||0),xMeters:Number(signal.args[2]||0),yMeters:Number(signal.args[3]||0),sourceLine:signal.line,objectPath,placementId:placement.id});
  }
  const stationSounds:CsvNormalizedRoute['sourceOperations']['stationSounds']=[];

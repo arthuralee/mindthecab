@@ -11,6 +11,7 @@ export interface RouteSignalDefinition {
   placementId?: string;
   departureStopId?: string;
   sectionOffset?: number;
+  sectionIndex?: number;
   modelParts?: {rule:AnimatedStateRule;stateCount:number}[];
 }
 export interface RouteSignalState {
