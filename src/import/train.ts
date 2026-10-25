@@ -91,6 +91,7 @@ export interface ImportedPanel {
   elements: PanelElement[];
   cab?: NormalizedCab;
   imageBindings?: Record<string,string>;
+  animatedCab?: import('../content/cab').AnimatedCab;
 }
 
 /** Selected BVE2 subset only. All normalized dynamics values use SI. */

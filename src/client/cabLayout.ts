@@ -10,6 +10,6 @@ export function applyCabLayout(canvas:HTMLCanvasElement,width:number,height:numb
     const key=`${parent.clientWidth}:${parent.clientHeight}`;
     if(key===previous)return;previous=key;
     const fitted=fitCabPlane(parent.clientWidth,parent.clientHeight,width,height);
-    Object.assign(canvas.style,{width:`${fitted.width}px`,height:`${fitted.height}px`,aspectRatio:`${width}/${height}`,left:'50%',transform:'translateX(-50%)',top:'auto',bottom:'0'});
+    Object.assign(canvas.style,{width:`${fitted.width}px`,height:`${fitted.height}px`,aspectRatio:`${width}/${height}`,left:'50%',transform:'translateX(-50%)',top:'auto',bottom:'0',boxShadow:'0 0 0 100vmax #15191c',clipPath:'inset(0 -100vmax)'});
   };
 }

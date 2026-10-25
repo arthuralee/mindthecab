@@ -1,3 +1,4 @@
+import { validateAnimatedCab } from '../content/cab';
 import {
   CONTENT_LIBRARY_URL, resolveLibraryLaunch,
   type ContentLibrary, type LibraryLaunch,
@@ -165,6 +166,7 @@ async function loadOwnedPackages(launch: LibraryLaunch) {
   for (const asset of Object.values(trainPackage.assets)) trainReader.own(asset.url);
   if (!trainPackage.panelUrl) throw new Error('Selected train package is missing its panel.');
   const panel = await trainReader.json<ImportedPanel>(trainPackage.panelUrl);
+  if(panel.animatedCab)validateAnimatedCab(panel.animatedCab,trainPackage.assets);
   for (const id of Object.keys(trainPackage.assets)) if (source.assets[id] && source.assets[id].url !== trainPackage.assets[id].url) throw new Error(`Route/train asset identity collision: ${id}`);
   const service: ImportedService = { ...source, ...launch.scenarioOverride, trainUrl: trainPackage.trainUrl, panelUrl: trainPackage.panelUrl, assets: { ...source.assets, ...trainPackage.assets }, scenario: { ...(launch.scenarioOverride?.scenario ?? source.scenario), routeId: route.id, trainId: trainPackage.id } };
   if (!service.serviceStops.length) throw new Error('Selected service has no playable stops.');

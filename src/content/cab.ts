@@ -31,3 +31,31 @@ export interface NormalizedCab {
   elements: CabPrimitive[];
   limitations: string[];
 }
+
+export type CabMotion = {kind:'constant';value:number}|{kind:'linear';subject:'speed'|'bc'|'mr';offset:number;factor:number}|{kind:'handle'};
+export interface AnimatedCabPart {
+ states:(string|null)[];
+ position:[number,number,number];
+ rotations:{axis:[number,number,number];motion:CabMotion}[];
+ state:'constant'|'closed'|'left-open'|'right-open';
+}
+export interface AnimatedCab {schemaVersion:1;parts:AnimatedCabPart[];limitations:string[];driverEye?:{xMeters:number;yMeters:number;zMeters:number};carLengthMeters?:number}
+
+/** Validate saved declarative cab data before any scene objects are created. */
+export function validateAnimatedCab(cab:AnimatedCab,assets:Record<string,{kind:string}>):void{
+ const vector=(value:unknown)=>Array.isArray(value)&&value.length===3&&value.every(Number.isFinite);
+ if(cab.schemaVersion!==1||!Array.isArray(cab.parts)||!cab.parts.length)throw new Error('Invalid source cab schema');
+ if(cab.driverEye&&![cab.driverEye.xMeters,cab.driverEye.yMeters,cab.driverEye.zMeters].every(Number.isFinite))throw new Error('Invalid source cab driver eye');
+ if(cab.carLengthMeters!==undefined&&(!Number.isFinite(cab.carLengthMeters)||cab.carLengthMeters<=0))throw new Error('Invalid source cab car length');
+ for(const part of cab.parts){
+  if(!vector(part.position)||!['constant','closed','left-open','right-open'].includes(part.state)||!part.states.length||part.states.some(id=>id!==null&&assets[id]?.kind!=='mesh'))throw new Error('Invalid source cab mesh/state binding');
+  for(const turn of part.rotations){
+   if(!vector(turn.axis)||!turn.axis.some(value=>value!==0))throw new Error('Invalid source cab rotation axis');
+   const motion=turn.motion;
+   if(motion.kind==='constant'&&Number.isFinite(motion.value))continue;
+   if(motion.kind==='handle')continue;
+   if(motion.kind==='linear'&&['speed','bc','mr'].includes(motion.subject)&&Number.isFinite(motion.offset)&&Number.isFinite(motion.factor))continue;
+   throw new Error('Invalid source cab motion binding');
+  }
+ }
+}
