@@ -2,6 +2,12 @@ import {describe,it,expect} from 'vitest';
 import {stepRouteSignals,type RouteSignalDefinition} from '../src/core/routeSignals';
 const signals:RouteSignalDefinition[]=[{id:'timer',positionMeters:1297,clearAspect:4,approachTimer:{distanceMeters:55,secondsToClear:4.53}},{id:'ordinary',positionMeters:1373,clearAspect:4}];
 describe('normalized single-player source signals',()=>{
+ it('selects sparse BVE4 aspects with native upper-bound selection and station red holds',()=>{
+  const signal:RouteSignalDefinition={id:'bve4',positionMeters:100,clearAspect:4,modelParts:[{rule:{kind:'aspect',aspects:[0,4,5]},stateCount:3}]};
+  expect(stepRouteSignals([signal],{},0,0).signals[0]).toMatchObject({sourceAspect:4,visualState:1,aspect:'clear'});
+  expect(stepRouteSignals([signal],{},0,0,0,new Set(['bve4'])).signals[0]).toMatchObject({sourceAspect:0,visualState:0,aspect:'stop'});
+  expect(stepRouteSignals([{...signal,clearAspect:2}],{},0,0).signals[0].visualState).toBe(1);
+ });
  it('holds timed source signal red until native rounded state becomes clear',()=>{
   let result=stepRouteSignals(signals,{},1241,100);expect(result.next?.aspect).toBe('stop');expect(result.timers.timer).toBe(0);
   for(let i=0;i<271;i++)result=stepRouteSignals(signals,result.timers,1242,1/60);

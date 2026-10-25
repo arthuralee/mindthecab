@@ -39,7 +39,7 @@ export function buildSourceStops(commands:RouteCommand[],start:number,end:number
   if(command.name!=='stop'||!station||recorded||command.distanceMeters<start||command.distanceMeters>end)continue;
   const a=station.args;
   if(/^(P|L|B|D)(:|$)/i.test(a[1]||'')){recorded=true;continue;}
-  if(!a[0] && station.name==='station' && Number(a[3])===1){note(station,'SOURCE_DUMMY_STATION','Unnamed forced-red RW control station omitted from passenger stops, matching source dummy-station semantics.');recorded=true;continue;}
+  if(!a[0] && Number(a[station.name==='sta'?5:3])===1){note(station,'SOURCE_DUMMY_STATION','Unnamed forced-red control station retained as source control metadata and omitted from passenger stops.');recorded=true;continue;}
   for(const index of [1,2])if(a[index] && !/^(?:[PLBSTCD]|=|\.)(?::.*)?$/i.test(a[index]) && parseSourceTime(a[index])===undefined)note(station,'INVALID_SOURCE_TIME',`Invalid source time ${a[index]}: deterministic timetable fallback used.`);
   const name=a[0]||`Station ${stops.length+1}`;
   const csv=station.name==='sta';

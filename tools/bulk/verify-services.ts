@@ -21,7 +21,7 @@ export function expectedSourceStops(ir:SourceIr){
   if(command.name!=='stop'||!station||recorded)continue;
   recorded=true;
   if(/^(?:P|L|B|D)(?::|$)/i.test(station.args[1]||''))continue;
-  if(station.name==='station'&&!station.args[0]&&Number(station.args[3])===1)continue;
+  if(!station.args[0]&&Number(station.args[station.name==='sta'?5:3])===1)continue;
   expected.push({name:station.args[0]||`Station ${expected.length+1}`,positionMeters:command.distanceMeters,sourceLine:station.line});
  }
  return expected;

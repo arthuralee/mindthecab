@@ -71,3 +71,22 @@ test('missing mesh texture retains route geometry with a neutral material',async
   expect(result.assets.some(a=>a.kind==='mesh')).toBe(true);expect(result.diagnostics.some(d=>d.code==='TEXTURE_FALLBACK')).toBe(true);expect(result.diagnostics.some(d=>d.code==='OBJECT_CONVERSION_FAILED')).toBe(false);
  }finally{rmSync(temp,{recursive:true,force:true});}
 });
+
+test('BVE4 signal meshes retain sparse aspect textures, glow and runtime section bindings',async()=>{
+ const temp=mkdtempSync(path.join(os.tmpdir(),'bulk-bve4-'));
+ try{
+  const library=path.join(temp,'library'),output=path.join(temp,'output'),objects=path.join(library,'Object');mkdirSync(objects,{recursive:true});
+  const mesh='xof 0303txt 0032\nMesh {3;0;0;0;,1;0;0;,0;1;0;;1;3;0,1,2;;MeshTextureCoords {3;0;0;,1;0;,0;1;;}}';
+  for(const name of ['home','glow'])writeFileSync(path.join(objects,name+'.x'),mesh);
+  for(const name of ['home0','home4','glow0','glow4','glow5'])writeFileSync(path.join(objects,name+'.png'),encodePng({width:1,height:1,pixels:new Uint8Array(name.endsWith('0')?[255,0,0,255]:[0,255,0,255])}));
+  writeFileSync(path.join(library,'route.csv'),'With Route\n.Signal (1) 80\nSignal(6).Load home;glow\nWith Track\n0,.Sta Origin;0.0000;0.0010;0;-1;1;;;;,.Stop 0\n50,.SigF 6;1;2;3,.Section 0;4\n100,.Sta End;0.0100;0.0110;0;1;0;;;;,.Stop 0\n150');
+  const [result]=await convertRoutes({library,output,variants:[{id:'bve4',sourceFile:'route.csv',railwayRoot:'.'}]});
+  expect(result.normalizedPath).toBeTruthy();expect(result.diagnostics.filter(d=>d.severity==='error')).toEqual([]);
+  const saved=JSON.parse(readFileSync(path.join(output,result.normalizedPath!),'utf8')),signal=saved.normalized.routeSignals[0];
+  expect(signal).toMatchObject({sectionIndex:1,clearAspect:4,departureStopId:saved.normalized.serviceStops[0].id,modelParts:[{rule:{kind:'aspect',aspects:[0,4,5]},stateCount:3}]});
+  expect(saved.normalized.signalVisualBindings[0].states.map((s:any)=>s.placementIds.length)).toEqual([1,1,0]);
+  const assets=result.assets.filter(a=>a.kind==='mesh');expect(new Set(assets.flatMap(a=>a.files.filter(f=>f.path.endsWith('.gltf')).map(f=>f.path))).size).toBe(2);
+  const gltf=JSON.parse(readFileSync(path.join(output,assets[0].files.find(f=>f.path.endsWith('.gltf'))!.path),'utf8'));
+  expect(gltf.materials.some((m:any)=>m.extras?.sourceBlendMode==='additive'&&m.extras.sourceGlow.exponent===4)).toBe(true);
+ }finally{rmSync(temp,{recursive:true,force:true});}
+});

@@ -5,6 +5,7 @@ import type {ImportDiagnostic} from '../content/imported';
 export interface CsvSourceOperation {
  name:string;args:string[];distanceMeters:number;line:number;
 }
+export interface CsvSignalSource {path:string;glowPath?:string;line:number}
 export interface CsvNormalizedRoute extends NormalizedRoute {
  sourceOperations: {
   sections:{positionMeters:number;aspects:number[];sourceLine:number}[];
@@ -14,7 +15,7 @@ export interface CsvNormalizedRoute extends NormalizedRoute {
 }
 /** CSV is a source syntax adapter only; geometry and placements use the same IR as RW. */
 export function tokenizeCsvRoute(text:string) {
- const operations:CsvSourceOperation[]=[],declarations:RouteDeclaration[]=[],metadata:RouteDeclaration[]=[],signals:Record<number,{path:string;line:number}>={};
+ const operations:CsvSourceOperation[]=[],declarations:RouteDeclaration[]=[],metadata:RouteDeclaration[]=[],signals:Record<number,CsvSignalSource>={};
  let section='',distance=0;
  const diagnostics:{line:number;message:string}[]=[];
  for(const [lineIndex,raw]of text.replace(/^\uFEFF/,'').split(/\r?\n/).entries()) {
@@ -25,11 +26,11 @@ export function tokenizeCsvRoute(text:string) {
    const token=expression.trim();if(!token||token.startsWith(';'))continue;
    const withSection=/^with\s+(\w+)$/i.exec(token);if(withSection){section=withSection[1].toLowerCase();continue;}
    if(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(token)) {const next=Number(token);if(next<0)throw new Error(`CSV line ${line}: negative chainage`);if(next<distance&&raw.indexOf(expression)>0)diagnostics.push({line,message:`Inline chainage ${distance}→${next} preserved using native expression semantics; source contains a backwards position token.`});distance=next;continue;}
-   const match=/^(?:(\w+)\.)?\.?([a-z][\w]*)(?:\((\d+)\))?(?:\.load)?(?:\s+(.*))?$/i.exec(token);
+   const match=/^(?:(\w+)\.)?\.?([a-z][\w]*)(?:\s*\((\d+)\))?(?:\.load)?(?:\s+(.*))?$/i.exec(token);
    if(!match) {if(section==='track')throw new Error(`CSV line ${line}: malformed expression ${token}`);continue;}
    const namespace=(match[1]??section).toLowerCase(),name=match[2].toLowerCase(),index=Number(match[3]??0),value=(match[4]??'').trim();
    if(namespace==='track')operations.push({name,args:value.split(';').map(x=>x.trim()),distanceMeters:distance,line});
-   else if(name==='signal'||namespace==='signal')signals[index]={path:value.split(';')[0],line};
+   else if((name==='signal'&&(namespace!=='route'||/^signal\s*\(/i.test(token)))||namespace==='signal'){const [path,glowPath]=value.split(';').map(v=>v.trim());signals[index]={path,...(glowPath?{glowPath}:{}),line};}
    else if(namespace==='texture'&&(name==='background'||name==='back'))declarations.push({section:'object',name:'back',index,value:value.split(';')[0],line});
    else if(namespace==='structure')declarations.push({section:'object',name,index,value:value.split(';')[0],line});
    else metadata.push({section:namespace,name,index,value:value.split(';')[0],line});
@@ -38,7 +39,7 @@ export function tokenizeCsvRoute(text:string) {
  return {operations,declarations,metadata,signals,diagnostics};
 }
 const NUMERIC_NAMES=new Set(['curve','pitch','height','rail','railstart','railend','railtype','wall','wallend','dike','dikeend','adhesion','ground','back','freeobj','stop','marker','announce']);
-export function importCsvRoute(text:string,options:RouteImportOptions & {readSignalSource?:(path:string)=>string}):CsvNormalizedRoute {
+export function importCsvRoute(text:string,options:RouteImportOptions & {readSignalSource?:(path:string)=>string;readSignalModel?:(source:CsvSignalSource)=>ReturnType<typeof compileAnimatedSignalModel>}):CsvNormalizedRoute {
  const parsed=tokenizeCsvRoute(text),end=options.endMeters??Math.max(...tokenizeCsvRoute(text).operations.map(o=>o.distanceMeters),0)+25;
  const extra:ImportDiagnostic[]=[];
  const note=(operation:CsvSourceOperation,code:string,message:string,severity:ImportDiagnostic['severity']='warning')=>extra.push({file:options.sourceFile,line:operation.line,scope:operation.distanceMeters<=end?'service':'outside-service',severity,code,message});
@@ -68,6 +69,14 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  for(const operation of parsed.operations) {
   const {name,args,distanceMeters,line}=operation;
   if(name==='sta') {stationData.set(line,operation);commands.push({name:'sta',args,distanceMeters,line});continue;}
+  if(name==='beacon') {
+   const values=args.map(value=>Number(value||0));
+   if(values.some(value=>!Number.isFinite(value))||!values.slice(0,3).every(Number.isInteger))throw new Error(`CSV line ${line}: invalid plugin beacon`);
+   const declaration=parsed.declarations.find(d=>d.name==='beacon'&&d.index===values[1]);
+   if(declaration){const key=200000000+declaration.index;if(!declarations.some(d=>d.name==='freeobj'&&d.index===key))declarations.push({section:'object',name:'freeobj',index:key,value:declaration.value,line:declaration.line});commands.push({name:'freeobj',args:['0',String(key)],distanceMeters,line});}
+   note(operation,'SOURCE_NATIVE_PLUGIN_BEACON',`Native plugin beacon ${args.join(';')} retained in source IR${declaration?' with its source trackside mesh':''}; plugin behavior is unimplemented and the existing training safety system applies.`);
+   continue;
+  }
   if(name==='limit') {if(distanceMeters<=end){const speed=Number(args[0]);if(!Number.isFinite(speed)||speed<0)throw new Error(`CSV line ${line}: invalid speed limit`);speedLimitEvents.push({positionMeters:distanceMeters,speedMps:speed===0?120/3.6:speed*unitOfSpeed});if(speed===0)note(operation,'UNLIMITED_SPEED_BOUNDARY','Source unlimited speed uses authored finite120km/h simulation boundary.','info');}continue;}
   if(name==='section') {if(distanceMeters<=end){const aspects=args.map(Number);if(!aspects.length||!aspects.every(Number.isFinite))throw new Error(`CSV line ${line}: invalid section aspects`);sections.push({positionMeters:distanceMeters,aspects,sourceLine:line});}continue;}
   if(name==='sigf') {
@@ -91,14 +100,14 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  const curves=parsed.operations.filter(operation=>operation.name==='curve').sort((a,b)=>a.distanceMeters-b.distanceMeters);
  for(const block of normalized.geometry){let cant=0;for(const curve of curves)if(curve.distanceMeters<=block.startMeters) cant=Math.abs(Number(curve.args[1]||0))*.001*Math.sign(Number(curve.args[0]||0));if(cant!==0)block.cantMeters=cant;}
  const signalOperations:CsvNormalizedRoute['sourceOperations']['signals']=[];
- normalized.routeSignals=[];
+ normalized.routeSignals??=[];
  for(const signal of signalData){
   const modelIndex=Number(signal.args[0]),assetId=`freeobj:${100000000+modelIndex}`;
   const placement=normalized.placements.find(p=>p.assetId===assetId&&p.sourceLine===signal.line&&p.positionMeters===signal.distanceMeters);
   if(!placement)throw new Error(`CSV signal at line ${signal.line} has no normalized placement`);
   const objectPath=parsed.signals[modelIndex].path;
   const id=`source-signal-${signal.line}-${modelIndex}`;
-  const modelParts=options.readSignalSource?compileAnimatedSignalModel(parseAnimatedParts(options.readSignalSource(objectPath),objectPath)):undefined;
+ const modelParts=options.readSignalModel?options.readSignalModel(parsed.signals[modelIndex]):options.readSignalSource?compileAnimatedSignalModel(parseAnimatedParts(options.readSignalSource(objectPath),objectPath)):undefined;
   const timed=modelParts?.flatMap(part=>part.rule.kind==='approach'?[part.rule]:[])??[];
   const approachTimer=timed.length?{distanceMeters:Math.max(...timed.map(rule=>rule.distanceMeters)),secondsToClear:Math.max(...timed.map(rule=>(rule.maximum-.5)/rule.ratePerSecond))}:undefined;
   const sectionOffset=Number(signal.args[1]||0);

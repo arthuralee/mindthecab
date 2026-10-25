@@ -82,6 +82,7 @@ export function compileAnimatedState(part: SourceAnimatedPart, context: Animated
 export type AnimatedStateRule =
     | { kind: 'constant'; state: number }
     | { kind: 'section'; divisor: number }
+    | { kind: 'aspect'; aspects: number[] }
     | { kind: 'approach'; distanceMeters: number; ratePerSecond: number; maximum: number }
     | { kind: 'repeat'; ratePerSecond: number; modulus: number };
 export function normalizeAnimatedStateRule(part: SourceAnimatedPart): AnimatedStateRule {
@@ -103,6 +104,8 @@ export function evaluateAnimatedStateRule(rule:AnimatedStateRule, context:{secti
     switch(rule.kind){
         case 'constant':return rule.state;
         case 'section':return rule.divisor===0?0:nativeStateRound(context.section/rule.divisor);
+        // BVE4 sparse textures select the first available aspect >= the section aspect.
+        case 'aspect':{const index=rule.aspects.findIndex(aspect=>context.section<=aspect);return index<0?rule.aspects.length-1:index;}
         case 'approach':return context.section===0||context.distanceMeters>rule.distanceMeters?0:nativeStateRound(Math.min(context.elapsedSeconds*rule.ratePerSecond,rule.maximum));
         case 'repeat':return Math.floor(((context.timeSeconds*rule.ratePerSecond)%rule.modulus+rule.modulus)%rule.modulus);
     }

@@ -26,6 +26,17 @@ With Track
 150,.stop 0,.dikeend 0,.announce arrival.wav
 `;
 describe('CSV source adapter to shared route IR',()=>{
+ it('keeps plugin beacons as explicit training-system limitations with their trackside meshes',()=>{
+  const route=importCsvRoute(source.replace('With Track','With Structure\n.Beacon(2) tripcock.x\nWith Track')+'175,.Beacon 44003;2;0;0\n',options);
+  expect(route.report.diagnostics.some(d=>d.code==='SOURCE_NATIVE_PLUGIN_BEACON')).toBe(true);
+  expect(route.placements.some(p=>p.assetId==='freeobj:200000002')).toBe(true);
+  expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);
+ });
+ it('does not invent passenger calls at unnamed forced-red CSV control points',()=>{
+  const route=importCsvRoute(source.replace('50,.curve','40,.sta ;;;;1;1,.stop 0\n50,.curve'),options);
+  expect(route.serviceStops.map(s=>s.name)).toEqual(['Origin','Destination']);
+  expect(route.report.diagnostics.some(d=>d.code==='SOURCE_DUMMY_STATION')).toBe(true);
+ });
  it('keeps at least 250 metres of forward scenery beyond the NYC terminal',()=>{
   expect(routes['nyc-f'].end-routes['nyc-f'].last).toBeGreaterThanOrEqual(250);
  });
@@ -72,7 +83,7 @@ describe('CSV source adapter to shared route IR',()=>{
  });
  it('rejects macros, unsupported operational commands and unknown source signal semantics',()=>{
   expect(()=>tokenizeCsvRoute('$Include(path)')).toThrow('unsupported macro');
-  const route=importCsvRoute(source+'175,.beacon 21;0;0\n',options);expect(route.report.diagnostics.some(d=>d.code==='UNSUPPORTED_COMMAND'&&d.severity==='error')).toBe(true);
+  const route=importCsvRoute(source+'175,.unknownOperation 21;0;0\n',options);expect(route.report.diagnostics.some(d=>d.code==='UNSUPPORTED_COMMAND'&&d.severity==='error')).toBe(true);
   expect(()=>importCsvRoute(source,{...options,readSignalSource:()=>`[Object]\nStates=red.csv\nStateFunction=pluginState[0]`})).toThrow('Unreviewed animated state expression');
  });
  const actual='reference-content/library/Routes/NYC Subway F Line - v5.0 RC/Route/NYCT-F [v5.0]/SMEE/F [CI To 179 - Culver LCL - 6 Av LCL - Queens EXP].csv';

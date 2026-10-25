@@ -561,7 +561,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
         );
       }
   }
-  const stops = buildSourceStops(commands, startMeters, lastStopMeters, diagnostic);
+  const stops = buildSourceStops(commands, startMeters, lastStopMeters, (command,code,message)=>diagnostic(command,code,message,code==='SOURCE_DUMMY_STATION'?'info':'warning'));
   const sourceName=options.sourceFile.split(/[\\/]/).at(-1)!.replace(/\.[^.]+$/, '');
   const routeId=options.service?.routeId??`route-${options.sourceSha256.slice(0,16)}`;
   const serviceId=options.service?.id??`${routeId}-service`;
