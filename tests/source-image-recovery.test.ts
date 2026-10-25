@@ -11,6 +11,16 @@ it('does not key unrelated green images or a changed source',()=>{
 it.skipIf(!existsSync(source))('recovers only the reviewed source matte and preserves every other pixel and RGB channel',()=>{
  const bytes=readFileSync(source),original=decodePng(bytes),result=recoverSourceImage(original,source,bytes);
  expect(result.changedPixels).toBeGreaterThan(300000);expect(result.diagnostic).toContain('hash-scoped');
- let changed=0;for(let i=0;i<original.pixels.length;i+=4){expect(result.image.pixels.subarray(i,i+3)).toEqual(original.pixels.subarray(i,i+3));if(result.image.pixels[i+3]!==original.pixels[i+3]){changed++;expect(result.image.pixels[i+3]).toBe(0);}else expect(result.image.pixels[i+3]).toBe(original.pixels[i+3]);}
- expect(changed).toBe(result.changedPixels);
+ let changed=0,rgbMismatches=0,alphaMismatches=0,expectedMasked=0;
+ for(let i=0;i<original.pixels.length;i+=4){
+  const pixel=i/4,x=pixel%original.width,y=Math.floor(pixel/original.width);
+  const [r,g,b,a]=original.pixels.subarray(i,i+4);
+  const masked=x>=16&&x<498&&y<860&&a>0&&g>=100&&g-r>=40&&g-b>=40;
+  if(masked)expectedMasked++;
+  for(let channel=0;channel<3;channel++)if(result.image.pixels[i+channel]!==original.pixels[i+channel])rgbMismatches++;
+  if(result.image.pixels[i+3]!== (masked?0:a))alphaMismatches++;
+  if(result.image.pixels[i+3]!==a)changed++;
+ }
+ expect(rgbMismatches).toBe(0);expect(alphaMismatches).toBe(0);
+ expect(changed).toBe(expectedMasked);expect(changed).toBe(result.changedPixels);
 });
