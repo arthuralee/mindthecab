@@ -53,6 +53,15 @@ assert(
 );
 for (const asset of Object.values(service.assets)) {
   assert(urls.has(asset.url), `Unmanifested asset URL ${asset.url}`);
+  if (asset.conversion) {
+    const bytes = readFileSync(disk(asset.url));
+    const info = asset.conversion;
+    const frameBytes = info.channels * info.bitsPerSample / 8;
+    assert(asset.kind === "audio" && info.kind === "empty-pcm-silence" && info.sourceFrames === 0 && info.runtimeFrames === 1 && info.peak === 0, "Invalid audio conversion provenance");
+    assert(bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WAVE" && bytes.readUInt32LE(4) === bytes.length - 8 && bytes.readUInt32LE(16) === 16 && bytes.readUInt32LE(40) === frameBytes, "Invalid converted WAV header");
+    assert(bytes.subarray(44, 44 + frameBytes).every(value => value === (info.bitsPerSample === 8 ? 128 : 0)), "Converted empty sample is not silent");
+    assert(bytes.length === 44 + frameBytes + frameBytes % 2, "Invalid converted WAV data padding");
+  }
   for (const id of asset.dependencies)
     assert(service.assets[id], `Unresolved asset dependency ${id}`);
   if (asset.kind === "mesh") {

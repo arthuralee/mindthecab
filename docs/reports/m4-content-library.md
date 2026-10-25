@@ -37,3 +37,11 @@ Other extracted HK routes remain disabled: KTL includes unsupported fog/flange d
 | tsuen-wan-a279 | 272.95 | 1561.97976134 |
 
 The A279 timings differ because its imported train dynamics differ; catalog estimates are 307s and 273s rather than forcing the 235s target. Full results are saved in `docs/reports/m4-library-replay.json`. Importer tests cover actual stop bounds, physical parameters, unsupported brake rejection, selection refusal, four asset namespaces and full command-driven completion with distinct timing. Tests that require private source or generated assets explicitly skip when those inputs are absent.
+
+## Browser audio compatibility repair
+
+Actual Chrome decode testing found `Trains/Kwun Tong Line A279-A262/Motor2.wav` is an empty 58-byte PCM WAV: mono, unsigned8-bit, 22050Hz, `fmt`18 with a malformed declared extension length, `fact`4 and `data`0. The browser rejects zero-frame audio, which prevented A279 service startup. The deterministic offline importer now replaces only empty supported integer-PCM WAVs with a canonical one-frame silent WAV at the original channel count, sample rate and bit depth. It does not generate sound, resample or change gain. At this source format the runtime sample is 1/22050s (45.35µs), unsigned8-bit midpoint128, with RIFF padding.
+
+Original source SHA256 remains `c8bd248ec662e5f1c90c54c29b4217ab2c398642f7c5f43cbd9a917881063832`. Runtime SHA256 is `549cefce2b4c4e24bcbd243d81fb0e283431e80e93983e41c7734335fc048d76`, 46bytes. Imported asset conversion provenance records sourceFrames0/runtimeFrames1, channel1, sampleRateHz22050, bitsPerSample8 and peak0. The manifest hashes the runtime bytes while source provenance hashes the original. No source file is modified. No external conversion runtime or FFmpeg is required.
+
+The synthetic regression fixture reproduces the empty legacy RIFF chunk structure and checks canonical header sizes, unsigned silence, data padding, source immutability and idempotence. Package verification validates converted WAV structure and silence; all four package verification and full physics replays pass unchanged after the repair. The accepted Island/A246 baseline remains build ID `2b6ba42ef1adc6ecd9f1`. Chrome decode and end-to-end audio startup are verified separately by the runtime integration check.

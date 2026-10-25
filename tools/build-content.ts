@@ -1,3 +1,4 @@
+import {normalizeBrowserWav} from "../src/import/audio";
 import {routes, trains, selections} from "./library/config";
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -112,7 +113,9 @@ function texture(file: string, key?: readonly number[]): string {
   return id;
 }
 function audio(file: string): string {
-  const bytes = read(file),
+  const sourceBytes = read(file),
+    normalizedAudio = normalizeBrowserWav(sourceBytes),
+    bytes = normalizedAudio.bytes,
     hash = sha(bytes),
     id = `audio-${sha(path.relative(library, file).toLowerCase()).slice(0, 20)}`,
     relative = `audio/${hash}.wav`;
@@ -122,7 +125,8 @@ function audio(file: string): string {
     url: prefix + relative,
     kind: "audio",
     sourcePath: path.relative(library, file),
-    sourceSha256: hash,
+    sourceSha256: sha(sourceBytes),
+    ...(normalizedAudio.conversion ? {conversion: normalizedAudio.conversion} : {}),
     bytes: bytes.length,
     dependencies: [],
   };

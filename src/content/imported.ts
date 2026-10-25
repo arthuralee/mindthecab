@@ -65,6 +65,7 @@ export interface ImportedAsset {
   dependencies: string[];
   width?: number;
   height?: number;
+  conversion?: import("../import/audio").AudioConversion;
 }
 export interface ImportedAnnouncement {
   id: string;
