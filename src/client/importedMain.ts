@@ -1,4 +1,5 @@
 import {displayName} from './displayNames';
+import {FrameSeries, RuntimePerformance} from './runtimePerformance';
 import { stoppingPanel, updateStoppingPanel } from './display';
 import { createSourceCab } from './sourceCab';
 import { hasSourceCab } from '../import/legacyPanel';
@@ -88,18 +89,19 @@ async function boot() {
     let last = performance.now();
     let metricsTime = 0;
     let firstFrame: number | null = null;
-    let frames: number[] = [];
-    let allFrames: number[] = [];
-    let streamingFrames: number[] = [];
-    let traversalFrames: number[] = [];
-    let traversalStreamingFrames: number[] = [];
-    let startupStreamingFrames: number[] = [];
+    const runtimePerformance = new RuntimePerformance();
+    const frames = new FrameSeries();
+    const allFrames = new FrameSeries();
+    const streamingFrames = new FrameSeries();
+    const traversalFrames = new FrameSeries();
+    const traversalStreamingFrames = new FrameSeries();
+    const startupStreamingFrames = new FrameSeries();
     let everStarted = false;
     let startupReadyMs: number | null = null;
     let recentlyStreamingUntil = 0;
-    let movingFrames: number[] = [];
+    const movingFrames = new FrameSeries();
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
-    const world = await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined);
+    const world = await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined, runtimePerformance);
     if (!hasSavedCab && panel.animatedCab && !genericCab) world.camera.fov = Math.PI / 3;
     const savedCab = session.cabDeliveryManifest ? await createSavedCab(world.scene, world.camera, session.cabDeliveryManifest, train.definition.maxBrakeNotch) : null;
     const sourceCab = !savedCab && !genericCab && panel.animatedCab ? await createSourceCab(world.scene, world.camera, service, panel.animatedCab, train.cockpit, train.car.lengthMeters, cameraPitchRadians) : null;
@@ -129,7 +131,7 @@ async function boot() {
         if (assist)
             drive();
     });
-    function pause() { resumeEpoch++; command({ type: 'pause' }); runner.reset(); audio.pause(); last = performance.now(); renderUi(); }
+    function pause(reason = 'manual') { if (!sim.state.paused) runtimePerformance.pause(reason, sim.state); resumeEpoch++; command({ type: 'pause' }); runner.reset(); audio.pause(); last = performance.now(); renderUi(); }
     let preparingAudio=false;
     let audioStartError='';
     async function resume() {
@@ -185,10 +187,10 @@ async function boot() {
         events = [];
         assist = false;
         started = false;
-        traversalFrames = [];
-        traversalStreamingFrames = [];
-        frames = [];
-        movingFrames = [];
+        traversalFrames.reset();
+        traversalStreamingFrames.reset();
+        frames.reset();
+        movingFrames.reset();
         runner = createFixedStepRunner(sim, () => {
             previous = sim.state;
             if (assist)
@@ -213,7 +215,7 @@ async function boot() {
         (byId('reference-view') as HTMLSelectElement).value = 'live';
         resultsShown = false;
         assist = false;
-        frames = []; movingFrames = []; traversalFrames = []; traversalStreamingFrames = [];
+        frames.reset(); movingFrames.reset(); traversalFrames.reset(); traversalStreamingFrames.reset();
         last = performance.now();
         world.update(sim.state.positionMeters, 0);
         renderVisuals(sim.state.positionMeters);
@@ -285,10 +287,10 @@ async function boot() {
         const value = (byId('reference-view') as HTMLSelectElement).value;
         comparisonDistance = value === 'live' ? null : Number(value);
         if (comparisonDistance !== null)
-            pause();
+            pause('reference-camera');
         document.querySelector('main')!.classList.toggle('comparison', comparisonDistance !== null);
     });
-    byId('compatibility').addEventListener('click', () => { pause(); byId('compatibility-report').classList.remove('hidden'); });
+    byId('compatibility').addEventListener('click', () => { pause('service-details'); byId('compatibility-report').classList.remove('hidden'); });
     byId('close-compatibility').addEventListener('click', () => byId('compatibility-report').classList.add('hidden'));
     byId('retry-delivery')?.addEventListener('click', () => {world.retryDelivery();});
     byId('start').addEventListener('click', () => {  world.retryDelivery(); void resume(); });
@@ -319,11 +321,11 @@ async function boot() {
     });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden)
-            pause();
+            pause('visibility-hidden');
     });
     window.addEventListener('blur', () => {
         if (started || selected)
-            pause();
+            pause('window-blur');
     });
     window.addEventListener('resize', world.resize);
     byId('assist').addEventListener('click', () => { reset(); assist = true; void resume(); });
@@ -350,54 +352,81 @@ async function boot() {
             byId('audio-message').textContent = `Recording could not start: ${error}. Enter the cab first.`;
         }
     });
-    const report = () => ({ serviceId: service.id, routeId: service.route.id, launchId: launch?.id ?? null, trainId: train.definition.id, trainName: train.definition.name, cabKind: savedCab ? 'saved-dimensional' : genericCab ? 'generic' : 'source', manifestId: manifest.id, deliveryManifestUrl: manifest.presentation?.deliveryManifestUrl ?? null, buildId: manifest.buildId, sourceBuildId: sceneryRemaster?.sourceBuildId ?? manifest.buildId, backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance, presentation: sceneryRemaster ?? null, appearance: sceneryRemaster ? 'scenery-remastered' : 'package', camera: { verticalFovDegrees: world.camera.fov * 180 / Math.PI, driverEye: cameraEye, sourceDriverPitchRadians: -cameraPitchRadians }, startupReadyMs, traversalFrameCount:traversalFrames.length,traversalP95Ms:[...traversalFrames].sort((a,b)=>a-b)[Math.floor(traversalFrames.length*.95)]??0,traversalStreamingMaxFrameMs:Math.max(0,...traversalStreamingFrames),traversalStreamingFramesOver100Ms:traversalStreamingFrames.filter(ms=>ms>100).length,startupStreamingMaxFrameMs:Math.max(0,...startupStreamingFrames),startupStreamingFramesOver100Ms:startupStreamingFrames.filter(ms=>ms>100).length,allFrameCount: allFrames.length, allFrameP95Ms: [...allFrames].sort((a,b)=>a-b)[Math.floor(allFrames.length*.95)] ?? 0, maxFrameMs: Math.max(0,...allFrames), streamingMaxFrameMs: Math.max(0,...streamingFrames), streamingFramesOver100Ms: streamingFrames.filter(ms=>ms>100).length, heapBytes: (performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize ?? null, frameCount: frames.length, p95Ms: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .95)] ?? 0, movingFrameCount: movingFrames.length, movingP95Ms: [...movingFrames].sort((a, b) => a - b)[Math.floor(movingFrames.length * .95)] ?? 0, firstFrameSinceNavigationMs: firstFrame, world: world.resources(), cab: sourceCab?.resources() ?? savedCab?.resources() ?? cab?.resources() ?? { images: 0, estimatedDecodedBytes: 0 }, audio: audio.resources(), contentBytes: Object.values(service.assets).reduce((sum, a) => sum + a.bytes, 0), assetCount: Object.keys(service.assets).length, errors });
+    const report = () => {
+        const traversal = traversalFrames.summary(), streamingTraversal = traversalStreamingFrames.summary();
+        const startup = startupStreamingFrames.summary(), all = allFrames.summary(), streaming = streamingFrames.summary();
+        const recent = frames.summary(), moving = movingFrames.summary();
+        return {
+            serviceId: service.id, routeId: service.route.id, launchId: launch?.id ?? null,
+            trainId: train.definition.id, trainName: train.definition.name,
+            cabKind: savedCab ? 'saved-dimensional' : genericCab ? 'generic' : 'source',
+            manifestId: manifest.id, deliveryManifestUrl: manifest.presentation?.deliveryManifestUrl ?? null,
+            buildId: manifest.buildId, sourceBuildId: sceneryRemaster?.sourceBuildId ?? manifest.buildId,
+            backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance,
+            presentation: sceneryRemaster ?? null, appearance: sceneryRemaster ? 'scenery-remastered' : 'package',
+            camera: {verticalFovDegrees: world.camera.fov * 180 / Math.PI, driverEye: cameraEye, sourceDriverPitchRadians: -cameraPitchRadians},
+            startupReadyMs, traversalFrameCount: traversal.count, traversalP95Ms: traversal.p95Ms,
+            traversalStreamingMaxFrameMs: streamingTraversal.maxMs, traversalStreamingFramesOver100Ms: streamingTraversal.over100Ms,
+            startupStreamingMaxFrameMs: startup.maxMs, startupStreamingFramesOver100Ms: startup.over100Ms,
+            allFrameCount: all.count, allFrameP95Ms: all.p95Ms, maxFrameMs: all.maxMs,
+            streamingMaxFrameMs: streaming.maxMs, streamingFramesOver100Ms: streaming.over100Ms,
+            heapBytes: (performance as Performance & {memory?: {usedJSHeapSize: number}}).memory?.usedJSHeapSize ?? null,
+            frameCount: recent.count, p95Ms: recent.p95Ms, movingFrameCount: moving.count, movingP95Ms: moving.p95Ms,
+            framePercentileWindow: 'latest 3600 samples per category; counts and maxima cover the whole recording',
+            performance: runtimePerformance.report(), firstFrameSinceNavigationMs: firstFrame,
+            world: world.resources(), cab: sourceCab?.resources() ?? savedCab?.resources() ?? cab?.resources() ?? {images: 0, estimatedDecodedBytes: 0},
+            audio: audio.resources(), contentBytes: Object.values(service.assets).reduce((sum, asset) => sum + asset.bytes, 0),
+            assetCount: Object.keys(service.assets).length, errors,
+        };
+    };
     byId('report').addEventListener('click', () => void navigator.clipboard.writeText(JSON.stringify(report(), null, 2)));
     Object.defineProperty(window, 'mindthecabDebug', { value: Object.freeze({ snapshot: () => sim.state, report, recording: () => audio.lastRecording }), writable: false });
     (byId('start') as HTMLButtonElement).disabled = false;
     if (selected) player = mountPlayerExperience({
         serviceName, trainName, routeId: service.route.id,
-        setPaused: value => value ? pause() : resume(),
+        setPaused: value => value ? pause('player-menu') : resume(),
         getResumeError:()=>audioStartError||undefined,
         setVolume: value => audio.setMasterVolume(value),
         setQuality: value => { world.engine.setHardwareScalingLevel(value === 'low' ? 2 : 1); world.resize(); },
-        replay: reset, returnToLibrary: () => { pause(); location.assign('/'); },
+        replay: reset, returnToLibrary: () => { pause('return-to-library'); location.assign('/'); },
         stations: service.serviceStops.map(stop => ({id:stop.id, name:stop.name})), jumpToStation,
     });
     renderUi();
     world.engine.runRenderLoop(() => {
         const now = performance.now(), delta = (now - last) / 1000;
         last = now;
-        allFrames.push(delta*1000); if (allFrames.length>36000) allFrames.shift();
-        if (world.resources().delivery.pending.length) recentlyStreamingUntil=now+250;
-        if (now<recentlyStreamingUntil) { streamingFrames.push(delta*1000); if(!everStarted) startupStreamingFrames.push(delta*1000); }
-        if(started&&!sim.state.paused&&comparisonDistance===null){traversalFrames.push(delta*1000);if(now<recentlyStreamingUntil)traversalStreamingFrames.push(delta*1000);}
+        allFrames.add(delta * 1000);
+        const delivery = world.deliveryStatus();
+        runtimePerformance.frame(delta * 1000, {positionMeters: sim.state.positionMeters, timeSeconds: sim.state.timeSeconds, running: started && !sim.state.paused && comparisonDistance === null && delivery.ready, pendingAssets: delivery.pendingCount});
+        if (delivery.pendingCount) recentlyStreamingUntil=now+250;
+        if (now<recentlyStreamingUntil) { streamingFrames.add(delta * 1000); if(!everStarted) startupStreamingFrames.add(delta * 1000); }
+        if(started&&!sim.state.paused&&comparisonDistance===null){traversalFrames.add(delta * 1000);if(now<recentlyStreamingUntil)traversalStreamingFrames.add(delta * 1000);}
         if (document.hidden)
             return;
         if (delta < .25) {
-            frames.push(delta * 1000);
-            if (frames.length > 3600)
-                frames.shift();
+            frames.add(delta * 1000);
             if (started && !sim.state.paused && sim.state.speedMps > .1) {
-                movingFrames.push(delta * 1000);
-                if (movingFrames.length > 3600) movingFrames.shift();
+                movingFrames.add(delta * 1000);
             }
         }
         const contentReady = world.update(comparisonDistance ?? sim.state.positionMeters, sim.state.speedMps);
-        if (contentReady) { startupReadyMs ??= performance.now(); runner.advance(delta); }
+        if (contentReady) { startupReadyMs ??= performance.now(); runtimePerformance.measure('simulation', () => runner.advance(delta)); if (delta > .25) previous = sim.state; }
         else runner.reset();
         events.push(...sim.drainEvents());
         const s = sim.state;
-        renderVisuals(comparisonDistance ?? (previous.positionMeters + (s.positionMeters - previous.positionMeters) * runner.interpolationAlpha));
-        audio.setDeliveryHeld(!contentReady);
-        audio.setEnvironment(s.positionMeters);
-        audio.update({ ...s, rollingSoundIndex: service.runSoundEvents?.filter(event => event.positionMeters <= s.positionMeters).at(-1)?.runIndex ?? 0 }, events);
-        events = [];
+        runtimePerformance.measure('render', () => renderVisuals(comparisonDistance ?? (previous.positionMeters + (s.positionMeters - previous.positionMeters) * runner.interpolationAlpha)));
+        runtimePerformance.measure('audio', () => {
+            audio.setDeliveryHeld(!contentReady);
+            audio.setEnvironment(s.positionMeters);
+            audio.update({ ...s, rollingSoundIndex: service.runSoundEvents?.filter(event => event.positionMeters <= s.positionMeters).at(-1)?.runIndex ?? 0 }, events);
+            events = [];
+        });
         firstFrame ??= performance.now();
-        renderUi();
+        runtimePerformance.measure('ui', renderUi);
         byId('delivery-notice')?.classList.toggle('hidden', contentReady);
         if (!contentReady) { byId('overlay').classList.remove('hidden'); byId('intro-text').textContent = 'getDeliveryErrors' in world && world.getDeliveryErrors().length ? `Scenery could not load. Your train and timetable are held. Retry scenery to continue. ${world.getDeliveryErrors()[0]}` : 'Loading the railway ahead. Your train and timetable are held safely.'; byId('start').textContent = 'Retry scenery'; }
-        if (now - metricsTime > 250) {
-            byId('metrics').textContent = JSON.stringify(report(), null, 2);
+        if (now - metricsTime > 1000 && byId('metrics').closest('details')?.open) {
+            runtimePerformance.measure('diagnostics', () => { byId('metrics').textContent = JSON.stringify(report(), null, 2); });
             metricsTime = now;
         }
     });

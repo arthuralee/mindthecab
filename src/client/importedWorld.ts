@@ -6,6 +6,7 @@ import {backgroundAtDistance} from '../content/background';
 import {createGenericSignalHead} from './genericSignal';
 import {SceneryWindow} from './sceneryWindow';
 import {configureSceneryLightLayers, markSavedScenery} from './sceneryLighting';
+import {RuntimePerformance} from './runtimePerformance';
 import '@babylonjs/loaders/glTF';
 import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
@@ -15,7 +16,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     xMeters: number;
     yMeters: number;
     zMeters: number;
-}, cameraPitchRadians = .191986217719376, sourceBackground?: {repeatX: number; keepAspectRatio: boolean}, sceneryLighting?: "daylight", panelCab?: NormalizedCab) {
+}, cameraPitchRadians = .191986217719376, sourceBackground?: {repeatX: number; keepAspectRatio: boolean}, sceneryLighting?: "daylight", panelCab?: NormalizedCab, timings = new RuntimePerformance()) {
     const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, disableWebGL2Support: false });
     const scene = new Scene(engine);
     scene.clearColor = new Color4(.015, .02, .025, 1);
@@ -101,7 +102,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     const glowMaterials: { material: PBRMaterial; node: AbstractMesh; halfDistanceMeters: number; exponent: number }[] = [];
     const textureUrls = new Set<string>();
     let geometryBytes = 0;
-    const loadAsset=async(id:string)=>{
+    const loadAsset=(id:string)=>timings.measureAsync('assetLoad',async()=>{
         const asset = service.assets[id];
         if (!asset)
             throw new Error(`Missing placed mesh ${id}`);
@@ -110,7 +111,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             throw new Error(`Mesh ${response.status}: ${asset.url}`);
         const bytes=await response.arrayBuffer();
         if(asset.sha256){const digest=await crypto.subtle.digest('SHA-256',bytes);const actual=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');if(actual!==asset.sha256)throw new Error(`Pinned scenery hash mismatch: ${asset.url}`);}
-        const document = JSON.parse(new TextDecoder().decode(bytes));
+        const document = timings.measure('assetJson', () => JSON.parse(new TextDecoder().decode(bytes)), id);
         // Resolve standard glTF URIs before passing an in-memory document to Babylon.
         // This preserves root-relative manifest URLs and avoids loader root concatenation.
         for (const resource of [...(document.images ?? []), ...(document.buffers ?? [])])
@@ -122,7 +123,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         geometryBytes += (document.buffers ?? []).reduce((sum: number, buffer: {
             byteLength: number;
         }) => sum + buffer.byteLength, 0);
-        const container = await SceneLoader.LoadAssetContainerAsync('', `data:${JSON.stringify(document)}`, scene, undefined, '.gltf');
+        const container = await timings.measureAsync('assetImport', () => SceneLoader.LoadAssetContainerAsync('', `data:${JSON.stringify(document)}`, scene, undefined, '.gltf'), id);
         const preservePbr = asset.materialMode === 'pbr';
         if (preservePbr) pbrAssetIds.push(id);
         for (const material of container.materials) {
@@ -140,7 +141,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         environmentRig?.filter(container.textures);
         loadedAssets++;
         return {id,container,preservePbr};
-    };
+    },id);
     const place=(placement:ImportedService['placements'][number],loaded:Awaited<ReturnType<typeof loadAsset>>)=>{
             const {container,preservePbr}=loaded;
             const parent = new TransformNode(placement.id, scene);
@@ -176,15 +177,15 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     };
     const windowed=new SceneryWindow(service.placements,{
         load:loadAsset,
-        place:(placement,loaded)=>{place(sourcePlacements.get(placement.id)!,loaded);updatePlacementVisibility(placement.id);},
-        remove:id=>{for(const [name,leaf]of platformLeaves)if(name.startsWith(id+'/'))platformLeaves.delete(name);const node=placementNodes.get(id);node?.dispose();placementNodes.delete(id);for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}},
-        unload:loaded=>{
+        place:(placement,loaded)=>timings.measure('sceneryPlace',()=>{place(sourcePlacements.get(placement.id)!,loaded);updatePlacementVisibility(placement.id);},placement.assetId),
+        remove:id=>timings.measure('sceneryRemove',()=>{for(const [name,leaf]of platformLeaves)if(name.startsWith(id+'/'))platformLeaves.delete(name);const node=placementNodes.get(id);node?.dispose();placementNodes.delete(id);for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}},id),
+        unload:loaded=>timings.measure('sceneryUnload',()=>{
             const ownedMaterials=new Set(loaded.container.materials);
             loaded.container.dispose();
             for(let index=savedPbrMaterials.length-1;index>=0;index--)if(ownedMaterials.has(savedPbrMaterials[index]))savedPbrMaterials.splice(index,1);
             for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);
             const idIndex=pbrAssetIds.indexOf(loaded.id);if(idIndex>=0)pbrAssetIds.splice(idIndex,1);
-        },
+        },loaded.id),
     },service.sceneryWindow?.concurrency??4,service.sceneryWindow);
     await windowed.ready(service.scenario.startPositionMeters);
     await scene.whenReadyAsync();
@@ -195,7 +196,8 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             for(const [stop,door]of doorStates){door.target=platformDoorTarget(state,stop);door.fraction=advanceDoorFraction(door.fraction,door.target,dt);}
             for(const door of service.platformDoors??[])for(const [name,sign]of [[door.leftNode,-1],[door.rightNode,1]] as const){const leaf=platformLeaves.get(`${door.placementId}/${name}`);if(leaf){leaf.node.position.copyFrom(leaf.closed);leaf.node.position.addInPlace(Vector3.FromArray(door.slideVector).scale(sign*door.travelMeters*(doorStates.get(door.stopMeters)?.fraction??0)));}}
         },
-        update(distance:number,_speed=0){return windowed.update(distance);},
+        update(distance:number,_speed=0){return timings.measure('sceneryUpdate',()=>windowed.update(distance));},
+        deliveryStatus(){return windowed.status();},
         retryDelivery(){windowed.retry();},
         getDeliveryErrors(){return Object.values(windowed.resources().failures);},
         setSignalStates(states: readonly {id: string; visualState: number;aspect?:'stop'|'clear';sourceAspect?:number}[]) {

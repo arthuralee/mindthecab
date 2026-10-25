@@ -47,6 +47,12 @@ try {
         await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
         await page.evaluate(() => window.dispatchEvent(new Event('blur')));
         assert.equal(await page.evaluate(() => window.mindthecabDebug.snapshot().paused), true);
+        if (query.includes('service=')) {
+            const report = await page.evaluate(() => window.mindthecabDebug.report());
+            assert.ok(report.performance.discardedFrames >= 3);
+            assert.ok(report.performance.pauses.some(pause => pause.reason === 'window-blur'));
+            assert.equal(await page.locator('#metrics').textContent(), '', 'Closed developer panel does not generate reports');
+        }
     }
     assert.deepEqual(errors, []);
     await writeFile(`${out}/results.json`, JSON.stringify({results, errors}, null, 2));

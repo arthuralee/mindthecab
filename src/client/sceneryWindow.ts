@@ -26,5 +26,6 @@ export class SceneryWindow<A> {
  }}
  async ready(distance:number){this.update(distance);while(this.pending.size)await Promise.all(this.pending.values());return this.update(distance);}
  retry(){this.failures.clear();this.key='';}
+ status(){return {ready:this.isReady,pendingCount:this.pending.size,activePlacements:this.active.size,loadedAssets:this.assets.size};}
  resources(){return {position:this.position,ready:this.isReady,resident:[...this.active.keys()],activePlacements:this.active.size,loadedAssets:this.assets.size,pending:[...this.pending.keys()],failures:Object.fromEntries(this.failures),sourcePlacements:this.placements.length};}
 }
