@@ -38,7 +38,7 @@ describe('independent saved remastered route/train package',()=>{
    const first=await publishSavedIslandRemaster(f.root);
    expect(first.catalog.defaultLaunchId).toBe('original');
    expect(first.catalog.routes.find(route=>route.id==='island-line')).toMatchObject(existing.routes[0]);
-   expect(first.catalog.launches.find(launch=>launch.id==='original')).toMatchObject({id:'original',routeId:'island-line',trainId:'a246',routeManifestUrl:'/content/routes/island-line/manifest.json'});
+   expect(first.catalog.launches.find(launch=>launch.id==='original')).toMatchObject({id:'original',routeId:'island-line',trainId:'a246-remastered',routeManifestUrl:'/content/routes/island-line/manifest.json'});
    expect(resolveLibraryLaunch(first.catalog,REMASTERED_LAUNCH_ID)).toMatchObject({routeId:'island-line-remastered',trainId:'a246-remastered'});
    expect(readFileSync(path.join(f.root,'content/island-line/manifest.json'))).toEqual(originalManifest);
    expect(readFileSync(path.join(f.root,'content/island-line/service.json'))).toEqual(originalService);
