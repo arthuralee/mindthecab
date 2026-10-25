@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile, copyFile } from 'node:fs/promises';
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5173';
 const mode = process.env.REVIEW_MODE ?? 'after';
-const out = `reference-content/evidence/island-complete/${mode}`;
+const out = process.env.EVIDENCE_DIR ?? `reference-content/evidence/island-complete/${mode}`;
 await mkdir(out,{recursive:true});
 const browser = await chromium.launch({headless:true,channel:'chrome'});
 let page;const errors=[];
@@ -17,8 +17,8 @@ try {
     await page.getByRole('button',{name:'Begin service',exact:true}).waitFor({timeout:120000});
     const ready=await page.evaluate(()=>window.mtrDebug.report());
     const views=[];
-    await page.evaluate(()=>document.querySelector('#cab-toggle').click());
-    for (const distance of [350,420,445,470,650,860,890,1100,1210,1300,1400,1420,1600,1940,2080,2200,2270]) {
+    if(process.env.KEEP_CAB!=='1')await page.evaluate(()=>document.querySelector('#cab-toggle').click());
+    for (const distance of (process.env.VIEW_DISTANCES ? process.env.VIEW_DISTANCES.split(',').map(Number) : [350,420,445,470,650,860,890,1100,1210,1300,1400,1420,1600,1940,2080,2200,2270])) {
         await page.evaluate(distance=>{
             const select=document.querySelector('#reference-view');
             if(![...select.options].some(option=>Number(option.value)===distance))select.add(new Option(`${distance}m`,String(distance)));
@@ -31,6 +31,7 @@ try {
             assert.ok(report.world.delivery.resident.every(id=>id.startsWith('remastered/')));
             assert.equal(report.world.sharedAssets,0);
             assert.deepEqual(report.world.delivery.errors,{});
+            if(report.world.imageTreatment){assert.equal(report.world.imageTreatment.fxaaActive,true);assert.ok(report.world.imageTreatment.sceneryFilterLevels.includes(8));}
         }
         await page.screenshot({path:`${out}/${distance}.png`});
     }
@@ -49,7 +50,7 @@ try {
     assert.deepEqual(errors,[]);
     if(mode==='after'&&process.env.UPDATE_PREVIEW==='1'){
         await copyFile(`${out}/445.png`,'public/content/ui/library-island.png');
-        await writeFile(`${out}/library-preview.json`,JSON.stringify({source:'Actual remastered source station, cab hidden, no HUD',buildId:ready.buildId,chainageMeters:445,viewport:{width:1920,height:1080}},null,2));
+        await writeFile(`${out}/library-preview.json`,JSON.stringify({source:'Actual remastered source station, no HUD',cabVisible:process.env.KEEP_CAB==='1',buildId:ready.buildId,chainageMeters:445,viewport:{width:1920,height:1080}},null,2));
     }
     if(mode!=='after'||process.env.VIEWS_ONLY==='1'){console.log(`PASS ${mode} fixed viewpoints`);process.exitCode=0;}
     else {

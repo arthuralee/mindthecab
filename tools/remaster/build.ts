@@ -3,7 +3,7 @@ import { publishImmutable } from '../../src/remaster/publish';
 import { validateRangeOverrides } from '../../src/remaster/overrides';
 import { packageRemaster, sha256 } from '../../src/remaster/package';
 const saved:Record<string,Uint8Array>={};
-const approved=process.env.REMASTER_APPROVED_DIRECTORY??'reference-content/remaster/candidates/island-source-v1';
+const approved=process.env.REMASTER_APPROVED_DIRECTORY??'reference-content/remaster/candidates/island-softened-v1';
 for(const file of (await readdir(approved,{recursive:true})).sort()) if(/\.(gltf|bin|png|json)$/.test(file)&&!['ranges.json','provenance.json','approval.json','runtime-review.json'].includes(file)) saved[file]=await readFile(`${approved}/${file}`);
 saved['approval.json']=await readFile(`${approved}/approval.json`);
 const source=JSON.parse(await readFile('public/content/island-line/manifest.json','utf8'));

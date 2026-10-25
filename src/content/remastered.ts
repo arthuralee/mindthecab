@@ -11,7 +11,7 @@ export interface RemasteredManifest {
   schemaVersion: 3; id: string; buildId: string; serviceUrl: string; trainUrl: string;
   resources: Record<string, RemasteredResource>; chunks: DeliveryChunk[]; originalChunks: DeliveryChunk[];
   cab: { resourceId: string; bindings: Record<string, string> };
-  worldBindings?: { stations?: import('../remaster/islandLine').StationArea[]; platformDoors: { bayMeters:number;leftNode:string;rightNode:string;slideVector:number[];travelMeters:number;stopMeters:number }[] };
+  worldBindings?: { imageTreatment?: {name:string;anisotropy:number;fxaa:boolean}; stations?: import('../remaster/islandLine').StationArea[]; platformDoors: { bayMeters:number;leftNode:string;rightNode:string;slideVector:number[];travelMeters:number;stopMeters:number }[] };
   sampleBounds: { startMeters: number; endMeters: number; platformEndMeters: number };
   provenance: { sourceBuildId: string; tool: string; approvedStudy: string; sourceHashes: Record<string,string> };
 }

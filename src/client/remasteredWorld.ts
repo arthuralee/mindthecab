@@ -1,6 +1,6 @@
 import '@babylonjs/loaders/glTF';
 import type { GLTFFileLoader } from '@babylonjs/loaders/glTF/glTFFileLoader';
-import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color4, Color3, HemisphericLight, PointLight, PBRMaterial, Plane, TransformNode, type AssetContainer, type BaseTexture } from '@babylonjs/core';
+import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color4, Color3, HemisphericLight, PointLight, PBRMaterial, Texture, FxaaPostProcess, Plane, TransformNode, type AssetContainer, type BaseTexture } from '@babylonjs/core';
 import type { RemasteredManifest } from '../content/remastered';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
@@ -15,6 +15,8 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
     const scene = new Scene(engine); scene.clearColor = new Color4(.025,.033,.028,1);
     scene.fogMode = Scene.FOGMODE_EXP2; scene.fogDensity=.011; scene.fogColor=new Color3(.025,.033,.028);
     const camera = new FreeCamera('A246 driver',new Vector3(),scene); camera.minZ=.08; camera.maxZ=100; camera.fov=Math.PI/4;
+    const imageTreatment=manifest.worldBindings?.imageTreatment;
+    const fxaa=imageTreatment?.fxaa ? new FxaaPostProcess('softened texture edges',1,camera) : null;
     const ambient = new HemisphericLight('art/soft architectural fill',new Vector3(.3,1,-.2),scene); ambient.diffuse=new Color3(.82,.79,.68);ambient.groundColor=new Color3(.06,.065,.06);ambient.intensity=.22;
     const lamps=[0,1,2].map(i=>{const l=new PointLight(`art/local practical ${i}`,Vector3.Zero(),scene);l.range=22;l.falloffType=PointLight.FALLOFF_PHYSICAL;return l;});
     let original = false, cabVisible = true;
@@ -28,7 +30,7 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
     const pendingAssets=new Map<string,{promise:Promise<{container:AssetContainer;refs:number}>;claims:number}>();
     let decodeQueue: Promise<void> = Promise.resolve();
     let fetchedBytes=0;
-    async function loadContainer(url:string, signal?:AbortSignal, hash?:string) {
+    async function loadContainer(url:string, signal?:AbortSignal, hash?:string, scenery=false) {
         const response=await fetch(url,{signal}); if(!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
         const bytes=await response.arrayBuffer(); fetchedBytes+=bytes.byteLength;
         if(hash){const digest=await crypto.subtle.digest('SHA-256',bytes);const actual=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');if(actual!==hash)throw new Error(`Pinned content hash mismatch: ${url}`);}
@@ -47,6 +49,7 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
         catch(error){for(const mesh of decoded.meshes)if(!mesh.isDisposed())mesh.dispose();for(const material of decoded.materials)material.dispose(false,false);for(const texture of decoded.textures)texture.dispose();throw error;}
         finally{SceneLoader.OnPluginActivatedObservable.remove(observer);release();}
 
+        if(scenery&&imageTreatment)for(const texture of container.textures){texture.anisotropicFilteringLevel=imageTreatment.anisotropy;if(texture instanceof Texture)texture.updateSamplingMode(Texture.TRILINEAR_SAMPLINGMODE);}
         // glTF loader may create duplicate texture wrappers for shared URLs. Replace
         // material slots with a single owned texture and count container references.
         const owned:string[]=[];
@@ -93,7 +96,7 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
                         instances.push({dispose:()=>{instance.dispose();parent.dispose();for(const material of ownedMaterials)material.dispose(false,false);}});
                     }
                 }
-            }else{const r=manifest.resources[chunk.resourceId];const container=await loadContainer(r.url,signal,r.sha256);container.addAllToScene();
+            }else{const r=manifest.resources[chunk.resourceId];const container=await loadContainer(r.url,signal,r.sha256,true);container.addAllToScene();
                 for(const binding of manifest.worldBindings?.platformDoors??[])for(const name of [binding.leftNode,binding.rightNode]){const node=[...container.transformNodes,...container.meshes].find(n=>n.name===name);if(node)platformLeaves.set(name,{node,closed:node.position.clone()});}
                 instances.push({dispose(){for(const [name,leaf] of platformLeaves)if((container.transformNodes.includes(leaf.node)||container.meshes.includes(leaf.node as import('@babylonjs/core').AbstractMesh)))platformLeaves.delete(name);container.dispose();}});}
         }catch(error){for(const i of instances)i.dispose();for(const id of acquired){const a=assets.get(id)!;if(--a.refs===0){a.container.dispose();assets.delete(id);}}throw error;}
@@ -112,7 +115,7 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
     for(const light of cab.lights) light.includedOnlyMeshes=cab.meshes;
     function binding(name:string){const node=cab.transformNodes.find(n=>n.name===manifest.cab.bindings[name])??cab.meshes.find(n=>n.name===manifest.cab.bindings[name]);if(node?.rotationQuaternion){node.rotation.copyFrom(node.rotationQuaternion.toEulerAngles());node.rotationQuaternion=null;}return node;}
     return {engine,scene,camera, baselineRoots:[],
-        setOriginal(value:boolean){if(original===value)return;original=value;delivery.dispose();delivery=new ContentDelivery(value?baseline:[...primary,...continuation].sort((a,b)=>a.startMeters-b.startMeters),load);},
+        setOriginal(value:boolean){if(original===value)return;original=value;if(fxaa){if(value)camera.detachPostProcess(fxaa);else camera.attachPostProcess(fxaa);}delivery.dispose();delivery=new ContentDelivery(value?baseline:[...primary,...continuation].sort((a,b)=>a.startMeters-b.startMeters),load);},
         setCabEnabled(value:boolean){cabVisible=value;for(const root of cab.rootNodes)root.setEnabled(value&&!original);},
         update(distance:number,speed:number){return delivery.update(distance,speed);},retry(){delivery.retry();},
         renderCab(state:{positionMeters:number;speedMps:number;brakeCylinderPressurePa:number;mainReservoirPressurePa:number;powerNotch:number;brakeNotch:number;doorsOpen:boolean;emergencyBrake:boolean}){
@@ -129,5 +132,5 @@ export async function createRemasteredWorld(canvas: HTMLCanvasElement, service: 
         },
         setBaselineEnabled(_value:boolean){},setStudyAtmosphere(_value:boolean){},
         render(distance:number,before?:()=>void){ambient.intensity=original?1:stationAt(stations,distance)?(sourceLayout ? .48 : .22):.085;for(let i=0;i<lamps.length;i++){const d=Math.max(start+2,Math.min(end-4,distance+[0,13,34][i]));const p=sample(d),platform=!!stationAt(stations,d),x=platform?(sourceLayout?(stationAt(stations,d)?.side??1)*3.2:2.2):0;lamps[i].position.set(p.position.x+Math.cos(p.headingRadians)*x-Math.sin(p.headingRadians)*Math.sin(p.pitchRadians)*3.7,p.position.y+Math.cos(p.pitchRadians)*3.7,p.position.z-Math.sin(p.headingRadians)*x-Math.cos(p.headingRadians)*Math.sin(p.pitchRadians)*3.7);lamps[i].intensity=original?0:platform?(sourceLayout?24:17):5;lamps[i].diffuse.set(1,platform?.87:.94,platform?.66:.85);lamps[i].excludedMeshes=cab.meshes;}scene.fogMode=original?Scene.FOGMODE_NONE:Scene.FOGMODE_EXP2;const pose=sample(Math.max(0,distance+eye.zMeters));camera.position.set(pose.position.x+Math.cos(pose.headingRadians)*eye.xMeters,pose.position.y+eye.yMeters,pose.position.z-Math.sin(pose.headingRadians)*eye.xMeters);camera.rotation.set(.191986217719376-pose.pitchRadians,pose.headingRadians,0);before?.();scene.render();},resize:()=>engine.resize(),
-        resources:()=>({lighting:{station:stationAt(stations,delivery.position??0)?.name??null,ambient:ambient.intensity,lamps:lamps.map(l=>({position:l.position.asArray(),intensity:l.intensity}))},platformDoors:{fraction:doorStates.values().next().value?.fraction??0,target:doorStates.values().next().value?.target??0,stations:[...doorStates].map(([stopMeters,state])=>({stopMeters,...state})),leaves:[...platformLeaves].map(([name,leaf])=>({name,position:leaf.node.position.asArray(),closed:leaf.closed.asArray()}))},cabBindings:Object.fromEntries(['speedNeedle','brakeNeedle','reservoirNeedle','handle'].map(key=>{const n=binding(key);return [key,n?{rotation:n.rotation.asArray(),quaternion:n.rotationQuaternion?.asArray()??null}:null];})),buildId:manifest.buildId,delivery:delivery.resources(),sceneMeshes:scene.meshes.length,estimatedGeometryBytes:scene.geometries.reduce((sum,g)=>sum+['position','normal','uv','color'].reduce((n,k)=>n+(g.getVerticesData(k)?.length??0)*4,0)+(g.getIndices()?.length??0)*4,0),materials:scene.materials.length,sharedAssets:assets.size,sharedTextures:[...textures].map(([url,t])=>({url,refs:t.refs})),estimatedTextureDecodedBytes:[...textures.values()].reduce((sum,t)=>{const size=t.texture.getSize();return sum+size.width*size.height*4;},0),fetchedDocumentBytes:fetchedBytes})};
+        resources:()=>({imageTreatment:imageTreatment?{...imageTreatment,fxaaActive:!!fxaa&&!original,sceneryFilterLevels:[...new Set([...textures.values()].map(entry=>entry.texture.anisotropicFilteringLevel))]}:null,lighting:{station:stationAt(stations,delivery.position??0)?.name??null,ambient:ambient.intensity,lamps:lamps.map(l=>({position:l.position.asArray(),intensity:l.intensity}))},platformDoors:{fraction:doorStates.values().next().value?.fraction??0,target:doorStates.values().next().value?.target??0,stations:[...doorStates].map(([stopMeters,state])=>({stopMeters,...state})),leaves:[...platformLeaves].map(([name,leaf])=>({name,position:leaf.node.position.asArray(),closed:leaf.closed.asArray()}))},cabBindings:Object.fromEntries(['speedNeedle','brakeNeedle','reservoirNeedle','handle'].map(key=>{const n=binding(key);return [key,n?{rotation:n.rotation.asArray(),quaternion:n.rotationQuaternion?.asArray()??null}:null];})),buildId:manifest.buildId,delivery:delivery.resources(),sceneMeshes:scene.meshes.length,estimatedGeometryBytes:scene.geometries.reduce((sum,g)=>sum+['position','normal','uv','color'].reduce((n,k)=>n+(g.getVerticesData(k)?.length??0)*4,0)+(g.getIndices()?.length??0)*4,0),materials:scene.materials.length,sharedAssets:assets.size,sharedTextures:[...textures].map(([url,t])=>({url,refs:t.refs})),estimatedTextureDecodedBytes:[...textures.values()].reduce((sum,t)=>{const size=t.texture.getSize();return sum+size.width*size.height*4;},0),fetchedDocumentBytes:fetchedBytes})};
 }

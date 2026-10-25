@@ -1,5 +1,7 @@
 # Island Line three-stop remaster completion
 
+Current visual follow-up: the [lightweight softening pass](island-softening.md) retains this geometry and source imagery, with cached image smoothing and anti-aliasing. The byte-identical images and measurements below describe the preceding checkpoint.
+
 The selected local service remains **Sheung Wan → Central → Admiralty**. Its remastered scenery now covers **200–2350 m**, including the original station layouts, both connecting tunnels and the siding approach to Admiralty. This is a source-faithful presentation candidate; it does not extend the service to Quarry Bay.
 
 ## Layout and identity correction
