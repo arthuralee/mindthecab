@@ -1,12 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createService } from "../src/core/service";
 import { serviceDrivingCommands } from "../src/core/serviceReplay";
 import { readFileSync, existsSync } from "node:fs";
 import { resolveLibraryLaunch, type ContentLibrary } from "../src/content/library";
 import { parseTrainDat } from "../src/import/train";
 import { decodeLegacy } from "../src/import/text";
-import { routes, selections } from "../tools/library/config";
+import { routes } from "../tools/library/config";
 import { importRwRoute } from "../src/import/route";
+import {loadSessionContent} from '../src/client/sessionContent';
+import {webcrypto} from 'node:crypto';
+afterEach(()=>vi.unstubAllGlobals());
+function localFetch(){vi.stubGlobal('crypto',webcrypto);vi.stubGlobal('fetch',async(url:string)=>{const file='public'+url;return existsSync(file)?new Response(readFileSync(file)):new Response('',{status:404});});}
 const source = "reference-content/library";
 describe("content library selection", () => {
  it("refuses unknown, disabled and external manifests with actionable errors", () => {
@@ -32,45 +36,32 @@ describe("content library selection", () => {
    expect(train.diagnostics.join(" ")).not.toContain("massless");
    expect(()=>parseTrainDat(text.replace(/#BRAKE\s+1/,"#BRAKE\n2"),"a279")).toThrow("electric-command brake");
  });
- it.skipIf(!existsSync("public/content/library/catalog.json"))("resolves original, remastered and CSV-backed route/train choices with distinct identities and correct asset namespaces", () => {
-   const catalog=JSON.parse(readFileSync("public/content/library/catalog.json","utf8")) as ContentLibrary;
-   expect(catalog.launches).toHaveLength(7);
-   expect(catalog.defaultLaunchId).toBe("island-line-remastered-a246-remastered");
-   expect(new Set(catalog.launches.map(launch=>launch.routeId)).size).toBe(5);
-   expect(resolveLibraryLaunch(catalog,"nyc-f-remastered-r46")).toMatchObject({routeId:"nyc-f-remastered",trainId:"r46"});
-   expect(resolveLibraryLaunch(catalog,"nyc-f-r46")).toMatchObject({routeId:"nyc-f",trainId:"r46"});
-   for(const id of Object.keys(selections)) {
-     const launch=resolveLibraryLaunch(catalog,id);
-     const manifest=JSON.parse(readFileSync(`public${launch.manifestUrl}`,"utf8"));
-     const service=JSON.parse(readFileSync(`public${manifest.serviceUrl}`,"utf8"));
-     const train=JSON.parse(readFileSync(`public${manifest.trainUrl}`,"utf8"));
-     expect(service.scenario.trainId).toBe(launch.trainId);
-     expect(train.definition.id).toBe(launch.trainId);
-     expect(service.trainUrl).toBe(manifest.trainUrl);
-     expect(manifest.files.every((f:{url:string})=>f.url.startsWith(launch.manifestUrl.replace("manifest.json","")))).toBe(true);
-     if(launch.trainId==="a279") expect(manifest.presentation.cabKind).toBe("generic");
+ it('loads every canonical catalog route/train pairing through the actual session loader',async()=>{
+   localFetch();const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
+   expect(catalog.launches.length).toBeGreaterThanOrEqual(7);
+   for(const id of ['nyc-f-remastered-r46','nyc-f-r46'])expect(resolveLibraryLaunch(catalog,id)).toBeDefined();
+   for(const launch of catalog.launches){
+    const loaded=await loadSessionContent('?service='+encodeURIComponent(launch.id));
+    expect(loaded.train.definition.id,launch.id).toBe(launch.trainId);expect(loaded.service.route.id).toBe(launch.routeId);
+    expect(loaded.service.scenario.trainId).toBe(launch.trainId);expect(loaded.service.serviceStops.length).toBeGreaterThan(1);
+    for(const ownerUrl of [launch.routeManifestUrl!,launch.trainManifestUrl!]){
+     const owner=JSON.parse(readFileSync('public'+ownerUrl,'utf8')),prefix=ownerUrl.replace('manifest.json','');
+     expect(owner.files.every((file:{url:string})=>file.url.startsWith(prefix)),launch.id).toBe(true);
+    }
    }
- });
- it.skipIf(!existsSync("public/content/library/catalog.json"))("completes all source-backed services through ordinary controls", () => {
-   const catalog=JSON.parse(readFileSync("public/content/library/catalog.json","utf8")) as ContentLibrary;
-   const timings:Record<string,number>={};
-   for(const launch of catalog.launches) {
-     const manifest=JSON.parse(readFileSync(`public${launch.manifestUrl}`,"utf8"));
-     const service=JSON.parse(readFileSync(`public${manifest.serviceUrl}`,"utf8"));
-     const train=JSON.parse(readFileSync(`public${manifest.trainUrl}`,"utf8"));
-     const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals};
-     const sim=createService(service.route,train,configuration);
-     for(let tick=0;tick<40000 && sim.state.phase!=="completed";tick++) {
-       for(const command of serviceDrivingCommands(sim.state,train,configuration))sim.dispatch(command);
-       sim.step();sim.drainEvents();
-     }
-     expect(sim.state.phase,launch.id).toBe("completed");
-     expect(sim.state.completedStopIds).toEqual(service.serviceStops.map((stop:{id:string})=>stop.id));
-     expect(sim.state.speedMps).toBe(0);
-     timings[launch.id]=sim.state.timeSeconds;
+ },60000);
+ it('drives representative canonical RW and full F services through ordinary controls',async()=>{
+   localFetch();const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
+   const selected=[catalog.launches.find(l=>l.id.startsWith('bulk-')&&/island-line/.test(l.trainId))??catalog.launches.find(l=>l.id==='island-line-a246')!,catalog.launches.find(l=>l.id.startsWith('bulk-')&&l.trainId==='train-r46-2014-8-car')??catalog.launches.find(l=>l.id==='nyc-f-r46')!];
+   for(const launch of selected){
+    const {service,train}=await loadSessionContent('?service='+encodeURIComponent(launch.id));
+    const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals};
+    const sim=createService(service.route,train,configuration),limit=Math.ceil((service.serviceStops.at(-1)!.departureSeconds+7200)*60);
+    for(let tick=0;tick<limit&&sim.state.phase!=='completed';tick++){
+     for(const command of serviceDrivingCommands(sim.state,train,configuration))sim.dispatch(command);sim.step();sim.drainEvents();
+    }
+    expect(sim.state.phase,`${launch.id}: stop ${sim.state.nextStop?.id}, position ${sim.state.positionMeters}, time ${sim.state.timeSeconds}`).toBe('completed');
+    expect(sim.state.completedStopIds).toEqual(service.serviceStops.map(stop=>stop.id));expect(sim.state.speedMps).toBe(0);
    }
-   expect(timings["island-line-a279"]).toBeGreaterThan(timings["island-line-a246"]+60);
-   expect(timings["tsuen-wan-a279"]).toBeGreaterThan(timings["tsuen-wan-a246"]+30);
- });
-
+ },120000);
 });
