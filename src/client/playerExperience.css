@@ -399,16 +399,6 @@ source checkpoints keep their layouts. */
 }
 .player-dialog button.player-primary {
   margin-top: 28px;
-  background: #c6ed66;
-  border-color: #c6ed66;
-  color: #111820;
-  font-weight: 700
-}
-.player-dialog button.player-primary:hover {
-  background: #d9fa94
-}
-.player-dialog button.player-primary:focus-visible {
-  background: #d9fa94
 }
 .player-dialog label {
   font-size: 12px;
