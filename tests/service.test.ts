@@ -365,3 +365,68 @@ describe('source station departure sections',()=>{
   expect(sim.state.completedStopIds).toContain('origin');expect(sim.state.routeSignals!.map(item=>item.aspect)).toEqual(['clear','stop']);
  });
 });
+
+describe('station jumping', () => {
+  it('arrives on schedule, stopped with doors open and previous stops served', () => {
+    const sim = rolling({speedLimits:[{positionMeters:900,speedMps:12}]});
+    sim.dispatch({type:'setPower',notch:3}); step(sim,60);
+    sim.dispatch({type:'emergency',active:true});
+    sim.jumpToStop('central');
+    expect(sim.state).toMatchObject({positionMeters:1420,timeSeconds:105,speedMps:0,accelerationMps2:0,
+      phase:'arrived',paused:true,currentStopIndex:1,completedStopIds:['origin'],doorsOpen:true,
+      dwellSeconds:0,stopErrorMeters:0,scheduleErrorSeconds:0,doorSide:'left',speedLimitMps:12,
+      powerNotch:0,actualPowerNotch:0,brakeNotch:train.definition.maxBrakeNotch,
+      actualBrakeNotch:train.definition.maxBrakeNotch,emergencyBrake:false,safetyStatus:'normal'});
+    expect(sim.state.nextStop?.id).toBe('central');
+    expect(sim.drainEvents().map(event=>[event.type,event.stationId])).toEqual([['stationArrived','central']]);
+    step(sim,60); expect(sim.state.timeSeconds).toBe(105); expect(sim.state.dwellSeconds).toBe(0);
+  });
+
+  it('retains dwell and timetable interlocks then advances to the following station', () => {
+    const sim=createService(route,train,{...config,routeSignals:[
+      {id:'origin-exit',positionMeters:460,clearAspect:4,departureStopId:'origin'},
+      {id:'central-exit',positionMeters:1440,clearAspect:4,departureStopId:'central'},
+    ]});
+    sim.jumpToStop('central');
+    expect(sim.state.routeSignals!.map(signal=>signal.aspect)).toEqual(['clear','stop']);
+    sim.dispatch({type:'resume'});
+    sim.dispatch({type:'toggleDoors'}); expect(sim.state.doorsOpen).toBe(true);
+    sim.dispatch({type:'setPower',notch:3}); expect(sim.state.powerNotch).toBe(0);
+    step(sim,20*60);
+    sim.dispatch({type:'toggleDoors'}); expect(sim.state.doorsOpen).toBe(false);
+    sim.dispatch({type:'setPower',notch:3}); step(sim,180);
+    expect(sim.state.phase).toBe('driving');
+    expect(sim.state.nextStop?.id).toBe('admiralty');
+    expect(sim.state.completedStopIds).toEqual(['origin','central']);
+    expect(sim.state.routeSignals!.map(signal=>signal.aspect)).toEqual(['clear','clear']);
+  });
+
+  it('clears old audio events and plays only the selected arrival cue once', () => {
+    const sim=createService(route,train,{...config,stops:stops.map(stop=>({...stop,arrivalAssetId:`arrival-${stop.id}`})),
+      announcements:[{id:'past',assetId:'past.wav',positionMeters:500,sourceLine:1}]});
+    sim.dispatch({type:'horn'});
+    sim.jumpToStop('central'); sim.drainEvents();
+    sim.dispatch({type:'resume'}); step(sim,10);
+    const events=sim.drainEvents();
+    expect(events.filter(event=>event.type==='arrivalCue').map(event=>event.assetId)).toEqual(['arrival-central']);
+    expect(events.some(event=>event.type==='horn'||event.assetId==='past.wav')).toBe(false);
+  });
+
+  it('can jump backward or from completion and leaves the terminal dwell playable', () => {
+    const sim=createService(route,train,config);
+    sim.jumpToStop('admiralty');
+    expect(sim.state.phase).toBe('arrived'); expect(sim.state.doorSide).toBe('right');
+    sim.dispatch({type:'resume'}); step(sim,20*60);
+    expect(sim.state.phase).toBe('completed');
+    sim.jumpToStop('origin');
+    expect(sim.state).toMatchObject({timeSeconds:0,phase:'boarding',currentStopIndex:0,
+      completedStopIds:[],doorsOpen:true,paused:true,dwellSeconds:0,positionMeters:445});
+    sim.dispatch({type:'resume'}); step(sim,60); expect(sim.state.timeSeconds).toBe(1);
+  });
+
+  it('rejects unknown stations without changing the current service', () => {
+    const sim=rolling(); step(sim,60); const before=sim.state;
+    expect(()=>sim.jumpToStop('missing')).toThrow('Unknown station');
+    expect(sim.state).toEqual(before);
+  });
+});

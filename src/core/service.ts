@@ -90,6 +90,8 @@ export interface ServiceSimulation {
   dispatch(command: ServiceCommand): void;
   step(): Readonly<ServiceState>;
   reset(): void;
+  /** Start a fresh, stopped arrival at this station with earlier stops served. */
+  jumpToStop(stopId: string): void;
   drainEvents(): ServiceEvent[];
 }
 const clamp = (value: number, low: number, high: number) =>
@@ -280,6 +282,47 @@ export function createService(
     if (state.safetyStatus !== 'intervention') state.safetyStatus = next?.aspect === 'stop' && next.positionMeters - state.positionMeters < 180 ? 'signal-warning' : 'normal';
   }
   reset();
+  const jumpToStop = (stopId: string) => {
+    const index = stops.findIndex(stop => stop.id === stopId);
+    if (index < 0) throw new Error(`Unknown station '${stopId}'.`);
+    const stop = stops[index]!;
+    reset();
+    state.tick = Math.max(0, Math.ceil(stop.arrivalSeconds / FIXED_DT_SECONDS - 1e-9));
+    state.timeSeconds = state.tick * FIXED_DT_SECONDS;
+    state.positionMeters = stop.positionMeters;
+    state.speedMps = 0;
+    state.accelerationMps2 = 0;
+    state.powerNotch = state.actualPowerNotch = 0;
+    state.brakeNotch = state.actualBrakeNotch = train.definition.maxBrakeNotch;
+    state.brakeCylinderPressurePa = train.brake.servicePressurePa;
+    if (train.brake.type === 0) state.straightAirPipePressurePa = train.brake.servicePressurePa;
+    state.doorsOpen = true;
+    state.paused = true;
+    state.phase = index === 0 ? 'boarding' : 'arrived';
+    state.currentStopIndex = index;
+    state.nextStop = stop;
+    state.completedStopIds = stops.slice(0, index).map(previous => previous.id);
+    state.scheduleErrorSeconds = state.timeSeconds - stop.arrivalSeconds;
+    state.doorSide = stop.doorSide;
+    state.speedLimitMps = limits.filter(limit => limit.positionMeters <= stop.positionMeters).at(-1)?.speedMps ?? route.speedLimitMps;
+    stoppedAtStation = true;
+    dwellSatisfied = stop.dwellSeconds === 0;
+    for (const previous of stops.slice(0, index)) {
+      arrivalCues.add(previous.id);
+      departureCues.add(previous.id);
+    }
+    for (const announcement of configuration.announcements ?? []) {
+      if (announcement.positionMeters <= stop.positionMeters) fired.add(announcement.id);
+    }
+    updateSourceSignals(0);
+    const signal = configuration.trainingSignal;
+    if (signal) {
+      state.signalAspect = state.timeSeconds >= signal.releaseSeconds ? 'clear' : 'stop';
+      state.occupiedSectionIds = stop.positionMeters >= signal.protectedSectionStartMeters && stop.positionMeters - trainLength < signal.protectedSectionEndMeters ? [signal.id] : [];
+      if (state.signalAspect === 'stop' && signal.positionMeters >= stop.positionMeters && signal.positionMeters - stop.positionMeters < 180) state.safetyStatus = 'signal-warning';
+    }
+    emit('stationArrived', { stationId: stop.id });
+  };
   const commandNotch = (value: number, max: number) =>
     Number.isFinite(value) ? clamp(Math.round(value), 0, max) : 0;
   const setDriverBrake = (notch: number) => {
@@ -751,6 +794,7 @@ export function createService(
     dispatch,
     step,
     reset,
+    jumpToStop,
     drainEvents() {
       const result = events;
       events = [];
