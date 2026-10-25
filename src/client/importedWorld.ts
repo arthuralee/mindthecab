@@ -94,7 +94,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             }
         }
         loadedAssets++;
-        return {container,preservePbr};
+        return {id,container,preservePbr};
     };
     const place=(placement:ImportedService['placements'][number],loaded:Awaited<ReturnType<typeof loadAsset>>)=>{
             const {container,preservePbr}=loaded;
@@ -129,7 +129,13 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         load:loadAsset,
         place:(placement,loaded)=>{place(sourcePlacements.get(placement.id)!,loaded);updatePlacementVisibility(placement.id);},
         remove:id=>{const node=placementNodes.get(id);node?.dispose();placementNodes.delete(id);for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}},
-        unload:loaded=>{loaded.container.dispose();},
+        unload:loaded=>{
+            const ownedMaterials=new Set(loaded.container.materials);
+            loaded.container.dispose();
+            for(let index=savedPbrMaterials.length-1;index>=0;index--)if(ownedMaterials.has(savedPbrMaterials[index]))savedPbrMaterials.splice(index,1);
+            for(let index=pbrMeshes.length-1;index>=0;index--)if(pbrMeshes[index].isDisposed())pbrMeshes.splice(index,1);
+            const idIndex=pbrAssetIds.indexOf(loaded.id);if(idIndex>=0)pbrAssetIds.splice(idIndex,1);
+        },
     });
     await windowed.ready(service.scenario.startPositionMeters);
     await scene.whenReadyAsync();
