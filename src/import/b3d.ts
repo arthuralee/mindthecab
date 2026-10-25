@@ -300,3 +300,19 @@ export function combineLegacyMeshes(meshes: readonly LegacyMesh[]): LegacyMesh[]
   }
   return combined.vertices.length||combined.faces.length?[combined]:[];
 }
+
+/** Optional scenery recovery: discard an isolated malformed face, preserving vertex numbering. */
+export function parseB3dRecovering(text: string, sourceName: string, onRecovery: (message: string) => void): LegacyMesh[] {
+  const lines = text.split(/\r?\n/);
+  for (let attempt = 0; attempt <= lines.length; attempt++) {
+    try { return parseB3d(lines.join('\n'), sourceName); }
+    catch (error) {
+      const match = /:(\d+): face vertex out of range/.exec(String(error));
+      const index = match ? Number(match[1]) - 1 : -1;
+      if (index < 0 || !/^\s*(?:addface2?|face2?)\b/i.test(lines[index])) throw error;
+      onRecovery(`${sourceName}:${index + 1}: malformed face omitted: ${lines[index]}`);
+      lines[index] = '';
+    }
+  }
+  throw new Error(`${sourceName}: face recovery exhausted`);
+}

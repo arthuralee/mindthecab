@@ -12,7 +12,7 @@ import {decodeLegacy} from '../../src/import/text';
 import {decodeBmp,encodePng} from '../../src/import/image';
 import {decodePng} from '../../src/import/png';
 import {normalizeBrowserWav} from '../../src/import/audio';
-import {parseB3d} from '../../src/import/b3d';
+import {parseB3dRecovering} from '../../src/import/b3d';
 import {toGltf} from '../../src/import/gltf';
 export const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const slash=(s:string)=>s.split(path.sep).join('/');
@@ -53,7 +53,7 @@ export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrain
  const physical=set?Number(set[1]):folderCount?Number(folderCount[1]):units;
  if(extFile)try{train=applyExtensionsFormation(train,text(extFile),physical)}catch(e){diagnostics.push(`Extensions formation unsupported: ${String(e)}; declared Train.dat physics retained.`)}
  result.physicalCarCount=physical;result.physicsUnitCount=units;result.massKg=train.definition.massKg;
- const soundFile=lookup('sound.cfg');const sounds=soundFile?parseSoundCfg(text(soundFile)):train.sounds;train.sounds={};
+ const soundFile=lookup('sound.cfg');let sounds=train.sounds;if(soundFile)try{sounds={...sounds,...parseSoundCfg(text(soundFile),message=>diagnostics.push(`Sound role omitted: ${message}`))}}catch(e){diagnostics.push(`Sound configuration malformed: ${String(e)}; valid Train.dat roles retained.`)}train.sounds={};
  for(const [role,p]of Object.entries(sounds)){const f=lookup(p);if(f)try{train.sounds[role]=asset(f)}catch(e){diagnostics.push(`Sound ${role}: ${String(e)}`)}else diagnostics.push(`Missing sound ${role}: ${p}`)}
  for(const f of files){const m=/^motor(\d+)\.wav$/i.exec(path.basename(f));if(m&&cache.has(f+JSON.stringify(null)))train.sounds['motor'+m[1]]=cache.get(f+JSON.stringify(null))!}
  let panel:ImportedPanel={schemaVersion:1,elements:[]};const p2=lookup('panel2.cfg'),p1=lookup('panel.cfg');
@@ -61,8 +61,8 @@ export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrain
  else if(p1){panel=parsePanelCfg(text(p1));diagnostics.push('Legacy Panel.cfg elements and source images preserved; typed source cab conversion remains partial.')}else diagnostics.push('No supported source panel; runtime generic cab is not a fully converted source cab.');
  const exteriors:Record<string,string>={};
  for(const f of files.filter(f=>/\.(b3d|csv)$/i.test(f)))try{
- const meshes=parseB3d(text(f),slash(path.relative(root,f)));if(!meshes.some(m=>m.faces.length))continue;const deps:string[]=[];
- const gltf=toGltf(meshes,m=>{if(!m.texture)return undefined;const p=resolve(path.dirname(f),m.texture);if(!p)throw new Error('Missing texture '+m.texture);const id=asset(p,m.transparent);const pixels=decodePng(readFileSync(path.join(dest,assets[id].url.slice(prefix.length)))).pixels;if(pixels.some((n,i)=>i%4===3&&n<255))m.alphaMode=pixels.some((n,i)=>i%4===3&&n>0&&n<255)?'BLEND':'MASK';deps.push(id);return assets[id].url});
+ const meshes=parseB3dRecovering(text(f),slash(path.relative(root,f)),message=>diagnostics.push(message));if(!meshes.some(m=>m.faces.length))continue;const deps:string[]=[];
+ const gltf=toGltf(meshes,m=>{if(!m.texture)return undefined;const p=resolve(path.dirname(f),m.texture);if(!p){diagnostics.push('Missing texture '+m.texture+'; neutral material retained.');m.color=[0.65,0.65,0.65,1];return undefined;}let id:string;try{id=asset(p,m.transparent)}catch(e){diagnostics.push('Malformed texture '+m.texture+'; neutral material retained.');m.color=[0.65,0.65,0.65,1];return undefined;}const pixels=decodePng(readFileSync(path.join(dest,assets[id].url.slice(prefix.length)))).pixels;if(pixels.some((n,i)=>i%4===3&&n<255))m.alphaMode=pixels.some((n,i)=>i%4===3&&n>0&&n<255)?'BLEND':'MASK';deps.push(id);return assets[id].url});
  const bin=`mesh/${hash(gltf.binary)}.bin`;(gltf.json.buffers as {uri:string}[])[0].uri=path.basename(bin);const data=JSON.stringify(gltf.json),rel=`mesh/${hash(data)}.gltf`,id='mesh-'+hash(slash(path.relative(root,f))).slice(0,20);write(bin,gltf.binary);write(rel,data);assets[id]={id,kind:'mesh',url:prefix+rel,sourcePath:slash(path.relative(library,f)),sourceSha256:sources.get(slash(path.relative(library,f))),bytes:Buffer.byteLength(data)+gltf.binary.length,dependencies:[...new Set(deps)].sort()};exteriors[slash(path.relative(root,f))]=id;
  }catch(e){diagnostics.push(`Exterior conversion failed ${slash(path.relative(root,f))}: ${String(e)}`)}
  const unsupported=files.filter(f=>/\.(animated|dll|exe|so|dylib|a)$/i.test(f)).map(f=>slash(path.relative(root,f)));

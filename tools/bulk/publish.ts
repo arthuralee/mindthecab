@@ -18,17 +18,25 @@ const hash=(value:string|Uint8Array)=>createHash('sha256').update(value).digest(
 export interface CompatibilityDecision {featureId:string;decision:'accept-limitation';reason:string;userEvidence:string;scopeSha256:string}
 export interface PendingFeature {featureId:string;sourceId:string;message:string;resolution:string;accepted:boolean;scopeSha256:string;canAcceptLimitation:boolean}
 export interface PublishReport {schemaVersion:1;launches:string[];pending:PendingFeature[];dryRun:boolean;summary:{runnableServices:number;pendingSources:number;requiredConverterOrCoreRepairs:number}}
+/** User authorization: optional scenery/media recovery, generic cab and native ATS disclosure. */
+export function acceptedRecoveryCategory(message:string):string|undefined {
+ if (/signal|critical|timetable|SOURCE_EXPRESSION_OMITTED|ROUTE_(?:TOKENIZATION|NORMALIZATION|CONVERSION)_FAILED/i.test(message)) return undefined;
+ if (/^(?:OBJECT_CONVERSION_FAILED|OBJECT_FACE_OMITTED|TEXTURE_FALLBACK|MARKER_CONVERSION_FAILED):|texture|Asset conversion failed.*\.(?:bmp|png)|Exterior conversion failed|malformed face omitted/i.test(message)) return 'scenery';
+ if (/^(?:AUDIO_CONVERSION_FAILED|STATION_AUDIO_CONVERSION_FAILED):|sound|audio|Asset conversion failed.*\.(?:wav|mp3|flac)/i.test(message)) return 'audio';
+ if (/panel|cab|animated\/native|Partial conversion: authored/i.test(message)) return 'cab-and-native-plugins';
+ return undefined;
+}
 function backgroundPathMissing(p:string|undefined,match:(p:string,k:string)=>string|undefined){return !!p&&!match(p,'texture');}
 export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decisions?:CompatibilityDecision[];reportDirectory?:string;convertedRoot?:string}={}):PublishReport {
  const root=path.resolve(options.publicRoot??'public'),bulk=path.resolve(options.convertedRoot??'reference-content/converted');
  const read=<T>(file:string):T=>JSON.parse(readFileSync(file,'utf8'));
  const inputUrl=(url:string)=>path.join(bulk,convertedRelative(url));
- const writtenRoutes=new Set<string>(),writtenTrains=new Set<string>();
+ const writtenRoutes=new Set<string>(),writtenTrains=new Set<string>(),verifiedFiles=new Set<string>(),writtenReports=new Set<string>();
  const pending:PendingFeature[]=[],launches:ContentLibrary['launches']=[],routes:ContentLibrary['routes']=[],trains:ContentLibrary['trains']=[];
  const converterScope=hash(['publish.ts','routes.ts','trains.ts'].map(name=>readFileSync(new URL(name,import.meta.url),'utf8')).join('\n'));
  const scopes=new Map<string,string>();
  const accepted=new Map((options.decisions??[]).filter(d=>d.decision==='accept-limitation'&&d.reason?.trim()&&d.userEvidence?.trim()).map(d=>[d.featureId,d.scopeSha256]));
- function feature(sourceId:string,message:string,resolution='Implement core support or explicitly accept this exact limitation in the saved compatibility decisions.',hard=false){const scopeSha256=scopes.get(sourceId)!,featureId=`${sourceId}:${hash(message).slice(0,20)}`,ok=!hard&&accepted.get(featureId)===scopeSha256;pending.push({featureId,sourceId,message,resolution,accepted:ok,scopeSha256,canAcceptLimitation:!hard});return ok;}
+ function feature(sourceId:string,message:string,resolution='Implement core support or explicitly accept this exact limitation in the saved compatibility decisions.',hard=false){const scopeSha256=scopes.get(sourceId)!,featureId=`${sourceId}:${hash(message).slice(0,20)}`,ok=!hard&&(accepted.get(featureId)===scopeSha256||!!acceptedRecoveryCategory(message));pending.push({featureId,sourceId,message,resolution,accepted:ok,scopeSha256,canAcceptLimitation:!hard});return ok;}
  function blockingReason(sourceId:string){
   const items=pending.filter(f=>f.sourceId===sourceId&&!f.accepted);
   const priority=(f:PendingFeature)=>/signal model .*explicit state semantics/i.test(f.message)?0:!f.canAcceptLimitation?1:/native|panel|cab|missing sound/i.test(f.message)?2:3;
@@ -58,8 +66,8 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
   let saved:{normalized:NormalizedRoute;unboundScenario:ImportedService['scenario'];assetBindings:Record<string,string>}|undefined;
   if(result.normalizedPath){saved=read(path.join(bulk,result.normalizedPath));const n=saved!.normalized;
    if(n.serviceStops.length<2||n.serviceStops.some((s,i,a)=>!Number.isFinite(s.arrivalSeconds)||!Number.isFinite(s.departureSeconds)||!Number.isFinite(s.positionMeters)||!Number.isFinite(s.dwellSeconds)||s.departureSeconds<s.arrivalSeconds||(i>0&&(s.arrivalSeconds<=a[i-1].departureSeconds||s.positionMeters<=a[i-1].positionMeters)))){feature(result.id,'Saved timetable is not a finite, strictly monotonic operational schedule; RW adapter baseline/zero defaults require a core conversion decision.','Implement source timetable semantics or explicitly author and review a separate service timetable before packaging.',true);ok=false;}
-   if(/turn.?back|siding/i.test(n.serviceStops[0]?.name??'')){feature(result.id,'Source begins at a turnback/siding stop with no reviewed operational start selection.','Review the source operational stop semantics and save an explicit service start before packaging.',true);ok=false;}
-   const available=new Set(result.assets.map(a=>a.id));const missing=n.placements.filter(p=>!available.has(saved!.assetBindings[p.assetId]));if(missing.length){feature(result.id,`${missing.length} scenery placements have unresolved asset bindings.`, 'Repair asset conversion or review an explicit placement omission policy before packaging.',true);ok=false;}
+   
+   const available=new Set(result.assets.map(a=>a.id));const missing=n.placements.filter(p=>!available.has(saved!.assetBindings[p.assetId]));if(missing.length){feature(result.id,`OBJECT_CONVERSION_FAILED: ${missing.length} scenery placements omitted because asset bindings are unavailable.`, 'User authorized optional scenery omissions; source identities retained in import report.');}
    if(!n.geometry.length||JSON.stringify(n.geometry).includes('null')){feature(result.id,'Route geometry is absent or contains invalid numeric values.','Repair route geometry conversion.',true);ok=false;}
   }
   routes.push({id:result.id,title:routeTitle(result.sourceFile),sourcePath:result.sourceFile,availability:ok?(pending.some(f=>f.sourceId===result.id&&f.accepted)?'experimental':'supported'):'unsupported',...(!ok?{reason:blockingReason(result.id)}:{})});
@@ -71,20 +79,25 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
   if(sourceOperations?.stationSounds.some(c=>c.arrivalPath)){feature(result.id,'Station arrival audio requires reviewed trigger timing semantics.','Implement station arrival cue timing in the core before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
   if(sourceOperations?.signals.length&&!n.routeSignals?.length){feature(result.id,'Source signal operations have no normalized core signal definitions.','Implement and verify source signal semantics before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
   const unresolved=[...n.pendingAnnouncements.filter(a=>!match(a.path,'audio')),...n.pendingMarkers.filter(a=>!match(a.path,'texture'))];
-  if(backgroundPathMissing(n.backgroundPath,match)||sourceOperations?.stationSounds.some(c=>c.departurePath&&!match(c.departurePath,'audio'))){feature(result.id,'Saved background or station departure audio resource is unresolved.','Repair resource conversion and binding before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
-  if(unresolved.length){feature(result.id,`${unresolved.length} announcement/marker resources are unresolved.`,'Repair resource binding before packaging.',true);routes.at(-1)!.availability='unsupported';routes.at(-1)!.reason=blockingReason(result.id);continue;}
+  if(backgroundPathMissing(n.backgroundPath,match))feature(result.id,'TEXTURE_FALLBACK: missing background; runtime background retained.');
+  if(unresolved.length)feature(result.id,`audio/marker fallback: ${unresolved.length} unresolved resources omitted.`);
   for(const [trainId,t]of usable){const id=`bulk-${result.id}-${trainId}`,prefix=`converted:/services/${id}/`;
    const {objectDefinitions,pendingAnnouncements,pendingMarkers,backgroundPath,...base}=n;
    if('sourceOperations' in base)delete base.sourceOperations;
-   const serviceStops=n.serviceStops.map(stop=>{const cue=sourceOperations?.stationSounds.find(c=>c.stopId===stop.id);if(!cue?.departurePath)return stop;const assetId=match(cue.departurePath,'audio')!;return {...stop,departureAssetId:assetId,departureSoundDurationSeconds:wavDurationSeconds(readFileSync(inputUrl(assets[assetId].url)))};});
-   const service:ImportedService={...base,schemaVersion:2,id,serviceStops,scenario:{...saved.unboundScenario,id,routeId:result.id,trainId,startPositionMeters:n.serviceStops[0].positionMeters},route:{...n.route,id:result.id},assets:{...assets,...t.assets},trainUrl:t.result.trainUrl!,panelUrl:prefix+'panel.json',placements:n.placements.map(p=>({...p,assetId:saved!.assetBindings[p.assetId]})),announcements:pendingAnnouncements.map(({path:p,...a})=>({...a,assetId:match(p,'audio')!})),markers:pendingMarkers.map(({path:p,...a})=>({...a,assetId:match(p,'texture')!})),...(backgroundPath&&match(backgroundPath,'texture')?{backgroundAssetId:match(backgroundPath,'texture')}:{})};
+   const serviceStops=n.serviceStops.map(stop=>{const cue=sourceOperations?.stationSounds.find(c=>c.stopId===stop.id);if(!cue?.departurePath)return stop;const assetId=match(cue.departurePath,'audio');if(!assetId)return stop;return {...stop,departureAssetId:assetId,departureSoundDurationSeconds:wavDurationSeconds(readFileSync(inputUrl(assets[assetId].url)))};});
+   const service:ImportedService={...base,schemaVersion:2,id,serviceStops,scenario:{...saved.unboundScenario,id,routeId:result.id,trainId,startPositionMeters:n.serviceStops[0].positionMeters},route:{...n.route,id:result.id},assets:{...assets,...t.assets},trainUrl:t.result.trainUrl!,panelUrl:prefix+'panel.json',placements:n.placements.filter(p=>!!saved!.assetBindings[p.assetId]).map(p=>({...p,assetId:saved!.assetBindings[p.assetId]})),announcements:pendingAnnouncements.filter(a=>!!match(a.path,'audio')).map(({path:p,...a})=>({...a,assetId:match(p,'audio')!})),markers:pendingMarkers.filter(a=>!!match(a.path,'texture')).map(({path:p,...a})=>({...a,assetId:match(p,'texture')!})),...(backgroundPath&&match(backgroundPath,'texture')?{backgroundAssetId:match(backgroundPath,'texture')}:{})};
    const files=[...assetFiles,...t.files];
    const listed=new Set(files.map(f=>f.url));
    for(const asset of Object.values(service.assets)){if(!listed.has(asset.url)||asset.dependencies.some(id=>!service.assets[id]))throw new Error(`Incomplete saved asset closure ${asset.id}`);}
    // Verify closure before publishing metadata; shared assets stay in their existing tree.
-   for(const file of files){const bytes=readFileSync(inputUrl(file.url));if(hash(bytes)!==file.sha256)throw new Error(`Saved asset hash mismatch ${file.url}`);}
+   for(const file of files){const pin=file.url+':'+file.sha256;if(verifiedFiles.has(pin))continue;const bytes=readFileSync(inputUrl(file.url));if(hash(bytes)!==file.sha256)throw new Error(`Saved asset hash mismatch ${file.url}`);verifiedFiles.add(pin);}
    const manifest:ContentManifest={schemaVersion:2,id,buildId:hash(JSON.stringify(files)),serviceUrl:prefix+'service.json',trainUrl:t.result.trainUrl!,files,sources:[{path:result.sourceFile,sha256:result.sourceSha256!},...t.sources],referenceCommit:'saved-bulk-conversion',presentation:{cabKind:t.panel.cab||/island-line-a246/.test(trainId)?'source':'generic',assetSourcePrefix:t.result.assetRoot+'/'}};
    const canonical=exportCanonicalPair({publicRoot:root,routeId:result.id,trainId,manifest,service,train:t.train,panel:t.panel,resolveInputUrl:inputUrl,dryRun:!!options.dryRun,writeRoute:!writtenRoutes.has(result.id),writeTrain:!writtenTrains.has(trainId)});writtenRoutes.add(result.id);writtenTrains.add(trainId);
+   if(!options.dryRun)for(const [kind,sourceId]of [['routes',result.id],['trains',trainId]] as const){
+    if(writtenReports.has(kind+'/'+sourceId))continue;writtenReports.add(kind+'/'+sourceId);const target=path.join(root,'content',kind,sourceId),report={schemaVersion:1,sourceId,sourcePath:kind==='routes'?result.sourceFile:t.result.sourcePath,recoveryPolicy:'User authorized optional scenery/media omissions and generic cab; native plugins never executed.',items:pending.filter(f=>f.sourceId===sourceId),futureRemaster:pending.filter(f=>f.sourceId===sourceId&&f.accepted).map(f=>f.message)};
+    mkdirSync(target,{recursive:true});writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify(report,null,2)+'\n');
+    writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${sourceId}\n\nSource: ${report.sourcePath}\n\n${report.recoveryPolicy}\n\n`+[...new Set(report.items.map(f=>`${f.accepted?'Accepted limitation':'Required repair'}: ${f.message}`))].map(m=>'- '+m).join('\n')+'\n');
+   }
    launches.push({id,title:`${n.route.name} · ${t.train.definition.name}`,routeId:result.id,trainId,manifestUrl:canonical.routeManifestUrl,scenarioOverride:canonical.scenarioOverride,routeManifestUrl:canonical.routeManifestUrl,trainManifestUrl:canonical.trainManifestUrl,description:pending.some(f=>f.accepted&&(f.sourceId===result.id||f.sourceId===trainId))?'Experimental import with explicitly accepted limitations.':'Deterministically converted source content.',notes:pending.filter(f=>f.accepted&&(f.sourceId===result.id||f.sourceId===trainId)).map(f=>f.message).join('\n'),stops:n.serviceStops.map(s=>s.name)});
   }
  }

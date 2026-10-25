@@ -1,5 +1,5 @@
 /** Canonical sound roles from sound.cfg. Values are source paths until packaging resolves assets. */
-export function parseSoundCfg(text: string): Record<string, string> {
+export function parseSoundCfg(text: string, onRecovery?: (message: string) => void): Record<string, string> {
   const sounds: Record<string, string> = {};
   let section = '';
   const aliases: Record<string, string> = {
@@ -19,7 +19,7 @@ export function parseSoundCfg(text: string): Record<string, string> {
     if (equal < 0) continue;
     const key = line.slice(0, equal).trim().toLowerCase();
     const path = line.slice(equal + 1).trim().replaceAll('\\', '/');
-    if (!path || path.startsWith('/') || path.split('/').includes('..')) throw new Error(`Sound.cfg: unsafe source path ${path}`);
+    if (!path || path.startsWith('/') || path.split('/').includes('..')) { const message=`Sound.cfg: unsafe source path ${path}`; if (!onRecovery) throw new Error(message); onRecovery(message); continue; }
     const role = /^(run|motor)$/.test(section) && /^\d+$/.test(key) ? `${section}${key}` : aliases[`${section}/${key}`];
     if (role) sounds[role] = path;
   }

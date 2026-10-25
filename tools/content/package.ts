@@ -58,13 +58,13 @@ export function exportCanonicalPair(input: CanonicalPairInput) {
  const route = owner('routes', routeId), train = owner('trains', trainId);
  const routeAssets: Record<string, ImportedAsset> = {}, trainAssets: Record<string, ImportedAsset> = {};
  for (const [id,asset] of Object.entries(input.service.assets)) (/^Trains\//i.test(asset.sourcePath) ? trainAssets : routeAssets)[id]=asset;
- const ownedTrainAssets=train.assets(trainAssets);
+ const ownedTrainAssets=input.writeTrain === false ? {} : train.assets(trainAssets);
  const trainJson=structuredClone(input.train); trainJson.definition.id=trainId;
- const trainUrl=train.put('train.json',json(train.rewrite(trainJson)));
- const panelUrl=input.panel===undefined?undefined:train.put('panel.json',json(train.rewrite(input.panel)));
+ const trainUrl=input.writeTrain === false ? train.prefix+'train.json' : train.put('train.json',json(train.rewrite(trainJson)));
+ const panelUrl=input.panel===undefined?undefined:input.writeTrain === false ? train.prefix+'panel.json' : train.put('panel.json',json(train.rewrite(input.panel)));
  const service=structuredClone(input.service); service.id=routeId;service.route.id=routeId;service.scenario.routeId=routeId;service.scenario.id=routeId;service.scenario.trainId='';
  // Bindings are supplied by the selected train package at runtime.
- service.trainUrl='';delete service.panelUrl;service.assets=route.assets(routeAssets);
+ service.trainUrl='';delete service.panelUrl;service.assets=input.writeRoute === false ? {} : route.assets(routeAssets);
  const serviceUrl=route.put('route.json',json(service));
  const presentation={...manifest.presentation};delete presentation.deliveryManifestUrl;
  let deliveryManifestUrl: string|undefined, cabDeliveryManifestUrl: string|undefined;

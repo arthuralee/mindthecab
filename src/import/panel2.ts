@@ -80,5 +80,15 @@ export function panelImagePaths(panel: ImportedPanel): string[] {
 }
 export function bindPanelImages(panel: ImportedPanel, resolve: (sourcePath: string) => string): ImportedPanel {
   if (!panel.cab) return panel;
-  return { ...panel, cab: { ...panel.cab, elements: panel.cab.elements.map(element => ({ ...element, image: { ...element.image, assetId: resolve(element.image.assetId), ...(element.image.nightAssetId ? { nightAssetId: resolve(element.image.nightAssetId) } : {}) } })) } };
+  const limitations = [...panel.cab.limitations];
+  const elements = panel.cab.elements.flatMap(element => {
+    try {
+      const assetId = resolve(element.image.assetId);
+      let nightAssetId: string | undefined;
+      if (element.image.nightAssetId) try { nightAssetId = resolve(element.image.nightAssetId); } catch { limitations.push(`Missing night image ${element.image.nightAssetId}; daytime artwork retained.`); }
+      return [{ ...element, image: { ...element.image, assetId, nightAssetId } }];
+    } catch { limitations.push(`Missing or malformed image ${element.image.assetId}; instrument omitted.`); return []; }
+  });
+  if (!elements.some(element => element.id === 'background')) return { schemaVersion: 1, elements: [] };
+  return { ...panel, cab: { ...panel.cab, elements, limitations } };
 }

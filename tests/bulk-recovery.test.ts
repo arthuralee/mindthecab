@@ -1,0 +1,21 @@
+import {describe,it,expect} from 'vitest';
+import {parseB3dRecovering} from '../src/import/b3d';
+import {parsePanel2Cfg,bindPanelImages} from '../src/import/panel2';
+import {acceptedRecoveryCategory} from '../tools/bulk/publish';
+describe('authorized optional content recovery',()=>{
+ it('retains valid object faces and vertex identities after an invalid face',()=>{
+  const notes:string[]=[];const mesh=parseB3dRecovering('CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nAddFace,0,1,99\nAddFace,0,1,2','object.csv',m=>notes.push(m))[0];
+  expect(mesh.vertices).toHaveLength(3);expect(mesh.faces).toHaveLength(1);expect(notes).toHaveLength(1);
+ });
+ it('keeps good cab instruments when another image is absent and falls back if background is absent',()=>{
+  const p=parsePanel2Cfg('[This]\nDaytimeImage=bg.png\nResolution=1024\nBottom=720\n[PilotLamp]\nSubject=door\nDaytimeImage=bad.png\n[PilotLamp]\nSubject=power\nDaytimeImage=good.png');
+  const bound=bindPanelImages(p,s=>{if(s==='bad.png')throw Error('missing');return 'asset:'+s});expect(bound.cab?.elements).toHaveLength(2);expect(bound.cab?.limitations.join(' ')).toContain('bad.png');
+  expect(bindPanelImages(p,()=>{throw Error('missing')}).cab).toBeUndefined();
+ });
+ it('accepts scoped scenery/media/cab defaults while unknown operations remain decisions',()=>{
+  expect(acceptedRecoveryCategory('TEXTURE_FALLBACK: geometry retained with neutral material.')).toBe('scenery');
+  expect(acceptedRecoveryCategory('Missing sound doorClose: door.wav')).toBe('audio');
+  expect(acceptedRecoveryCategory('Source cab has no normalized implementation; use the runtime generic cab.')).toBe('cab-and-native-plugins');
+  expect(acceptedRecoveryCategory('SOURCE_EXPRESSION_OMITTED: invalid geometry')).toBeUndefined();expect(acceptedRecoveryCategory('unsupported signal')).toBeUndefined();expect(acceptedRecoveryCategory('SOURCE_CHANGE_ENDS')).toBeUndefined();
+ });
+});
