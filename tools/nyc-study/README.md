@@ -16,7 +16,7 @@ Open <http://127.0.0.1:4173/content/nyc-art-preview/index.html> with the existin
 
 ## Review
 
-- Toggle **Daylight / Underground** at the same position.
+- Toggle **Daylight / Underground** at the same position. **Sky detail** independently compares the daylight sky with the old flat background; it is disabled underground.
 - Toggle **Surface pass** for matched baseline/refined materials, hardware and lighting; this is not an original-route comparison. The original color images remain present in both modes.
 - **Platform close-up** starts a 16-meter inspection at 1 m/s. Detailed geometry covers the first 18 meters; shared surface materials repeat farther.
 - Toggle **Cab blockout** to inspect forward visibility and approximate proportions. All instruments are static.
@@ -50,3 +50,11 @@ Limitations: normal-map grout follows an authored regular grid and only approxim
 - The two texture base levels require 12,580,128 bytes in RGBA, excluding mipmaps, shadow maps, other textures, driver copies and model resources. The raw preview bundle and assets total about 12.8 MB; this tool is not a production-optimized package.
 
 The browser preview is substantially simpler than the approved generated concepts. It establishes material and geometry inspection only. Further work requires proper F CSV dependency support, R46 train/panel/plugin compatibility, source-bound remaster mappings, detailed cab/scenery modeling and a real matched driving/audio review. Do not expose this preview as a validated library service.
+
+## Daylight sky follow-up — 24 October 2026
+
+`daylightSky.ts` authors a static sky dome with a blue zenith, pale hazy horizon, soft broken clouds and sun glow aligned to the scene directional light. Continuous angular 3D noise avoids longitude seams; the dome follows camera translation without apparent movement. This is original procedural shader code, with no external photography or generated bitmap. It is a backdrop, not measured atmospheric scattering, image-based lighting or a weather simulation. The surrounding city remains absent from the conceptual test scene.
+
+The independent Sky detail toggle preserves lighting, materials and camera for comparison. The sky is hidden underground. Matching 1920 × 1080 canvas frames are saved under `reference-content/evidence/nyc-art-preview/sky-v1/{before,after}.png`. After SHA-256: `099e8f953fa70eef7a35b1e91f2aa2ebce0530cc4c43dc741977f23527db62f6`; before: `f3a0c6776fc5c71bc1ef4cf55f2c84d9e775ed3b410b02acd3dffdec9d2cb628`. The saved sky review record preserves the bundle hash and candidate status separately from the approved surface pass.
+
+Verified: strict standalone TypeScript, all twelve package hashes and matching public/dist copies, sky comparison, 16 m camera traversal/stop, reset and underground isolation. Browser warning/error log was empty. Warm daylight rolling frame p95 was approximately 15–16 ms at the existing viewport; this is informal observation, not a controlled benchmark. The sky adds one dome draw with five noise octaves per visible fragment, no texture memory/download, and about 2.7 KB to the raw package (now 16,295,597 bytes). The sky candidate awaits user visual review.

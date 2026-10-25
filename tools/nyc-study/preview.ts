@@ -1,5 +1,6 @@
 import { Engine, Scene, Color3, Color4, FreeCamera, HemisphericLight, DirectionalLight, PointLight, SpotLight, ShadowGenerator, MeshBuilder, Mesh, PBRMaterial, StandardMaterial, Texture, DynamicTexture, TransformNode, Vector3, Vector4 } from '@babylonjs/core';
 import { createSurfaceStudy } from './surfaceStudy';
+import { createDaylightSky } from './daylightSky';
 
 // A standalone visual inspection scene. No simulation imports or catalog writes.
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
@@ -105,13 +106,16 @@ for(const mesh of outdoors.getChildMeshes())if(mesh.material!==roof)shadows.addS
 for(const mesh of scene.meshes)if(!mesh.isDescendantOf(cabRoot))mesh.receiveShadows=true;
 const surfaceStudy=createSurfaceStudy(scene,camera,{tile,slab,concrete,green,blue,dark,rust,rail,sleepers,steel},indoors,outdoors,failTexture);
 for(const mesh of outdoors.getChildMeshes())if(mesh.material!==roof)shadows.addShadowCaster(mesh);
+const daylightSky=createDaylightSky(scene,sun.direction);
+let skyDetail=true;
 let day=false,cab=false,playing=false,distance=0,closeup=true,surfacePass=true;
 cabRoot.setEnabled(false);
 const button=(id:string)=>document.querySelector<HTMLButtonElement>('#'+id)!;
 const slider=document.querySelector<HTMLInputElement>('#distance')!;
-function mode(isDay:boolean){day=isDay;outdoors.setEnabled(day);indoors.setEnabled(!day);sun.setEnabled(day);hemi.intensity=day?.85:.2;practicals.forEach(l=>l.setEnabled(!day));headlight.intensity=day?3:18;cabLight.intensity=day?1.2:.65;scene.clearColor=day?new Color4(.51,.62,.67,1):new Color4(.02,.028,.024,1);scene.fogMode=Scene.FOGMODE_EXP2;scene.fogDensity=day?.004:.013;scene.fogColor=day?new Color3(.51,.62,.67):new Color3(.025,.033,.029);button('day').setAttribute('aria-pressed',String(day));button('underground').setAttribute('aria-pressed',String(!day));surfaceStudy.setDay(day);}
+function mode(isDay:boolean){day=isDay;daylightSky.setEnabled(day && skyDetail);button('sky').disabled=!day;outdoors.setEnabled(day);indoors.setEnabled(!day);sun.setEnabled(day);hemi.intensity=day?.85:.2;practicals.forEach(l=>l.setEnabled(!day));headlight.intensity=day?3:18;cabLight.intensity=day?1.2:.65;scene.clearColor=day?new Color4(.51,.62,.67,1):new Color4(.02,.028,.024,1);scene.fogMode=Scene.FOGMODE_EXP2;scene.fogDensity=day?.004:.013;scene.fogColor=day?new Color3(.51,.62,.67):new Color3(.025,.033,.029);button('day').setAttribute('aria-pressed',String(day));button('underground').setAttribute('aria-pressed',String(!day));surfaceStudy.setDay(day);}
 function stop(){playing=false;button('motion').textContent='Play camera';button('motion').setAttribute('aria-pressed','false');}
 function view(){stop();slider.max=closeup?'16':'90';distance=Math.min(distance,Number(slider.max));slider.value=String(distance);button('closeup').setAttribute('aria-pressed',String(closeup));if(closeup){cab=false;cabRoot.setEnabled(false);button('cab').setAttribute('aria-pressed','false');}}
+button('sky').onclick=()=>{skyDetail=!skyDetail;daylightSky.setEnabled(day && skyDetail);button('sky').setAttribute('aria-pressed',String(skyDetail));};
 button('day').onclick=()=>mode(true);button('underground').onclick=()=>mode(false);
 button('cab').onclick=()=>{cab=!cab;if(cab){closeup=false;view();}cabRoot.setEnabled(cab);button('cab').setAttribute('aria-pressed',String(cab));};
 button('closeup').onclick=()=>{closeup=!closeup;view();};
