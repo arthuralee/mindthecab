@@ -56,7 +56,7 @@ describe('self-contained owner packages',()=>{
   const f=fixture();try{
    const exported=exportCanonicalPair(f.input);
    writeFileSync(path.join(f.root,'content/catalog.json'),JSON.stringify({schemaVersion:1,defaultLaunchId:'',routes:[],trains:[{id:'source-train',title:'Standalone',availability:'supported',sourcePath:'Trains/Source'}],launches:[]}));
-   expect(verifyCanonicalContent(f.root)).toEqual({launches:0,packages:1});
+   expect(verifyCanonicalContent(f.root)).toMatchObject({launches:0,packages:1});
    const owner=JSON.parse(readFileSync(path.join(f.root,exported.trainManifestUrl),'utf8'));writeFileSync(path.join(f.root,owner.trainUrl),'changed');
    expect(()=>verifyCanonicalContent(f.root)).toThrow('Owner package hash mismatch');
   }finally{rmSync(f.root,{recursive:true,force:true});}

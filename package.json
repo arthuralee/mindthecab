@@ -24,7 +24,8 @@
     "build:library": "node --import tsx tools/library/build.ts",
     "verify:library": "node --import tsx tools/content/verify.ts",
     "publish:remaster": "node --import tsx tools/remaster/publish.ts",
-    "migrate:content": "node --import tsx tools/content/migrate.ts"
+    "migrate:content": "node --import tsx tools/content/migrate.ts",
+    "migrate:families": "node --import tsx tools/content/families.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",
