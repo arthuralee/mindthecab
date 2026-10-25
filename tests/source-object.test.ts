@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseB3d } from '../src/import/b3d';
+import { parseB3d, combineLegacyMeshes } from '../src/import/b3d';
 import { decodePng } from '../src/import/png';
 import { encodePng } from '../src/import/image';
 import { parseAnimatedParts, compileAnimatedState } from '../src/import/animated';
@@ -45,5 +45,37 @@ describe('build-time animated state compilation', () => {
         expect(() => compileAnimatedState(timed, { visualState: 2, clearAspect: 4, timer: { distanceMeters: 40, secondsToClear: 4.53 } })).toThrow('Unreviewed');
         expect(() => compileAnimatedState(timed, { visualState: 2, clearAspect: 4, timer: { distanceMeters: 55, secondsToClear: 6.04 } })).toThrow('Unreviewed');
         expect(() => compileAnimatedState(part('pluginState[0]'), { clearAspect: 4 })).toThrow('Unreviewed');
+    });
+});
+
+describe('source mesh consolidation', () => {
+    function triangles(result: ReturnType<typeof toGltf>) {
+        const json = result.json as any;
+        const bytes = Buffer.from(result.binary);
+        const read = (index: number) => {
+            const accessor=json.accessors[index], view=json.bufferViews[accessor.bufferView];
+            const size=accessor.type==='VEC3'?3:accessor.type==='VEC2'?2:1;
+            return Array.from({length:accessor.count},(_,i)=>Array.from({length:size},(_,k)=>accessor.componentType===5125?bytes.readUInt32LE(view.byteOffset+(i*size+k)*4):bytes.readFloatLE(view.byteOffset+(i*size+k)*4)));
+        };
+        return json.meshes.flatMap((mesh:any)=>mesh.primitives.flatMap((primitive:any)=>{
+            const positions=read(primitive.attributes.POSITION), normals=read(primitive.attributes.NORMAL),uvs=read(primitive.attributes.TEXCOORD_0),indices=read(primitive.indices).flat();
+            return Array.from({length:indices.length/3},(_,i)=>JSON.stringify({material:json.materials[primitive.material],vertices:indices.slice(i*3,i*3+3).map(index=>[positions[index],normals[index],uvs[index]])}));
+        })).sort();
+    }
+    it('retains every exported triangle, normal, UV, material and sidedness while reducing primitives', () => {
+        const text='CreateMeshBuilder\nCube,1,2,3\nSetColor,255,128,64,255\nCreateMeshBuilder\nCube,1,2,3\nTranslate,10,0,0\nSetColor,255,128,64,255\nCreateMeshBuilder\nAddVertex,0,0,0,0,0,-1\nAddVertex,1,0,0,0,0,-1\nAddVertex,0,1,0,0,0,-1\nAddFace2,0,1,2\nSetTextureCoordinates,1,.75,.25\nLoadTexture,panel.png';
+        const meshes=parseB3d(text,'source.csv');
+        const before=toGltf(meshes, material=>material.texture);
+        const after=toGltf(combineLegacyMeshes(meshes),material=>material.texture);
+        expect(triangles(after)).toEqual(triangles(before));
+        expect((before.json.meshes as any[])[0].primitives).toHaveLength(3);
+        expect((after.json.meshes as any[])[0].primitives).toHaveLength(2);
+        expect(meshes[1].vertices[0].position).toEqual([9,-2,-3]);
+    });
+    it('normalizes exact source glow attenuation to portable typed metadata', () => {
+        const mesh=parseB3d('CreateMeshBuilder\nCube,1,1,1\nSetBlendMode,Additive,75,DivideExponent2','source.csv');
+        const material=(toGltf(mesh,()=>undefined).json.materials as any[])[0];
+        expect(material.extras).toEqual({sourceBlendMode:'additive',sourceGlow:{halfDistanceMeters:75,exponent:2}});
+        expect(()=>parseB3d('CreateMeshBuilder\nSetBlendMode,Additive,75,Unknown','source.csv')).toThrow('unsupported glow');
     });
 });

@@ -114,5 +114,5 @@ export interface ContentManifest {
   files: { url: string; sha256: string; bytes: number }[];
   sources: { path: string; sha256: string }[];
   referenceCommit: string;
-  presentation?: { cabKind: "source" | "generic"; assetSourcePrefix: string; deliveryManifestUrl?: string; cameraPitchRadians?: number; cameraEye?: { xMeters: number; yMeters: number; zMeters: number } };
+  presentation?: { cabKind: "source" | "generic"; assetSourcePrefix: string; deliveryManifestUrl?: string; sourceBackground?: { repeatX: number; keepAspectRatio: boolean }; cameraPitchRadians?: number; cameraEye?: { xMeters: number; yMeters: number; zMeters: number } };
 }

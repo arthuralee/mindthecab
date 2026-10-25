@@ -30,11 +30,11 @@ describe("content library selection", () => {
    expect(train.accelerationCurves[3].initialAccelerationMps2).toBe(1);
    expect(train.delays.powerUp).toBe(0.7);
    expect(train.diagnostics.join(" ")).not.toContain("massless");
-   expect(()=>parseTrainDat(text.replace(/#BRAKE\s+1/,"#BRAKE\n0"),"a279")).toThrow("electric-command brake");
+   expect(()=>parseTrainDat(text.replace(/#BRAKE\s+1/,"#BRAKE\n2"),"a279")).toThrow("electric-command brake");
  });
- it.skipIf(!existsSync("public/content/library/catalog.json"))("resolves four verified route/train choices with distinct identities and correct asset namespaces", () => {
+ it.skipIf(!existsSync("public/content/library/catalog.json"))("resolves original, remastered and CSV-backed route/train choices with distinct identities and correct asset namespaces", () => {
    const catalog=JSON.parse(readFileSync("public/content/library/catalog.json","utf8")) as ContentLibrary;
-   expect(catalog.launches).toHaveLength(5);
+   expect(catalog.launches).toHaveLength(6);
    for(const id of Object.keys(selections)) {
      const launch=resolveLibraryLaunch(catalog,id);
      const manifest=JSON.parse(readFileSync(`public${launch.manifestUrl}`,"utf8"));
@@ -47,14 +47,14 @@ describe("content library selection", () => {
      if(launch.trainId==="a279") expect(manifest.presentation.cabKind).toBe("generic");
    }
  });
- it.skipIf(!existsSync("public/content/library/catalog.json"))("completes all four source-backed services through ordinary controls", () => {
+ it.skipIf(!existsSync("public/content/library/catalog.json"))("completes all source-backed services through ordinary controls", () => {
    const catalog=JSON.parse(readFileSync("public/content/library/catalog.json","utf8")) as ContentLibrary;
    const timings:Record<string,number>={};
    for(const launch of catalog.launches) {
      const manifest=JSON.parse(readFileSync(`public${launch.manifestUrl}`,"utf8"));
      const service=JSON.parse(readFileSync(`public${manifest.serviceUrl}`,"utf8"));
      const train=JSON.parse(readFileSync(`public${manifest.trainUrl}`,"utf8"));
-     const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents};
+     const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals};
      const sim=createService(service.route,train,configuration);
      for(let tick=0;tick<40000 && sim.state.phase!=="completed";tick++) {
        for(const command of serviceDrivingCommands(sim.state,train,configuration))sim.dispatch(command);

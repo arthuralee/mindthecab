@@ -13,6 +13,7 @@ export interface MeshMaterial {
   alphaMode?: "MASK" | "BLEND";
   emissive?: [number, number, number];
   blendMode?: "normal" | "additive";
+  glow?: { halfDistanceMeters: number; exponent: 2 | 4 };
 }
 export interface MeshFace {
   indices: number[];
@@ -164,7 +165,16 @@ export function parseB3d(
       case "blendmode": {
         const mode=args[0]?.toLowerCase();
         if(mode !== "normal" && mode !== "additive") throw new Error(`${sourceName}:${line+1}: unsupported blend mode ${args[0]}`);
-        for(const mat of materials) mat.blendMode=mode;
+        for(const mat of materials) {
+          mat.blendMode=mode;
+          if(n(1)>0) {
+            const exponent=/^(?:divide|division)exponent([24])$/i.exec(args[2]||"DivideExponent4");
+            if(!exponent)throw new Error(`${sourceName}:${line+1}: unsupported glow attenuation ${args[2]}`);
+            const clamped=Math.max(1,Math.min(4095,n(1))),floor=Math.floor(clamped);
+            const halfDistanceMeters=clamped-floor===.5?floor+floor%2:Math.round(clamped);
+            mat.glow={halfDistanceMeters,exponent:Number(exponent[1]) as 2|4};
+          }
+        }
         break;
       }
       case "load":
@@ -278,4 +288,15 @@ export function parseB3d(
   }
   if (mesh.vertices.length || mesh.faces.length) meshes.push(mesh);
   return meshes;
+}
+
+/** Combine source builders before material grouping; all source vertex/face data is preserved. */
+export function combineLegacyMeshes(meshes: readonly LegacyMesh[]): LegacyMesh[] {
+  const combined: LegacyMesh={vertices:[],faces:[]};
+  for(const mesh of meshes) {
+    const base=combined.vertices.length;
+    combined.vertices.push(...mesh.vertices.map(vertex=>({...vertex,position:[...vertex.position] as [number,number,number],uv:[...vertex.uv] as [number,number],...(vertex.normal?{normal:[...vertex.normal] as [number,number,number]}:{})})));
+    combined.faces.push(...mesh.faces.map(face=>({...face,indices:face.indices.map(index=>index+base)})));
+  }
+  return combined.vertices.length||combined.faces.length?[combined]:[];
 }

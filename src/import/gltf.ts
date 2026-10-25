@@ -110,7 +110,7 @@ export function toGltf(
           ...(mat.transparent ? { alphaCutoff: 0.5 } : {}),
           extensions: { KHR_materials_unlit: {} },
           ...(mat.emissive ? {emissiveFactor: mat.emissive} : {}),
-          ...(mat.blendMode ? {extras: {sourceBlendMode: mat.blendMode}} : {}),
+          ...(mat.blendMode ? {extras: {sourceBlendMode: mat.blendMode,...(mat.glow?{sourceGlow:mat.glow}:{})}} : {}),
         });
         materialIds.set(key, materialIndex);
       }
