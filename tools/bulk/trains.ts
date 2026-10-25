@@ -1,3 +1,4 @@
+import {recoverSourceImage} from '../../src/import/sourceImageRecovery';
 import {normalizeAnimatedCab} from '../../src/import/animatedCab';
 /** Deterministic, offline train packaging. Never executes native content or generates assets. */
 import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
@@ -44,7 +45,7 @@ export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrain
  const resolve=createPathResolver(root);const text=(f:string)=>{const b=read(f);try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{try{return decodeLegacy(b).text}catch{return new TextDecoder('windows-1252').decode(b)}}};
  const lookup=(p:string)=>resolve(root,p); const cache=new Map<string,string>();
  const asset=(f:string,key?:readonly number[]):string=>{const cacheKey=f+JSON.stringify(key??null);if(cache.has(cacheKey))return cache.get(cacheKey)!;const b=read(f),ext=path.extname(f).toLowerCase();let converted:Uint8Array=b,kind='texture',suffix=ext;
- if(['.wav','.mp3','.flac'].includes(ext)){converted=ext==='.wav'?normalizeBrowserWav(b).bytes:b;kind='audio'}else if(ext==='.bmp'||ext==='.png'){converted=encodePng(ext==='.bmp'?decodeBmp(b):decodePng(b),key);suffix='.png'}else throw new Error('Unsupported asset '+f);
+ if(['.wav','.mp3','.flac'].includes(ext)){converted=ext==='.wav'?normalizeBrowserWav(b).bytes:b;kind='audio'}else if(ext==='.bmp'||ext==='.png'){const recovered=recoverSourceImage(ext==='.bmp'?decodeBmp(b):decodePng(b),slash(f),b);if(recovered.diagnostic){const message='Source cab: '+recovered.diagnostic;if(!diagnostics.includes(message))diagnostics.push(message);}converted=encodePng(recovered.image,key);suffix='.png'}else throw new Error('Unsupported asset '+f);
  const id=kind+'-'+hash(slash(path.relative(root,f))+JSON.stringify(key??null)).slice(0,20),relative=`${kind}/${hash(converted)}${suffix}`;write(relative,converted);assets[id]={id,kind,url:prefix+relative,sourcePath:slash(path.relative(library,f)),sourceSha256:hash(b),bytes:converted.length,dependencies:[]};cache.set(cacheKey,id);return id};
  // Hash every source, including unsupported plugin/cab dependencies, without executing any.
  const files=walk(root);for(const f of files)read(f);
