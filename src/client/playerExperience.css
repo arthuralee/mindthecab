@@ -670,13 +670,13 @@ source checkpoints keep their layouts. */
 
 /* Compact instrument rail: keep the road ahead open and stopping feedback together. */
 .imported.player-session #status:empty { display:none; }
+.imported.player-session .objective { display:block; }
+.imported.player-session #status { border:0; padding-left:0; margin-top:7px; max-width:none; }
 .imported.player-session .stopping-panel {
   top:120px; left:16px; width:186px; padding:11px 13px;
   background:var(--game-panel); border-color:var(--game-line); border-left-color:var(--route-color);
 }
-.imported.player-session .stopping-panel>label { font-size:9px; letter-spacing:1px; }
 .imported.player-session .stopping-panel>strong { font-size:32px; }
-.imported.player-session .stopping-panel>b { color:var(--game-lime); }
 .imported.player-session .readouts { flex-basis:172px; grid-template-columns:repeat(3,1fr); }
 .imported.player-session .controls .handle {
   display:block; padding-right:8px; margin-right:3px; border-right:1px solid var(--game-line);

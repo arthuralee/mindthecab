@@ -17,7 +17,6 @@ app.innerHTML = `
   </section>
   <section class="objective" aria-label="Service objective">
     <div class="objective-title">01 · ${origin.name} → ${destination.name}</div>
-    <div class="next"><div><label>NEXT STOP</label><h2>${destination.name}</h2></div></div>
     <div class="route"><span>${origin.name}</span><div><b id="progress"></b></div><span>${destination.name}</span></div>
     <p id="status" role="status">Close doors before departure.</p>
   </section>
@@ -83,7 +82,7 @@ function renderUi() {
     const values = instrumentValues(s, destination.stopPositionMeters);
     for (const [id, value] of Object.entries(values))
         byId(id).textContent = value;
-    updateStoppingPanel(s.positionMeters, destination.stopPositionMeters);
+    updateStoppingPanel(s.positionMeters, destination.stopPositionMeters, destination.name);
     byId('progress').style.width = `${Math.max(0, Math.min(100, (s.positionMeters - scenario.startPositionMeters) / serviceLength * 100))}%`;
     byId('pause').innerHTML = `${s.paused ? 'Resume' : 'Pause'} <kbd>Space</kbd>`;
     byId('overlay').classList.toggle('hidden', started && !s.paused);

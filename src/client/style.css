@@ -209,14 +209,14 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .delivery-notice.hidden { display: none; }
 
 /* Signed chainage belongs beside the approach, away from handle state. */
-.stopping-panel { position:absolute; z-index:5; top:200px; left:28px; width:190px; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-left:2px solid var(--accent); }
-.stopping-panel>strong { display:block; font-size:30px; font-weight:500; line-height:1.25; font-variant-numeric:tabular-nums; }
+.stopping-panel { position:absolute; z-index:5; top:200px; left:28px; width:190px; padding:14px; display:grid; grid-template-columns:minmax(0,1fr) 18px; column-gap:12px; background:var(--panel); border:1px solid var(--line); border-left:2px solid var(--accent); }
+.stopping-panel>h2 { grid-column:1; margin:0 0 5px; font:600 23px/1.15 "Bahnschrift","DIN Condensed","Arial Narrow",sans-serif; overflow-wrap:anywhere; }
+.stopping-panel>strong { grid-column:1; display:block; font-size:30px; font-weight:500; line-height:1.25; font-variant-numeric:tabular-nums; }
 .stopping-panel strong small { font-size:12px; color:#b6c9d0; }
-.stopping-panel>b { display:block; margin-top:3px; font-size:10px; letter-spacing:.7px; color:var(--amber); }
-#stop-guide { margin-top:15px; }
+#stop-guide { grid-column:2; grid-row:1 / span 2; position:relative; min-height:76px; }
 #stop-guide[hidden] { display:none; }
-.stop-scale { position:relative; height:17px; margin:0 4px; background:linear-gradient(transparent 7px,#aabdc666 7px,#aabdc666 9px,transparent 9px); }
-.stop-target { position:absolute; left:50%; top:0; width:2px; height:17px; background:#fff; transform:translateX(-50%); }
-#stop-marker { position:absolute; top:3px; width:10px; height:10px; border:2px solid #111a24; background:#c6ed66; transform:translateX(-50%) rotate(45deg); }
-.stop-scale-labels { display:flex; justify-content:space-between; gap:4px; margin-top:5px; font-size:8px; color:#d7e2e8; font-variant-numeric:tabular-nums; }
+.stop-scale { position:absolute; inset:5px 0; background:linear-gradient(90deg,transparent calc(50% - 1px),#aabdc666 calc(50% - 1px),#aabdc666 calc(50% + 1px),transparent calc(50% + 1px)); }
+.stop-scale:before { content:""; position:absolute; top:47.5%; bottom:47.5%; left:2px; right:2px; background:#c6ed6640; }
+.stop-target { position:absolute; left:0; top:50%; width:100%; height:2px; background:#fff; transform:translateY(-50%); }
+#stop-marker { position:absolute; left:50%; width:10px; height:10px; border:2px solid #111a24; background:#c6ed66; transform:translate(-50%,-50%) rotate(45deg); }
 .controls .handle>label { display:block; margin-bottom:4px; }

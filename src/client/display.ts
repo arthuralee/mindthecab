@@ -14,18 +14,19 @@ export function stoppingValues(positionMeters: number, targetPositionMeters: num
   };
 }
 
-export const stoppingPanel = `<section class="stopping-panel" aria-label="Stopping distance and alignment"><label>DISTANCE TO STOP</label><strong><span id="distance">—</span><small> m</small></strong><b id="error">SHORT OF STOP</b><div id="stop-guide" hidden><div class="stop-scale" aria-hidden="true"><span class="stop-target"></span><span id="stop-marker"></span></div><div class="stop-scale-labels"><span>SHORT +10</span><span>0</span><span>−10 OVERRUN</span></div></div></section>`;
+export const stoppingPanel = `<section class="stopping-panel" aria-labelledby="station"><h2 id="station"></h2><strong><span id="distance">—</span><small> m</small></strong><div id="stop-guide" aria-hidden="true" hidden><div class="stop-scale"><span class="stop-target"></span><span id="stop-marker"></span></div></div></section>`;
 
-export function updateStoppingPanel(positionMeters: number, targetPositionMeters: number) {
+export function updateStoppingPanel(positionMeters: number, targetPositionMeters: number, stationName: string) {
   const values = stoppingValues(positionMeters, targetPositionMeters);
-  document.getElementById('distance')!.textContent = values.distance;
-  document.getElementById('error')!.textContent = values.direction;
-  const guide = document.getElementById('stop-guide')!;
-  guide.hidden = !values.near;
-  document.getElementById('stop-marker')!.style.left = `${values.markerPercent}%`;
+  document.getElementById('station')!.textContent = stationName;
+  const distance = document.getElementById('distance')!;
+  distance.textContent = values.distance;
+  distance.parentElement!.setAttribute('aria-label', `${Math.abs(Number(values.distance))} meters ${values.remaining < -.05 ? 'past the stop' : 'to the stop'}`);
+  document.getElementById('stop-guide')!.hidden = !values.near;
+  document.getElementById('stop-marker')!.style.top = `${values.markerPercent}%`;
 }
 
 export function instrumentValues(s: SimulationSnapshot, destinationPositionMeters: number) {
   const stop = stoppingValues(s.positionMeters, destinationPositionMeters);
-  return { speed: (s.speedMps * 3.6).toFixed(1), power: `P${s.powerNotch}`, brake: `B${s.brakeNotch}`, doors: s.doorsOpen ? 'OPEN' : 'CLOSED', distance: stop.distance, error: stop.direction };
+  return { speed: (s.speedMps * 3.6).toFixed(1), power: `P${s.powerNotch}`, brake: `B${s.brakeNotch}`, doors: s.doorsOpen ? 'OPEN' : 'CLOSED', distance: stop.distance };
 }

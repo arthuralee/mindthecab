@@ -4,10 +4,10 @@ import type { SimulationSnapshot } from '../src/core/contracts';
 const snapshot: SimulationSnapshot = { tick: 2640, timeSeconds: 44, positionMeters: 775.4, speedMps: 12.5, accelerationMps2: -.4, powerNotch: 2, brakeNotch: 3, doorsOpen: false, paused: false, phase: 'driving', dwellSeconds: 0, stopErrorMeters: null };
 describe('live stopping instruments', () => {
   it('converts speed and reports handles, doors and remaining chainage', () => {
-    expect(instrumentValues(snapshot, 1100)).toEqual({ speed:'45.0', power:'P2', brake:'B3', doors:'CLOSED', distance:'325', error:'SHORT OF STOP' });
+    expect(instrumentValues(snapshot, 1100)).toEqual({ speed:'45.0', power:'P2', brake:'B3', doors:'CLOSED', distance:'325' });
   });
   it('uses actual position after arrival instead of the stale opposite-sign stop result', () => {
-    expect(instrumentValues({...snapshot, positionMeters:1102.1, stopErrorMeters:1.2, phase:'arrived'},1100)).toMatchObject({distance:'-2.1', error:'OVERRUN'});
+    expect(instrumentValues({...snapshot, positionMeters:1102.1, stopErrorMeters:1.2, phase:'arrived'},1100)).toMatchObject({distance:'-2.1'});
   });
   it('keeps precise signed feedback throughout the inclusive ten meter approach', () => {
     expect(stoppingValues(990,1000)).toMatchObject({distance:'10.0', near:true, markerPercent:0});
