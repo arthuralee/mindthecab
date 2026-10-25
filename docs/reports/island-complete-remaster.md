@@ -26,6 +26,8 @@ Matching cab-hidden station/approach screenshots are saved under `reference-cont
 
 This candidate retains low-resolution legacy station artwork, advertising and passenger cutouts. These are intentionally preserved identity assets; material changes do not reconstruct missing photographic detail. PSD movement is approximate. Source signals remain decorative with the existing authored training scenario. The retained cab and source train audio retain their previous compatibility limitations. User visual/gameplay/listening acceptance is still pending; a successful build or drive does not grant artistic approval.
 
+Arthur's subsequent visual feedback sets the next priority: perceived realism with a scrappy 80/20 pass, rather than exhaustive texture upgrading or historical asset matching. The byte-for-byte texture retention above describes this checkpoint, not a requirement for future art. Preserve station layout and recognizable identity while replacing or simplifying poor imagery where it dominates the driving view. The current screenshots suggest prioritizing the large bright photo advertisements and repeated passenger cutouts, then broad surface treatment, lighting and contact/depth cues. Cab and station-dwell views deserve more attention than small props passed at speed. Test a representative station/tunnel treatment before applying it across the route; avoid a route-wide texture audit or indiscriminate upscaling.
+
 The remaster skill now requires source layout/identity preservation and matched original/remastered approach and stopping views before expanding a sample. Source-study approval remains separately recorded from this new candidate's status.
 
 ## Verified local candidate
