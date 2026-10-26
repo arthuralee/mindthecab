@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {applyApprovedTrainRetirements,approvedTrainRetirements} from './trainRetirements';
 import {applyApprovedRouteRetirements,pruneRetiredIslandOwner,islandRetirementActive,ISLAND_ROUTE_RETIREMENT} from './routeRetirements';
 import {repairSavedFAnnouncements} from './repair-f-announcements';
+import {repairSavedCabBrightness} from './repair-brightness';
 const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const read=(root:string,url:string)=>readFileSync(path.join(root,url));
@@ -106,6 +107,7 @@ export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,
  mkdirSync(path.join(destinationRoot,'content'),{recursive:true});writeFileSync(path.join(destinationRoot,'content/catalog.json'),json(catalog));
  pruneRetiredIslandOwner(destinationRoot,catalog);
  repairSavedFAnnouncements(destinationRoot);
+ repairSavedCabBrightness(destinationRoot);
  const measure=(root:string)=>{let files=0,bytes=0;const visit=(dir:string)=>{for(const e of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())visit(p);else{files++;bytes+=statSync(p).size;}}};visit(path.join(root,'content'));return{files,bytes};};
  stats.before=measure(sourceRoot);stats.after=measure(destinationRoot);return stats;
 }
@@ -141,6 +143,7 @@ export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalo
   pruneRetiredIslandOwner(stage,next);
   writeFileSync(path.join(stage,'content/catalog.json'),json(next));
   repairSavedFAnnouncements(stage);
+  repairSavedCabBrightness(stage);
   const measure=(dir:string):{files:number;bytes:number}=>readdirSync(dir,{withFileTypes:true}).reduce((total,e)=>{const p=path.join(dir,e.name),item=e.isDirectory()?measure(p):{files:1,bytes:statSync(p).size};return{files:total.files+item.files,bytes:total.bytes+item.bytes};},{files:0,bytes:0});stats.after=measure(path.join(stage,'content'));
  }
  const verification=verifyCanonicalContent(stage);

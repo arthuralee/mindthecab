@@ -1,5 +1,6 @@
 import {validateScenery,validateSceneryWindow,validatePlatformDoors} from '../content/scenery';
 import {validateAudioEnvironment} from '../content/audio';
+import {validateBrightnessEvents} from '../content/brightness';
 import { validateAnimatedCab } from '../content/cab';
 import {
   CONTENT_LIBRARY_URL, resolveLibraryLaunch,
@@ -168,6 +169,7 @@ async function loadOwnedPackages(launch: LibraryLaunch) {
   if(panel.animatedCab)validateAnimatedCab(panel.animatedCab,trainPackage.assets);
   for (const id of Object.keys(trainPackage.assets)) if (source.assets[id] && source.assets[id].url !== trainPackage.assets[id].url) throw new Error(`Route/train asset identity collision: ${id}`);
   const service: ImportedService = { ...source, ...launch.scenarioOverride, trainUrl: trainPackage.trainUrl, panelUrl: trainPackage.panelUrl, assets: { ...source.assets, ...trainPackage.assets }, scenario: { ...(launch.scenarioOverride?.scenario ?? source.scenario), routeId: route.id, trainId: trainPackage.id } };
+  validateBrightnessEvents(service.brightnessEvents??[]);
   if (!service.serviceStops.length) throw new Error('Selected service has no playable stops.');
   type RouteDelivery = Omit<SavedDeliveryManifest, 'cab' | 'serviceUrl' | 'trainUrl'>;
   const scenery = route.deliveryManifestUrl ? await routeReader.json<RouteDelivery>(route.deliveryManifestUrl) : null;

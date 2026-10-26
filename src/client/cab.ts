@@ -3,6 +3,7 @@ import { createNormalizedCab } from './normalizedCab';
 import type { ImportedPanel } from '../import/train';
 import type { ImportedService } from '../content/imported';
 import {contentUrl} from './contentTransport';
+import{createCabLighting,shadeCabPhoto}from'./cabLighting';
 export interface CabState {
     speedMps: number;
     doorsOpen: boolean;
@@ -24,6 +25,7 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
     const layout = applyCabLayout(canvas, canvas.width, canvas.height);
     layout();
     const ctx = canvas.getContext('2d')!;
+    const lighting=createCabLighting(service.brightnessEvents);
     const images = new Map<string, HTMLImageElement>();
     const boundIds=panel.imageBindings?new Set(Object.values(panel.imageBindings)):undefined;
     const cabAssets = Object.values(service.assets).filter(a => (!boundIds||boundIds.has(a.id))&&a.kind === 'texture' && a.sourcePath.replaceAll('\\', '/').toLowerCase().startsWith(assetSourcePrefix.replaceAll('\\', '/').toLowerCase()));
@@ -35,12 +37,15 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
             ctx.drawImage(img, x - img.width / 2, y - img.height / 2);
     }
     function needle(x: number, y: number, radius: number, value: number, maximum: number, angle: number, color: string) { const a = needleAngle(value, maximum, angle); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - Math.sin(a) * 3, y + Math.cos(a) * 3); ctx.lineTo(x + Math.sin(a) * radius, y - Math.cos(a) * radius); ctx.stroke(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill(); }
-    return { render(state: CabState) {
+    return { render(state: CabState,distanceMeters=service.scenario.startPositionMeters) {
+            const brightness=lighting.update(distanceMeters);
             layout();
             ctx.clearRect(0, 0, 480, 480);
             const background = image(panel.elements.find(element=>element.type==='panel')?.properties.background??'panel');
             if (background)
                 ctx.drawImage(background, 0, 0);
+            shadeCabPhoto(ctx,brightness,0,0,480,480);
+            ctx.save();if(brightness<.9999)ctx.filter=`brightness(${brightness})`;
             for (const element of panel.elements) {
                 const p = element.properties;
                 const [x, y] = (p.center ?? p.corner ?? '0,0').split(',').map(Number);
@@ -58,9 +63,11 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
                 }
                 // Preserve original Panel.cfg state order: TurnOn=closed, TurnOff=open.
                 if (element.type === 'pilotlamp') {
+                    ctx.save();ctx.filter='none';
                     const img = image(state.doorsOpen ? p.turnoff : p.turnon);
                     if (img)
                         ctx.drawImage(img, x, y);
+                    ctx.restore();
                 }
                 if (element.type === 'brakeindicator') {
                     const img = image(p.image);
@@ -69,5 +76,6 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
                         ctx.drawImage(img, Math.min(img.width / width - 1, indicatorFrame(state,maxPower,maxBrake)) * width, 0, width, img.height, x, y, width, img.height);
                 }
             }
-        }, resources: () => ({ images: images.size, estimatedDecodedBytes: [...images.values()].reduce((sum, img) => sum + img.width * img.height * 4, 0) }) };
+            ctx.restore();
+        }, resources: () => ({ images: images.size, estimatedDecodedBytes: [...images.values()].reduce((sum, img) => sum + img.width * img.height * 4, 0),...lighting.resources() }) };
 }

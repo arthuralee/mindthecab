@@ -109,6 +109,7 @@ export interface ImportedService {
   runSoundEvents?: { positionMeters: number; runIndex: number }[];
   backgroundAssetId?: string;
   backgroundEvents?: {positionMeters: number; assetId: string; sourceLine: number}[];
+  brightnessEvents?: import('./brightness').BrightnessEvent[];
   speedLimitEvents?: {positionMeters: number; speedMps: number}[];
   scenery?: import('./scenery').ScenerySettings;
   sceneryWindow?: import('./scenery').SceneryWindowSettings;

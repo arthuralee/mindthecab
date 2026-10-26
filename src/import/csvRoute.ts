@@ -94,7 +94,8 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
     commands.push({name:'freeobj',args:['0',String(key),args[2]||'0',args[3]||'0',args[4]||'0',args[5]||'0',args[6]||'0'],distanceMeters,line});signalData.push(operation);
    }continue;
   }
-  if(name==='brightness'||name==='accuracy'){if(distanceMeters<=end)note(operation,'SOURCE_PRESENTATION_APPROXIMATION',`${name} ${args.join(';')} retained as source evidence; browser lighting/track irregularity is an explicit visual approximation.`,'info');continue;}
+  if(name==='brightness'){commands.push(operation);continue;}
+  if(name==='accuracy'){if(distanceMeters<=end)note(operation,'SOURCE_PRESENTATION_APPROXIMATION',`${name} ${args.join(';')} retained as source evidence; browser lighting/track irregularity is an explicit visual approximation.`,'info');continue;}
   if(NUMERIC_NAMES.has(name)) {
    if(name==='curve' && Number(args[1]||0)!==0) {
     commands.push({...operation,args:[args[0],'0']});
@@ -160,7 +161,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   normalized.placements=normalized.placements.filter(placement=>{const definition=normalized.objectDefinitions[placement.assetId];if(!definition||!decorativeOmissions.has(normalizePath(definition.path)))return true;omitted.set(definition.path,(omitted.get(definition.path)??0)+1);return false;});
   for(const [objectPath,count]of omitted){const definition=Object.values(normalized.objectDefinitions).find(d=>d.path===objectPath)!;normalized.report.diagnostics.push({file:options.sourceFile,line:definition.line,severity:'warning',scope:'service',code:'MISSING_DECORATIVE_OBJECT',message:`Explicit compatibility omission: ${objectPath}, ${count} placements. Missing decorative pole, railing or garbage-can geometry; operational signal heads, track and station geometry are retained.`});}
  }
- normalized.report.importerVersion='csv-adapter-1/shared-route-ir-1';
+ normalized.report.importerVersion='csv-adapter-2/shared-route-ir-2';
  normalized.report.diagnostics.push(...extra,...parsed.diagnostics.map(d=>({file:options.sourceFile,line:d.line,scope:'source' as const,severity:'warning' as const,code:'SOURCE_INLINE_CHAINAGE_RESET',message:d.message})));
  normalized.report.overrides.push({id:'single-player-source-section-scope',reason:'Source sections/aspects and timed signal visuals normalized. Ahead sections are clear in this single-player compatibility service; preceding AI train and native train plugins are not executed. Blank later source station times retain explicitly authored target arrivals.',source:{file:options.sourceFile,line:0}});
  return normalized;

@@ -126,7 +126,7 @@ async function boot() {
         sourceCab?.setEnabled(cabVisible);
         byId('cab').classList.toggle('hidden', !!savedCab || !!sourceCab || !cabVisible);
         world.render(distance, updateCabBeforeSceneRender);
-        cab?.render(sim.state);
+        cab?.render(sim.state,distance);
     }
     const command = (value: ServiceCommand) => { sim.dispatch(value); events.push(...sim.drainEvents()); previous = sim.state; };
     function drive() {

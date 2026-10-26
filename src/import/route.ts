@@ -8,6 +8,7 @@ import { tokenizeRw, type RouteCommand, type RouteDeclaration } from "./text";
 import { buildSourceStops } from "./timetable";
 import { buildTrackBlocks } from "./track";
 import { applyCommandOverrides, type CommandOverride } from "./overrides";
+import {sourceBrightnessEvents} from './brightness';
 
 export interface RouteImportOptions {
   sourceFile: string;
@@ -103,6 +104,7 @@ const SUPPORTED = [
   "freeobj",
   "marker",
   "announce",
+  "brightness",
 ];
 const vec = (x = 0, y = 0, z = 0): Vector3 => ({ x, y, z });
 export function importRwRoute(
@@ -657,11 +659,12 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
         };
       }),
     geometry,
+    ...(commands.some(c=>c.name==='brightness')?{brightnessEvents:sourceBrightnessEvents(commands,endMeters)}:{}),
     placements,
     announcements: [],
     markers: [],
     report: {
-      importerVersion: "rw-full-route-2/shared-timetable-1",
+      importerVersion: "rw-full-route-3/shared-timetable-1",
       sourceSha256: options.sourceSha256,
       sourceEncoding: options.encoding,
       diagnostics,

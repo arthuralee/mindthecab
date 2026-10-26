@@ -3,6 +3,7 @@ import type { NormalizedCab, CabSubject, CabPrimitive } from '../content/cab';
 import type { ImportedService } from '../content/imported';
 import {contentUrl} from './contentTransport';
 import type { CabState } from './cab';
+import{createCabLighting,shadeCabPhoto}from'./cabLighting';
 
 export function cabSubjectValue(subject: CabSubject, state: CabState, maxBrake = 3): number {
   switch (subject.kind) {
@@ -31,6 +32,7 @@ export async function createNormalizedCab(canvas: HTMLCanvasElement, service: Im
   const layout = applyCabLayout(canvas, canvas.width, canvas.height, cab.fit);
   layout();
   const ctx = canvas.getContext('2d')!;
+  const lighting=createCabLighting(service.brightnessEvents);
   const raw = new Map<string, HTMLImageElement>();
   const prepared = new Map<string, HTMLCanvasElement>();
   for (const assetId of new Set(cab.elements.map(element => element.image.assetId))) {
@@ -57,14 +59,20 @@ export async function createNormalizedCab(canvas: HTMLCanvasElement, service: Im
   // Decode/key source art before entering the live render loop.
   for (const element of cab.elements) image(element);
   return {
-    render(state: CabState) {
+    render(state: CabState,distanceMeters=service.scenario.startPositionMeters) {
+      const brightness=lighting.update(distanceMeters);
       layout();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.save();
       if (cab.sourcePanel) ctx.translate(-cab.sourcePanel.bounds.left, -cab.sourcePanel.bounds.top);
       for (const element of cab.elements) {
         const source = image(element), [x, y] = element.position;
-        if (element.type === 'image') ctx.drawImage(source, x, y);
+        ctx.save();
+        // Lit lamps and digital speed remain readable; physical controls follow the cab exposure.
+        const luminous=element.type==='lamp'||element.type==='number-strip'&&element.subject.kind==='speed';
+        const background=element.type==='image'&&element.id==='background';
+        if(!background&&!luminous&&brightness<.9999)ctx.filter=`brightness(${brightness})`;
+        if (element.type === 'image') {ctx.drawImage(source, x, y);if(background)shadeCabPhoto(ctx,brightness,cab.sourcePanel?.bounds.left??0,cab.sourcePanel?.bounds.top??0,canvas.width,canvas.height);}
         else if (element.type === 'lamp') {
           if (cabSubjectValue(element.subject, state, maxBrake) === 1) ctx.drawImage(source, x, y);
         } else if (element.type === 'number-strip') {
@@ -78,9 +86,10 @@ export async function createNormalizedCab(canvas: HTMLCanvasElement, service: Im
           ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
           ctx.drawImage(source, -element.origin[0], -element.origin[1]); ctx.restore();
         }
+        ctx.restore();
       }
       ctx.restore();
     },
-    resources: () => ({ images: raw.size, preparedImages: prepared.size, estimatedDecodedBytes: [...raw.values(), ...prepared.values()].reduce((sum, item) => sum + item.width * item.height * 4, 0), format: 'normalized-cab' }),
+    resources: () => ({ images: raw.size, preparedImages: prepared.size, estimatedDecodedBytes: [...raw.values(), ...prepared.values()].reduce((sum, item) => sum + item.width * item.height * 4, 0), format: 'normalized-cab',...lighting.resources() }),
   };
 }
