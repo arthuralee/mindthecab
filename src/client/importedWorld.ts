@@ -8,8 +8,8 @@ import {SceneryWindow} from './sceneryWindow';
 import {configureSceneryLightLayers, markSavedScenery} from './sceneryLighting';
 import {RuntimePerformance} from './runtimePerformance';
 import {cloneSceneryGlowMaterial, freezeSceneryPlacement} from './sceneryPlacement';
-import '@babylonjs/loaders/glTF';
-import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
+import {loadGltfContainer} from './gltfLoader';
+import { Engine, Scene, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
 import { contentDependencyUrl, contentUrl } from './contentTransport';
@@ -125,7 +125,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         geometryBytes += (document.buffers ?? []).reduce((sum: number, buffer: {
             byteLength: number;
         }) => sum + buffer.byteLength, 0);
-        const container = await timings.measureAsync('assetImport', () => SceneLoader.LoadAssetContainerAsync('', `data:${JSON.stringify(document)}`, scene, undefined, '.gltf'), id);
+        const container = await timings.measureAsync('assetImport', () => loadGltfContainer(document, scene), id);
         const preservePbr = asset.materialMode === 'pbr';
         if (preservePbr) pbrAssetIds.push(id);
         for (const material of container.materials) {

@@ -1,5 +1,5 @@
-import '@babylonjs/loaders/glTF';
-import { Color3, PBRMaterial, SceneLoader, type Scene, type Camera, type AssetContainer } from '@babylonjs/core';
+import { Color3, PBRMaterial, type Scene, type Camera, type AssetContainer } from '@babylonjs/core';
+import {loadGltfContainer} from './gltfLoader';
 import type { CabDeliveryManifest, DeliveryResource } from '../content/delivery';
 import type { CabState } from './cab';
 import { savedCabControlValue, validateSavedCabControls } from './savedCabControls';
@@ -31,7 +31,7 @@ export async function createSavedCab(scene: Scene, camera: Camera, manifest: Cab
       const objectUrl = URL.createObjectURL(new Blob([await verified(file)], { type: file.kind === 'texture' ? 'image/png' : 'application/octet-stream' }));
       temporary.push(objectUrl); dependency.uri = objectUrl;
     }
-    cab = await SceneLoader.LoadAssetContainerAsync('', `data:${JSON.stringify(document)}`, scene, undefined, '.gltf');
+    cab = await loadGltfContainer(document, scene);
     cab.addAllToScene();
   } finally { temporary.forEach(url => URL.revokeObjectURL(url)); }
   for (const root of cab.rootNodes) root.parent = camera;
