@@ -1,8 +1,9 @@
-import { Color3, PBRMaterial, type Scene, type Camera, type AssetContainer } from '@babylonjs/core';
+import { Color3, type PBRMaterial, type Scene, type Camera, type AssetContainer } from '@babylonjs/core';
 import {loadGltfContainer} from './gltfLoader';
 import type { CabDeliveryManifest, DeliveryResource } from '../content/delivery';
 import type { CabState } from './cab';
 import { savedCabControlValue, validateSavedCabControls } from './savedCabControls';
+import {savedCabMaterial} from './savedCabMaterials';
 import {contentUrl} from './contentTransport';
 
 /** Attach a saved dimensional cab to an existing route renderer without replacing its scenery. */
@@ -40,7 +41,12 @@ export async function createSavedCab(scene: Scene, camera: Camera, manifest: Cab
   const nodes = new Map([...cab.transformNodes, ...cab.meshes].map(node => [node.name, node]));
   const controls = manifest.cab.controls ?? [];
   validateSavedCabControls(controls, new Set([...nodes.keys(),...cab.materials.map(material=>material.name)]));
-  for(const control of controls){const matches=control.kind==='material'?cab.materials.filter(material=>material.name===control.node&&material instanceof PBRMaterial):[...cab.transformNodes,...cab.meshes].filter(node=>node.name===control.node);if(matches.length!==1)throw new Error(`Missing or ambiguous saved cab control target: ${control.node}`);}
+  const materials = new Map<string, PBRMaterial>();
+  for(const control of controls){
+    if(control.kind==='material'){materials.set(control.node,savedCabMaterial(cab.materials,control.node));continue;}
+    const matches=[...cab.transformNodes,...cab.meshes].filter(node=>node.name===control.node);
+    if(matches.length!==1)throw new Error(`Missing or ambiguous saved cab control target: ${control.node}`);
+  }
   for (const control of controls) {
     if(control.kind!=='rotation')continue;
     const node = nodes.get(control.node)!;
@@ -56,14 +62,13 @@ export async function createSavedCab(scene: Scene, camera: Camera, manifest: Cab
         }
         const value=savedCabControlValue(control,state,maxBrake);
         if(control.kind==='material'){
-          const material=cab.materials.find(material=>material.name===control.node);
-          if(!(material instanceof PBRMaterial))throw new Error(`Missing cab PBR material: ${control.node}`);
+          const material=materials.get(control.node)!;
           material.albedoColor=Color3.FromArray(value?control.active:control.inactive);
           material.emissiveColor=value?Color3.FromArray(control.active).scale(control.emissiveScale):Color3.Black();
         }else if(control.kind==='rotation')nodes.get(control.node)!.rotation[control.axis]=value as number;
         else nodes.get(control.node)!.setEnabled(value as boolean);
       }
     },
-    resources: () => ({ format: 'saved-dimensional-cab', buildId: manifest.buildId, meshes: cab.meshes.length, images: cab.textures.length, controls: controls.length, instruments: controls.map(control => ({ node: control.node, value: control.kind === 'rotation' ? nodes.get(control.node)!.rotation[control.axis] : control.kind==='material' ? (cab.materials.find(material=>material.name===control.node) as PBRMaterial).albedoColor.asArray() : control.kind==='viewport-position'?nodes.get(control.node)!.position.x:nodes.get(control.node)!.isEnabled() })) }),
+    resources: () => ({ format: 'saved-dimensional-cab', buildId: manifest.buildId, meshes: cab.meshes.length, images: cab.textures.length, controls: controls.length, instruments: controls.map(control => ({ node: control.node, value: control.kind === 'rotation' ? nodes.get(control.node)!.rotation[control.axis] : control.kind==='material' ? materials.get(control.node)!.albedoColor.asArray() : control.kind==='viewport-position'?nodes.get(control.node)!.position.x:nodes.get(control.node)!.isEnabled() })) }),
   };
 }
