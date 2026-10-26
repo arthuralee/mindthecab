@@ -141,29 +141,69 @@ describe("authored operations and event boundaries", () => {
     step(sim, 120);
     expect(sim.state.positionMeters).toBeGreaterThan(445);
   });
-  it("keeps the timetable hold after sufficient dwell with closed doors and released brakes", () => {
-    const downhill = {
+  it.each([0, -0.05])("accepts throttle and advances before scheduled departure on gradient %s", (gradient) => {
+    const gradedRoute = {
       ...route,
-      segments: [{ ...route.segments[0]!, gradient: -0.05 }],
+      segments: [{ ...route.segments[0]!, gradient }],
     };
     const delayed = {
       ...config,
       stops: [{ ...stops[0]!, departureSeconds: 30 }, ...stops.slice(1)],
     };
-    const sim = createService(downhill, train, delayed);
+    const sim = createService(gradedRoute, train, delayed);
     step(sim, 900);
     sim.dispatch({ type: "toggleDoors" });
     sim.dispatch({ type: "setBrake", notch: 0 });
     sim.dispatch({ type: "setPower", notch: 3 });
-    step(sim, 899);
-    expect(sim.state.doorsOpen).toBe(false);
-    expect(sim.state.positionMeters).toBe(445);
-    expect(sim.state.powerNotch).toBe(0);
-    expect(sim.state.dwellSeconds).toBeCloseTo(15, 9);
-    step(sim, 1);
-    sim.dispatch({ type: "setPower", notch: 3 });
+    expect(sim.state.powerNotch).toBe(3);
     step(sim, 120);
+    expect(sim.state.doorsOpen).toBe(false);
     expect(sim.state.positionMeters).toBeGreaterThan(445);
+    expect(sim.state.timeSeconds).toBeLessThan(30);
+    expect(sim.state.phase).toBe('driving');
+    expect(sim.state.nextStop?.id).toBe('central');
+    expect(sim.state.completedStopIds).toEqual(['origin']);
+    expect(sim.drainEvents().some(event => event.type === 'earlyDeparture')).toBe(false);
+  });
+  it('allows an early train to coast away after boarding with brakes released', () => {
+    const downhill = { ...route, segments: [{ ...route.segments[0]!, gradient: -0.05 }] };
+    const sim = createService(downhill, train, { ...config,
+      stops: [{ ...stops[0]!, departureSeconds: 120 }, ...stops.slice(1)] });
+    step(sim, 900);
+    sim.dispatch({ type: 'toggleDoors' });
+    sim.dispatch({ type: 'setBrake', notch: 0 });
+    step(sim, 300);
+    expect(sim.state.powerNotch).toBe(0);
+    expect(sim.state.speedMps).toBeGreaterThan(0);
+    expect(sim.state.nextStop?.id).toBe('central');
+    expect(sim.state.timeSeconds).toBeLessThan(120);
+  });
+  it('plays an early departure cue once when doors close before its scheduled cue time', () => {
+    const sim = createService(route, train, { ...config, stops: [
+      { ...stops[0]!, departureSeconds: 120, departureAssetId: 'origin-cue', departureSoundDurationSeconds: 6 },
+      ...stops.slice(1),
+    ] });
+    step(sim, 900);
+    expect(sim.drainEvents().some(event => event.type === 'departureCue')).toBe(false);
+    sim.dispatch({ type: 'toggleDoors' });
+    sim.dispatch({ type: 'setPower', notch: 3 });
+    step(sim, 180);
+    expect(sim.drainEvents().filter(event => event.type === 'departureCue').map(event => event.assetId)).toEqual(['origin-cue']);
+    expect(sim.state.nextStop?.id).toBe('central');
+    step(sim, 60);
+    expect(sim.drainEvents().some(event => event.type === 'departureCue')).toBe(false);
+  });
+  it('completes an early terminal arrival after boarding without waiting for the timetable', () => {
+    const sim = rolling({ startPositionMeters: stops[2]!.positionMeters, initialSpeedMps: 0,
+      stops: [stops[0]!, stops[2]!] });
+    sim.step();
+    expect(sim.state.scheduleErrorSeconds).toBeLessThan(0);
+    sim.dispatch({ type: 'toggleDoors' });
+    step(sim, 1200);
+    expect(sim.state.phase).toBe('completed');
+    expect(sim.state.completedStopIds).toContain('admiralty');
+    expect(sim.state.timeSeconds).toBeLessThan(stops[2]!.departureSeconds);
+    expect(sim.drainEvents().filter(event => event.type === 'completed')).toHaveLength(1);
   });
   it("emits immediate handle release separately from native pressure-exhaust sounds", () => {
     const sim = createService(route, train, config);
@@ -368,9 +408,12 @@ describe('stop overshoots', () => {
     expect(sim.state.dwellSeconds).toBeCloseTo(20);
     sim.dispatch({type:'toggleDoors'});
     expect(sim.state.doorsOpen).toBe(false);
-    // The original timetable hold still applies after an accepted overshoot.
+    // An accepted overshoot allows early departure after boarding.
     sim.dispatch({type:'setPower',notch:3});
-    expect(sim.state.powerNotch).toBe(0);
+    expect(sim.state.powerNotch).toBe(3);
+    step(sim,180);
+    expect(sim.state.nextStop?.id).toBe('admiralty');
+    expect(sim.state.timeSeconds).toBeLessThan(stops[1]!.departureSeconds);
     expect(sim.drainEvents().filter(event=>event.type==='arrivalCue')).toEqual([]);
   });
 
@@ -461,11 +504,15 @@ describe('source station departure sections',()=>{
   expect(sim.state.routeSignals![0].aspect).toBe('stop');
   step(sim,30);expect(sim.state.routeSignals![0].aspect).toBe('stop');expect(sim.state.safetyStatus).toBe('intervention');
  });
- it('releases the completed current departure while keeping later exits held',()=>{
-  const sim=createService(route,train,{...config,routeSignals:[{id:'origin-exit',positionMeters:460,clearAspect:4,departureStopId:'origin'},{id:'central-exit',positionMeters:1440,clearAspect:4,departureStopId:'central'}]});
+ it('releases an early departure while keeping later exits held',()=>{
+  const sim=createService(route,train,{...config,stops:[{...stops[0]!,departureSeconds:120},...stops.slice(1)],routeSignals:[{id:'origin-exit',positionMeters:446,clearAspect:4,departureStopId:'origin'},{id:'central-exit',positionMeters:1440,clearAspect:4,departureStopId:'central'}]});
   expect(sim.state.routeSignals!.map(item=>item.aspect)).toEqual(['stop','stop']);
   step(sim,900);sim.dispatch({type:'toggleDoors'});sim.dispatch({type:'setBrake',notch:0});sim.dispatch({type:'setPower',notch:3});step(sim,180);
   expect(sim.state.completedStopIds).toContain('origin');expect(sim.state.routeSignals!.map(item=>item.aspect)).toEqual(['clear','stop']);
+  expect(sim.state.timeSeconds).toBeLessThan(120);
+  expect(sim.state.positionMeters).toBeGreaterThan(446);
+  expect(sim.state.emergencyBrake).toBe(false);
+  expect(sim.state.safetyStatus).toBe('normal');
  });
 });
 
@@ -485,7 +532,7 @@ describe('station jumping', () => {
     step(sim,60); expect(sim.state.timeSeconds).toBe(105); expect(sim.state.dwellSeconds).toBe(0);
   });
 
-  it('retains dwell and timetable interlocks then advances to the following station', () => {
+  it('retains boarding and door interlocks then advances to the following station', () => {
     const sim=createService(route,train,{...config,routeSignals:[
       {id:'origin-exit',positionMeters:460,clearAspect:4,departureStopId:'origin'},
       {id:'central-exit',positionMeters:1440,clearAspect:4,departureStopId:'central'},

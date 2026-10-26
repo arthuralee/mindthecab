@@ -7,11 +7,10 @@ export function serviceStatus(s: Readonly<ServiceState>, destinationMeters: numb
     if (s.emergencyBrake) return 'Emergency brake applied · press Q to release.';
     const atStation = s.phase === 'boarding' || s.phase === 'arrived';
     const dwellRemaining = Math.ceil(Math.max(0, (s.nextStop?.dwellSeconds ?? 0) - s.dwellSeconds - 1e-9));
-    const departureRemaining = Math.ceil(Math.max(0, (s.nextStop?.departureSeconds ?? 0) - s.timeSeconds - 1e-9));
     if (atStation) {
         // Closed doors cannot advance dwell, including at each subsequent arrival.
         if (!s.doorsOpen && dwellRemaining > 0) return 'Open doors (O)';
-        const remaining = Math.max(dwellRemaining, departureRemaining);
+        const remaining = dwellRemaining;
         if (remaining > 0) {
             const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
             const seconds = String(remaining % 60).padStart(2, '0');

@@ -30,6 +30,8 @@ const replay = JSON.parse(
   totalTicks: number;
 };
 const train = parseTrainDat(a246Characteristics);
+// The recorded terminal boarding finishes at 229.5s, before its 235s timetable target.
+const completionTick = 229.5 * 60;
 const config = {
   startPositionMeters: 445,
   stops: definition.stops,
@@ -37,7 +39,7 @@ const config = {
 };
 
 describe("recorded imported Sheung Wan → Central → Admiralty service", () => {
-  it("completes both actual stops, dwells, announcements and timetable without state manipulation", () => {
+  it("completes both actual stops, dwells and announcements without a terminal timetable hold", () => {
     const sim = createService(definition.route, train, config),
       events = [];
     for (let tick = 0; tick < replay.totalTicks; tick++) {
@@ -53,7 +55,7 @@ describe("recorded imported Sheung Wan → Central → Admiralty service", () =>
       "admiralty",
     ]);
     expect(sim.state.positionMeters).toBeCloseTo(2271.941940768623, 8);
-    expect(sim.state.timeSeconds).toBe(235);
+    expect(sim.state.timeSeconds).toBe(completionTick / 60);
     expect(sim.state.speedMps).toBe(0);
     expect(
       events.filter((e) => e.type === "stationArrived").map((e) => e.stationId),
@@ -84,7 +86,7 @@ describe("recorded imported Sheung Wan → Central → Admiralty service", () =>
           runner.advance(1 / fps);
           events.push(...sim.drainEvents());
         }
-        expect(sim.state.tick).toBe(Math.min(duration * 60, replay.totalTicks));
+        expect(sim.state.tick).toBe(Math.min(duration * 60, completionTick));
         return { state: sim.state, events };
       });
       expect(results[0]).toEqual(results[1]);

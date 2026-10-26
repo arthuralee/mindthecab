@@ -273,12 +273,13 @@ export function createService(
   };
   function updateSourceSignals(dt: number) {
     if (!configuration.routeSignals?.length) return;
+    // Timetable targets are advisory; station exits require boarding and closed doors.
     const heldSignals = new Set(configuration.routeSignals.filter(definition => {
       const nextStop = state.nextStop;
       if(!definition.departureStopId||state.completedStopIds.includes(definition.departureStopId)||state.missedStopIds.includes(definition.departureStopId))return false;
       const departure=stops.find(stop=>stop.id===definition.departureStopId);
       if(!departure)return false;
-      return departure.id!==nextStop?.id||!(dwellSatisfied && state.timeSeconds >= departure.departureSeconds && !state.doorsOpen);
+      return departure.id!==nextStop?.id||!(dwellSatisfied && !state.doorsOpen);
     }).map(definition=>definition.id));
     const updated = stepRouteSignals(configuration.routeSignals, routeSignalTimers, state.positionMeters, dt, state.timeSeconds, heldSignals);
     routeSignalTimers = updated.timers;
@@ -359,12 +360,11 @@ export function createService(
         if (
           notch > 0 &&
           stoppedAtStation &&
-          (!dwellSatisfied ||
-            state.timeSeconds < (state.nextStop?.departureSeconds ?? 0))
+          !dwellSatisfied
         ) {
           if (!fired.has(`early-${state.currentStopIndex}`)) {
             emit("earlyDeparture", {
-              message: "Wait for dwell and scheduled departure",
+              message: "Wait for boarding to finish",
             });
             fired.add(`early-${state.currentStopIndex}`);
           }
@@ -485,7 +485,8 @@ export function createService(
     if (stoppedAtStation && stopForCue?.departureAssetId && !departureCues.has(stopForCue.id)) {
       const remainingDwell = Math.max(0, stopForCue.dwellSeconds - state.dwellSeconds);
       const earliestDeparture = Math.max(stopForCue.departureSeconds, state.timeSeconds + remainingDwell);
-      if (state.timeSeconds >= earliestDeparture - (stopForCue.departureSoundDurationSeconds ?? 0)) {
+      if (state.timeSeconds >= earliestDeparture - (stopForCue.departureSoundDurationSeconds ?? 0) ||
+        (dwellSatisfied && !state.doorsOpen)) {
         departureCues.add(stopForCue.id);
         emit('departureCue', { assetId: stopForCue.departureAssetId, stationId: stopForCue.id });
       }
@@ -708,9 +709,7 @@ export function createService(
     let speed = Math.max(0, oldSpeed + acceleration * dt);
     if (
       state.doorsOpen ||
-      (stoppedAtStation &&
-        (!dwellSatisfied ||
-          state.timeSeconds < (state.nextStop?.departureSeconds ?? 0)))
+      (stoppedAtStation && !dwellSatisfied)
     ) {
       distance = 0;
       speed = 0;
@@ -804,8 +803,7 @@ export function createService(
     if (
       stoppedAtStation &&
       state.currentStopIndex === stops.length - 1 &&
-      dwellSatisfied &&
-      state.timeSeconds + 1e-9 >= stop!.departureSeconds
+      dwellSatisfied
     ) {
       state.phase = "completed";
       state.completedStopIds.push(stop!.id);

@@ -19,13 +19,13 @@ function simulation(initialSpeedMps?: number) {
 }
 
 describe('departure guidance', () => {
-    it('counts down the later dwell or timetable gate with consistent MM:SS rounding', () => {
+    it('counts down boarding dwell with consistent MM:SS rounding regardless of timetable', () => {
         expect(status()).toBe('Departure in 00:15');
-        expect(status({ dwellSeconds: 5, timeSeconds: 1 })).toBe('Departure in 00:14');
+        expect(status({ dwellSeconds: 5, timeSeconds: 1 })).toBe('Departure in 00:10');
         expect(status({ dwellSeconds: 5, timeSeconds: 17 })).toBe('Departure in 00:10');
         expect(status({ dwellSeconds: 14.01 })).toBe('Departure in 00:01');
         expect(status({ dwellSeconds: 14.9999999999 })).toBe('Close doors (O)');
-        expect(status({ nextStop: { ...state.nextStop!, departureSeconds: 82 }, timeSeconds: 17 })).toBe('Departure in 01:05');
+        expect(status({ nextStop: { ...state.nextStop!, departureSeconds: 82 }, timeSeconds: 17 })).toBe('Departure in 00:15');
     });
 
     it('changes to close doors then ready at zero, including with brakes applied', () => {
@@ -41,24 +41,24 @@ describe('departure guidance', () => {
         }
         const sim = simulation();
         for (let i = 0; i < 60; i++) sim.step();
-        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:24');
+        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:14');
         sim.dispatch({ type: 'pause' });
         for (let i = 0; i < 120; i++) sim.step();
-        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:24');
+        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:14');
         sim.dispatch({ type: 'resume' });
         for (let i = 0; i < 60; i++) sim.step();
-        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:23');
+        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:13');
     });
 
-    it('matches actual door interlocks and timetable after an early close attempt', () => {
+    it('permits departure after boarding while still ahead of schedule', () => {
         const sim = simulation();
         sim.dispatch({ type: 'toggleDoors' });
         expect(sim.state.doorsOpen).toBe(true);
-        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:25');
+        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:15');
         for (let i = 0; i < 15 * 60; i++) sim.step();
         sim.dispatch({ type: 'toggleDoors' });
         expect(sim.state.doorsOpen).toBe(false);
-        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:10');
+        expect(serviceStatus(sim.state, 2270)).toBe('Ready to depart');
         for (let i = 0; i < 10 * 60; i++) sim.step();
         expect(serviceStatus(sim.state, 2270)).toBe('Ready to depart');
     });
@@ -69,7 +69,7 @@ describe('departure guidance', () => {
         expect(sim.state.phase).toBe('arrived');
         expect(serviceStatus(sim.state, 2270)).toBe('Open doors (O)');
         sim.dispatch({ type: 'toggleDoors' });
-        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:45');
+        expect(serviceStatus(sim.state, 2270)).toBe('Departure in 00:15');
         expect(status({ phase: 'driving', speedMps: 10, doorsOpen: false })).toBe('');
         expect(status({ doorsOpen: false })).toBe('Open doors (O)');
     });

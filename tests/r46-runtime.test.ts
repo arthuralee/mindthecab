@@ -32,7 +32,7 @@ describe.skipIf(!available)('normalized R46 source compatibility',()=>{
   const bound=bindPanelImages(panel,p=>'asset:'+p);expect(bound.cab?.elements.every(e=>e.image.assetId.startsWith('asset:'))).toBe(true);
   expect(JSON.stringify(bound.cab?.elements)).not.toMatch(/ats199|StateFunction/i);
  });
- it('holds a station exit until boarding, schedule and doors permit departure',()=>{
+ it('holds a station exit until boarding and doors permit departure',()=>{
   const s=sim({routeSignals:[{id:'exit',positionMeters:20,clearAspect:4,departureStopId:'origin'}]});
   expect(s.state.routeSignals?.[0].aspect).toBe('stop');ticks(s,1801);
   expect(s.state.routeSignals?.[0].aspect).toBe('stop');s.dispatch({type:'toggleDoors'});ticks(s,1);
