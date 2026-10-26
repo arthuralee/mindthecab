@@ -1,11 +1,13 @@
+import {decodeImaAdpcmWav} from './imaAdpcm';
+
 export interface AudioConversion {
-  kind: "empty-pcm-silence";
-  sourceFrames: 0;
-  runtimeFrames: 1;
+  kind: "empty-pcm-silence" | "ima-adpcm-to-pcm";
+  sourceFrames: number;
+  runtimeFrames: number;
   channels: number;
   sampleRateHz: number;
   bitsPerSample: number;
-  peak: 0;
+  peak: number;
 }
 /** Browsers reject zero-frame WAVs. Preserve an empty PCM sample's silence with
  * exactly one silent frame in a canonical RIFF; never resample or adjust gain. */
@@ -22,6 +24,7 @@ export function normalizeBrowserWav(input: Uint8Array): { bytes: Uint8Array; con
     if (tag(offset) === "data") dataSize = size;
     offset += 8 + size + (size % 2);
   }
+  if (format?.code === 0x11) return decodeImaAdpcmWav(input);
   if (dataSize !== 0) return {bytes:input};
   if (!format || format.code !== 1 || ![8,16,24,32].includes(format.bits) || format.channels < 1 || format.channels > 8 || format.sampleRate < 8000 || format.sampleRate > 192000 || format.align !== format.channels * format.bits / 8) throw new Error("Unsupported empty WAV format; cannot safely normalize silence");
   const {channels,sampleRate,bits,align}=format;
