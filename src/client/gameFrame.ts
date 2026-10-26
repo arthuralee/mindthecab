@@ -16,6 +16,7 @@ export function mountGameFrame(host:HTMLElement) {
     host.style.setProperty('--frame-top',`${frame.top}px`);
     host.style.setProperty('--frame-width',`${frame.width}px`);
     host.style.setProperty('--frame-height',`${frame.height}px`);
+    host.style.setProperty('--frame-scale',String(frame.scale));
   };
   update();
   // Run before the existing renderer's window resize listener reads the canvas parent.

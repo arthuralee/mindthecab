@@ -750,3 +750,87 @@ source checkpoints keep their layouts. */
 .player-station-list button:before { content:counter(station,decimal-leading-zero); color:#a2b6c4; font-size:10px; flex-shrink:0; }
 .player-dialog button.player-return { display:flex; align-items:center; gap:10px; }
 .player-return svg { flex-shrink:0; }
+
+.player-toolbar button,.imported.player-session .controls button,
+.imported.player-session .controls summary {
+  touch-action:none;
+}
+
+/* Keep phone controls finger-sized after the game plane is scaled down.
+   Menus use the browser top layer and already render at viewport scale. */
+@media (max-width:1000px) and (pointer:coarse) {
+  .player-driving,.player-toolbar {
+    zoom:calc(1 / var(--frame-scale,1));
+  }
+  .player-driving {
+    left:8px;
+    right:8px;
+    bottom:8px;
+    flex-direction:column-reverse;
+    gap:4px;
+  }
+  .imported.player-session .controls,
+  .imported.player-session.art-prototype .controls {
+    display:flex;
+    flex-wrap:wrap;
+    flex:auto;
+    width:100%;
+    gap:5px;
+    padding:6px;
+  }
+  .imported.player-session .controls button,
+  .imported.player-session.art-prototype .controls button {
+    min-width:44px;
+    min-height:44px;
+    padding:8px;
+    font-size:12px;
+  }
+  .imported.player-session .controls .handle {
+    padding:0;
+    margin:0;
+    border:0;
+  }
+  .imported.player-session .controls .handle button {
+    justify-content:center;
+    font-size:18px;
+  }
+  .imported.player-session .controls kbd,
+  .imported.player-session .controls .handle kbd,
+  .player-toolbar kbd {
+    display:none;
+  }
+  .imported.player-session .controls summary {
+    display:grid;
+    place-items:center;
+    min-width:44px;
+    min-height:44px;
+    padding:8px;
+    font-size:11px;
+  }
+  .imported.player-session .readouts {
+    flex:auto;
+    width:100%;
+    padding:5px 8px;
+    gap:8px;
+  }
+  .imported.player-session .readouts>div {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:4px;
+  }
+  .imported.player-session .readouts label { font-size:9px; }
+  .imported.player-session .readouts b { font-size:12px; margin:0; }
+  .player-toolbar { top:8px; right:8px; gap:4px; }
+  .player-toolbar button { min-height:44px; min-width:44px; padding:8px; font-size:12px; }
+  .player-hud,.has-station-list .player-hud {
+    padding-right:12px;
+    padding-top:calc(56px / var(--frame-scale,1));
+  }
+  .player-instrument-rail { top:calc(60px / var(--frame-scale,1)); }
+  .imported.player-session .stopping-hud { top:calc(90px / var(--frame-scale,1)); }
+  .imported.player-session .dev { bottom:52px; max-height:35dvh; }
+}
+@media (max-width:360px) and (pointer:coarse) {
+  .imported.player-session .controls>button { padding:8px 4px; font-size:11px; }
+}
