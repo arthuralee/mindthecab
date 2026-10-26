@@ -111,7 +111,11 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
   #overlay { align-items: flex-start; padding-top: min(27vh,177px); }
   .intro { margin-bottom: 0; }
 }
-.loading { display: grid; place-items: center; background: #14232b; }
+.loading { display: grid; place-items: center; background: #000; }
+.loading>p, #session-loading { margin: 0; color: #fff; font-size: 18px; font-weight: 400; }
+.imported[aria-busy="true"] { background: #000; }
+.imported[aria-busy="true"]>:not(#session-loading) { visibility: hidden; }
+#session-loading { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; background: #000; }
 #cab { position: absolute; width: min(86vw,960px); height: auto; aspect-ratio: 1; bottom: 0; left: 50%; transform: translateX(-50%); pointer-events: none; }
 .schedule, .signal { font-size: 9px; line-height: 1.4; color: #a7c6d2; margin: 7px 0 0; }
 .signal { color: #ead4aa; }

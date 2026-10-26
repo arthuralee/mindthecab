@@ -20,7 +20,7 @@ import { createSavedCab } from './savedCab';
 import { mountPlayerExperience } from './playerExperience';
 import { mountRouteScanner } from './routeScanner';
 const app = document.querySelector<HTMLDivElement>('#app')!;
-app.innerHTML = '<main class="loading"><div class="intro"><h1>Loading service</h1><p id="loading-status">Loading selected route, cab and sounds…</p></div></main>';
+app.innerHTML = '<main class="loading"><p role="status">Loading...</p></main>';
 function byReferenceViews(service: ImportedService) {
     return '<option value="live">Live cab</option>' + service.serviceStops.map(stop => `<option value="${stop.positionMeters}">${displayName(stop.name)} · ${stop.positionMeters}m</option>`).join('');
 }
@@ -42,7 +42,7 @@ async function boot() {
     let cabVisible = true;
     const first = service.serviceStops[0], lastStop = service.serviceStops.at(-1)!;
     const initialLimitMps=service.speedLimitEvents?.filter(event=>event.positionMeters<=service.scenario.startPositionMeters).at(-1)?.speedMps??service.route.speedLimitMps;
-    app.innerHTML = `<main class="imported"><section class="viewport" aria-label="${serviceName} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${genericCab ? 'Generic instruments' : trainName} cab with live speed, brake pressure and door indications"></canvas></section>
+    app.innerHTML = `<main class="imported" aria-busy="true"><div id="session-loading" role="status">Loading...</div><section class="viewport" aria-label="${serviceName} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${genericCab ? 'Generic instruments' : trainName} cab with live speed, brake pressure and door indications"></canvas></section>
 
   <section class="objective" aria-label="Service objective"><div class="objective-title">${routeName} · ${trainName}</div><div class="route"><span>${displayName(first.name)}</span><div><b id="progress"></b></div><span>${displayName(lastStop.name)}</span></div><p id="status" role="status">Loading…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
   <nav class="utility" aria-label="Session controls"><button id="compatibility">Comparison</button><button id="cab-toggle">Cab on</button><button id="mute">Sound on</button><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
@@ -420,6 +420,8 @@ async function boot() {
         stations: service.serviceStops.map(stop => ({id:stop.id, name:stop.name})), jumpToStation,
     });
     renderUi();
+    byId('session-loading').remove();
+    document.querySelector('main')!.removeAttribute('aria-busy');
     world.engine.runRenderLoop(() => {
         const now = performance.now(), delta = (now - last) / 1000;
         last = now;
