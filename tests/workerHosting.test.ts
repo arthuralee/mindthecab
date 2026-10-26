@@ -1,4 +1,4 @@
-import {describe, expect, it, vi} from 'vitest';
+import {describe, expect, it} from 'vitest';
 import {handleRequest} from '../src/worker/index';
 
 function fixture() {
@@ -6,9 +6,9 @@ function fixture() {
     ['content/catalog.json', new TextEncoder().encode('{"schemaVersion":1}')],
     ['content/packages/routes/island/v1/manifest.json', new TextEncoder().encode('{"route":true}')],
   ]);
-  const reads: string[] = [], cached = new Map<string, Response>();
+  const reads: string[] = [], heads: string[] = [], cached = new Map<string, Response>();
   const bucket = {
-    head: async (key: string) => files.has(key) ? {size: files.get(key)!.length, etag: 'etag-' + key} : null,
+    head: async (key: string) => {heads.push(key); return files.has(key) ? {size: files.get(key)!.length, etag: 'etag-' + key} : null;},
     get: async (key: string, options?: {range?: {offset: number; length: number}}) => {
       reads.push(key);
       const bytes = files.get(key); if (!bytes) return null;
@@ -23,7 +23,7 @@ function fixture() {
     const response = await handleRequest(new Request('https://example.test' + path, init), env, cache, p => {pending.push(p);});
     await Promise.all(pending); return response;
   };
-  return {request, reads};
+  return {request, reads, heads, files};
 }
 describe('hosted content Worker', () => {
   it('keeps catalog uncached and returns true content errors', async () => {
@@ -47,5 +47,18 @@ describe('hosted content Worker', () => {
     expect((await request(path, {headers: {Range: 'bytes=999-'}})).status).toBe(416);
     expect(reads).toHaveLength(2);
     expect((await request(path, {method: 'POST'})).status).toBe(405);
+  });
+  it('keeps compressed bytes intact and avoids R2 on warm encoded hits', async () => {
+    const {request, reads, heads, files} = fixture(), path = '/content/packages/routes/island/v1/manifest.json';
+    files.set('content/packages/routes/island/v1/manifest.json.br', new Uint8Array([1, 2, 3]));
+    const first = await request(path, {headers: {'Accept-Encoding': 'br'}});
+    expect(first.headers.get('Content-Encoding')).toBe('br');
+    expect([...new Uint8Array(await first.arrayBuffer())]).toEqual([1, 2, 3]);
+    const second = await request(path, {headers: {'Accept-Encoding': 'br'}});
+    expect([...new Uint8Array(await second.arrayBuffer())]).toEqual([1, 2, 3]);
+    expect(reads).toHaveLength(1); expect(heads).toHaveLength(1);
+    const identity = await request(path, {headers: {'Accept-Encoding': 'br;q=0'}});
+    expect(identity.headers.get('Content-Encoding')).toBeNull();
+    expect((await request(path, {headers: {'Accept-Encoding': 'br;q=0, identity;q=0'}})).status).toBe(406);
   });
 });

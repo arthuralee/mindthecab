@@ -21,6 +21,12 @@ function responseHeaders(object: R2Object, key: string, encoding?: string): Head
 function matchingEtags(header: string | null, etag: string): boolean {
   return !!header && (header === '*' || header.split(',').some(tag => tag.trim().replace(/^W\//, '') === etag));
 }
+function accepts(header: string | null, name: string): boolean {
+  if (!header) return name === 'identity';
+  const entries = header.split(',').map(part => part.trim().split(';'));
+  const value = entries.find(parts => parts[0]?.trim().toLowerCase() === name) ?? entries.find(parts => parts[0]?.trim() === '*');
+  return value ? Number(value.find(part => part.trim().startsWith('q='))?.trim().slice(2) ?? '1') > 0 : name === 'identity';
+}
 function parseRange(header: string, size: number): {offset: number; length: number} | null {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header);
   if (!match || (!match[1] && !match[2])) return null;
@@ -33,48 +39,59 @@ function parseRange(header: string, size: number): {offset: number; length: numb
 export async function handleRequest(request: Request, env: Env, edgeCache: Cache, waitUntil: (promise: Promise<unknown>) => void = () => {}): Promise<Response> {
   const url = new URL(request.url), path = url.pathname;
   if (!path.startsWith('/content/')) return env.ASSETS.fetch(request);
-  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405, headers: {'Allow': 'GET, HEAD'}});
-  if (!accessAllowed(request)) return new Response('Forbidden', {status: 403});
-  if (url.search || /%|\\|\/\//.test(path)) return new Response('Invalid content path', {status: 400});
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405, headers: {'Allow': 'GET, HEAD', 'Cache-Control': 'no-store'}});
+  if (!accessAllowed(request)) return new Response('Forbidden', {status: 403, headers: {'Cache-Control': 'no-store'}});
+  if (url.search || /%|\\|\/\//.test(path)) return new Response('Invalid content path', {status: 400, headers: {'Cache-Control': 'no-store'}});
   const catalog = path === '/content/catalog.json';
   const match = packagePath.exec(path);
-  if (!catalog && (!match || !safeTail(match[4]) || path.endsWith('.br'))) return new Response('Invalid content path', {status: 404});
+  if (!catalog && (!match || !safeTail(match[4]) || path.endsWith('.br'))) return new Response('Invalid content path', {status: 404, headers: {'Cache-Control': 'no-store'}});
   const key = path.slice(1);
   // Catalog is always fetched fresh. Package sidecars are optional; old uploads remain readable.
   const rangeHeader = request.headers.get('Range');
-  const wantsBrotli = !catalog && !rangeHeader && /(?:^|,)\s*br(?:\s*[;,]|$)/.test(request.headers.get('Accept-Encoding') ?? '') && /\.(json|gltf)$/.test(path);
-  const sidecar = wantsBrotli ? await env.CONTENT_BUCKET.head(`${key}.br`) : null;
-  const objectKey = sidecar ? `${key}.br` : key;
-  const encoding = sidecar ? 'br' : undefined;
-  const cacheKey = new Request(`${url.origin}${path}${encoding ? '?encoding=br' : ''}`);
+  const acceptEncoding = request.headers.get('Accept-Encoding');
+  const wantsBrotli = !catalog && !rangeHeader && accepts(acceptEncoding, 'br') && /\.(json|gltf)$/.test(path);
+  let encoding: string | undefined;
+  let cacheKey = new Request(`${url.origin}${path}`);
   if (!catalog && !rangeHeader) {
-    const cached = await edgeCache.match(cacheKey);
+    const brKey = new Request(`${url.origin}${path}?encoding=br`);
+    const cached = (wantsBrotli ? await edgeCache.match(brKey) : null) ?? (accepts(acceptEncoding, 'identity') ? await edgeCache.match(cacheKey) : null);
     if (cached) {
       const headers = new Headers(cached.headers); headers.set('Cache-Control', 'private, no-cache');
       if (matchingEtags(request.headers.get('If-None-Match'), headers.get('ETag') ?? '')) return new Response(null, {status: 304, headers});
-      return request.method === 'HEAD' ? new Response(null, {status: 200, headers}) : new Response(cached.body, {status: 200, headers});
+      return request.method === 'HEAD' ? new Response(null, {status: 200, headers}) : new Response(cached.body, {status: 200, headers, encodeBody: headers.has('Content-Encoding') ? 'manual' : 'automatic'} as ResponseInit);
     }
   }
-  const object = await env.CONTENT_BUCKET.head(objectKey);
-  if (!object) return new Response('Content not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
-  const headers = responseHeaders(object, key, encoding);
-  if (catalog) headers.set('Cache-Control', 'no-store');
-  if (matchingEtags(request.headers.get('If-None-Match'), headers.get('ETag')!)) return new Response(null, {status: 304, headers});
-  const range = rangeHeader ? parseRange(rangeHeader, object.size) : null;
-  if (rangeHeader && !range) { headers.set('Content-Range', `bytes */${object.size}`); return new Response(null, {status: 416, headers}); }
-  if (range) { headers.set('Content-Range', `bytes ${range.offset}-${range.offset + range.length - 1}/${object.size}`); headers.set('Content-Length', String(range.length)); }
-  else headers.set('Content-Length', String(object.size));
-  if (request.method === 'HEAD') return new Response(null, {status: range ? 206 : 200, headers});
+  const sidecar = wantsBrotli ? await env.CONTENT_BUCKET.head(`${key}.br`) : null;
+  if (sidecar) {encoding = 'br'; cacheKey = new Request(`${url.origin}${path}?encoding=br`);}
+  if (!sidecar && !accepts(acceptEncoding, 'identity')) return new Response('Not acceptable', {status: 406, headers: {'Cache-Control': 'no-store'}});
+  const objectKey = sidecar ? `${key}.br` : key;
+  const object = request.method === 'HEAD' || rangeHeader ? await env.CONTENT_BUCKET.head(objectKey) : null;
+  if ((request.method === 'HEAD' || rangeHeader) && !object) return new Response('Content not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
+  const range = rangeHeader ? parseRange(rangeHeader, object!.size) : null;
+  if (rangeHeader && !range) { const headers = responseHeaders(object!, key); headers.set('Content-Range', `bytes */${object!.size}`); return new Response(null, {status: 416, headers}); }
+  if (request.method === 'HEAD') {
+    const headers = responseHeaders(object!, key, encoding);
+    if (catalog) headers.set('Cache-Control', 'no-store');
+    if (matchingEtags(request.headers.get('If-None-Match'), headers.get('ETag')!)) return new Response(null, {status: 304, headers});
+    headers.set('Content-Length', String(range?.length ?? object!.size));
+    if (range) headers.set('Content-Range', `bytes ${range.offset}-${range.offset + range.length - 1}/${object!.size}`);
+    return new Response(null, {status: range ? 206 : 200, headers});
+  }
   const data = await env.CONTENT_BUCKET.get(objectKey, range ? {range} : undefined);
   if (!data) return new Response('Content not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
+  const headers = responseHeaders(data, key, encoding);
+  if (catalog) headers.set('Cache-Control', 'no-store');
+  if (matchingEtags(request.headers.get('If-None-Match'), headers.get('ETag')!)) { await data.body.cancel(); return new Response(null, {status: 304, headers}); }
+  if (range) { headers.set('Content-Range', `bytes ${range.offset}-${range.offset + range.length - 1}/${data.size}`); headers.set('Content-Length', String(range.length)); }
+  else headers.set('Content-Length', String(data.size));
   const response = new Response(data.body, {status: range ? 206 : 200, headers, encodeBody: encoding ? 'manual' : 'automatic'} as ResponseInit);
   if (!catalog && !range) {
     const [edgeBody, clientBody] = response.body!.tee();
-    const edge = new Response(edgeBody, {headers: new Headers(response.headers)});
+    const edge = new Response(edgeBody, {headers: new Headers(response.headers), encodeBody: encoding ? 'manual' : 'automatic'} as ResponseInit);
     edge.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
     const client = new Response(clientBody, {headers, encodeBody: encoding ? 'manual' : 'automatic'} as ResponseInit);
     // Cache API is local to the data center. Never cache catalog, errors or partial bodies.
-    waitUntil(edgeCache.put(cacheKey, edge));
+    waitUntil(edgeCache.put(cacheKey, edge).catch(() => {}));
     return client;
   }
   return response;
