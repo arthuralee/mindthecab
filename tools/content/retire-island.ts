@@ -1,0 +1,19 @@
+import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,cpSync,symlinkSync,renameSync,rmSync}from'node:fs';
+import path from'node:path';import{createHash}from'node:crypto';
+import{applyApprovedRouteRetirements,pruneRetiredIslandOwner,ISLAND_ROUTE_RETIREMENT as policy}from'./routeRetirements';import{verifyCanonicalContent}from'./verify';
+const root=path.resolve('public'),work=path.resolve('reference-content/route-retirements/island-line'),archive=path.resolve(policy.archivePublicRoot),stage=path.join(work,'staged-public');
+const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex'),json=(v:unknown)=>JSON.stringify(v,null,2)+'\n',catalogFile=path.join(root,'content/catalog.json'),catalogBytes=readFileSync(catalogFile),catalog=JSON.parse(catalogBytes.toString());
+if(!catalog.routes.some((r:any)=>policy.sourceIds.includes(r.id))&&!existsSync(path.join(root,'content/routes/island-line'))){console.log('Island routes already retired.');process.exit(0);}
+if(existsSync(archive)||existsSync(stage))throw Error('Existing retirement snapshot retained; reconcile before another activation');
+const affected=['island-line','island-line-remastered'],hashes=new Map(affected.map(id=>[id,sha(readFileSync(path.join(root,'content/routes',id,'manifest.json')))]));
+mkdirSync(path.join(archive,'content/routes'),{recursive:true});writeFileSync(path.join(archive,'content/catalog.json'),catalogBytes);
+for(const id of affected){cpSync(path.join(root,'content/routes',id),path.join(archive,'content/routes',id),{recursive:true});const owner=JSON.parse(readFileSync(path.join(archive,'content/routes',id,'manifest.json'),'utf8'));for(const pin of owner.files){const bytes=readFileSync(path.join(archive,pin.url));if(sha(bytes)!==pin.sha256||bytes.length!==pin.bytes)throw Error(`Changed retirement archive input ${pin.url}`);}}
+mkdirSync(path.join(stage,'content/routes'),{recursive:true});cpSync(path.join(root,'content/routes/island-line-remastered'),path.join(stage,'content/routes/island-line-remastered'),{recursive:true});
+const next=applyApprovedRouteRetirements(catalog),pruned=pruneRetiredIslandOwner(stage,next);writeFileSync(path.join(stage,'content/catalog.json'),json(next));
+for(const kind of['routes','trains']){mkdirSync(path.join(stage,'content',kind),{recursive:true});for(const id of readdirSync(path.join(root,'content',kind))){if(kind==='routes'&&affected.includes(id))continue;symlinkSync(path.join(root,'content',kind,id),path.join(stage,'content',kind,id));}}
+const verification=verifyCanonicalContent(stage);
+if(!readFileSync(catalogFile).equals(catalogBytes)||[...hashes].some(([id,hash])=>sha(readFileSync(path.join(root,'content/routes',id,'manifest.json')))!==hash))throw Error('Live Island owners/catalog changed; original archive retained, restage after reconciliation');
+const displaced=path.join(work,'displaced');mkdirSync(displaced);let moved:string[]=[],installed=false;
+try{for(const id of affected){renameSync(path.join(root,'content/routes',id),path.join(displaced,id));moved.push(id);}renameSync(path.join(stage,'content/routes/island-line-remastered'),path.join(root,'content/routes/island-line-remastered'));installed=true;const temp=catalogFile+'.retirement.tmp';writeFileSync(temp,json(next));renameSync(temp,catalogFile);}
+catch(error){if(installed)rmSync(path.join(root,'content/routes/island-line-remastered'),{recursive:true,force:true});for(const id of moved)renameSync(path.join(displaced,id),path.join(root,'content/routes',id));writeFileSync(catalogFile,catalogBytes);throw error;}
+rmSync(displaced,{recursive:true});const report={archivePublicRoot:archive,retiredRouteIds:policy.sourceIds,retiredLaunchIds:catalog.launches.filter((l:any)=>policy.sourceIds.includes(l.routeId)).map((l:any)=>l.id),replacement:policy.replacementId,pruned,verification,userEvidence:policy.userEvidence};writeFileSync(path.join(work,'activation.json'),json(report));console.log(json(report));

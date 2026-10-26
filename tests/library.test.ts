@@ -58,7 +58,7 @@ describe("content library selection", () => {
    try{
     const read=(url:string)=>JSON.parse(readFileSync('public'+url,'utf8'));
     const catalog=read('/content/catalog.json') as ContentLibrary;
-    const launch=catalog.launches.find(launch=>launch.id==='island-line-a246')!;
+    const launch=(catalog.launches.find(launch=>launch.id==='island-line-full-remastered-a246-remastered')??catalog.launches.find(launch=>launch.id==='island-line-a246'))!;
     const routeOwner=read(launch.routeManifestUrl!),trainOwner=read(launch.trainManifestUrl!);
     const r=routeOwner.variants[launch.routeId],t=trainOwner.variants[launch.trainId];
     const service=read(r.serviceUrl),train=read(t.trainUrl),panel=read(t.panelUrl);
@@ -76,7 +76,7 @@ describe("content library selection", () => {
  });
  it('drives representative canonical RW and full F services through ordinary controls',async()=>{
    localFetch();const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
-   const selected=[catalog.launches.find(l=>l.id.startsWith('bulk-')&&/island-line/.test(l.trainId))??catalog.launches.find(l=>l.id==='island-line-a246')!,catalog.launches.find(l=>l.id.startsWith('bulk-')&&l.trainId==='train-r46-2014-8-car')??catalog.launches.find(l=>l.id==='nyc-f-r46')!];
+   const selected=[catalog.launches.find(l=>l.id.startsWith('bulk-')&&/island-line/.test(l.trainId))??(catalog.launches.find(l=>l.id==='island-line-full-remastered-a246-remastered')??catalog.launches.find(l=>l.id==='island-line-a246'))!,catalog.launches.find(l=>l.id.startsWith('bulk-')&&l.trainId==='train-r46-2014-8-car')??catalog.launches.find(l=>l.id==='nyc-f-r46')!];
    for(const launch of selected){
     const {service,train}=await loadSessionContent('?service='+encodeURIComponent(launch.id));
     const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals};

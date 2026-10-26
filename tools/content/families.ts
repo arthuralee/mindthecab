@@ -4,6 +4,7 @@ import path from 'node:path';
 import {verifyCanonicalContent} from './verify';
 import {pathToFileURL} from 'node:url';
 import {applyApprovedTrainRetirements,approvedTrainRetirements} from './trainRetirements';
+import {applyApprovedRouteRetirements,pruneRetiredIslandOwner,islandRetirementActive,ISLAND_ROUTE_RETIREMENT} from './routeRetirements';
 const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const read=(root:string,url:string)=>readFileSync(path.join(root,url));
@@ -35,7 +36,7 @@ export function familyIdentity(kind:'route'|'train',item:{id:string;title?:strin
 /** Aggregate saved, pinned owners. No source conversion or creative generation occurs. Destination must be separate. */
 export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,options:{overlayRoot?:string}={}) {
  if(path.resolve(sourceRoot)===path.resolve(destinationRoot))throw Error('Family aggregation requires separate staging');
- const catalog=applyApprovedTrainRetirements(JSON.parse(read(options.overlayRoot&&existsSync(path.join(options.overlayRoot,'content/catalog.json'))?options.overlayRoot:sourceRoot,'/content/catalog.json').toString()));
+ const catalog=applyApprovedRouteRetirements(applyApprovedTrainRetirements(JSON.parse(read(options.overlayRoot&&existsSync(path.join(options.overlayRoot,'content/catalog.json'))?options.overlayRoot:sourceRoot,'/content/catalog.json').toString())));
  const stats={before:{files:0,bytes:0},after:{files:0,bytes:0},routes:catalog.routes.length,trains:catalog.trains.length,launches:catalog.launches.length,families:0};
  for(const kind of ['route','train'] as const){
   const plural=kind==='route'?'routes':'trains',items=catalog[plural] as any[];
@@ -102,6 +103,7 @@ export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,
  for(const launch of catalog.launches){const r=catalog.routes.find((i:any)=>i.id===launch.routeId),t=catalog.trains.find((i:any)=>i.id===launch.trainId);if(!r||!t)throw Error(`Missing launch variant ${launch.id}`);if(!r.familyId||!t.familyId)continue;Object.assign(launch,{routeFamilyId:r.familyId,trainFamilyId:t.familyId,routeManifestUrl:r.manifestUrl,trainManifestUrl:t.manifestUrl,manifestUrl:r.manifestUrl});}
  for(const entry of readdirSync(path.join(sourceRoot,'content'),{withFileTypes:true}))if(entry.isDirectory()&&!['routes','trains'].includes(entry.name))cpSync(path.join(sourceRoot,'content',entry.name),path.join(destinationRoot,'content',entry.name),{recursive:true});
  mkdirSync(path.join(destinationRoot,'content'),{recursive:true});writeFileSync(path.join(destinationRoot,'content/catalog.json'),json(catalog));
+ pruneRetiredIslandOwner(destinationRoot,catalog);
  const measure=(root:string)=>{let files=0,bytes=0;const visit=(dir:string)=>{for(const e of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())visit(p);else{files++;bytes+=statSync(p).size;}}};visit(path.join(root,'content'));return{files,bytes};};
  stats.before=measure(sourceRoot);stats.after=measure(destinationRoot);return stats;
 }
@@ -130,10 +132,11 @@ export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalo
    }
   }
   for(const plural of ['routes','trains']){
-   for(const id of readdirSync(path.join(publicRoot,'content',plural)))if(!affected.has(plural+'/'+id)&&!(plural==='trains'&&approvedTrainRetirements.some(retirement=>retirement.familyId===id&&next.trains.some((train:any)=>train.id===retirement.replacementId)))){const target=path.join(stage,'content',plural,id);rmSync(target,{recursive:true,force:true});cpSync(path.join(publicRoot,'content',plural,id),target,{recursive:true});}
+   for(const id of readdirSync(path.join(publicRoot,'content',plural)))if(!(plural==='routes'&&islandRetirementActive(next)&&id===ISLAND_ROUTE_RETIREMENT.retiredFamilyId)&&!affected.has(plural+'/'+id)&&!(plural==='trains'&&approvedTrainRetirements.some(retirement=>retirement.familyId===id&&next.trains.some((train:any)=>train.id===retirement.replacementId)))){const target=path.join(stage,'content',plural,id);rmSync(target,{recursive:true,force:true});cpSync(path.join(publicRoot,'content',plural,id),target,{recursive:true});}
    next[plural]=next[plural].map((item:any)=>{const old=previous[plural].find((old:any)=>old.id===item.id);return old&&!affected.has(plural+'/'+item.familyId)?old:item;});
   }
   next.launches=next.launches.map((launch:any)=>{const old=previous.launches.find((old:any)=>old.id===launch.id);return old&&old.trainId===launch.trainId&&!affected.has('routes/'+launch.routeFamilyId)&&!affected.has('trains/'+launch.trainFamilyId)?old:launch;});
+  pruneRetiredIslandOwner(stage,next);
   writeFileSync(path.join(stage,'content/catalog.json'),json(next));
   const measure=(dir:string):{files:number;bytes:number}=>readdirSync(dir,{withFileTypes:true}).reduce((total,e)=>{const p=path.join(dir,e.name),item=e.isDirectory()?measure(p):{files:1,bytes:statSync(p).size};return{files:total.files+item.files,bytes:total.bytes+item.bytes};},{files:0,bytes:0});stats.after=measure(path.join(stage,'content'));
  }

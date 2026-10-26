@@ -31,7 +31,7 @@ it('marks remastered variants without repeating the edition in their names',()=>
 it('marks only the saved shortened checkpoints, including remastered copies',()=>{
  const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
  expect(catalog.routes.filter(isShortenedTestRoute).map(route=>route.id).sort()).toEqual([
-  'island-line','island-line-remastered','nyc-f','nyc-f-remastered','tsuen-wan',
+  'nyc-f','nyc-f-remastered','tsuen-wan',
  ]);
 });
 it('uses explicit coverage metadata and never mistakes short source services or partial artwork for truncation',()=>{

@@ -1,0 +1,11 @@
+import{chromium}from'@playwright/test';import assert from'node:assert/strict';import{mkdir,writeFile}from'node:fs/promises';
+const base=process.env.BASE_URL??'http://127.0.0.1:4192',out='reference-content/evidence/island-retirement';await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']}),page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
+page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
+try{
+ await page.goto(base+'/');await page.locator('#library-variant').waitFor();const options=await page.locator('#library-variant option').evaluateAll(os=>os.map(o=>o.value));assert.deepEqual(options,['island-line-full-remastered']);assert.match(await page.locator('.library-briefing').innerText(),/7.90 KM/);assert.equal(await page.locator('.library-briefing .library-route-scope').count(),0);await page.screenshot({path:`${out}/library.png`});
+ await page.locator('#library-start').click();await page.getByRole('button',{name:'Play',exact:true}).click({timeout:90000});await page.waitForFunction(()=>!window.mindthecabDebug.snapshot().paused);
+ const live=await page.evaluate(()=>window.mindthecabDebug.report());assert.equal(live.routeId,'island-line-full-remastered');assert.equal(live.trainId,'a246-remastered');assert.equal(live.world.platformDoors.stations.length,9);assert.deepEqual(live.world.delivery.failures,{});await page.screenshot({path:`${out}/play.png`});
+ await page.goto(base+'/?service=island-line-full-remastered-a246-remastered&inspect=route&at=317.5');await page.waitForFunction(()=>{const r=window.mindthecabDebug?.report();return r?.routeScanner?.ready&&r.routeScanner.renderedMeters===317.5;},null,{timeout:90000});const scan=await page.evaluate(()=>window.mindthecabDebug.report());assert.equal(scan.routeScanner.endMeters,7900);assert.deepEqual(scan.world.delivery.failures,{});assert.deepEqual(errors,[]);
+ await writeFile(`${out}/review.json`,JSON.stringify({browser:browser.version(),options,live,scan,errors},null,2));console.log('PASS sole full Island variant, default launch, normal driving start and scanner');
+}finally{await browser.close();}

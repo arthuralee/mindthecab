@@ -7,6 +7,7 @@ import {sha256} from './package';
 import {validateRangeOverrides,type RangeOverride} from './overrides';
 import {sourcePlacementMatrix} from './islandSource';
 import {verifyCanonicalContent} from '../content/verify';
+import {ISLAND_ROUTE_RETIREMENT,applyApprovedRouteRetirements,pruneRetiredIslandOwner} from '../content/routeRetirements';
 import type {ImportedService} from '../../src/content/imported';
 import type {ContentLibrary} from '../../src/content/library';
 export const FULL_ISLAND_ID='island-line-full-remastered';
@@ -23,12 +24,15 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
  const outputPins=new Map<string,any>(approval.outputs.map((f:any)=>[f.path,f]));
  for(const file of approval.outputs){const bytes=read(candidate,file.path);if(sha256(bytes)!==file.sha256||bytes.length!==file.bytes)throw Error(`Changed candidate output ${file.path}`);}
  const candidateBytes=(file:string)=>{if(!outputPins.has(file))throw Error(`Unpinned saved candidate ${file}`);return read(candidate,file);};
- const catalogBytes=read(publicRoot,'/content/catalog.json'),catalog=JSON.parse(catalogBytes.toString()) as ContentLibrary;
- const sourceItem=catalog.routes.find(r=>r.id===sourceId)!;
+ const catalogBytes=read(publicRoot,'/content/catalog.json'),catalogInput=JSON.parse(catalogBytes.toString()) as ContentLibrary;
+ let catalog=catalogInput;
+ const sourceRoot=catalog.routes.some(r=>r.id===sourceId)?publicRoot:path.resolve(ISLAND_ROUTE_RETIREMENT.archivePublicRoot);
+ const sourceCatalog=sourceRoot===publicRoot?catalog:parse(sourceRoot,'content/catalog.json') as ContentLibrary;
+ const sourceItem=sourceCatalog.routes.find(r=>r.id===sourceId)!;
  if(!sourceItem?.manifestUrl)throw Error('Full original route is not playable');
- const sourceManifestBytes=read(publicRoot,sourceItem.manifestUrl),sourceManifest=JSON.parse(sourceManifestBytes.toString());
+ const sourceManifestBytes=read(sourceRoot,sourceItem.manifestUrl),sourceManifest=JSON.parse(sourceManifestBytes.toString());
  const sourceVariant=sourceManifest.variants[sourceId];
- const serviceBytes=read(publicRoot,sourceVariant.serviceUrl);
+ const serviceBytes=read(sourceRoot,sourceVariant.serviceUrl);
  if(sha256(serviceBytes)!==provenance.sourceServiceSha256)throw Error('Source service changed; review and reauthor instead of retargeting saved art');
  const service:ImportedService=JSON.parse(serviceBytes.toString()),original=structuredClone(service);
  if(service.signalVisualBindings?.length)throw Error('Source now has operational mesh signal bindings; review their placement mapping before baking scenes');
@@ -48,7 +52,7 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
  const inputPins=new Map<string,any>(sourceManifest.files.map((f:any)=>[f.url,f])),copied=new Map<string,string>();
  const copy=(url:string):string=>{
   if(copied.has(url))return copied.get(url)!;
-  const pin=inputPins.get(url),bytes=read(publicRoot,url);
+  const pin=inputPins.get(url),bytes=read(sourceRoot,url);
   if(!pin||sha256(bytes)!==pin.sha256||bytes.length!==pin.bytes)throw Error(`Unpinned or changed source resource ${url}`);
   const output=/\.(gltf|json)$/.test(url)?json(rewrite(JSON.parse(bytes.toString()),url)):bytes;
   const target=asset(path.extname(url),output);copied.set(url,target);return target;
@@ -88,7 +92,8 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
   return {placementId,leftNode:door.leftNode,rightNode:door.rightNode,slideVector:door.slideVector,travelMeters:door.travelMeters,stopMeters:door.stopMeters};
  });
  service.scenery=bindings.scenery;
- const checkpoint=parse(publicRoot,manifest.variants['island-line-remastered'].serviceUrl);
+ const presentationVariant=manifest.variants[FULL_ISLAND_ID]??manifest.variants['island-line-remastered'];
+ const checkpoint=parse(publicRoot,presentationVariant.serviceUrl);
  service.sceneryWindow=checkpoint.sceneryWindow;
  service.id=FULL_ISLAND_ID;service.title='Island Line — Remastered · Sheung Wan → Quarry Bay';service.route.id=FULL_ISLAND_ID;
  service.scenario={...service.scenario,id:FULL_ISLAND_ID,routeId:FULL_ISLAND_ID};
@@ -98,14 +103,14 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
  const variantPrefix=prefix+`variants/${FULL_ISLAND_ID}/`;
  const serviceUrl=put(variantPrefix+'service.json',json(service));
  const evidence:Record<string,string>={};
- for(const name of ['IMPORT-REPORT.md','IMPORT-REPORT.json']){const url=sourceVariant.evidence[name],pin=inputPins.get(url),bytes=read(publicRoot,url);if(!pin||sha256(bytes)!==pin.sha256)throw Error(`Changed import evidence ${url}`);evidence[name]=put(variantPrefix+name,bytes);}
+ for(const name of ['IMPORT-REPORT.md','IMPORT-REPORT.json']){const url=sourceVariant.evidence[name],pin=inputPins.get(url),bytes=read(sourceRoot,url);if(!pin||sha256(bytes)!==pin.sha256)throw Error(`Changed import evidence ${url}`);evidence[name]=put(variantPrefix+name,bytes);}
  const notePath=approval.evidence?.report??'docs/reports/island-full-remaster.md';
  if(!/^docs\/reports\/[a-z0-9-]+\.md$/.test(notePath))throw Error('Expected a repository remaster report');
  const note=readFileSync(notePath);
  evidence['REMASTER.md']=put(variantPrefix+'REMASTER.md',note);
  // Keep the actual saved-output approval and source-bound mappings alongside the variant.
  for(const name of ['approval.json','provenance.json','ranges.json','route.json','world-bindings.json','softening.json',...(outputPins.has('screendoors.json')?['screendoors.json']:[])])put(variantPrefix+name,read(candidate,name));
- manifest.variants[FULL_ISLAND_ID]={id:FULL_ISLAND_ID,title:service.title,serviceUrl,presentation:{...sourceVariant.presentation,cameraPitchRadians:manifest.variants['island-line-remastered'].presentation.cameraPitchRadians},evidence,provenance:{sourceVariantId:sourceId,sourceServiceSha256:sha256(serviceBytes),candidateApprovalSha256:sha256(read(candidate,'approval.json')),sourceManifestSha256:sha256(sourceManifestBytes)}};
+ manifest.variants[FULL_ISLAND_ID]={id:FULL_ISLAND_ID,title:service.title,serviceUrl,presentation:{...sourceVariant.presentation,cameraPitchRadians:presentationVariant.presentation.cameraPitchRadians},evidence,provenance:{sourceVariantId:sourceId,sourceServiceSha256:sha256(serviceBytes),candidateApprovalSha256:sha256(read(candidate,'approval.json')),sourceManifestSha256:sha256(sourceManifestBytes)}};
  manifest.sources=[...new Map([...manifest.sources,...sourceManifest.sources].map((source:any)=>[JSON.stringify(source),source])).values()];
  put(prefix+'IMPORT-REPORT.json',json({schemaVersion:1,familyId:family,baseFamilyId:'island-line',edition:'remastered',variants:Object.values(manifest.variants).map((v:any)=>({id:v.id,title:v.title,evidence:v.evidence})),notes:'Saved remastered variants; per-variant source reports and remaster coverage remain authoritative.'}));
  put(prefix+'IMPORT-REPORT.md',Buffer.from('# Island Line remastered family\n\n'+Object.values(manifest.variants).map((v:any)=>`- ${v.id}: ${v.title}\n`).join('')+'\nPer-variant import and remaster reports define source limitations, coverage and review status.\n'));
@@ -114,26 +119,27 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
  const upsert=<T extends {id:string}>(items:T[],item:T)=>[...items.filter(i=>i.id!==item.id),item];
  const priorRoute=catalog.routes.find(route=>route.id===FULL_ISLAND_ID),hasScreenDoors=outputPins.has('screendoors.json');
  catalog.routes=upsert(catalog.routes,{...sourceItem,...priorRoute,id:FULL_ISLAND_ID,title:service.title,familyId:family,baseFamilyId:'island-line',edition:'remastered',manifestUrl:prefix+'manifest.json',sourcePath:'Saved full Island Line remaster',presentation:{...priorRoute?.presentation,shortenedForTesting:false,remasterNote:hasScreenDoors?'Full 0–7900 m scenery; screen doors at all nine passenger stations':'Full 0–7900 m scenery; source layouts and artwork retained'}});
- const sourceLaunch=catalog.launches.find(l=>l.routeId===sourceId&&l.trainId==='a246-remastered');if(!sourceLaunch)throw Error('Expected existing compatible A246 full-source pairing');
+ const sourceLaunch=catalog.launches.find(l=>l.id===FULL_ISLAND_LAUNCH)??sourceCatalog.launches.find(l=>l.routeId===sourceId&&l.trainId==='a246-remastered');if(!sourceLaunch)throw Error('Expected existing compatible A246 full-source pairing');
  const launch=structuredClone(catalog.launches.find(launch=>launch.id===FULL_ISLAND_LAUNCH)??sourceLaunch);Object.assign(launch,{id:FULL_ISLAND_LAUNCH,title:service.title+' · MTR A246 — Remastered cab',routeId:FULL_ISLAND_ID,routeFamilyId:family,manifestUrl:prefix+'manifest.json',routeManifestUrl:prefix+'manifest.json',distanceMeters:bounds.endMeters,durationSeconds:service.serviceStops.at(-1)!.departureSeconds,description:hasScreenDoors?'Full source extent to Quarry Bay with softened imagery, dimensional rail/platform detail, station lighting and screen doors at all nine passenger stations. Added doors follow the existing source-artwork approximation. A246 cab, operations and audio retained.':'Full source extent to Quarry Bay with softened source imagery, dimensional rail/platform details and station lighting. Existing A246 cab and source operations/audio retained.'});
  if(launch.scenarioOverride?.scenario)launch.scenarioOverride.scenario={...launch.scenarioOverride.scenario,id:FULL_ISLAND_LAUNCH,routeId:FULL_ISLAND_ID};
  catalog.launches=upsert(catalog.launches,launch);
+ catalog=applyApprovedRouteRetirements(catalog);pruneRetiredIslandOwner(stage,catalog);
  writeFileSync(path.join(stage,'content/catalog.json'),json(catalog));
  // Link unaffected live families for verification only; never activate a stale complete library tree.
  for(const plural of ['routes','trains']){mkdirSync(path.join(stage,'content',plural),{recursive:true});for(const id of readdirSync(path.join(publicRoot,'content',plural))){if(plural==='routes'&&id===family)continue;symlinkSync(path.join(publicRoot,'content',plural,id),path.join(stage,'content',plural,id));}}
  const verification=verifyCanonicalContent(stage);
- const report={schemaVersion:1,stage,candidate,sourceManifestUrl:sourceItem.manifestUrl,sourceManifestSha256:sha256(sourceManifestBytes),targetManifestSha256:originalTargetSha256,catalogSha256:sha256(catalogBytes),candidateApprovalSha256:sha256(read(candidate,'approval.json')),chunks:scenes.length,sourcePlacements:original.placements.length,doors:service.platformDoors!.length,stations:bounds.stations,verification,activated:false};
+ const report={schemaVersion:1,stage,candidate,sourcePublicRoot:sourceRoot,sourceManifestUrl:sourceItem.manifestUrl,sourceManifestSha256:sha256(sourceManifestBytes),targetManifestSha256:originalTargetSha256,catalogSha256:sha256(catalogBytes),candidateApprovalSha256:sha256(read(candidate,'approval.json')),chunks:scenes.length,sourcePlacements:original.placements.length,doors:service.platformDoors!.length,stations:bounds.stations,verification,activated:false};
  writeFileSync(path.join(workRoot,'stage.json'),json(report));return report;
 }
 
 export function activateFullIsland(publicRoot:string,workRoot:string){
  const report=parse(workRoot,'stage.json'),stage=report.stage,snapshot=path.join(workRoot,'snapshot');
  if(existsSync(snapshot))throw Error('Existing snapshot retained; prepare a fresh stage for another activation');
- if(sha256(read(publicRoot,'content/catalog.json'))!==report.catalogSha256||sha256(read(publicRoot,report.sourceManifestUrl))!==report.sourceManifestSha256||sha256(read(publicRoot,prefix+'manifest.json'))!==report.targetManifestSha256)throw Error('Live source, remaster or catalog changed; reconcile into a fresh stage');
+ if(sha256(read(publicRoot,'content/catalog.json'))!==report.catalogSha256||sha256(read(report.sourcePublicRoot??publicRoot,report.sourceManifestUrl))!==report.sourceManifestSha256||sha256(read(publicRoot,prefix+'manifest.json'))!==report.targetManifestSha256)throw Error('Live source, remaster or catalog changed; reconcile into a fresh stage');
  if(sha256(read(report.candidate,'approval.json'))!==report.candidateApprovalSha256)throw Error('Candidate review metadata changed; restage');
  const verification=verifyCanonicalContent(stage);
  // Recheck immediately before the scoped switch, after full hash verification.
- if(sha256(read(publicRoot,'content/catalog.json'))!==report.catalogSha256||sha256(read(publicRoot,report.sourceManifestUrl))!==report.sourceManifestSha256||sha256(read(publicRoot,prefix+'manifest.json'))!==report.targetManifestSha256)throw Error('Live content changed during verification; restage');
+ if(sha256(read(publicRoot,'content/catalog.json'))!==report.catalogSha256||sha256(read(report.sourcePublicRoot??publicRoot,report.sourceManifestUrl))!==report.sourceManifestSha256||sha256(read(publicRoot,prefix+'manifest.json'))!==report.targetManifestSha256)throw Error('Live content changed during verification; restage');
  mkdirSync(snapshot,{recursive:true});cpSync(path.join(publicRoot,'content/catalog.json'),path.join(snapshot,'catalog.json'));
  const target=path.join(publicRoot,prefix),backup=path.join(snapshot,family);renameSync(target,backup);
  try{renameSync(path.join(stage,prefix),target);const temp=path.join(publicRoot,'content/catalog.json.island-full.tmp');cpSync(path.join(stage,'content/catalog.json'),temp);renameSync(temp,path.join(publicRoot,'content/catalog.json'));}
