@@ -1,5 +1,9 @@
 # R46 driver viewpoint correction
 
+Current setting after user feedback: **2.50 m eye height with 5° downward pitch** for both formations. This supersedes the initial 2.25 m level-view trial described below; user visual acceptance remains pending.
+
+## Initial height trial (superseded)
+
 26 October 2026. Arthur reported that the train felt too high across the F Line. Both retained R46 formations inherited a 2.70 m driver eye from source `#CAB`. The published remastered train now overrides only the displayed eye height to **2.25 m above the track**, a 45 cm reduction chosen from matching in-game views. This is an approximate seated viewpoint, not a surveyed cab measurement; user driving review remains pending.
 
 The existing `presentation.cameraEye` field supplies the correction. Train presentation takes precedence over route presentation, including the historical camera overrides in `nyc-f` and `nyc-f-remastered`; the full F variants otherwise inherited the source cockpit. Both `train-r46-2014-4-car-remastered` and `train-r46-2014-8-car-remastered` retain their individual source lateral/longitudinal offsets, 45° lens and original pitch. No runtime or schema changes were needed.
@@ -11,3 +15,17 @@ The reviewed/installed family build is `8fa374e6b8d8a1094d4cd35d`. Publication c
 Visible-browser evidence is under `reference-content/evidence/r46-height/`: matching Stillwell before/candidate frames, corrected original/remastered route frames, full-service Church Avenue (9444 m) and Broadway–Lafayette (20595 m) frames, and an ordinary game launch. The browser check verifies both formations' exact camera offsets, lens and pitch, loaded normalized cab, requested/rendered chainage, moving inspection scenery, normal Play launch and keyboard brake control with no page/runtime errors. These bounded checks do not establish a full-route drive or user visual acceptance. The saved artwork's existing review status remains unchanged.
 
 Validation: 39 focused photographic/configuration/remaster tests passed; project typechecking and standalone offline publisher typechecking passed. Packaging tests assert the lowered presentation and unchanged source cockpit. Run `BASE_URL=<preview-url> node tests/browser/r46-height.mjs` for the visible installed-content regression. `TRAIN_MANIFEST=<private staged manifest>` previews the staged owner with byte-identical live dependencies before activation. Ordinary repackaging uses `node --import tsx tools/r46-remaster/photo.ts`; saved private artwork and archived source remain required inputs.
+
+## Height and downward-angle follow-up
+
+Arthur reported that the 2.25 m trial might be too low and clarified that a more downward-facing perspective could be the intended improvement. Matching Stillwell comparisons tested the trial, a 2.50 m eye with 3° downward pitch, and the original 2.70 m height with the same pitch. Arthur then requested another 1–2° of downward tilt. The final 2.50 m / 5° view restores 25 cm of height and exposes more forward track through the unchanged photographic windshield. These are visual tuning values, not a surveyed cab reconstruction.
+
+The existing train `presentation.cameraEye` and `presentation.cameraPitchRadians` fields express the change; no runtime, schema, cab-image or route changes are involved. The shared renderer uses positive pitch to look downward; its debug report exposes the equivalent source-driver pitch as −5°. Source lateral/longitudinal offsets and 45° lens are retained. Source train JSON, panels, textures, meshes, audio and catalog stay byte-identical. Only camera presentation and the three remaster-note files change; all 218 R46 launch links and 74 route/formation pairs remain. Resource costs are unchanged.
+
+Evidence for this follow-up is saved separately under `reference-content/evidence/r46-pitch/`, preserving the earlier trial's evidence. The updated `tests/browser/r46-height.mjs` checks the revised height and pitch across both formations, original/remastered routes, elevated and underground stations, moving inspection scenery and ordinary Play/brake control. The 39 focused tests and project typechecking pass. The viewpoint still needs user driving review; previous artwork review status is retained.
+
+The intermediate 3° staged build was `44ad23c583bc90a6e7678c7e` (not activated); library verification retains 254 launches, 14 owners, 64 variants and 10,082 pinned files. Comparing the staged family with the previous trial confirms that only camera-eye/pitch presentation and three `REMASTER.md` files differ, with no catalog change. Standalone offline publisher typechecking also passes. Activation requires an unchanged reviewed build and live catalog/owner snapshot.
+
+The final 5° build is `fc78642499a11bcebaee6890`. Its visible browser regression passed at original/remastered Stillwell and full-service Church Avenue, including inspection motion and ordinary Play/brake control; frames and results are under `reference-content/evidence/r46-pitch/final5/`. The intermediate 3° browser run was stopped when the user requested the extra tilt; it is not counted as final validation.
+
+Activation and the recoverable preceding train family are saved under `reference-content/r46-photo-publication/publication-rVt1d9/`; the catalog and unrelated owner hashes matched the review snapshot.
