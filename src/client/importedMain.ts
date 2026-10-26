@@ -69,7 +69,10 @@ async function boot() {
         document.querySelector('.dev a')!.setAttribute('href', contentUrl(manifest.serviceUrl));
         if (!baseline) { const trainingButton = document.querySelector<HTMLButtonElement>('#training')!; trainingButton.disabled = true; trainingButton.title = 'This authored training fixture is available only on the Island Line checkpoint.'; }
     }
-    const notice=document.createElement('aside');notice.id='delivery-notice';notice.className='delivery-notice hidden';notice.setAttribute('role','status');notice.innerHTML='<span>Loading railway ahead · train and timetable held</span><button id="retry-delivery">Retry scenery</button>';document.querySelector('main')!.append(notice);
+    const notice=document.createElement('aside');notice.id='delivery-notice';notice.className='delivery-notice hidden';notice.setAttribute('role','status');notice.innerHTML='<span class="delivery-spinner" aria-hidden="true"></span><span class="delivery-message">Loading scenery</span><button id="retry-delivery" hidden>Retry scenery</button>';document.querySelector('main')!.append(notice);
+    const deliverySpinner=notice.querySelector<HTMLElement>('.delivery-spinner')!;
+    const deliveryMessage=notice.querySelector<HTMLElement>('.delivery-message')!;
+    const deliveryRetry=notice.querySelector<HTMLButtonElement>('#retry-delivery')!;
     const byId = (id: string) => document.getElementById(id)!;
     const errors: string[] = [];
     window.addEventListener('error', event => errors.push(event.message));
@@ -462,8 +465,14 @@ async function boot() {
         });
         firstFrame ??= performance.now();
         runtimePerformance.measure('ui', renderUi);
-        byId('delivery-notice')?.classList.toggle('hidden', contentReady);
-        if (!contentReady) { byId('overlay').classList.remove('hidden'); byId('intro-text').textContent = 'getDeliveryErrors' in world && world.getDeliveryErrors().length ? `Scenery could not load. Your train and timetable are held. Retry scenery to continue. ${world.getDeliveryErrors()[0]}` : 'Loading the railway ahead. Your train and timetable are held safely.'; byId('start').textContent = 'Retry scenery'; }
+        notice.classList.toggle('hidden', contentReady);
+        if (!contentReady) {
+            const failed=world.getDeliveryErrors().length>0;
+            const message=failed?'Scenery could not load':'Loading scenery';
+            if(deliveryMessage.textContent!==message)deliveryMessage.textContent=message;
+            deliverySpinner.hidden=failed;
+            deliveryRetry.hidden=!failed;
+        }
         if (now - metricsTime > 1000 && byId('metrics').closest('details')?.open) {
             runtimePerformance.measure('diagnostics', () => { byId('metrics').textContent = JSON.stringify(report(), null, 2); });
             metricsTime = now;
