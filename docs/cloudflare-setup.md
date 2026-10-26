@@ -23,15 +23,13 @@ The dry run copies the selected complete route and train families into a private
 
 ## Upload packages and activate the catalog
 
-Set the R2 S3 endpoint, bucket and credentials in your local shell or a secure credential manager. Do not save credentials in a repository file:
+Copy `.env.example` to `.env` in the repository root and fill in your R2 S3 endpoint, bucket and credentials. `.env` and `.env.*` are ignored by Git; only the placeholder `.env.example` is tracked. Keep these variable names as shown, without `VITE_` prefixes, so credentials stay out of the browser build. Node loads the file explicitly with `--env-file=.env` (Node 20.6 or newer):
 
 ```sh
-export R2_ENDPOINT='https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com'
-export R2_BUCKET='YOUR_PRIVATE_PREVIEW_BUCKET'
-export AWS_ACCESS_KEY_ID='YOUR_R2_TOKEN_ID'
-export AWS_SECRET_ACCESS_KEY='YOUR_R2_TOKEN_SECRET'
-node --import tsx tools/hosting/publish.ts --launch island-line-full-remastered-a246-remastered
+node --env-file=.env --import tsx tools/hosting/publish.ts --launch island-line-full-remastered-a246-remastered
 ```
+
+You can still supply the same variables through your shell or credential manager and omit `--env-file`. Existing shell variables take precedence over values in the file.
 
 The Node uploader uses the AWS SDK with bounded retries and streams downloads through SHA-256 verification. It uploads each selected family under `content/packages/{routes|trains}/{family}/{version}/`. A version is derived from all saved family file names and SHA-256 digests. Existing objects are read and compared, never overwritten with different bytes. JSON/glTF files also get Brotli sidecars; the original saved bytes remain available and keep their manifest SHA-256 pins. The publisher downloads each uploaded object and checks SHA-256 and byte count. It stores a copy of the previous catalog and a successful upload log in the printed staging folder. Only after every object verifies does it conditionally replace `content/catalog.json` using the remote catalog's ETag **as a concurrency token**, not as a content digest. Upload/readback failures leave the active catalog untouched. If the catalog PUT response is lost, the publisher reads back the catalog and reports success only when its bytes exactly match the intended update; otherwise it reports the error without an unconditional retry. Uploaded unused versions can remain safely in R2. The command never deletes old packages.
 
