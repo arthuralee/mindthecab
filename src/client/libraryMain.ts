@@ -5,10 +5,24 @@ import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, withCompatibleRemasteredTrains, type ContentLibrary } from '../content/library';
 import { contentUrl, setContentVersions } from './contentTransport';
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
+const selectionKey = 'mindthecab.library.selection';
 export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
     catalog = withCompatibleRemasteredTrains(catalog);
     let selected = catalog.launches.find(launch => launch.id === catalog.defaultLaunchId) ?? catalog.launches[0];
+    try {
+        const savedId = localStorage.getItem(selectionKey);
+        if (savedId) selected = resolveLibraryLaunch(catalog, savedId);
+    } catch {
+        // Unavailable services and blocked storage retain the catalog default.
+    }
     const paint = () => {
+        if (selected) {
+            try {
+                localStorage.setItem(selectionKey, selected.id);
+            } catch {
+                // Selection still works when browser storage is unavailable.
+            }
+        }
         const shortTitle = (id: string) => {const route=catalog.routes.find(route=>route.id===id);return route?libraryRouteLabel(route):id;};
         const presentation = (id: string) => catalog.routes.find(route => route.id === id)?.presentation;
         const theme = (id: string) => presentation(id)?.theme ?? (id.startsWith('nyc-f') ? 'nyc' : id.includes('tsuen') ? 'tsuen' : 'island');
