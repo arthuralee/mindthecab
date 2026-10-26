@@ -38,10 +38,13 @@ The catalog is the sole activation pointer. A running game keeps the package ver
 ## Build and deploy the application
 
 ```sh
-npm run typecheck
-MTR_HOSTED_BUILD=1 VITE_HOSTED=1 npx vite build --outDir dist-hosted
+npm run build:hosted
 npx wrangler deploy --config wrangler.preview.jsonc
 ```
+
+For a Git-connected Cloudflare Worker, set **Settings → Build → Build command** to `npm run build:hosted` and **Deploy command** to `npx wrangler deploy`. The committed `wrangler.jsonc` must name your Worker and bucket; an ignored local preview config is not present in Cloudflare's checkout. Set the root directory to this repository's root. Cloudflare must build the app before deploying because `dist-hosted/` is generated and intentionally excluded from Git. The ordinary `npm run build` generates the local content-inclusive build, not the hosted artifact.
+
+Cloudflare's [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) define separate build and deploy commands; do not rely on a Wrangler custom build hook for that Git integration. If deployment reports that `assets.directory` does not exist, check that the hosted build command ran successfully first.
 
 `dist-hosted/` contains the Vite app without `public/content/`; do not deploy the ordinary `dist/` build to Static Assets. The Worker binding and Static Assets are deployed together. Deploy code separately from content updates, and keep old hashed application chunks available while existing tabs may still request them. The Worker routes `/content/*` first, returns real 404s for missing content, serves the catalog with `no-store`, and caches complete immutable package responses at the edge. New JSON/glTF uploads have Brotli sidecars, so warm encoded cache hits avoid R2 reads; an older upload without a sidecar can still require an R2 probe. Browser package responses use `private, no-cache` so a later access policy can run on each request. Check `GET`, `HEAD`, ranges, conditional requests, backgrounds, cab assets, scenery, markers and audio on the preview hostname before attaching production traffic.
 

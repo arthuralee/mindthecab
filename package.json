@@ -11,6 +11,7 @@
     "bulk:verify-services": "node --import tsx tools/bulk/verify-services.ts",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
+    "build:hosted": "tsc --noEmit && MTR_HOSTED_BUILD=1 VITE_HOSTED=1 vite build --outDir dist-hosted",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "preview": "vite preview --host 127.0.0.1",
