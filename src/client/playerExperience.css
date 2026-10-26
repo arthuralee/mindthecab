@@ -672,7 +672,7 @@ source checkpoints keep their layouts. */
 .imported.player-session #status:empty { display:none; }
 .imported.player-session .objective { display:block; }
 .imported.player-session #status { border:0; padding-left:0; margin-top:7px; max-width:none; }
-.imported.player-session .stopping-hud { top:82px; left:16px; }
+.imported.player-session .stopping-hud { top:var(--player-hud-bottom,82px); left:16px; }
 .imported.player-session .stopping-panel {
   padding:6px 8px;
   background:var(--game-panel); border-left-color:var(--route-color);
@@ -708,19 +708,21 @@ source checkpoints keep their layouts. */
 
 /* Separate corner instruments leave a shallow rail for route and departure status. */
 .player-hud {
-  display:block;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:12px;
   right:16px;
   min-height:52px;
-  padding:9px 190px 9px 12px;
+  padding:9px 12px;
   text-shadow:0 1px 3px #0009;
 }
-.imported.player-session .objective-title { margin:0; }
+.imported.player-session .objective-title { position:static; max-width:100%; margin:0; }
 .imported.player-session #status { margin-top:5px; }
-.player-toolbar { top:24px; right:16px; }
+.player-toolbar { position:static; align-self:center; }
 .player-instrument-rail {
   position:absolute;
   z-index:5;
-  top:82px;
+  top:var(--player-hud-bottom,82px);
   right:16px;
   display:flex;
   flex-direction:column;
@@ -743,7 +745,6 @@ source checkpoints keep their layouts. */
 .imported.player-session .player-speed .limit { width:auto; }
 .imported.player-session .player-speed .limit b { margin:0 auto 4px; }
 .imported.player-session .player-instrument-rail #route-markers { position:static; align-items:center; }
-.has-station-list .player-hud { padding-right:270px; }
 .player-station-list { list-style:none; margin:0; padding:0; counter-reset:station; }
 .player-station-list li { counter-increment:station; }
 .player-station-list button { display:flex; align-items:center; gap:14px; }
@@ -759,7 +760,7 @@ source checkpoints keep their layouts. */
 /* Keep phone controls finger-sized after the game plane is scaled down.
    Menus use the browser top layer and already render at viewport scale. */
 @media (max-width:1000px) and (pointer:coarse) {
-  .player-driving,.player-toolbar {
+  .player-driving,.player-hud {
     zoom:calc(1 / var(--frame-scale,1));
   }
   .player-driving {
@@ -821,14 +822,15 @@ source checkpoints keep their layouts. */
   }
   .imported.player-session .readouts label { font-size:9px; }
   .imported.player-session .readouts b { font-size:12px; margin:0; }
-  .player-toolbar { top:8px; right:8px; gap:4px; }
+  .player-toolbar { gap:4px; }
   .player-toolbar button { min-height:44px; min-width:44px; padding:8px; font-size:12px; }
-  .player-hud,.has-station-list .player-hud {
-    padding-right:12px;
-    padding-top:calc(56px / var(--frame-scale,1));
+  .player-hud {
+    top:8px;
+    left:8px;
+    right:8px;
+    padding:6px 8px;
+    gap:8px;
   }
-  .player-instrument-rail { top:calc(60px / var(--frame-scale,1)); }
-  .imported.player-session .stopping-hud { top:calc(90px / var(--frame-scale,1)); }
   .imported.player-session .dev { bottom:52px; max-height:35dvh; }
 }
 @media (max-width:360px) and (pointer:coarse) {

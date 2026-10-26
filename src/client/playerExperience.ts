@@ -131,7 +131,17 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   const dialog = document.createElement('dialog');
   dialog.className = 'player-dialog';
   dialog.setAttribute('aria-labelledby', 'player-dialog-title');
-  host.append(toolbar, dialog);
+  hud.append(toolbar);
+  host.append(dialog);
+  const positionTopPanels = () => {
+    const scale = Number(host.style.getPropertyValue('--frame-scale')) || 1;
+    const bottom = (hud.getBoundingClientRect().bottom - host.getBoundingClientRect().top) / scale;
+    host.style.setProperty('--player-hud-bottom', `${bottom + 12}px`);
+  };
+  const hudResize = new ResizeObserver(positionTopPanels);
+  hudResize.observe(hud);
+  window.addEventListener('resize', positionTopPanels);
+  positionTopPanels();
   let results: PlayerResults = {};
   let dialogEpoch = 0;
   let preparing=false;
@@ -453,6 +463,8 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       show('results');
     },
     dispose() {
+      hudResize.disconnect();
+      window.removeEventListener('resize', positionTopPanels);
       portraitPhone.removeEventListener('change', orientationChanged);
       disposeGameFrame();
       dialog.close();
