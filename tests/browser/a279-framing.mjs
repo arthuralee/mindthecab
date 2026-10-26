@@ -21,8 +21,8 @@ try{
  await page.keyboard.press('e');await page.waitForFunction(()=>mindthecabDebug.snapshot().brakeCylinderPressurePa>100000);await page.waitForTimeout(250);assert.notDeepEqual((await parts())[13].rotation,moving[13].rotation);
  await page.setViewportSize({width:1280,height:960});await load(id);await capture('after-4by3');
  await page.setViewportSize({width:1600,height:936});
- for(const [name,id]of [['kwun-tong','compatible:route-19aea975d3ec04be:train-kwun-tong-line-a279-a262-remastered'],['prepared-tsuen-wan','compatible:tsuen-wan:a279-remastered']]){await load(id);await capture(name);}
+ await load('compatible:route-19aea975d3ec04be:train-kwun-tong-line-a279-a262-remastered');await capture('kwun-tong');
  await load('island-line-full-remastered-a246-remastered',true);const island=await capture('island-comparison');assert.equal(island.cab.brightness,.35);
- assert.deepEqual(errors,[]);await writeFile(`${out}/runtime-results.json`,JSON.stringify({results,errors,method:'Visible normal play: source/remaster views, physical departure, needle/handle rotation, door states, emergency pressure response, 4:3 framing, every inherited route/configuration pair. Island tunnel comparison uses paused route inspection. No full route or listening acceptance is claimed.'},null,2));
- console.log('PASS A279 views, three pairings, 4:3, moving speed/pressure needles, handle and door lamps');
+ assert.deepEqual(errors,[]);await writeFile(`${out}/runtime-results.json`,JSON.stringify({results,errors,method:'Visible normal play: source/remaster views, physical departure, needle/handle rotation, door states, emergency pressure response, 4:3 framing, both surviving full-route pairs. The shortened prepared Tsuen Wan route was retired. Island tunnel comparison uses paused route inspection. No full route or listening acceptance is claimed.'},null,2));
+ console.log('PASS A279 views, both full-route pairings, 4:3, moving speed/pressure needles, handle and door lamps');
 }finally{await browser.close();}

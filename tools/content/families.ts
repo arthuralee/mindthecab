@@ -4,7 +4,7 @@ import path from 'node:path';
 import {verifyCanonicalContent} from './verify';
 import {pathToFileURL} from 'node:url';
 import {applyApprovedTrainRetirements,approvedTrainRetirements} from './trainRetirements';
-import {applyApprovedRouteRetirements,pruneRetiredIslandOwner,islandRetirementActive,ISLAND_ROUTE_RETIREMENT} from './routeRetirements';
+import {applyApprovedRouteRetirements,pruneRetiredIslandOwner,pruneRetiredTsuenWanOwner,islandRetirementActive,ISLAND_ROUTE_RETIREMENT} from './routeRetirements';
 import {repairSavedFAnnouncements} from './repair-f-announcements';
 import {repairSavedPiccadillyAnnouncements} from './repair-piccadilly-announcements';
 import {repairSavedCabBrightness} from './repair-brightness';
@@ -107,6 +107,7 @@ export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,
  for(const entry of readdirSync(path.join(sourceRoot,'content'),{withFileTypes:true}))if(entry.isDirectory()&&!['routes','trains'].includes(entry.name))cpSync(path.join(sourceRoot,'content',entry.name),path.join(destinationRoot,'content',entry.name),{recursive:true});
  mkdirSync(path.join(destinationRoot,'content'),{recursive:true});writeFileSync(path.join(destinationRoot,'content/catalog.json'),json(catalog));
  pruneRetiredIslandOwner(destinationRoot,catalog);
+ pruneRetiredTsuenWanOwner(destinationRoot,catalog);
  repairSavedFAnnouncements(destinationRoot);
  repairSavedPiccadillyAnnouncements(destinationRoot);
  repairSavedCabBrightness(destinationRoot);
@@ -143,6 +144,7 @@ export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalo
   }
   next.launches=next.launches.map((launch:any)=>{const old=previous.launches.find((old:any)=>old.id===launch.id);return old&&old.trainId===launch.trainId&&!affected.has('routes/'+launch.routeFamilyId)&&!affected.has('trains/'+launch.trainFamilyId)?old:launch;});
   pruneRetiredIslandOwner(stage,next);
+  pruneRetiredTsuenWanOwner(stage,next);
   writeFileSync(path.join(stage,'content/catalog.json'),json(next));
   repairSavedFAnnouncements(stage);
   repairSavedPiccadillyAnnouncements(stage);
