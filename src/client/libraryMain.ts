@@ -1,5 +1,5 @@
 import {displayName} from './displayNames';
-import {itemBaseFamily, libraryFamilies, selectLibraryRoute} from './libraryGroups';
+import {itemBaseFamily, libraryFamilies, libraryTrainChoices, selectLibraryRoute} from './libraryGroups';
 import {isShortenedTestRoute, libraryFamilyCity, libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
 import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, withCompatibleRemasteredTrains, type ContentLibrary } from '../content/library';
@@ -24,6 +24,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         const families = libraryFamilies(playableRoutes, catalog.launches.find(launch => launch.id === catalog.defaultLaunchId)?.routeId);
         const selectedRoute = catalog.routes.find(route => route.id === selected?.routeId);
         const selectedFamily = families.find(family => family.id === (selectedRoute && itemBaseFamily(selectedRoute)));
+        const trainChoices = selected ? libraryTrainChoices(catalog,selected.routeId) : [];
         root.innerHTML = `<main class="rail-library ${routeClass}">
       <div class="library-backdrop" style="background-image:url('${selected ? routeImage(selected.routeId) : ''}')" aria-hidden="true">
       </div>
@@ -60,7 +61,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <label for="library-variant">ROUTE VARIANT</label>
       <select id="library-variant">${(selectedFamily?.items ?? []).map(route => `<option value="${escapeHtml(route.id)}" ${route.id === selected.routeId ? 'selected' : ''}>${escapeHtml(libraryVariantLabel(route, libraryRouteLabel(route)))}${isShortenedTestRoute(route) ? ' · Shortened test route' : ''}</option>`).join('')}</select>
       </div><div class="library-train-configuration"><label for="library-train">TRAIN / CONFIGURATION</label>
-      <select id="library-train">${libraryFamilies(catalog.trains.filter(train => catalog.launches.some(launch => launch.routeId === selected.routeId && launch.trainId === train.id))).map(family => `<optgroup label="${escapeHtml(family.title)}">${catalog.launches.filter(launch => launch.routeId === selected.routeId && family.items.some(train => train.id === launch.trainId)).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.id === selected.id ? 'selected' : ''}>${escapeHtml(libraryVariantLabel(catalog.trains.find(train => train.id === launch.trainId)!))}</option>`).join('')}</optgroup>`).join('')}</select>
+      <select id="library-train">${libraryFamilies(catalog.trains.filter(train => trainChoices.some(launch => launch.trainId === train.id))).map(family => `<optgroup label="${escapeHtml(family.title)}">${trainChoices.filter(launch => family.items.some(train => train.id === launch.trainId)).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.trainId === selected.trainId ? 'selected' : ''}>${escapeHtml(libraryVariantLabel(catalog.trains.find(train => train.id === launch.trainId)!))}</option>`).join('')}</optgroup>`).join('')}</select>
       </div>
       </div>
       <button class="library-start" id="library-start">Play <span aria-hidden="true">→</span>

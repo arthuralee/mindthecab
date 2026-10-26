@@ -5,13 +5,14 @@ import path from 'node:path';
 import { buildR46Overlay } from '../tools/r46-remaster/publish';
 import { sha256 } from '../tools/r46-remaster/safety';
 import { withCompatibleRemasteredTrains } from '../src/content/library';
+import {consolidateR46Configurations} from '../tools/content/r46Configurations';
 
 const roots: string[] = [];
 const makeRoot = () => { const root = mkdtempSync(path.join(tmpdir(), 'r46-preview-test-')); roots.push(root); return root; };
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 const bytes = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const readJson = (root: string, name: string) => JSON.parse(readFileSync(path.join(root, name), 'utf8'));
-function fixture() {
+function fixture(sourceIds = ['r46', 'train-r46-4-car']) {
   const root = makeRoot(), publicRoot = path.join(root, 'public'), candidateRoot = path.join(root, 'candidate'), stageParent = path.join(root, 'stage');
   const write = (base: string, name: string, value: Buffer) => { mkdirSync(path.dirname(path.join(base, name)), { recursive: true }); writeFileSync(path.join(base, name), value); };
   const sourcePrefix = '/content/trains/r46/';
@@ -22,7 +23,6 @@ function fixture() {
   const image = addSource('assets/body.png', Buffer.from('original exterior pixels'));
   const mesh = addSource('assets/body.gltf', { buffers: [{ uri: 'body.bin' }], images: [{ uri: 'body.png' }], nodes: [{ name: 'source-body' }] });
   const sourceVariants: any = {}, candidateVariants: any = {}, sourceTrains: any = {};
-  const sourceIds = ['r46', 'train-r46-4-car'];
   for (const [index, id] of sourceIds.entries()) {
     const train = { schemaVersion: 1, definition: { id, name: id, maxPowerNotch: 3, maxBrakeNotch: 5, massKg: 164000 + index }, formation: { cars: 8 - index * 4, carsDetail: [{ meshAssetId: 'body', motor: true }] }, motorTables: { p1: [{ sampleIndex: 1, pitch: 0.7, gain: 0.8 }] }, brake: { pressure: 551000 }, sounds: { run: [{ assetId: 'recording' }] } };
     const panel = { schemaVersion: 1, elements: [], cab: { elements: [{ type: 'needle', id: 'display-1', subject: { kind: 'pressure', circuit: 'straight-air-pipe' }, minimum: 34.4, maximum: 1103.16, initialRadians: -2.1, finalRadians: 1.9 }, { type: 'needle', id: 'display-2', subject: { kind: 'pressure', circuit: 'brake-pipe' }, minimum: 34.4, maximum: 1103.16, initialRadians: -1.97, finalRadians: 6.28 }] } };
@@ -51,6 +51,19 @@ function fixture() {
 }
 
 describe('saved R46 preview publication', () => {
+  it('reuses the saved candidate after duplicate catalog cleanup and later owner aggregation',()=>{
+    const four='train-r46-2014-4-car',eight='train-r46-2014-8-car';
+    const f=fixture(['r46',four,eight]);
+    f.catalog.launches[1].trainId=four;
+    f.write(f.publicRoot,'/content/catalog.json',bytes(f.catalog));
+    expect(Object.keys(f.build().manifest.variants).sort()).toEqual([four+'-remastered',eight+'-remastered']);
+    const catalog=consolidateR46Configurations(f.catalog as any);
+    f.write(f.publicRoot,'/content/catalog.json',bytes(catalog));
+    expect(Object.keys(f.build().manifest.variants).sort()).toEqual([four+'-remastered',eight+'-remastered']);
+    delete f.source.variants.r46;
+    f.write(f.publicRoot,'/content/trains/r46/manifest.json',bytes(f.source));
+    expect(Object.keys(f.build().manifest.variants).sort()).toEqual([four+'-remastered',eight+'-remastered']);
+  });
   it('preserves source handling, formations, motor tables, recordings and exterior closure; changes only train identity', () => {
     const f = fixture(), built = f.build();
     expect(built.catalog.routes).toEqual(f.catalog.routes);

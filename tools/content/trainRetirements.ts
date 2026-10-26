@@ -1,4 +1,5 @@
 import type {ContentLibrary} from '../../src/content/library';
+import {consolidateR46Configurations} from './r46Configurations';
 
 /** Arthur accepted the A246 replacement and requested retirement on 25 October 2026.
  * Raw import inputs remain available; apply this policy when the saved replacement
@@ -25,5 +26,5 @@ export function applyApprovedTrainRetirements(input:ContentLibrary):ContentLibra
       };
     })};
   }
-  return catalog;
+  return consolidateR46Configurations(catalog);
 }

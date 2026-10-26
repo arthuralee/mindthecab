@@ -7,6 +7,7 @@ import { localRead, savedName, pinnedRead, pinIndex, validateControls } from './
 import { publishFamilyOverlay } from '../content/families';
 import { withCompatibleRemasteredTrains, type ContentLibrary } from '../../src/content/library';
 import type { SavedCabControl } from '../../src/content/delivery';
+import {canonicalR46TrainId,consolidateR46Configurations} from '../content/r46Configurations';
 const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const FAMILY='r46-remastered',prefix='/content/trains/'+FAMILY+'/';
@@ -25,10 +26,13 @@ export function buildR46Overlay(publicRoot=path.resolve('public'),directory=cand
  const approvalBytes=localRead(directory,'approval.json'),approval=JSON.parse(approvalBytes.toString());
  const provenanceBytes=localRead(directory,'provenance.json');JSON.parse(provenanceBytes.toString());
  if(typeof approval.exportedCandidate?.status!=='string'||!approval.exportedCandidate.status)throw Error('Missing candidate review status');
- const sourceIds=Object.keys(candidate.variants).sort();
- if(!sourceIds.length||JSON.stringify(sourceIds)!==JSON.stringify(Object.keys(source.variants).sort()))throw Error('Incomplete R46 source configuration mapping');
+ const catalog=consolidateR46Configurations(JSON.parse(readMetadata('/content/catalog.json').toString()) as ContentLibrary);
+ const candidateIds=Object.keys(candidate.variants).sort();
+ const consolidated=(id:string)=>canonicalR46TrainId(id)!==id&&catalog.trains.some(t=>t.id===canonicalR46TrainId(id));
+ const sourceIds=candidateIds.filter(id=>!consolidated(id));
+ if(!sourceIds.length||Object.keys(source.variants).some(id=>!candidate.variants[id])||candidateIds.some(id=>!source.variants[id]&&!consolidated(id)))throw Error('Incomplete R46 source configuration mapping');
  const remasterIds=new Set<string>();
- for(const sourceId of sourceIds){const lock=candidate.variants[sourceId];if(!lock||typeof lock.remasteredId!=='string'||!/^[a-z0-9][a-z0-9-]*$/.test(lock.remasteredId)||lock.remasteredId!==(sourceId==='r46'?'r46-remastered':sourceId+'-remastered')||remasterIds.has(lock.remasteredId)||source.variants[lock.remasteredId])throw Error('Invalid or duplicate remastered configuration '+sourceId);remasterIds.add(lock.remasteredId);}
+ for(const sourceId of candidateIds){const lock=candidate.variants[sourceId];if(!lock||typeof lock.remasteredId!=='string'||!/^[a-z0-9][a-z0-9-]*$/.test(lock.remasteredId)||lock.remasteredId!==(sourceId==='r46'?'r46-remastered':sourceId+'-remastered')||remasterIds.has(lock.remasteredId)||source.variants[lock.remasteredId])throw Error('Invalid or duplicate remastered configuration '+sourceId);remasterIds.add(lock.remasteredId);}
 
  const output=new Map<string,Buffer>(),memo=new Map<string,string>(),copying=new Set<string>();
  const put=(url:string,b:Buffer)=>{if(output.has(url)&&!output.get(url)!.equals(b))throw Error('Conflicting output '+url);output.set(url,b);return url;};
@@ -66,7 +70,6 @@ export function buildR46Overlay(publicRoot=path.resolve('public'),directory=cand
  if(savedMemo.size!==savedPins.size)throw Error('Unused saved candidate pins');
  const cabGeometry=JSON.parse(savedBytes.get('cab.gltf')!.toString());
  const variants:any={},coverage:any[]=[];
- const catalog=JSON.parse(readMetadata('/content/catalog.json').toString()) as ContentLibrary;
  const items:ContentLibrary['trains']=[];
  for(const [sourceId,lock] of sourceIds.map(id=>[id,candidate.variants[id]]) as [string,any][]) {
   const input=source.variants[sourceId];if(!input)throw Error('Missing source configuration '+sourceId);
