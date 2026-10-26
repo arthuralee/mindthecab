@@ -1,0 +1,11 @@
+{
+  "name": "replace-with-your-worker-name",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-10-25",
+  "assets": {
+    "directory": "./dist-hosted",
+    "binding": "ASSETS",
+    "run_worker_first": ["/content/*"]
+  },
+  "r2_buckets": [{"binding": "CONTENT_BUCKET", "bucket_name": "replace-with-your-private-bucket"}]
+}
