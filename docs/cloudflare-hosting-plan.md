@@ -68,7 +68,7 @@ Implement one local publishing command with a dry-run option. Ordinary publicati
 
 The replacement catalog is the only activation step. A failed catalog update leaves unused uploaded folders, which is harmless. To undo a content change, restore the appropriate previous catalog pointers after checking for newer unrelated updates. Old packages stay available. Keep a small local upload log; no online publication registry is necessary.
 
-Cloudflare documents [S3 CLI access](https://developers.cloudflare.com/r2/examples/aws/aws-cli/) and [conditional writes](https://developers.cloudflare.com/r2/reference/consistency/). R2 stores published outputs; source imports, reviewed masters and unfinished candidates still need a separate backup from the laptop. Git holds code and small catalog/status configuration, not game binaries.
+Cloudflare documents [S3 JavaScript SDK access](https://developers.cloudflare.com/r2/examples/aws/aws-sdk-js-v3/) and [conditional writes](https://developers.cloudflare.com/r2/reference/consistency/). R2 stores published outputs; source imports, reviewed masters and unfinished candidates still need a separate backup from the laptop. Git holds code and small catalog/status configuration, not game binaries.
 
 ## Worker delivery and app deployment
 

@@ -1,6 +1,4 @@
 import {createHash} from 'node:crypto';
-import {execFile} from 'node:child_process';
-import {promisify} from 'node:util';
 import {brotliCompressSync, constants} from 'node:zlib';
 import {cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
@@ -9,10 +7,10 @@ import {tmpdir} from 'node:os';
 import type {ContentLibrary, LibraryLaunch, LibraryItem} from '../../src/content/library';
 import {resolveLibraryLaunch} from '../../src/content/library';
 import {verifyCanonicalContent} from '../content/verify';
-import {confirmCatalogWrite, publishPrepared, type PublisherRemote, type RemoteCatalog, type UploadFile} from './publishCore';
+import {publishPrepared, type UploadFile} from './publishCore';
+import {createR2Client, S3Remote} from './s3Remote';
 import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 
-const exec = promisify(execFile);
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const contentType = (file: string) => /\.(json|gltf)$/.test(file) ? 'application/json' : /\.png$/.test(file) ? 'image/png' : /\.jpe?g$/.test(file) ? 'image/jpeg' : /\.webp$/.test(file) ? 'image/webp' : /\.ogg$/.test(file) ? 'audio/ogg' : /\.wav$/.test(file) ? 'audio/wav' : 'application/octet-stream';
@@ -82,46 +80,6 @@ function stage(publicRoot: string, source: ContentLibrary, selected: ReturnType<
   }
   return {root, stagedCatalog, result};
 }
-class AwsRemote implements PublisherRemote {
-  constructor(readonly endpoint: string, readonly bucket: string, readonly scratch: string) {}
-  async aws(...args: string[]) {
-    try {const result = await exec('aws', ['--no-cli-pager', '--endpoint-url', this.endpoint, '--region', 'auto', 's3api', ...args, '--output', 'json'], {maxBuffer: 8 * 1024 * 1024}); return result.stdout ? JSON.parse(result.stdout) : {};}
-    catch (error) {throw new Error(`AWS CLI ${args[0]} failed: ${String((error as {stderr?: string}).stderr ?? error)}`);}
-  }
-  private async optionalHead(key: string) {try {return await this.aws('head-object', '--bucket', this.bucket, '--key', key);} catch (error) {if (/404|Not Found|NoSuchKey/.test(String(error))) return null; throw error;}}
-  async readFile(key: string) {
-    if (!await this.optionalHead(key)) return null;
-    const file = path.join(this.scratch, 'read-' + hash(Buffer.from(key)).slice(0, 20));
-    await this.aws('get-object', '--bucket', this.bucket, '--key', key, file);
-    const bytes = readFileSync(file);
-    return {sha256: hash(bytes), size: bytes.length};
-  }
-  async readCatalog(): Promise<RemoteCatalog> {
-    const head = await this.optionalHead('content/catalog.json');
-    if (!head) return {bytes: null, etag: null};
-    const file = path.join(this.scratch, 'remote-catalog-before.json');
-    const downloaded = await this.aws('get-object', '--bucket', this.bucket, '--key', 'content/catalog.json', file);
-    return {bytes: readFileSync(file), etag: downloaded.ETag};
-  }
-  async putImmutable(file: UploadFile) {
-    const prior = await this.readFile(file.key);
-    if (prior) {if (prior.sha256 !== file.sha256 || prior.size !== file.size) throw Error(`Existing immutable object differs: ${file.key}`); return;}
-    const args = ['put-object', '--bucket', this.bucket, '--key', file.key, '--body', file.path, '--content-type', file.contentType, '--metadata', `sha256=${file.sha256}`, '--if-none-match', '*'];
-    if (file.encoding) args.push('--content-encoding', file.encoding);
-    try {await this.aws(...args);} catch (error) {
-      // A concurrent publisher may have uploaded the exact same immutable bytes.
-      if (!/PreconditionFailed|412|ConditionalRequestConflict|409/.test(String(error))) throw error;
-      const actual = await this.readFile(file.key);
-      if (!actual || actual.sha256 !== file.sha256 || actual.size !== file.size) throw error;
-    }
-  }
-  async putCatalog(bytes: Uint8Array, expectedEtag: string | null) {
-    const file = path.join(this.scratch, 'catalog-next.json'); writeFileSync(file, bytes);
-    const args = ['put-object', '--bucket', this.bucket, '--key', 'content/catalog.json', '--body', file, '--content-type', 'application/json', '--cache-control', 'no-store'];
-    if (expectedEtag) args.push('--if-match', expectedEtag); else args.push('--if-none-match', '*');
-    await confirmCatalogWrite(() => this.aws(...args).then(() => {}), async () => (await this.readCatalog()).bytes, bytes);
-  }
-}
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const sourceBytes = readFileSync(path.join(options.publicRoot, 'content/catalog.json'));
@@ -156,28 +114,31 @@ async function main() {
   const endpoint = process.env.R2_ENDPOINT, bucket = process.env.R2_BUCKET;
   if (!endpoint || !/^https:\/\/[a-z0-9-]+\.r2\.cloudflarestorage\.com$/.test(endpoint) || !bucket || !/^[a-z0-9][a-z0-9-]*$/.test(bucket)) throw Error('Set R2_ENDPOINT and R2_BUCKET for the private bucket.');
   if (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) throw Error('Set R2 S3 credentials in AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.');
-  const help = await exec('aws', ['s3api', 'put-object', 'help'], {maxBuffer: 8 * 1024 * 1024});
-  if (!help.stdout.includes('--if-match') || !help.stdout.includes('--if-none-match')) throw Error('AWS CLI must support conditional put-object (--if-match and --if-none-match).');
-  const remote = new AwsRemote(endpoint, bucket, staged.root);
-  const before = await remote.readCatalog();
-  const old = before.bytes ? JSON.parse(Buffer.from(before.bytes).toString()) as ContentLibrary : null;
-  if (old && old.schemaVersion !== 1) throw Error('Remote catalog schema is unsupported.');
-  const target = mergeCatalog(old, selected, source, options.all);
-  const changed = selected.families.map(url => {
-    const [, , kind, family] = url.split('/');
-    const owner = JSON.parse(readFileSync(path.join(staged.root, url), 'utf8'));
-    return {kind: kind as 'routes' | 'trains', family, variants: owner.schemaVersion === 2 ? Object.keys(owner.variants) : [owner.id]};
-  });
-  assertRetainedFamilyVariants(target, changed);
-  validatePreviews(target.routes.filter(item => changed.some(owner => owner.kind === 'routes' && owner.family === item.familyId)), staged.root);
-  target.packageVersions = {routes: {...(!options.all ? old?.packageVersions?.routes : {}), ...versions.routes}, trains: {...(!options.all ? old?.packageVersions?.trains : {}), ...versions.trains}};
-  for (const launch of target.launches) {resolveLibraryLaunch(target, launch.id); if (!target.packageVersions.routes[launch.routeFamilyId!] || !target.packageVersions.trains[launch.trainFamilyId!]) throw Error(`Remote catalog lacks a package version for ${launch.id}`);}
-  const next = json(target);
-  await publishPrepared(remote, before, upload, next, async () => {
-    if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed during upload; catalog not updated.');
-    for (const url of selected.families) if (hash(readFileSync(path.join(options.publicRoot, url))) !== hash(readFileSync(path.join(staged.root, url)))) throw Error(`Saved manifest changed during upload: ${url}`);
-  });
-  writeFileSync(path.join(staged.root, 'publish-log.json'), json({publishedAt: new Date().toISOString(), previousCatalogEtag: before.etag, previousCatalogSha256: before.bytes ? hash(before.bytes) : null, catalogSha256: hash(next), verification: staged.result, versions, uploadedFiles: upload.length}));
-  console.log(JSON.stringify({published: true, stagedAt: staged.root, catalogSha256: hash(next), versions, uploadedFiles: upload.length}, null, 2));
+  const client = createR2Client(endpoint, {accessKeyId: process.env.AWS_ACCESS_KEY_ID, secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY});
+  try {
+    const remote = new S3Remote(client, bucket);
+    const before = await remote.readCatalog();
+    if (before.bytes) writeFileSync(path.join(staged.root, 'remote-catalog-before.json'), before.bytes);
+    const old = before.bytes ? JSON.parse(Buffer.from(before.bytes).toString()) as ContentLibrary : null;
+    if (old && old.schemaVersion !== 1) throw Error('Remote catalog schema is unsupported.');
+    const target = mergeCatalog(old, selected, source, options.all);
+    const changed = selected.families.map(url => {
+      const [, , kind, family] = url.split('/');
+      const owner = JSON.parse(readFileSync(path.join(staged.root, url), 'utf8'));
+      return {kind: kind as 'routes' | 'trains', family, variants: owner.schemaVersion === 2 ? Object.keys(owner.variants) : [owner.id]};
+    });
+    assertRetainedFamilyVariants(target, changed);
+    validatePreviews(target.routes.filter(item => changed.some(owner => owner.kind === 'routes' && owner.family === item.familyId)), staged.root);
+    target.packageVersions = {routes: {...(!options.all ? old?.packageVersions?.routes : {}), ...versions.routes}, trains: {...(!options.all ? old?.packageVersions?.trains : {}), ...versions.trains}};
+    for (const launch of target.launches) {resolveLibraryLaunch(target, launch.id); if (!target.packageVersions.routes[launch.routeFamilyId!] || !target.packageVersions.trains[launch.trainFamilyId!]) throw Error(`Remote catalog lacks a package version for ${launch.id}`);}
+    const next = json(target);
+    writeFileSync(path.join(staged.root, 'catalog-next.json'), next);
+    await publishPrepared(remote, before, upload, next, async () => {
+      if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed during upload; catalog not updated.');
+      for (const url of selected.families) if (hash(readFileSync(path.join(options.publicRoot, url))) !== hash(readFileSync(path.join(staged.root, url)))) throw Error(`Saved manifest changed during upload: ${url}`);
+    });
+    writeFileSync(path.join(staged.root, 'publish-log.json'), json({publishedAt: new Date().toISOString(), previousCatalogEtag: before.etag, previousCatalogSha256: before.bytes ? hash(before.bytes) : null, catalogSha256: hash(next), verification: staged.result, versions, uploadedFiles: upload.length}));
+    console.log(JSON.stringify({published: true, stagedAt: staged.root, catalogSha256: hash(next), versions, uploadedFiles: upload.length}, null, 2));
+  } finally { client.destroy(); }
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main().catch(error => {console.error(String(error)); process.exitCode = 1;});
