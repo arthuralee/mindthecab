@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {publishPrepared, type UploadFile, type PublisherRemote} from '../tools/hosting/publishCore';
+import {confirmCatalogWrite, publishPrepared, type UploadFile, type PublisherRemote} from '../tools/hosting/publishCore';
 
 const bytes = (value: string) => new TextEncoder().encode(value);
 const files: UploadFile[] = [{key: 'content/packages/routes/island/v1/manifest.json', path: '/tmp/manifest', sha256: 'good', size: 8, contentType: 'application/json'}];
@@ -30,5 +30,10 @@ describe('hosted publisher ordering', () => {
     const put = f.remote.putImmutable; f.remote.putImmutable = async file => {await put(file); f.conflict();};
     await expect(publishPrepared(f.remote, await f.remote.readCatalog(), files, bytes('new'))).rejects.toThrow('conflict');
     expect(f.catalog).toBe('old');
+  });
+  it('resolves an ambiguous catalog PUT only when exact intended bytes are visible', async () => {
+    const expected = bytes('new');
+    await expect(confirmCatalogWrite(async () => {throw Error('lost response');}, async () => expected, expected)).resolves.toBeUndefined();
+    await expect(confirmCatalogWrite(async () => {throw Error('conflict');}, async () => bytes('other'), expected)).rejects.toThrow('conflict');
   });
 });

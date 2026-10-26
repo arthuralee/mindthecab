@@ -9,7 +9,7 @@ import {tmpdir} from 'node:os';
 import type {ContentLibrary, LibraryLaunch, LibraryItem} from '../../src/content/library';
 import {resolveLibraryLaunch} from '../../src/content/library';
 import {verifyCanonicalContent} from '../content/verify';
-import {publishPrepared, type PublisherRemote, type RemoteCatalog, type UploadFile} from './publishCore';
+import {confirmCatalogWrite, publishPrepared, type PublisherRemote, type RemoteCatalog, type UploadFile} from './publishCore';
 import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 
 const exec = promisify(execFile);
@@ -119,7 +119,7 @@ class AwsRemote implements PublisherRemote {
     const file = path.join(this.scratch, 'catalog-next.json'); writeFileSync(file, bytes);
     const args = ['put-object', '--bucket', this.bucket, '--key', 'content/catalog.json', '--body', file, '--content-type', 'application/json', '--cache-control', 'no-store'];
     if (expectedEtag) args.push('--if-match', expectedEtag); else args.push('--if-none-match', '*');
-    await this.aws(...args);
+    await confirmCatalogWrite(() => this.aws(...args).then(() => {}), async () => (await this.readCatalog()).bytes, bytes);
   }
 }
 async function main() {
@@ -144,7 +144,7 @@ async function main() {
       const key = `content/packages/${kind}/${family}/${version}/${tail}`;
       const bytes = readFileSync(file);
       upload.push({key, path: file, sha256: hash(bytes), size: bytes.length, contentType: contentType(file)});
-      if (bytes.length > 65536 && /\.(json|gltf)$/.test(file)) {
+      if (/\.(json|gltf)$/.test(file)) {
         const compressed = brotliCompressSync(bytes, {params: {[constants.BROTLI_PARAM_QUALITY]: 5}});
         const sidecar = path.join(staged.root, 'compressed', kind, family, version, tail + '.br');
         mkdirSync(path.dirname(sidecar), {recursive: true}); writeFileSync(sidecar, compressed);

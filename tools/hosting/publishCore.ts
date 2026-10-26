@@ -6,6 +6,15 @@ export interface PublisherRemote {
   readFile(key: string): Promise<{sha256: string; size: number} | null>;
   putCatalog(bytes: Uint8Array, expectedEtag: string | null): Promise<void>;
 }
+/** A lost PUT response is ambiguous; read back exact bytes without issuing another write. */
+export async function confirmCatalogWrite(write: () => Promise<void>, read: () => Promise<Uint8Array | null>, expected: Uint8Array) {
+  try { await write(); }
+  catch (error) {
+    try {const actual = await read(); if (actual && Buffer.from(actual).equals(Buffer.from(expected))) return;}
+    catch { /* Preserve the original write error. */ }
+    throw error;
+  }
+}
 export async function publishPrepared(remote: PublisherRemote, before: RemoteCatalog, files: UploadFile[], catalog: Uint8Array, preCommit: () => Promise<void> = async () => {}, concurrency = 4) {
   let cursor = 0;
   const workers = Array.from({length: Math.min(concurrency, files.length)}, async () => {
