@@ -42,10 +42,10 @@ it('loads the sole A246 replacement on all retained routes and resolves old comp
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal('fetch', async (url: string) => new Response(url === '/content/catalog.json' ? JSON.stringify(source) : readFileSync('public' + url)));
   const launches=source.launches.filter(launch=>launch.trainId==='a246-remastered');
-  expect(launches.length).toBeGreaterThanOrEqual(4);
-  expect(launches.some(launch=>launch.id==='island-line-a246')).toBe(true);
-  expect(launches.some(launch=>launch.id==='tsuen-wan-a246')).toBe(true);
-  expect(launches.some(launch=>launch.id.startsWith('bulk-'))).toBe(true);
+  expect(launches.map(launch=>launch.id)).toEqual(expect.arrayContaining(['island-line-full-remastered-a246-remastered','tsuen-wan-a246']));
+  const retiredIslandRoutes=['island-line','island-line-remastered','route-1d9108616e2c03da'];
+  expect(source.routes.some(route=>retiredIslandRoutes.includes(route.id))).toBe(false);
+  expect(source.launches.some(launch=>retiredIslandRoutes.includes(launch.routeId))).toBe(false);
   for (const launch of launches) {
     const owner=JSON.parse(readFileSync('public'+launch.routeManifestUrl!,'utf8'));
     const baseline=JSON.parse(readFileSync('public'+owner.variants[launch.routeId].serviceUrl,'utf8'));
