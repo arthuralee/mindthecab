@@ -13,8 +13,9 @@ const report={stage,sourceManifestSha256:sha(oldManifest),catalogSha256:sha(cata
 writeFileSync(path.join(work,'stage.json'),JSON.stringify(report,null,2)+'\n');
 if(process.argv.includes('--activate')){
  if(!readFileSync(manifestFile).equals(oldManifest)||!readFileSync(path.join(root,'content/catalog.json')).equals(catalog))throw Error('Live F family/catalog changed during verification; restage');
- const backup=path.join(work,'original-nyc-f');renameSync(path.join(root,owner),backup);
- try{renameSync(path.join(stage,owner),path.join(root,owner));}catch(error){renameSync(backup,path.join(root,owner));throw error;}
+ const backup=path.join(work,'original-nyc-f');writeFileSync(path.join(work,'original-catalog.json'),catalog);renameSync(path.join(root,owner),backup);let installed=false;
+ try{renameSync(path.join(stage,owner),path.join(root,owner));installed=true;const temp=path.join(root,'content/catalog.f-audio.tmp');writeFileSync(temp,readFileSync(path.join(stage,'content/catalog.json')));renameSync(temp,path.join(root,'content/catalog.json'));}
+ catch(error){if(installed)rmSync(path.join(root,owner),{recursive:true});renameSync(backup,path.join(root,owner));writeFileSync(path.join(root,'content/catalog.json'),catalog);throw error;}
  report.activated=true;writeFileSync(path.join(work,'activation.json'),JSON.stringify(report,null,2)+'\n');
 }
 console.log(JSON.stringify({work,variants:repairs.length,changed:repairs.filter(r=>r.added).length,added:repairs.reduce((n,r)=>n+r.added,0),verification,activated:report.activated}));

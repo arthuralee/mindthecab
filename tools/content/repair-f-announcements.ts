@@ -12,12 +12,12 @@ export function repairSavedFAnnouncements(stagedRoot:string,candidateRoot=path.r
  const root=path.resolve(stagedRoot);if(root===path.resolve('public'))throw Error('F audio recovery requires private staging');
  const catalogFile=path.join(root,'content/catalog.json');if(!existsSync(catalogFile))return [];
  const read=(url:string)=>JSON.parse(readFileSync(path.join(root,url),'utf8'));
- const catalog=read('/content/catalog.json'),routes=catalog.routes.filter((r:any)=>r.baseFamilyId==='nyc-f'&&r.id.startsWith('route-')&&r.sourcePath.startsWith('Routes/NYC Subway F Line - v5.0 RC/Route/'));
+ const catalog=read('/content/catalog.json'),routes=catalog.routes.filter((r:any)=>r.baseFamilyId==='nyc-f'&&r.id.startsWith('route-')&&(r.sourcePath??'').startsWith('Routes/NYC Subway F Line - v5.0 RC/Route/'));
  if(!routes.length)return [];
  const candidateBytes=readFileSync(path.join(candidateRoot,'candidate.json')),candidateSha256=sha(candidateBytes),pins=JSON.parse(readFileSync(path.join(candidateRoot,'pins.json'),'utf8'));
  if(candidateSha256!==pins.candidateSha256)throw Error('Changed saved F announcement candidate');
  const candidate=JSON.parse(candidateBytes.toString());if(candidate.schemaVersion!==1)throw Error('Unsupported F announcement candidate');
- const loaded=new Map<string,Buffer>(),reports:any[]=[];
+ const loaded=new Map<string,Buffer>(),reports:any[]=[];let catalogChanged=false;
  const urls=new Set<string>(routes.map((r:any)=>r.manifestUrl));
  for(const manifestUrl of urls){
   const manifest=read(manifestUrl),prefix=path.posix.dirname(manifestUrl)+'/',oldPins=new Map<string,any>(manifest.files.map((f:any)=>[f.url,f]));let changed=false;
@@ -43,7 +43,17 @@ export function repairSavedFAnnouncements(stagedRoot:string,candidateRoot=path.r
    service.announcements=saved.announcements.map((cue:any)=>{const existing=previous.get(cue.id);if(existing&&(existing.positionMeters!==cue.positionMeters||existing.sourceLine!==cue.sourceLine))throw Error('Changed F announcement anchor '+cue.id);const assetId=bind(cue,existing?.assetId);return existing??{id:cue.id,positionMeters:cue.positionMeters,sourceLine:cue.sourceLine,assetId};});
    for(const cue of saved.stationSounds){const stop=service.serviceStops.find((s:any)=>s.id===cue.stopId);if(!stop)throw Error('Missing F station cue anchor');if(cue.arrival)stop.arrivalAssetId=bind(cue.arrival,stop.arrivalAssetId);if(cue.departure){const had=!!stop.departureAssetId;stop.departureAssetId=bind(cue.departure,stop.departureAssetId);if(!had)stop.departureSoundDurationSeconds=candidate.resources[cue.departure.resourceId].duration;}}
    const after={announcements:service.announcements.length,stationCues:service.serviceStops.reduce((n:number,s:any)=>n+Number(!!s.arrivalAssetId)+Number(!!s.departureAssetId),0)};
-   reports.push({routeId:route.id,before,after,added:repairs.length});if(!repairs.length)continue;
+   let launchBindings=0;
+   for(const launch of catalog.launches??[])if(launch.routeId===route.id&&launch.scenarioOverride?.serviceStops){
+    for(const override of launch.scenarioOverride.serviceStops){
+     const stop=service.serviceStops.find((s:any)=>s.id===override.id&&s.positionMeters===override.positionMeters);if(!stop)throw Error('Conflicting F launch stop anchor '+launch.id+': '+override.id);
+     for(const key of ['arrivalAssetId','departureAssetId','departureSoundDurationSeconds']){
+      if(override[key]!==undefined&&override[key]!==stop[key])throw Error('Conflicting F launch audio binding '+launch.id+': '+override.id);
+      if(stop[key]!==undefined&&override[key]===undefined){override[key]=stop[key];catalogChanged=true;launchBindings++;}
+     }
+    }
+   }
+   reports.push({routeId:route.id,before,after,added:repairs.length,launchBindings});if(!repairs.length)continue;
    const recovery={candidateSha256,before,after,repairs,limitations:candidate.limitations};
    service.report.overrides=service.report.overrides.filter((o:any)=>o.id!=='f-announcement-recovery');service.report.overrides.push({id:'f-announcement-recovery',reason:`Restored ${repairs.length} supplied station/announcement cues using pinned source-bound reference corrections. Sibling-set substitutions and original import omissions are recorded in IMPORT-REPORT.json.`,source:{file:saved.sourcePath,line:0}});
    put(variant.serviceUrl,json(service));
@@ -54,6 +64,7 @@ export function repairSavedFAnnouncements(stagedRoot:string,candidateRoot=path.r
   }
   if(changed){manifest.files=[...oldPins.values()].sort((a:any,b:any)=>a.url.localeCompare(b.url));manifest.buildId=sha(json({variants:manifest.variants,files:manifest.files})).slice(0,24);writeFileSync(path.join(root,manifestUrl),json(manifest));}
  }
+ if(catalogChanged)writeFileSync(catalogFile,json(catalog));
  return reports;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){if(!process.argv[2])throw Error('Usage: repair-f-announcements.ts <private staged public root>');console.log(JSON.stringify(repairSavedFAnnouncements(process.argv[2]),null,2));}
