@@ -166,7 +166,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 .library-briefing {
   display:flex;
   flex-direction:column;
-  justify-content:space-between;
+  justify-content:flex-start;
   min-width:0;
   padding-top:26px;
 }
@@ -310,7 +310,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     height:170px;
   }
 }
-@media(max-height:800px) and (min-width:901px) {
+@media(max-height:800px) and (min-width:621px) {
   .library-header {
     height:70px;
   }
@@ -365,23 +365,6 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   }
   .library-briefing h2 {
     font-size:44px;
-  }
-  .library-stops {
-    flex-direction:column;
-    gap:0;
-    margin:18px 0;
-  }
-  .library-stops li {
-    border-top:0;
-    border-left:2px solid var(--route);
-    padding:0 0 16px 16px;
-  }
-  .library-stops li:last-child {
-    padding-bottom:0;
-  }
-  .library-stops li:before {
-    left:-7px;
-    top:0;
   }
 }
 @media(max-width:620px) {
@@ -490,7 +473,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 .library-service-list {
   gap:16px;
 }
-@media(max-height:800px) and (min-width:901px) {
+@media(max-height:800px) and (min-width:621px) {
   .library-layout {
     min-height:calc(100dvh - 175px);
   }
@@ -507,7 +490,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     min-height:0;
   }
 }
-@media (max-height: 800px) and (min-width: 901px) {
+@media (max-height: 800px) and (min-width: 621px) {
   .library-card-image {
     height: 65px;
   }
@@ -566,7 +549,7 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
 .library-service.nyc {
   --route: #f28b35;
 }
-@media (max-height: 800px) and (min-width: 901px) {
+@media (max-height: 800px) and (min-width: 621px) {
   .library-card-image {
     height: 48px;
   }
@@ -582,8 +565,8 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   }
 }
 
-/* Keep route cards and their briefing together on desktop. */
-@media (min-width: 901px) {
+/* Retain compact side-by-side cards until the phone layout takes over. */
+@media (min-width: 621px) {
   .library-service {
     display: grid;
     grid-template-columns: 30% minmax(0, 1fr);
@@ -605,14 +588,11 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
     padding: 12px;
   }
 
-  .library-briefing {
-    justify-content: flex-start;
-  }
   .library-route-heading {
     padding-bottom: 45px;
   }
 }
-@media (max-height: 800px) and (min-width: 901px) {
+@media (max-height: 800px) and (min-width: 621px) {
   .library-card-image {
     min-height: 76px;
   }
