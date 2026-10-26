@@ -35,7 +35,7 @@ try{
   await page.getByRole('heading',{name:'Start',exact:true}).waitFor({timeout:120000});
   const report=await page.evaluate(()=>window.mindthecabDebug.report());
   assert.equal(report.trainId,trainId);assert.equal(report.routeId,full.routeId);assert.deepEqual(report.errors,[]);
-  if(source)assert.equal(report.cabKind,'saved-dimensional');
+  if(source){const owner=await(await page.request.get(base+catalog.trains.find(t=>t.id===trainId).manifestUrl)).json();assert.equal(report.cabKind,owner.variants[trainId].cabDeliveryManifestUrl?'saved-dimensional':'source');}
   await page.getByRole('button',{name:'Play',exact:true}).click();
   await page.waitForFunction(()=>!window.mindthecabDebug.snapshot().paused);
   launches.push({service,trainId,cabKind:report.cabKind});

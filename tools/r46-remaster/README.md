@@ -1,6 +1,47 @@
 # Saved R46 cab candidate tooling
 
-`publish.ts` packages the saved dimensional cab at
+## Current photographic treatment
+
+Arthur requested retaining the original photographic cab and extending it upward
+on 25 October 2026. The current saved candidate is
+`reference-content/remaster/candidates/r46-photo-v4/`. The original 1280×720 RGBA
+pixels are unchanged below a new 240-pixel strip of photographic framing. Live
+source instruments, controller sprites, MPH digits and lamps retain their source
+calibration. Width-fit/bottom alignment fills supported game frames. The glass
+remains transparent to the live world. This uses the existing normalized panel
+renderer; no runtime code or operating data changes are involved.
+
+`node --import tsx tools/r46-remaster/photo.ts` stages and verifies the saved
+candidate; add `--activate` to publish with a recoverable previous-family snapshot
+and live catalog/owner collision checks. The ordinary
+`node --import tsx tools/r46-remaster/publish.ts` now publishes this photographic
+treatment. Missing art or changed source locks stop packaging. Both retained
+formations keep their exact original/remastered route compatibility.
+
+`author-photo.ts <saved ImageGen PNG> <new candidate directory>` is a separate,
+explicit authoring operation. It registers the generated upper strip to source
+window edges, matches low-frequency edge colour, blends a 48-pixel mirrored source
+edge guard into the new strip to preserve grain at the join, and copies the original photograph
+unchanged underneath. Source imagery and generated/candidate PNGs remain ignored.
+The exact generated output, source locks, dimensions, hashes, prompt description,
+assembly recipe and pending user-review status are saved with the candidate.
+
+Run `npx vitest run tests/r46-photo.test.ts` for source-pixel, geometry/calibration,
+sound/handling preservation, deterministic package and conflict checks. With the
+staged or installed package served, run
+`BASE_URL=<preview-url> node tests/browser/r46-photo.mjs` for both formations,
+original/remastered route pairings, four frame sizes, transparent upper glass,
+controls and a bounded manual departure. This is not a new full-route or listening
+acceptance test.
+
+## Historical dimensional preview
+
+The following describes the superseded candidate. `buildR46Overlay` and the
+explicitly named `publishDimensionalR46` preserve its historical tooling; normal
+publication uses the saved photographic treatment above. Its rejected appearance
+and saved inputs remain available privately for recovery.
+
+The historical builder packages the saved dimensional cab at
 `reference-content/remaster/candidates/r46-cab-v1/` into a self-contained
 `r46-remastered` train family. It reads saved assets and the installed original
 `r46` family; package assembly does not run the authoring scene or image generation.
@@ -108,8 +149,9 @@ server. It is **not** a reproduction or validation step for saved reviewed bytes
 The scene/recipe and recorded prompts do not guarantee reproducible regeneration.
 Do not invoke it during normal packaging or closeout audits.
 
-`node --import tsx tools/r46-remaster/publish.ts` explicitly publishes a staged
-candidate via the shared family publisher and writes private publication reports.
+The exported `publishDimensionalR46(publicRoot)` retains explicit historical
+publication through the shared family publisher and writes private publication reports.
+The normal CLI now publishes the photographic treatment documented above.
 Unlike the temporary smoke command above, it changes live content. Before running,
 follow `docs/agent-handoff.md` and `docs/content-workflow.md`: inspect current
 catalog/family state, reconcile concurrent additions, preserve unrelated families,

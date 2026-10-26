@@ -8,6 +8,7 @@ import { publishFamilyOverlay } from '../content/families';
 import { withCompatibleRemasteredTrains, type ContentLibrary } from '../../src/content/library';
 import type { SavedCabControl } from '../../src/content/delivery';
 import {canonicalR46TrainId,consolidateR46Configurations} from '../content/r46Configurations';
+import {publishR46Photo} from './photo';
 const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const FAMILY='r46-remastered',prefix='/content/trains/'+FAMILY+'/';
@@ -125,10 +126,12 @@ export function buildR46Overlay(publicRoot=path.resolve('public'),directory=cand
  return {overlay,catalog,manifest,report:{buildId:manifest.buildId,variants:coverage,compatiblePairings:inherited.length,originalPairings:expected.length,cabBytes:[...savedMemo.values()].reduce((n,url)=>n+output.get(url)!.length,0),familyBytes:files.reduce((n,f)=>n+f.bytes,0)}};
 }
 
-export function publishR46(publicRoot=path.resolve('public')) {
+export function publishDimensionalR46(publicRoot=path.resolve('public')) {
  const built=buildR46Overlay(publicRoot);
  const published=publishFamilyOverlay(publicRoot,built.overlay,built.catalog,{preserveUnchangedFamilies:true});
  const result={...built.report,...published};
  writeFileSync('reference-content/r46-publication/report.json',json(result));return result;
 }
+/** Current saved treatment: original photographic cab with its upper extension. */
+export function publishR46(publicRoot=path.resolve('public')) {return publishR46Photo(publicRoot);}
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)console.log(JSON.stringify(publishR46(),null,2));
