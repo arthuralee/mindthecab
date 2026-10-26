@@ -16,6 +16,14 @@ it('keeps schema-one catalogs selectable without family metadata',()=>{
  const old={id:'old',title:'Old route',sourcePath:'source',availability:'supported'} as LibraryItem;
  expect(libraryFamilies([old])).toEqual([{id:'old',title:'Old route',items:[old]}]);
 });
+it('puts the default route family first while preserving the remaining catalog order',()=>{
+ const items=[item('other-a'),item('other-b'),item('island-full','island-remastered','island'),item('island-original','island')];
+ const groups=libraryFamilies(items,'island-full');
+ expect(groups.map(group=>group.id)).toEqual(['island','other-a','other-b']);
+ expect(groups[0].items.map(route=>route.id)).toEqual(['island-full','island-original']);
+ expect(libraryFamilies(items,'missing').map(group=>group.id)).toEqual(['other-a','other-b','island']);
+ expect(items.map(route=>route.id)).toEqual(['other-a','other-b','island-full','island-original']);
+});
 it('makes every saved catalog launch reachable through its family and service variant',()=>{
  const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
  expect(catalog.launches.length).toBeGreaterThan(0);

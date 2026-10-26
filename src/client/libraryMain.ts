@@ -20,7 +20,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         };
         const routeImage = (id: string) => presentation(id)?.previewImage ?? previews[id] ?? '';
         const playableRoutes = catalog.routes.filter(route => catalog.launches.some(launch => launch.routeId === route.id));
-        const families = libraryFamilies(playableRoutes);
+        const families = libraryFamilies(playableRoutes, catalog.launches.find(launch => launch.id === catalog.defaultLaunchId)?.routeId);
         const selectedRoute = catalog.routes.find(route => route.id === selected?.routeId);
         const selectedFamily = families.find(family => family.id === (selectedRoute && itemBaseFamily(selectedRoute)));
         root.innerHTML = `<main class="rail-library ${routeClass}">
