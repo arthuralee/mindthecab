@@ -135,6 +135,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   let results: PlayerResults = {};
   let dialogEpoch = 0;
   let preparing=false;
+  const portraitPhone = window.matchMedia('(max-width:600px) and (orientation:portrait) and (pointer:coarse)');
 
   function apply() {
     options.setVolume(settings.volume);
@@ -180,6 +181,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     show(next);
   }
   function back() {
+    if (portraitPhone.matches) return;
     if (mode === 'help' || mode === 'settings' || mode === 'stations') show(parentMenu, true);
     else if (mode === 'pause') void resume();
   }
@@ -189,7 +191,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     return element;
   }
   async function resume(jumpStationId?: string) {
-    if(preparing)return;
+    if(preparing || portraitPhone.matches)return;
     preparing=true;
     const intent = dialogEpoch;
     const buttons=[...dialog.querySelectorAll('button')];
@@ -227,6 +229,20 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     dialogEpoch++;
     mode = next;
     dialog.replaceChildren();
+    dialog.classList.toggle('player-rotate', portraitPhone.matches);
+    if (portraitPhone.matches) {
+      const icon = document.createElement('div');
+      icon.className = 'player-rotate-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = '<svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="31" width="58" height="34" rx="5"/><path d="M69 43v10M20 20a34 34 0 0 1 52 0M20 10v10h10M76 76a34 34 0 0 1-52 0M76 86V76H66"/></svg>';
+      const content = document.createElement('section');
+      content.append(icon, heading('Rotate your phone'), paragraph('Turn your phone sideways to play.'),
+        paragraph('If the screen doesn’t turn, switch off Rotation Lock.'), mainMenuButton());
+      dialog.append(content);
+      if (!dialog.open) dialog.showModal();
+      menuItems()[0]?.focus();
+      return;
+    }
     const kicker = document.createElement('small');
     kicker.textContent = displayName(options.serviceName);
     dialog.append(kicker);
@@ -403,6 +419,18 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     if (!dialog.open || preparing) key(event);
   };
   window.addEventListener('keydown', windowKey, true);
+  const orientationChanged = () => {
+    if (portraitPhone.matches) {
+      // Pause also cancels an in-flight start in the session lifecycle.
+      void options.setPaused(true);
+      paused = true;
+      show(mode ?? 'pause');
+    } else if (dialog.classList.contains('player-rotate')) {
+      show(mode ?? 'pause');
+    }
+  };
+  portraitPhone.addEventListener('change', orientationChanged);
+  if (portraitPhone.matches) void options.setPaused(true);
   show('ready');
 
   return {
@@ -425,6 +453,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       show('results');
     },
     dispose() {
+      portraitPhone.removeEventListener('change', orientationChanged);
       disposeGameFrame();
       dialog.close();
       dialog.remove();

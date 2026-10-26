@@ -834,3 +834,24 @@ source checkpoints keep their layouts. */
 @media (max-width:360px) and (pointer:coarse) {
   .imported.player-session .controls>button { padding:8px 4px; font-size:11px; }
 }
+
+/* Modal dialogs escape the scaled game frame and fill the phone viewport. */
+.player-dialog.player-rotate {
+  inset:0;
+  width:100vw;
+  max-width:100vw;
+  height:100dvh;
+  max-height:100dvh;
+  padding:28px;
+  border:0;
+  background:#111a24;
+  box-shadow:none;
+  text-align:center;
+}
+.player-rotate[open] { display:grid; place-items:center; }
+.player-rotate>section { width:100%; max-width:340px; }
+.player-rotate-icon { color:var(--game-lime); margin-bottom:28px; }
+.player-rotate h2 { font-size:36px; margin:0 0 18px; }
+.player-rotate p { margin:0 auto 12px; }
+.player-rotate p+p { color:#93aab9; font-size:12px; }
+.player-rotate button.player-return { justify-content:center; margin-top:32px; min-height:48px; }
