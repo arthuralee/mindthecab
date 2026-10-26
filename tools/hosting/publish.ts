@@ -7,9 +7,10 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import type {ContentLibrary, LibraryLaunch, LibraryItem} from '../../src/content/library';
-import {resolveLibraryLaunch, withCompatibleRemasteredTrains} from '../../src/content/library';
+import {resolveLibraryLaunch} from '../../src/content/library';
 import {verifyCanonicalContent} from '../content/verify';
 import {publishPrepared, type PublisherRemote, type RemoteCatalog, type UploadFile} from './publishCore';
+import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 
 const exec = promisify(execFile);
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -121,18 +122,6 @@ class AwsRemote implements PublisherRemote {
     await this.aws(...args);
   }
 }
-function mergeCatalog(remote: ContentLibrary | null, selected: ReturnType<typeof selection>, local: ContentLibrary, all: boolean): ContentLibrary {
-  if (all || !remote) return {...local, routes: selected.routes, trains: selected.trains, launches: selected.launches,
-    defaultLaunchId: selected.launches.some(item => item.id === local.defaultLaunchId) ? local.defaultLaunchId : selected.launches[0].id};
-  const merge = <T extends {id: string}>(old: T[], update: T[]) => [...old.filter(item => !update.some(next => next.id === item.id)), ...update];
-  const active = new Set(withCompatibleRemasteredTrains(local).launches.map(item => item.id));
-  const launches = merge(remote.launches.filter(item => active.has(item.id)), selected.launches);
-  const routeIds = new Set(launches.map(item => item.routeId)), trainIds = new Set(launches.map(item => item.trainId));
-  const routes = merge(remote.routes.filter(item => routeIds.has(item.id)), selected.routes);
-  const trains = merge(remote.trains.filter(item => trainIds.has(item.id)), selected.trains);
-  return {...remote, routes, trains, launches,
-    defaultLaunchId: launches.some(item => item.id === remote.defaultLaunchId) ? remote.defaultLaunchId : launches[0].id};
-}
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const sourceBytes = readFileSync(path.join(options.publicRoot, 'content/catalog.json'));
@@ -174,6 +163,13 @@ async function main() {
   const old = before.bytes ? JSON.parse(Buffer.from(before.bytes).toString()) as ContentLibrary : null;
   if (old && old.schemaVersion !== 1) throw Error('Remote catalog schema is unsupported.');
   const target = mergeCatalog(old, selected, source, options.all);
+  const changed = selected.families.map(url => {
+    const [, , kind, family] = url.split('/');
+    const owner = JSON.parse(readFileSync(path.join(staged.root, url), 'utf8'));
+    return {kind: kind as 'routes' | 'trains', family, variants: owner.schemaVersion === 2 ? Object.keys(owner.variants) : [owner.id]};
+  });
+  assertRetainedFamilyVariants(target, changed);
+  validatePreviews(target.routes.filter(item => changed.some(owner => owner.kind === 'routes' && owner.family === item.familyId)), staged.root);
   target.packageVersions = {routes: {...(!options.all ? old?.packageVersions?.routes : {}), ...versions.routes}, trains: {...(!options.all ? old?.packageVersions?.trains : {}), ...versions.trains}};
   for (const launch of target.launches) {resolveLibraryLaunch(target, launch.id); if (!target.packageVersions.routes[launch.routeFamilyId!] || !target.packageVersions.trains[launch.trainFamilyId!]) throw Error(`Remote catalog lacks a package version for ${launch.id}`);}
   const next = json(target);
