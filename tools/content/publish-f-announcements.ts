@@ -18,4 +18,4 @@ if(process.argv.includes('--activate')){
  catch(error){if(installed)rmSync(path.join(root,owner),{recursive:true});renameSync(backup,path.join(root,owner));writeFileSync(path.join(root,'content/catalog.json'),catalog);throw error;}
  report.activated=true;writeFileSync(path.join(work,'activation.json'),JSON.stringify(report,null,2)+'\n');
 }
-console.log(JSON.stringify({work,variants:repairs.length,changed:repairs.filter(r=>r.added).length,added:repairs.reduce((n,r)=>n+r.added,0),verification,activated:report.activated}));
+console.log(JSON.stringify({work,variants:repairs.length,changed:repairs.filter(r=>r.added||r.corrected).length,added:repairs.reduce((n,r)=>n+r.added,0),corrected:repairs.reduce((n,r)=>n+(r.corrected??0),0),verification,activated:report.activated}));

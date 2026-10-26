@@ -5,15 +5,15 @@ import {createFAnnouncementResolver} from './fAnnouncementSources';
 import {normalizeBrowserWav,browserAudioDurationSeconds} from '../../src/import/audio';
 
 const library=path.resolve('reference-content/library'),converted=path.resolve('reference-content/converted');
-const destination=path.resolve(process.argv[2]??'reference-content/f-announcement-repair/saved-v1');
+const destination=path.resolve(process.argv[2]??'reference-content/f-announcement-repair/saved-v2');
 if(existsSync(destination))throw Error('Saved F announcement candidate already exists; use a fresh destination');
 const sourceRoot='Routes/NYC Subway F Line - v5.0 RC',soundRoot=path.join(library,sourceRoot,'Sound');
 const resolve=createFAnnouncementResolver(soundRoot),sha=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
 const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8'));
 const resources:Record<string,any>={},inputs=new Map<string,string>(),unresolved:any[]=[],variants:any[]=[];
 mkdirSync(path.join(destination,'audio'),{recursive:true});
-function audio(requested:string,routeId:string,line:number){
- const resolved=resolve(requested);if(!resolved){unresolved.push({routeId,line,requested});return;}
+function audio(requested:string,routeId:string,line:number,context?:{stopId:string;role:'arrival'|'departure'}){
+ const resolved=resolve(requested,context);if(!resolved){unresolved.push({routeId,line,requested});return;}
  const sourcePath=path.posix.join(sourceRoot,'Sound',resolved.relative),bytes=readFileSync(path.join(library,sourcePath)),sourceSha256=sha(bytes);
  inputs.set(sourcePath,sourceSha256);
  const id='audio-f-recovered-'+sha(sourcePath+'|'+sourceSha256).slice(0,24);
@@ -23,7 +23,8 @@ function audio(requested:string,routeId:string,line:number){
   const file=`audio/${hash}.${extension}`;writeFileSync(path.join(destination,file),normalized.bytes);
   resources[id]={file,sha256:hash,bytes:normalized.bytes.length,duration,sourcePath,sourceSha256,...(normalized.conversion?{conversion:normalized.conversion}:{})};
  }
- return {resourceId:id,requested,resolved:resolved.relative,reason:resolved.reason};
+ const replacesSourceSha256=resolved.replaces?sha(readFileSync(path.join(soundRoot,resolved.replaces))):undefined;
+ return {resourceId:id,requested,resolved:resolved.relative,reason:resolved.reason,...(replacesSourceSha256?{replacesSourceSha256}:{})};
 }
 for(const route of catalog.routes.filter((route:any)=>route.baseFamilyId==='nyc-f'&&route.id.startsWith('route-'))){
  const savedFile=path.join(converted,'routes',route.id,'route.json'),savedBytes=readFileSync(savedFile),saved=JSON.parse(savedBytes.toString()),n=saved.normalized;
@@ -32,7 +33,7 @@ for(const route of catalog.routes.filter((route:any)=>route.baseFamilyId==='nyc-
  variants.push({id:route.id,sourcePath:route.sourcePath,sourceSha256:n.report.sourceSha256,normalizedSha256:sha(savedBytes),
   stops:n.serviceStops.map(({id,positionMeters,sourceLine}:any)=>({id,positionMeters,sourceLine})),
   announcements:n.pendingAnnouncements.map(({path:p,...cue}:any)=>({...cue,...audio(p,route.id,cue.sourceLine)})),
-  stationSounds:n.sourceOperations.stationSounds.map(({arrivalPath,departurePath,...cue}:any)=>({...cue,...(arrivalPath?{arrival:audio(arrivalPath,route.id,cue.sourceLine)}:{}),...(departurePath?{departure:audio(departurePath,route.id,cue.sourceLine)}:{})})),
+  stationSounds:n.sourceOperations.stationSounds.map(({arrivalPath,departurePath,...cue}:any)=>({...cue,...(arrivalPath?{arrival:audio(arrivalPath,route.id,cue.sourceLine,{stopId:cue.stopId,role:'arrival'})}:{}),...(departurePath?{departure:audio(departurePath,route.id,cue.sourceLine,{stopId:cue.stopId,role:'departure'})}:{})})),
  });
 }
 writeFileSync(path.join(destination,'unresolved.json'),JSON.stringify(unresolved,null,2)+'\n');

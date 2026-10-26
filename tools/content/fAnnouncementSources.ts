@@ -11,9 +11,13 @@ export function createFAnnouncementResolver(soundRoot:string) {
  const files=readdirSync(soundRoot,{recursive:true}).map(String).filter(file=>/\.(wav|flac|mp3)$/i.test(file));
  const index=new Map(files.map(file=>[file.toLowerCase(),file]));
  const find=(name:string)=>index.get(name.toLowerCase());
- return (requested:string):{relative:string;reason:string}|undefined=>{
+ return (requested:string,context?:{stopId:string;role:'arrival'|'departure'}):{relative:string;reason:string;replaces?:string}|undefined=>{
   const key=requested.replaceAll('\\','/').toLowerCase();
   if(!/^culvers\/f[5678]\/[^/]+\.(wav|flac|mp3)$/.test(key))return;
+  if(context?.stopId==='queens-plaza'&&context.role==='departure'&&key==='culvers/f6/ely_dep.wav'){
+   const target=find('CulverS/F6/QP_dep.wav'),original=find(key);
+   if(target&&original)return {relative:target,replaces:original,reason:'Queens Plaza station context: source incorrectly repeats the Ely Avenue departure clip; use supplied QP departure recording'};
+  }
   const exact=find(key);if(exact)return {relative:exact,reason:'exact source recording'};
   const stem=key.replace(/\.[^.]+$/,''),sameStem=files.filter(file=>file.replace(/\.[^.]+$/,'').toLowerCase()===stem);
   if(sameStem.length>1)throw Error(`Ambiguous F audio extension repair: ${requested}`);

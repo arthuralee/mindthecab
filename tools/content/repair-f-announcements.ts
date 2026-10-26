@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {browserAudioDurationSeconds} from '../../src/import/audio';
 const sha=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
 const json=(value:unknown)=>JSON.stringify(value,null,2)+'\n';
-export const savedFAnnouncements='reference-content/f-announcement-repair/saved-v1';
+export const savedFAnnouncements='reference-content/f-announcement-repair/saved-v2';
 
 /** Apply saved source-bound recordings to a private family tree; never reimport scenery. */
 export function repairSavedFAnnouncements(stagedRoot:string,candidateRoot=path.resolve(savedFAnnouncements)) {
@@ -27,37 +27,38 @@ export function repairSavedFAnnouncements(stagedRoot:string,candidateRoot=path.r
    const variant=manifest.variants[route.id],saved=candidate.variants.find((v:any)=>v.id===route.id);if(!variant||!saved)throw Error('Saved F recovery mapping absent for '+route.id);
    const service=JSON.parse(verified(variant.serviceUrl).toString());
    if(service.report.sourceSha256!==saved.sourceSha256||JSON.stringify(service.serviceStops.map(({id,positionMeters,sourceLine}:any)=>({id,positionMeters,sourceLine})))!==JSON.stringify(saved.stops))throw Error('Changed F source or stop anchors; review recovery mapping for '+route.id);
+   const originalStops=new Map<string,any>(service.serviceStops.map((s:any)=>[s.id,{...s}]));
    const before={announcements:service.announcements.length,stationCues:service.serviceStops.reduce((n:number,s:any)=>n+Number(!!s.arrivalAssetId)+Number(!!s.departureAssetId),0)},repairs:any[]=[];
    const bind=(cue:any,existing?:string)=>{
     const resource=candidate.resources[cue.resourceId];if(!resource)throw Error('Unmapped F audio cue '+cue.requested);
-    if(existing){const asset=service.assets[existing];if(!asset||asset.kind!=='audio'||asset.sourceSha256!==resource.sourceSha256)throw Error('Conflicting existing F audio '+route.id+': '+cue.requested);return existing;}
+    if(existing){const asset=service.assets[existing];if(!asset||asset.kind!=='audio')throw Error('Conflicting existing F audio '+route.id+': '+cue.requested);if(asset.sourceSha256===resource.sourceSha256)return existing;if(!cue.replacesSourceSha256||asset.sourceSha256!==cue.replacesSourceSha256)throw Error('Conflicting existing F audio '+route.id+': '+cue.requested);}
     let bytes=loaded.get(resource.file);
     if(!bytes){if(!/^audio\/[a-f0-9]{64}\.(wav|flac|mp3)$/.test(resource.file))throw Error('Unsafe F recovery resource');bytes=readFileSync(path.join(candidateRoot,resource.file));if(sha(bytes)!==resource.sha256||bytes.length!==resource.bytes||Math.abs(browserAudioDurationSeconds(bytes)-resource.duration)>1e-8)throw Error('Changed F recovery audio '+resource.file);loaded.set(resource.file,bytes);}
     const url=prefix+'assets/'+path.posix.basename(resource.file);if(oldPins.has(url))verified(url);else put(url,bytes);
     service.assets[cue.resourceId]={id:cue.resourceId,kind:'audio',url,sourcePath:resource.sourcePath,sourceSha256:resource.sourceSha256,bytes:resource.bytes,dependencies:[]};
     if(!manifest.sources.some((s:any)=>s.path===resource.sourcePath&&s.sha256===resource.sourceSha256))manifest.sources.push({path:resource.sourcePath,sha256:resource.sourceSha256});
-    repairs.push({...cue,sourcePath:resource.sourcePath,sourceSha256:resource.sourceSha256,outputSha256:resource.sha256,durationSeconds:resource.duration});return cue.resourceId;
+    repairs.push({...cue,...(existing?{previousAssetId:existing}:{}),sourcePath:resource.sourcePath,sourceSha256:resource.sourceSha256,outputSha256:resource.sha256,durationSeconds:resource.duration});return cue.resourceId;
    };
    const previous=new Map<string,any>();for(const cue of service.announcements){if(previous.has(cue.id))throw Error('Duplicate F announcement '+cue.id);previous.set(cue.id,cue);}
    if([...previous.keys()].some(id=>!saved.announcements.some((cue:any)=>cue.id===id)))throw Error('Unexpected F announcement; source review required');
    service.announcements=saved.announcements.map((cue:any)=>{const existing=previous.get(cue.id);if(existing&&(existing.positionMeters!==cue.positionMeters||existing.sourceLine!==cue.sourceLine))throw Error('Changed F announcement anchor '+cue.id);const assetId=bind(cue,existing?.assetId);return existing??{id:cue.id,positionMeters:cue.positionMeters,sourceLine:cue.sourceLine,assetId};});
-   for(const cue of saved.stationSounds){const stop=service.serviceStops.find((s:any)=>s.id===cue.stopId);if(!stop)throw Error('Missing F station cue anchor');if(cue.arrival)stop.arrivalAssetId=bind(cue.arrival,stop.arrivalAssetId);if(cue.departure){const had=!!stop.departureAssetId;stop.departureAssetId=bind(cue.departure,stop.departureAssetId);if(!had)stop.departureSoundDurationSeconds=candidate.resources[cue.departure.resourceId].duration;}}
+   for(const cue of saved.stationSounds){const stop=service.serviceStops.find((s:any)=>s.id===cue.stopId);if(!stop)throw Error('Missing F station cue anchor');if(cue.arrival)stop.arrivalAssetId=bind(cue.arrival,stop.arrivalAssetId);if(cue.departure){const previous=stop.departureAssetId;stop.departureAssetId=bind(cue.departure,previous);if(previous!==stop.departureAssetId)stop.departureSoundDurationSeconds=candidate.resources[cue.departure.resourceId].duration;}}
    const after={announcements:service.announcements.length,stationCues:service.serviceStops.reduce((n:number,s:any)=>n+Number(!!s.arrivalAssetId)+Number(!!s.departureAssetId),0)};
    let launchBindings=0;
    for(const launch of catalog.launches??[])if(launch.routeId===route.id&&launch.scenarioOverride?.serviceStops){
     for(const override of launch.scenarioOverride.serviceStops){
      const stop=service.serviceStops.find((s:any)=>s.id===override.id&&s.positionMeters===override.positionMeters);if(!stop)throw Error('Conflicting F launch stop anchor '+launch.id+': '+override.id);
      for(const key of ['arrivalAssetId','departureAssetId','departureSoundDurationSeconds']){
-      if(override[key]!==undefined&&override[key]!==stop[key])throw Error('Conflicting F launch audio binding '+launch.id+': '+override.id);
-      if(stop[key]!==undefined&&override[key]===undefined){override[key]=stop[key];catalogChanged=true;launchBindings++;}
+      if(override[key]!==undefined&&override[key]!==stop[key]&&override[key]!==originalStops.get(override.id)?.[key])throw Error('Conflicting F launch audio binding '+launch.id+': '+override.id);
+      if(stop[key]!==undefined&&override[key]!==stop[key]){override[key]=stop[key];catalogChanged=true;launchBindings++;}
      }
     }
    }
-   reports.push({routeId:route.id,before,after,added:repairs.length,launchBindings});if(!repairs.length)continue;
+   reports.push({routeId:route.id,before,after,added:repairs.filter(r=>!r.previousAssetId).length,corrected:repairs.filter(r=>r.previousAssetId).length,launchBindings});if(!repairs.length)continue;
    const recovery={candidateSha256,before,after,repairs,limitations:candidate.limitations};
    service.report.overrides=service.report.overrides.filter((o:any)=>o.id!=='f-announcement-recovery');service.report.overrides.push({id:'f-announcement-recovery',reason:`Restored ${repairs.length} supplied station/announcement cues using pinned source-bound reference corrections. Sibling-set substitutions and original import omissions are recorded in IMPORT-REPORT.json.`,source:{file:saved.sourcePath,line:0}});
    put(variant.serviceUrl,json(service));
-   const evidenceJson=variant.evidence['IMPORT-REPORT.json'],evidence=JSON.parse(verified(evidenceJson).toString());evidence.announcementRecovery=recovery;
+   const evidenceJson=variant.evidence['IMPORT-REPORT.json'],evidence=JSON.parse(verified(evidenceJson).toString());if(evidence.announcementRecovery&&evidence.announcementRecovery.candidateSha256!==candidateSha256)evidence.announcementRecoveryHistory=[...(evidence.announcementRecoveryHistory??[]),evidence.announcementRecovery];evidence.announcementRecovery=recovery;
    for(const item of evidence.items??[])if(/AUDIO_CONVERSION_FAILED|Missing station audio|audio\/marker fallback/.test(item.message))item.audioRecovery='See announcementRecovery: historical missing audio references were recovered; any marker limitation remains separate.';
    put(evidenceJson,json(evidence));
    const evidenceMd=variant.evidence['IMPORT-REPORT.md'];let note=verified(evidenceMd).toString();note=note.replace(/\n## F announcement recovery\n[\s\S]*$/,'');note+='\n## F announcement recovery\n\nRestored '+repairs.length+' source announcement/station cues. Announcements: '+before.announcements+' → '+after.announcements+'; station cues: '+before.stationCues+' → '+after.stationCues+'. Source chainages, cue roles and every service stop are retained. Filename corrections and supplied sibling-set substitutions are pinned in the JSON evidence. Historical audio-omission entries above describe the preceding import. '+candidate.limitations.join(' ')+'\n';put(evidenceMd,note);changed=true;

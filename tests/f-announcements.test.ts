@@ -10,13 +10,15 @@ it('corrects only known F paths, preserving exact files and station cue roles',(
  const root=mkdtempSync(path.join(tmpdir(),'f-sound-paths-'));
  const put=(file:string)=>{mkdirSync(path.dirname(path.join(root,file)),{recursive:true});writeFileSync(path.join(root,file),'fixture');};
  try {
-  for(const f of ['CulverS/F6/AveX_arr.wav','CulverS/F6/Kings Highway_dep.wav','CulverS/F5/W8_arr.flac','CulverS/F8/21_dep.flac','CulverS/F5/21_dep.flac','CulverS/F5/75_dep.flac'])put(f);
+  for(const f of ['CulverS/F6/AveX_arr.wav','CulverS/F6/Kings Highway_dep.wav','CulverS/F5/W8_arr.flac','CulverS/F8/21_dep.flac','CulverS/F5/21_dep.flac','CulverS/F5/75_dep.flac','CulverS/F6/ely_dep.wav','CulverS/F6/QP_dep.wav'])put(f);
   const resolve=createFAnnouncementResolver(root);
   expect(resolve('CulverS\\F6\\AveX_arr.flac')?.relative).toBe('CulverS/F6/AveX_arr.wav');
   expect(resolve('CulverS/F6/kingshwy_dep.wav')?.relative).toBe('CulverS/F6/Kings Highway_dep.wav');
   expect(resolve('CulverS/F8/W8_arr.flac')?.relative).toBe('CulverS/F5/W8_arr.flac');
   expect(resolve('CulverS/F8/21_dep.flac')?.relative).toBe('CulverS/F8/21_dep.flac');
   expect(resolve('CulverS/F6/75_dep.wav')?.reason).toContain('supplied F5');
+  expect(resolve('CulverS/F6/Ely_dep.wav',{stopId:'queens-plaza',role:'departure'})).toMatchObject({relative:'CulverS/F6/QP_dep.wav',replaces:'CulverS/F6/ely_dep.wav'});
+  expect(resolve('CulverS/F6/Ely_dep.wav',{stopId:'23rd-street-ely-avenue',role:'departure'})?.relative).toBe('CulverS/F6/ely_dep.wav');
   for(const invalid of ['../CulverS/F6/AveX_arr.wav','CulverS/F6/AveX_dep.flac','AnotherRoute/AveX_arr.wav','CulverS/F8/Unknown_arr.flac'])expect(resolve(invalid)).toBeUndefined();
  } finally {rmSync(root,{recursive:true});}
 });
@@ -47,7 +49,19 @@ it('restores saved cues at source anchors, preserves operations, is idempotent a
   expect(catalog.launches[0]).toMatchObject({trainId:'kept-train',scenarioOverride:{serviceStops:[{...stop,departureAssetId:'recovered',departureSoundDurationSeconds:.01}]}});
   const manifest=readFileSync(path.join(root,prefix,'manifest.json'));
   expect(repairSavedFAnnouncements(root,candidateRoot)[0].added).toBe(0);expect(readFileSync(path.join(root,prefix,'manifest.json'))).toEqual(manifest);
-  patched.report.sourceSha256='different-source';const newPin=put(serviceUrl,patched),m=JSON.parse(manifest.toString());Object.assign(m.files.find((p:any)=>p.url===serviceUrl),newPin);put(prefix+'manifest.json',m);
+  // A reviewed source-hash replacement can correct an existing wrong-station clip,
+  // including the launch copy and duration; arbitrary replacements still conflict.
+  patched.assets.wrong={...patched.assets.recovered,id:'wrong',sourceSha256:'known-wrong-source'};
+  patched.serviceStops[0].departureAssetId='wrong';patched.serviceStops[0].departureSoundDurationSeconds=1;
+  candidate.variants[0].stationSounds[0].departure={...candidate.variants[0].stationSounds[0].departure,replacesSourceSha256:'known-wrong-source'} as any;
+  const correctedCandidate=JSON.stringify(candidate);writeFileSync(path.join(candidateRoot,'candidate.json'),correctedCandidate);writeFileSync(path.join(candidateRoot,'pins.json'),JSON.stringify({candidateSha256:sha(correctedCandidate)}));
+  catalog.launches[0].scenarioOverride.serviceStops[0]={...patched.serviceStops[0]};put('/content/catalog.json',catalog);
+  const replacePin=put(serviceUrl,patched),replacementManifest=JSON.parse(manifest.toString());Object.assign(replacementManifest.files.find((p:any)=>p.url===serviceUrl),replacePin);put(prefix+'manifest.json',replacementManifest);
+  expect(repairSavedFAnnouncements(root,candidateRoot)[0].corrected).toBe(1);
+  expect(JSON.parse(readFileSync(path.join(root,'content/catalog.json'),'utf8')).launches[0].scenarioOverride.serviceStops[0]).toMatchObject({departureAssetId:'recovered',departureSoundDurationSeconds:.01});
+  expect(repairSavedFAnnouncements(root,candidateRoot)[0].corrected).toBe(0);
+  const currentManifest=JSON.parse(readFileSync(path.join(root,prefix,'manifest.json'),'utf8'));
+  patched.report.sourceSha256='different-source';const newPin=put(serviceUrl,patched),m=currentManifest;Object.assign(m.files.find((p:any)=>p.url===serviceUrl),newPin);put(prefix+'manifest.json',m);
   expect(()=>repairSavedFAnnouncements(root,candidateRoot)).toThrow('Changed F source');
  } finally {rmSync(root,{recursive:true});}
 });

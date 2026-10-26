@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from '@playwright/test';
-const base=process.env.BASE_URL??'http://127.0.0.1:4196',root=process.env.PUBLIC_ROOT??'reference-content/f-announcement-repair/publication-v1/staged-public',out='reference-content/evidence/f-announcements';
-const candidate=JSON.parse(await readFile('reference-content/f-announcement-repair/saved-v1/candidate.json','utf8'));
+const base=process.env.BASE_URL??'http://localhost:5173',root=process.env.PUBLIC_ROOT??'public',out='reference-content/evidence/f-announcements';
+const candidate=JSON.parse(await readFile('reference-content/f-announcement-repair/saved-v2/candidate.json','utf8'));
 const manifest=JSON.parse(await readFile(root+'/content/routes/nyc-f/manifest.json','utf8'));
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']}),results=[];let page;

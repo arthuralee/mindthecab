@@ -12,18 +12,18 @@ The pinned OpenBVE source's `Path.CombineFile` and `Route.CsvRw` sound locator p
 
 ## Source-bound mappings
 
-`tools/content/fAnnouncementSources.ts` first preserves an exact recording, then permits an unambiguous same-directory/same-stem extension correction. Explicit F6 station-name aliases preserve arrival/departure roles. It does not perform fuzzy lookup or search other routes.
+`tools/content/fAnnouncementSources.ts` preserves an exact recording except for the reviewed Queens Plaza station-context correction below, then permits an unambiguous same-directory/same-stem extension correction. Explicit F6 station-name aliases preserve arrival/departure roles. It does not perform fuzzy lookup or search other routes.
 
 Two categories use supplied sibling recordings rather than claiming identity with an absent file:
 
 - Missing F8 base cues use F5 recordings. The supplied F8/F5 folders share 82 byte-identical files; their two differing existing recordings remain intact. This recovers absent base recordings without overwriting route-specific clips.
 - Four absent F6 departure roles (`75_dep`, `sutphin_dep`, `169_dep`, `last_dep`) use the corresponding supplied F5 station/role recordings. Their voice may differ. These are explicit compatibility substitutions, not recovered original F6 bytes.
 
-No speech was generated or assembled, no recording gain was changed, and existing valid audio bindings remain untouched. The candidate records each requested path, resolved source path, reason, original hash, saved output hash and duration. Source chainages and station cue roles are retained; restored departure durations are measured from the chosen saved recording.
+No speech was generated or assembled and no recording gain was changed. Valid audio bindings remain untouched; the reviewed wrong-station bindings below are corrected using exact prior source hashes. The candidate records each requested path, resolved source path, reason, original hash, saved output hash and duration. Source chainages and station cue roles are retained; restored departure durations are measured from the chosen saved recording.
 
 ## Publication and verification
 
-The private saved input is `reference-content/f-announcement-repair/saved-v1/`, containing `candidate.json`, its SHA-256 pin and hashed audio outputs. Authoring is explicit: `node --import tsx tools/content/author-f-announcements.ts <fresh-candidate-directory>`. The saved candidate is authoritative; ordinary family publication consumes it without reconverting source audio. Restore this private input alongside other saved content inputs when moving the project. A missing, changed or stale candidate must be restored/reviewed rather than silently dropping repairs.
+The current private saved input is `reference-content/f-announcement-repair/saved-v2/`, containing `candidate.json`, its SHA-256 pin and hashed audio outputs; v1 remains prior evidence. Authoring is explicit: `node --import tsx tools/content/author-f-announcements.ts <fresh-candidate-directory>`. The saved candidate is authoritative; ordinary family publication consumes it without reconverting source audio. Restore this private input alongside other saved content inputs when moving the project. A missing, changed or stale candidate must be restored/reviewed rather than silently dropping repairs.
 
 `tools/content/repair-f-announcements.ts` applies the saved mappings only to matching source hashes and exact stop/announcement anchors in a private canonical tree. It preserves existing recordings, rejects conflicting bindings, records recovery in each affected variant's import evidence and is idempotent. Family aggregation/publication reapplies it after overlays so a source republication does not erase recovery. Source-only fixtures and unrelated families are unaffected.
 
@@ -38,3 +38,11 @@ A concurrent R46 configuration publication changed the catalog during the first 
 Activation completed from `reference-content/f-announcement-repair/publication-v3/`, retaining the preceding F owner and catalog there. The activated owner is byte-identical to the browser-reviewed stage. All 38 F choices remain, and comparison against the latest pre-switch catalog confirms that its only changes are sound bindings/durations. A fresh launch on the main local server also verifies audio initialization and scenery delivery with the latest train configuration.
 
 Original archive proof, before/after summaries, source candidate and publication snapshots are private ignored evidence under `reference-content/f-announcement-repair/`. Source data, generated assets and recordings are intentionally outside Git.
+
+## Best-match station-context check
+
+Arthur subsequently requested a quick check and authorized matching broken cues to the best available supplied recording. A filename/route-context comparison covered all 1,224 approach announcements (their station markers are 83–190 m away) and 1,248 departure roles. The recovered aliases distinguish Roosevelt Avenue from Roosevelt Island and the historical Lexington/53rd Street routing from the 63rd Street routing. The four F6 sibling departure substitutions match the same onward stop sequence used with the corresponding F5 source recordings.
+
+This check found eight historical 53rd Street services whose source Queens Plaza station declaration incorrectly repeats `CulverS/F6/Ely_dep.wav`. The pack supplies `CulverS/F6/QP_dep.wav`, which other historical variants already use at Queens Plaza. V2 chooses that recording only for the Queens Plaza departure role and retains Ely at its own 23rd Street station. Replacing an existing binding requires the explicitly pinned prior Ely recording hash; unknown/custom mismatches still fail. Launch overrides and measured cue duration change together. Earlier recovery evidence remains in the variant's recovery history.
+
+The correction was activated from `reference-content/f-announcement-repair/queens-plaza-review/` with recoverable F/catalog backups. Eight route bindings and 48 launch copies are verified. `tests/browser/f-queens-plaza.mjs` checks all affected mappings, verifies Ely remains intact, jumps to Queens Plaza in the actual service and observes the correct cue playing once without session/audio errors. Evidence is under `reference-content/evidence/f-announcements/queens-plaza/`. This is a source-context and playback check; no full spoken-word transcription or human listening acceptance is claimed.
