@@ -16,20 +16,20 @@ The Worker reads `content/catalog.json` and `content/packages/...` from its R2 b
 Publication reads the **current saved** `public/content/` packages. It does not import source data, regenerate art or remaster anything. The default accepted Island/A246 launch can be staged alone:
 
 ```sh
-node --import tsx tools/hosting/publish.ts --dry-run --launch island-line-full-remastered-a246-remastered
+npm run upload:content:dry-run -- --launch island-line-full-remastered-a246-remastered
 ```
 
 The dry run copies the selected complete route and train families into a private system temporary folder, verifies every manifest pin and catalog preview, checks the source files did not change during the copy, and prints the staging path, byte counts and planned immutable versions. Review that staged folder and any `IMPORT-REPORT` or `REMASTER` metadata before uploading. Use repeated `--launch ID` flags to add or refresh particular launches. A targeted `--launch` update retains all unrelated remote listings and verifies that a changed shared family still contains variants used by retained launches. Use `--all` when you intend to replace the active remote catalog with the current local selection, including removing previously listed routes or trains. Review the local catalog first to ensure retired Island routes and the original A246 are absent. The publisher never adds entries by scanning source directories.
 
 ## Upload packages and activate the catalog
 
-Copy `.env.example` to `.env` in the repository root and fill in your R2 S3 endpoint, bucket and credentials. `.env` and `.env.*` are ignored by Git; only the placeholder `.env.example` is tracked. Keep these variable names as shown, without `VITE_` prefixes, so credentials stay out of the browser build. Node loads the file explicitly with `--env-file=.env` (Node 20.6 or newer):
+Copy `.env.example` to `.env` in the repository root and fill in your R2 S3 endpoint, bucket and credentials. `.env` and `.env.*` are ignored by Git; only the placeholder `.env.example` is tracked. Keep these variable names as shown, without `VITE_` prefixes, so credentials stay out of the browser build. Both npm upload scripts automatically load `.env` when present using Node's `--env-file-if-exists` flag; use Node 22 or newer:
 
 ```sh
-node --env-file=.env --import tsx tools/hosting/publish.ts --launch island-line-full-remastered-a246-remastered
+npm run upload:content -- --launch island-line-full-remastered-a246-remastered
 ```
 
-You can still supply the same variables through your shell or credential manager and omit `--env-file`. Existing shell variables take precedence over values in the file.
+The dry run works without `.env` or credentials. For uploads, you can also supply the same variables through your shell or credential manager; existing shell variables take precedence over values in the file. A real upload still requires credentials and an explicit `--launch` selection or `--all`.
 
 The Node uploader uses the AWS SDK with bounded retries and streams downloads through SHA-256 verification. It uploads each selected family under `content/packages/{routes|trains}/{family}/{version}/`. A version is derived from all saved family file names and SHA-256 digests. Existing objects are read and compared, never overwritten with different bytes. JSON/glTF files also get Brotli sidecars; the original saved bytes remain available and keep their manifest SHA-256 pins. The publisher downloads each uploaded object and checks SHA-256 and byte count. It stores a copy of the previous catalog and a successful upload log in the printed staging folder. Only after every object verifies does it conditionally replace `content/catalog.json` using the remote catalog's ETag **as a concurrency token**, not as a content digest. Upload/readback failures leave the active catalog untouched. If the catalog PUT response is lost, the publisher reads back the catalog and reports success only when its bytes exactly match the intended update; otherwise it reports the error without an unconditional retry. Uploaded unused versions can remain safely in R2. The command never deletes old packages.
 
