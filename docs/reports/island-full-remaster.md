@@ -1,5 +1,7 @@
 # Full Island Line scenery remaster
 
+Current follow-up: [screen doors at every passenger station](island-screen-doors.md). The measurements and source-only door coverage below describe the preceding full-line checkpoint.
+
 Source: playable original `route-1d9108616e2c03da`, Island Line_up.rw, in the `island-line` family. Candidate: `island-line-full-remastered`, in the separate `island-line-remastered` family, paired with the existing `a246-remastered` train. The original full route and the accepted three-stop remaster remain available.
 
 Coverage is the complete imported source extent, **0–7900 m**, from the Sheung Wan turn-back siding through nine passenger stations to Quarry Bay. This is the full supplied route, not the modern Island Line beyond this source's termini. Source track geometry, placement transforms, station envelopes, artwork, platform sides, stop IDs, timetable, signals, announcements and background events are retained. The source spelling “Fortrnees Hill” remains in operational data to preserve identity; it refers to Fortress Hill.

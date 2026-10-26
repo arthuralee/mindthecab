@@ -99,10 +99,12 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
  const serviceUrl=put(variantPrefix+'service.json',json(service));
  const evidence:Record<string,string>={};
  for(const name of ['IMPORT-REPORT.md','IMPORT-REPORT.json']){const url=sourceVariant.evidence[name],pin=inputPins.get(url),bytes=read(publicRoot,url);if(!pin||sha256(bytes)!==pin.sha256)throw Error(`Changed import evidence ${url}`);evidence[name]=put(variantPrefix+name,bytes);}
- const note=readFileSync('docs/reports/island-full-remaster.md');
+ const notePath=approval.evidence?.report??'docs/reports/island-full-remaster.md';
+ if(!/^docs\/reports\/[a-z0-9-]+\.md$/.test(notePath))throw Error('Expected a repository remaster report');
+ const note=readFileSync(notePath);
  evidence['REMASTER.md']=put(variantPrefix+'REMASTER.md',note);
  // Keep the actual saved-output approval and source-bound mappings alongside the variant.
- for(const name of ['approval.json','provenance.json','ranges.json','route.json','world-bindings.json','softening.json'])put(variantPrefix+name,read(candidate,name));
+ for(const name of ['approval.json','provenance.json','ranges.json','route.json','world-bindings.json','softening.json',...(outputPins.has('screendoors.json')?['screendoors.json']:[])])put(variantPrefix+name,read(candidate,name));
  manifest.variants[FULL_ISLAND_ID]={id:FULL_ISLAND_ID,title:service.title,serviceUrl,presentation:{...sourceVariant.presentation,cameraPitchRadians:manifest.variants['island-line-remastered'].presentation.cameraPitchRadians},evidence,provenance:{sourceVariantId:sourceId,sourceServiceSha256:sha256(serviceBytes),candidateApprovalSha256:sha256(read(candidate,'approval.json')),sourceManifestSha256:sha256(sourceManifestBytes)}};
  manifest.sources=[...new Map([...manifest.sources,...sourceManifest.sources].map((source:any)=>[JSON.stringify(source),source])).values()];
  put(prefix+'IMPORT-REPORT.json',json({schemaVersion:1,familyId:family,baseFamilyId:'island-line',edition:'remastered',variants:Object.values(manifest.variants).map((v:any)=>({id:v.id,title:v.title,evidence:v.evidence})),notes:'Saved remastered variants; per-variant source reports and remaster coverage remain authoritative.'}));
@@ -110,9 +112,10 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
  manifest.files=[...pins.values()].sort((a,b)=>a.url.localeCompare(b.url));manifest.buildId=sha256(json({variants:manifest.variants,files:manifest.files})).slice(0,24);
  writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));
  const upsert=<T extends {id:string}>(items:T[],item:T)=>[...items.filter(i=>i.id!==item.id),item];
- catalog.routes=upsert(catalog.routes,{...sourceItem,id:FULL_ISLAND_ID,title:service.title,familyId:family,baseFamilyId:'island-line',edition:'remastered',manifestUrl:prefix+'manifest.json',sourcePath:'Saved full Island Line remaster',presentation:{shortenedForTesting:false,remasterNote:'Full 0–7900 m scenery; source layouts and artwork retained'}});
+ const priorRoute=catalog.routes.find(route=>route.id===FULL_ISLAND_ID),hasScreenDoors=outputPins.has('screendoors.json');
+ catalog.routes=upsert(catalog.routes,{...sourceItem,...priorRoute,id:FULL_ISLAND_ID,title:service.title,familyId:family,baseFamilyId:'island-line',edition:'remastered',manifestUrl:prefix+'manifest.json',sourcePath:'Saved full Island Line remaster',presentation:{...priorRoute?.presentation,shortenedForTesting:false,remasterNote:hasScreenDoors?'Full 0–7900 m scenery; screen doors at all nine passenger stations':'Full 0–7900 m scenery; source layouts and artwork retained'}});
  const sourceLaunch=catalog.launches.find(l=>l.routeId===sourceId&&l.trainId==='a246-remastered');if(!sourceLaunch)throw Error('Expected existing compatible A246 full-source pairing');
- const launch=structuredClone(sourceLaunch);Object.assign(launch,{id:FULL_ISLAND_LAUNCH,title:service.title+' · MTR A246 — Remastered cab',routeId:FULL_ISLAND_ID,routeFamilyId:family,manifestUrl:prefix+'manifest.json',routeManifestUrl:prefix+'manifest.json',distanceMeters:bounds.endMeters,durationSeconds:service.serviceStops.at(-1)!.departureSeconds,description:'Full source extent to Quarry Bay with softened source imagery, dimensional rail/platform details and station lighting. Existing A246 cab and source operations/audio retained.'});
+ const launch=structuredClone(catalog.launches.find(launch=>launch.id===FULL_ISLAND_LAUNCH)??sourceLaunch);Object.assign(launch,{id:FULL_ISLAND_LAUNCH,title:service.title+' · MTR A246 — Remastered cab',routeId:FULL_ISLAND_ID,routeFamilyId:family,manifestUrl:prefix+'manifest.json',routeManifestUrl:prefix+'manifest.json',distanceMeters:bounds.endMeters,durationSeconds:service.serviceStops.at(-1)!.departureSeconds,description:hasScreenDoors?'Full source extent to Quarry Bay with softened imagery, dimensional rail/platform detail, station lighting and screen doors at all nine passenger stations. Added doors follow the existing source-artwork approximation. A246 cab, operations and audio retained.':'Full source extent to Quarry Bay with softened source imagery, dimensional rail/platform details and station lighting. Existing A246 cab and source operations/audio retained.'});
  if(launch.scenarioOverride?.scenario)launch.scenarioOverride.scenario={...launch.scenarioOverride.scenario,id:FULL_ISLAND_LAUNCH,routeId:FULL_ISLAND_ID};
  catalog.launches=upsert(catalog.launches,launch);
  writeFileSync(path.join(stage,'content/catalog.json'),json(catalog));
@@ -140,5 +143,5 @@ export function activateFullIsland(publicRoot:string,workRoot:string){
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  const publicRoot=path.resolve('public');
  if(process.argv.includes('--activate')){const work=process.argv[2];if(!work||work.startsWith('--'))throw Error('Pass the reviewed work directory before --activate');console.log(JSON.stringify(activateFullIsland(publicRoot,path.resolve(work)),null,2));}
- else {const candidate=path.resolve(process.argv[2]??'reference-content/remaster/candidates/island-full-softened-v1');mkdirSync('reference-content/island-full',{recursive:true});const work=process.argv[3]?path.resolve(process.argv[3]):mkdtempSync(path.resolve('reference-content/island-full/stage-'));console.log(JSON.stringify(stageFullIsland(publicRoot,candidate,work),null,2));}
+ else {const candidate=path.resolve(process.argv[2]??'reference-content/remaster/candidates/island-full-screendoors-v1');mkdirSync('reference-content/island-full',{recursive:true});const work=process.argv[3]?path.resolve(process.argv[3]):mkdtempSync(path.resolve('reference-content/island-full/stage-'));console.log(JSON.stringify(stageFullIsland(publicRoot,candidate,work),null,2));}
 }

@@ -52,3 +52,9 @@ REMASTER_SOURCE_DIRECTORY=reference-content/remaster/candidates/island-full-sour
 This reuses the source-faithful geometry/material recipe and shared cached softening policy. The later open platforms retain their source sides and layouts. No cab or sound assets are authored. Dimensions are read from saved images when bulk-import metadata omits them. New output remains pending user review; missing art is never regenerated during publication.
 
 Stage with `node --import tsx tools/remaster/full-island.ts`, review its private preview, then activate the specific work directory with `node --import tsx tools/remaster/full-island.ts <work-directory> --activate`. The new `island-line-full-remastered` variant shares the remastered route family with the existing three-stop variant, is self-contained relative to the original, and reuses `a246-remastered`. See the [full-line report](../../docs/reports/island-full-remaster.md) for coverage and evidence.
+
+### Screen doors throughout the full service
+
+`node --import tsx tools/remaster/add-island-doors.ts` explicitly authors a fresh `island-full-screendoors-v1` candidate from the saved full softened candidate. It appends source-style screen doors to the six open-platform stations, preserves all existing geometry/images and first-three-station doors, and records source-side mappings and output hashes. Select a new `REMASTER_EXPORT_DIRECTORY` for another authoring run.
+
+The full-line publisher now defaults to this saved screen-door candidate; packaging does not author or regenerate it. The prior no-added-door checkpoint remains private and can be selected explicitly with `node --import tsx tools/remaster/full-island.ts reference-content/remaster/candidates/island-full-softened-v1`. The accepted three-stop variant is unaffected. See the [screen-door report](../../docs/reports/island-screen-doors.md) for scope, approximations and actual review evidence.
