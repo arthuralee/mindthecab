@@ -1,5 +1,7 @@
 # Island Line screen doors at every passenger station
 
+Current saved candidate: **island-full-screendoors-v2**. A one-time Sheung Wan repair fills the four source sections omitted by the preceding pass and closes the short platform tail. There are now **350 paired bays**. The v1 counts and evidence below remain the preceding checkpoint; the repair is documented at the end.
+
 The user requested screen doors throughout the full remastered Island Line on 25 October 2026. This content-only follow-up extends the existing `island-line-full-remastered` variant in the `island-line-remastered` family. It retains the complete **0–7900 m** source service, its nine passenger stations and the turn-back siding, and reuses the unchanged `a246-remastered` train. The original route family and accepted three-stop remaster are retained.
 
 ## Changed coverage and appearance
@@ -40,3 +42,15 @@ Verification evidence is recorded under `reference-content/evidence/island-scree
 Repeat comparisons with `REVIEW_MODE=before BASE_URL=<current-base-preview> node tests/browser/island-screen-doors.mjs`, then run the normal candidate opening/closing/motion checks with `BASE_URL=<candidate-preview> node tests/browser/island-screen-doors.mjs`. `SCAN_ONLY=1` selects the complete camera sweep. Saved reports and clean PNG captures are under `reference-content/evidence/island-screen-doors/{before,after}/`, alongside `semantic-verification.json` and the eventual activation verification.
 
 User visual acceptance of this new hardware remains pending. No complete operational journey, precise train-door alignment or new listening approval is claimed.
+
+## One-time Sheung Wan gap repair
+
+The user reported the forward-view gap around **317.5 m** and the platform end around **450 m**. The original `shw_001`, `shw_003`, `shw_004` and `shw_005` source mesh variants contain no PSD plane. The earlier retrofit selected stations without any door bindings, which skipped Sheung Wan's partial coverage. This was a coverage-selection omission; it was not a streaming failure.
+
+Saved candidate `reference-content/remaster/candidates/island-full-screendoors-v2/` appends matching hardware at **225–250**, **325–350**, **350–375** and **450–475 m**. It retains all 330 previous paired bays and adds **20 pairs**, giving Sheung Wan 50 pairs and the full route 350. The source end mesh also has a five-metre platform extension at local X=2.2; **475–480 m** receives fixed screen panels and a short metal corner return. This tail is a fixed closure rather than an extra boarding-door opening.
+
+This is a scoped saved-content repair to the full remastered variant. The accepted three-stop variant, original families, other stations, source station artwork/objects, lighting, timetable, handling, cab, sound and runtime are unchanged. All old geometry buffers and images remain byte-identical. Three saved scene documents change, with **45,904 bytes** of additional geometry before family deduplication. The source transforms are retained. The new candidate remains pending user review.
+
+Explicit authoring for this particular correction uses `REMASTER_REPAIR_SHEUNG_WAN=1 node --import tsx tools/remaster/add-island-doors.ts`, with a fresh output directory when repeating it. Normal publication now consumes the saved v2 candidate, so repackaging does not erase the fix. The prior saved candidate and scoped activation snapshot remain recoverable. The regression check now examines each source placement, including station variants with no original doors, and rejects unexpected partial bays rather than treating station-level presence as complete coverage.
+
+The Sheung Wan correction was checked with seven matching normal-cab views at 225, **317.5**, 337.5, 362.5, **450**, 465 and 477.5 m. The requested middle/end views show continuous screens. Normal service verified the added leaves opening at the Sheung Wan stop, other stations staying closed, closure after the source dwell, and departure beyond **510 m**, with no page, asset or audio errors. Mechanical checks confirm all 330 previous bindings, every pre-existing image/buffer, all original nodes/meshes/transforms and lighting are preserved; **50 of 53 scene files** are unchanged. Every Sheung Wan source station placement now has five paired bays. Twelve targeted module/source/range tests and strict tool typechecking passed. Evidence is under `reference-content/evidence/sheung-wan-doors/`; this bounded check does not establish a full operational journey or user acceptance of the correction.

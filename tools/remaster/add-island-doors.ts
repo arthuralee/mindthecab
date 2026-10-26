@@ -2,11 +2,13 @@
 import {readFileSync,writeFileSync,readdirSync,mkdirSync,cpSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import {sha256} from './package';
-import {platformScreenModule,type ScreenPrimitive} from './platformScreen';
+import {platformScreenModule,missingScreenDoorPlacements,type ScreenPrimitive} from './platformScreen';
 import {remasterSourceMaterial} from './islandSource';
+import {CreateBoxVertexData} from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import type {ImportedService} from '../../src/content/imported';
-const input=process.env.REMASTER_SOURCE_DIRECTORY??'reference-content/remaster/candidates/island-full-softened-v1';
-const output=process.env.REMASTER_EXPORT_DIRECTORY??'reference-content/remaster/candidates/island-full-screendoors-v1';
+const repair=process.env.REMASTER_REPAIR_SHEUNG_WAN==='1';
+const input=process.env.REMASTER_SOURCE_DIRECTORY??`reference-content/remaster/candidates/${repair?'island-full-screendoors-v1':'island-full-softened-v1'}`;
+const output=process.env.REMASTER_EXPORT_DIRECTORY??`reference-content/remaster/candidates/${repair?'island-full-screendoors-v2':'island-full-screendoors-v1'}`;
 if(path.resolve(input)===path.resolve(output)||existsSync(output))throw Error('Select a fresh candidate directory; preserve existing saved art');
 const read=(directory:string,file:string)=>readFileSync(path.join(directory,file));
 const parse=(directory:string,file:string)=>JSON.parse(read(directory,file).toString());
@@ -17,19 +19,22 @@ if(provenance.sourceVariantId!=='route-1d9108616e2c03da'||!variant)throw Error('
 const serviceBytes=read('public',variant.serviceUrl);if(sha256(serviceBytes)!==provenance.sourceServiceSha256)throw Error('Source service changed; review the saved mappings');
 const source:ImportedService=JSON.parse(serviceBytes.toString()),route=parse(input,'route.json'),bindings=parse(input,'world-bindings.json'),ranges=parse(input,'ranges.json');
 const existingStops=new Set(bindings.platformDoors.map((d:any)=>d.stopMeters));
-if(existingStops.size!==3||![445,1420,2270].every(stop=>existingStops.has(stop)))throw Error('Base screen-door coverage changed; review before extending it');
-const stations=route.stations.filter((s:any)=>!existingStops.has(s.stopMeters));
-if(stations.length!==6)throw Error('Expected six open passenger stations');
+if(repair?(existingStops.size!==9||bindings.platformDoors.length!==330):(existingStops.size!==3||![445,1420,2270].every(stop=>existingStops.has(stop))))throw Error('Base screen-door coverage changed; review before extending it');
+const stations=route.stations.filter((s:any)=>repair?s.stopMeters===445:!existingStops.has(s.stopMeters));
+if(stations.length!==(repair?1:6))throw Error('Expected six open passenger stations');
 const imageAsset=Object.values(source.assets).find(a=>a.sourcePath.endsWith('/psd_001.bmp'))!;
 const image=read('public',imageAsset.url),imagePin=sourceManifest.files.find((p:any)=>p.url===imageAsset.url);
 if(!imagePin||sha256(image)!==imagePin.sha256)throw Error('Source screen-door artwork changed');
 const imageName=sha256(image)+'.png';
+const sourceStationPlacements=source.placements.filter(p=>/\/shw_00[1-5]\.b3d$/.test(source.assets[p.assetId].sourcePath));
+const missing=repair?missingScreenDoorPlacements(sourceStationPlacements,bindings.platformDoors):[];
+if(repair&&JSON.stringify(missing.map(p=>p.positionMeters))!==JSON.stringify([225,325,350,450]))throw Error('Sheung Wan source gaps changed; review exact targets');
 const changes:any[]=[],coverage:any[]=[],added:any[]=[];
 cpSync(input,output,{recursive:true});
 const templateMaterial={pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:1,baseColorTexture:{index:0}},doubleSided:true,alphaMode:'MASK',alphaCutoff:.5};
 for(const range of ranges){
  const model=range.resourceId,g=parse(output,model),directory=path.join(output,path.dirname(model));
- const targets=source.placements.filter(p=>p.positionMeters>=range.startMeters&&p.positionMeters<range.endMeters&&/\/(wac|cab|tih|foh|nop|qub)_00[1-5]\.b3d$/.test(source.assets[p.assetId].sourcePath));
+ const targets=source.placements.filter(p=>p.positionMeters>=range.startMeters&&p.positionMeters<range.endMeters&&(repair?missing.some(target=>target.id===p.id):/\/(wac|cab|tih|foh|nop|qub)_00[1-5]\.b3d$/.test(source.assets[p.assetId].sourcePath)));
  if(!targets.length)continue;
  const before={nodes:g.nodes.length,meshes:g.meshes.length,buffers:g.buffers.length,materials:g.materials.length,images:g.images.length};
  const segments:Uint8Array[]=[];let byteLength=0;
@@ -66,6 +71,14 @@ for(const range of ranges){
   const parent=parents[0].node;
   parent.children.push(g.nodes.push({name:`island/psd-added/${target.id}/fixed`,mesh:module.fixed})-1);
   for(const leaf of module.leaves){const name=`island/psd-added/${target.id}/${leaf.bay}/${leaf.side}`;parent.children.push(g.nodes.push({name,mesh:leaf.mesh})-1);if(leaf.side==='left')added.push({bayMeters:target.positionMeters+leaf.bay,leftNode:name,rightNode:name.replace(/left$/,'right'),slideVector:[0,0,1],travelMeters:module.travelMeters,stopMeters:station.stopMeters});}
+  if(repair&&target.positionMeters===450){
+   // The source end mesh continues for another 5 m at X=2.2. Seal that tail
+   // with fixed panes and a short metal corner return, beyond the boarding run.
+   const tail=platformScreenModule(station.side,5),parts=[...tail.fixed,...tail.leaves.map(leaf=>leaf.geometry)].map(p=>({...p,positions:p.positions.map((v,i)=>v+(i%3===0?.2:i%3===2?25:0))}));
+   const corner=CreateBoxVertexData({width:.2,height:3,depth:.05});
+   parts.push({positions:Array.from(corner.positions!).map((v,i)=>v+[2.1,2.5,25][i%3]),normals:Array.from(corner.normals!),uvs:Array.from(corner.uvs!),indices:Array.from(corner.indices!).map((_,i,a)=>a[i%3===1?i+1:i%3===2?i-1:i]),material:'frame'});
+   parent.children.push(g.nodes.push({name:`island/psd-added/${target.id}/fixed-tail`,mesh:g.meshes.push({name:'Sheung Wan fixed end return',primitives:parts.map(primitive)})-1})-1);
+  }
   coverage.push({placementId:target.id,sourcePath:source.assets[target.assetId].sourcePath,positionMeters:target.positionMeters,endMeters:target.positionMeters+25,stationId:station.id,platformSide:station.side,screenLocalX:-station.side*2,chunk:model});
  }
  const bytes=Buffer.concat(segments.map(s=>Buffer.from(s))),name=sha256(bytes)+'.bin';writeFileSync(path.join(directory,name),bytes);g.buffers.push({uri:name,byteLength});
@@ -73,13 +86,13 @@ for(const range of ranges){
  changes.push({path:model,inputSha256:sha256(read(input,model)),outputSha256:sha256(read(output,model)),addedNodes:g.nodes.length-before.nodes,addedGeometryBytes:bytes.length});
 }
 for(const station of stations){
- const placements=coverage.filter(p=>p.stationId===station.id).sort((a,b)=>a.positionMeters-b.positionMeters);
+ const placements=(repair?sourceStationPlacements.map(p=>({positionMeters:p.positionMeters,endMeters:p.positionMeters+25})):coverage.filter(p=>p.stationId===station.id)).sort((a,b)=>a.positionMeters-b.positionMeters);
  if(!placements.length||placements[0].positionMeters!==station.startMeters||placements.at(-1).endMeters!==station.endMeters||placements.some((p,i)=>i>0&&placements[i-1].endMeters!==p.positionMeters))throw Error(`Noncontiguous screen-door coverage ${station.id}`);
 }
 bindings.platformDoors.push(...added);writeFileSync(path.join(output,'world-bindings.json'),JSON.stringify(bindings));
-const record={schemaVersion:1,baseCandidate:input,baseApprovalSha256:sha256(read(input,'approval.json')),request:'User requested screen doors at all stations',sourceImage:{sourcePath:imageAsset.sourcePath,sha256:sha256(image)},stations,coverage,changes,addedPairs:added.length,totalPairs:bindings.platformDoors.length,recipe:{screenHeightMeters:3,platformHeightMeters:1,bayPitchMeters:5,travelMeters:1.175,sourcePattern:'Existing psd_001.bmp; MASK alpha preserved',layout:'Source-local platform side and placement transform retained'},limitations:['Six station retrofits are authored extensions, not original source hardware','Door spacing and travel follow the existing approximate source artwork, not surveyed train-door alignment']};
+const record={schemaVersion:1,...(repair?{repair:'Sheung Wan missing source sections',previousPass:parse(input,'screendoors.json'),fixedTail:{startMeters:475,endMeters:480,sourceLocalX:2.2,stationId:'sheung-wan'}}:{}),baseCandidate:input,baseApprovalSha256:sha256(read(input,'approval.json')),request:'User requested screen doors at all stations',sourceImage:{sourcePath:imageAsset.sourcePath,sha256:sha256(image)},stations,coverage,changes,addedPairs:added.length,totalPairs:bindings.platformDoors.length,recipe:{screenHeightMeters:3,platformHeightMeters:1,bayPitchMeters:5,travelMeters:1.175,sourcePattern:'Existing psd_001.bmp; MASK alpha preserved',layout:'Source-local platform side and placement transform retained'},limitations:['Six station retrofits are authored extensions, not original source hardware','Door spacing and travel follow the existing approximate source artwork, not surveyed train-door alignment']};
 writeFileSync(path.join(output,'screendoors.json'),JSON.stringify(record,null,2));
-provenance.description='Full Island scenery with source-style screen doors added to the six remaining passenger stations; existing source geometry, cab, handling and audio retained';provenance.screenDoors={baseApprovalSha256:record.baseApprovalSha256,sourceImageSha256:record.sourceImage.sha256,addedPairs:added.length};
+provenance.description=repair?'Full Island screen doors with the missing Sheung Wan stair/end sections filled and fixed platform-tail closure; source layout, cab, handling and audio retained':'Full Island scenery with source-style screen doors added to the six remaining passenger stations; existing source geometry, cab, handling and audio retained';provenance.screenDoors={...(repair?{previous:provenance.screenDoors}:{}),baseApprovalSha256:record.baseApprovalSha256,sourceImageSha256:record.sourceImage.sha256,addedPairs:added.length};
 for(const file of ['tools/remaster/add-island-doors.ts','tools/remaster/platformScreen.ts'])provenance[file]=sha256(readFileSync(file));
 writeFileSync(path.join(output,'provenance.json'),JSON.stringify(provenance,null,2));
 const outputs=readdirSync(output,{recursive:true}).filter((name):name is string=>typeof name==='string'&&/\.(gltf|bin|png|json)$/.test(name)&&!['approval.json','runtime-review.json'].includes(name)).sort().map(file=>{const bytes=read(output,file);return {path:file,sha256:sha256(bytes),bytes:bytes.length,...(file.endsWith('.png')?{width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)}:{})};});

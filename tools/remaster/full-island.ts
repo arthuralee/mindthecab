@@ -143,5 +143,5 @@ export function activateFullIsland(publicRoot:string,workRoot:string){
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  const publicRoot=path.resolve('public');
  if(process.argv.includes('--activate')){const work=process.argv[2];if(!work||work.startsWith('--'))throw Error('Pass the reviewed work directory before --activate');console.log(JSON.stringify(activateFullIsland(publicRoot,path.resolve(work)),null,2));}
- else {const candidate=path.resolve(process.argv[2]??'reference-content/remaster/candidates/island-full-screendoors-v1');mkdirSync('reference-content/island-full',{recursive:true});const work=process.argv[3]?path.resolve(process.argv[3]):mkdtempSync(path.resolve('reference-content/island-full/stage-'));console.log(JSON.stringify(stageFullIsland(publicRoot,candidate,work),null,2));}
+ else {const candidate=path.resolve(process.argv[2]??'reference-content/remaster/candidates/island-full-screendoors-v2');mkdirSync('reference-content/island-full',{recursive:true});const work=process.argv[3]?path.resolve(process.argv[3]):mkdtempSync(path.resolve('reference-content/island-full/stage-'));console.log(JSON.stringify(stageFullIsland(publicRoot,candidate,work),null,2));}
 }
