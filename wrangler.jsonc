@@ -1,5 +1,5 @@
 {
-  "name": "replace-with-your-worker-name",
+  "name": "mindthecab",
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-10-25",
   "assets": {
