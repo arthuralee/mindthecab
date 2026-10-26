@@ -119,13 +119,13 @@ async function boot() {
         savedCab?.render(sim.state,distance);
         sourceCab?.render(sim.state,distance);
     }
-    function renderVisuals(distance: number) {
+    function renderVisuals(distance: number, deltaSeconds?: number) {
         world.setSignalStates(sim.state.routeSignals ?? []);
         world.updatePresentation(scanner ? {doorsOpen:false,positionMeters:scanner.scan.positionMeters,speedMps:0} : sim.state);
         savedCab?.setEnabled(cabVisible);
         sourceCab?.setEnabled(cabVisible);
         byId('cab').classList.toggle('hidden', !!savedCab || !!sourceCab || !cabVisible);
-        world.render(distance, ()=>updateCabBeforeSceneRender(distance));
+        world.render(distance, ()=>updateCabBeforeSceneRender(distance), deltaSeconds);
         cab?.render(sim.state,distance);
     }
     const command = (value: ServiceCommand) => { sim.dispatch(value); events.push(...sim.drainEvents()); previous = sim.state; };
@@ -311,7 +311,7 @@ async function boot() {
     byId('pause').addEventListener('click', () => sim.state.paused ? void resume() : pause());
     byId('reset').addEventListener('click', reset);
     byId('mute').addEventListener('click', () => { muted = !muted; audio.setMuted(muted); byId('mute').textContent = muted ? 'Sound muted' : 'Sound on'; byId('mute').title = muted ? 'Brake release and other effects are muted. Click to enable sound.' : 'Audio enabled; effect volume is adjustable in Developer.'; });
-    byId('cab-toggle').addEventListener('click', () => { cabVisible = !cabVisible; byId('cab-toggle').textContent = cabVisible ? 'Cab on' : 'Cab off'; renderVisuals(comparisonDistance ?? sim.state.positionMeters); });
+    byId('cab-toggle').addEventListener('click', () => { cabVisible = !cabVisible; byId('cab-toggle').textContent = cabVisible ? 'Cab on' : 'Cab off'; renderVisuals(comparisonDistance ?? sim.state.positionMeters, comparisonDistance === null ? 0 : undefined); });
     document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(button => button.addEventListener('click', () => action(button.dataset.action!)));
     document.querySelectorAll<HTMLInputElement>('[data-group]').forEach(input => input.addEventListener('input', () => audio.setVolume(input.dataset.group as 'motor' | 'running' | 'effects' | 'announcements', Number(input.value))));
     const keys: Record<string, string> = { a: 'powerDown', d: 'powerUp', j: 'brakeDown', k: 'brakeUp', c: 'coast', o: 'doors', e: 'emergency', h: 'horn', q: 'ack' };
@@ -452,11 +452,12 @@ async function boot() {
             return;
         }
         const contentReady = world.update(comparisonDistance ?? sim.state.positionMeters, sim.state.speedMps);
+        const timeBeforeAdvance = sim.state.timeSeconds;
         if (contentReady) { startupReadyMs ??= performance.now(); runtimePerformance.measure('simulation', () => runner.advance(delta)); if (delta > .25) previous = sim.state; }
         else runner.reset();
         events.push(...sim.drainEvents());
         const s = sim.state;
-        runtimePerformance.measure('render', () => renderVisuals(comparisonDistance ?? (previous.positionMeters + (s.positionMeters - previous.positionMeters) * runner.interpolationAlpha)));
+        runtimePerformance.measure('render', () => renderVisuals(comparisonDistance ?? (previous.positionMeters + (s.positionMeters - previous.positionMeters) * runner.interpolationAlpha), comparisonDistance === null ? s.timeSeconds - timeBeforeAdvance : undefined));
         runtimePerformance.measure('audio', () => {
             audio.setDeliveryHeld(!contentReady);
             audio.setEnvironment(s.positionMeters);

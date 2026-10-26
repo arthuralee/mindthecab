@@ -1,4 +1,5 @@
 import {createSceneEnvironment} from './sceneEnvironment';
+import {createCameraPitchDamping} from './cameraPitch';
 import {advanceDoorFraction,platformDoorTarget} from './platformDoors';
 import { sourcePanelCamera } from './cabLayout';
 import type { NormalizedCab } from '../content/cab';
@@ -24,6 +25,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     scene.clearColor = new Color4(.015, .02, .025, 1);
     const genericSignals=new Map((service.routeSignals??[]).filter(signal=>!signal.placementId).map(signal=>[signal.id,createGenericSignalHead(scene,signal,sample(signal.positionMeters))]));
     const camera = new FreeCamera('Imported train driver', new Vector3(0, 2.5, 0), scene);
+    const dampPitch = createCameraPitchDamping();
     camera.minZ = .08;
     camera.maxZ = 800;
     camera.fov = Math.PI / 4;
@@ -207,7 +209,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             for(const state of states){signalStateById.set(state.id,state.visualState);genericSignals.get(state.id)?.update({aspect:state.aspect??'stop',sourceAspect:state.sourceAspect??0},true);}
             for(const id of placementNodes.keys())if(signalPlacementStates.has(id))updatePlacementVisibility(id);
         },
-        render(distance: number, beforeSceneRender?: () => void) { updateBackground(distance); environmentRig?.render(distance); const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians + panelPitch - pose.pitchRadians, pose.headingRadians + panelYaw, 0); beforeSceneRender?.();
+        render(distance: number, beforeSceneRender?: () => void, deltaSeconds?: number) { updateBackground(distance); environmentRig?.render(distance); const pose = sample(Math.max(0, distance + eye.zMeters)); camera.position.set(pose.position.x + Math.cos(pose.headingRadians) * eye.xMeters, pose.position.y + eye.yMeters, pose.position.z - Math.sin(pose.headingRadians) * eye.xMeters); camera.rotation.set(cameraPitchRadians + panelPitch - dampPitch(pose.pitchRadians, deltaSeconds), pose.headingRadians + panelYaw, 0); beforeSceneRender?.();
             for(let index=glowMaterials.length-1;index>=0;index--)if(glowMaterials[index].node.isDisposed()){glowMaterials[index].material.dispose();glowMaterials.splice(index,1);}
             for (const glow of glowMaterials) {
                 const distance = Vector3.Distance(camera.position, glow.node.getBoundingInfo().boundingSphere.centerWorld);
