@@ -50,16 +50,17 @@ export function retireApprovedTrains(publicRoot=path.resolve('public'),activate=
   if(!isDeepStrictEqual(comparable(original),comparable(replacement)))throw Error(`Retirement changes route operations: ${original.id}`);
   if(resolveLibraryLaunch(catalog,compatibleLaunchId(replacement.routeId,replacement.trainId)).id!==replacement.id)throw Error('Compatible link no longer resolves');
  }
- mkdirSync(workParent,{recursive:true});const work=mkdtempSync(path.join(workParent,'a246-'));
+ mkdirSync(workParent,{recursive:true});const work=mkdtempSync(path.join(workParent,[...retiredFamilies].join('-')+'-'));
  const stage=path.join(work,'staged-public');mkdirSync(path.join(stage,'content/trains'),{recursive:true});
  symlinkSync(path.resolve(publicRoot,'content/routes'),path.join(stage,'content/routes'),'dir');
  for(const id of readdirSync(path.join(publicRoot,'content/trains')))if(!retiredFamilies.has(id))symlinkSync(path.resolve(publicRoot,'content/trains',id),path.join(stage,'content/trains',id),'dir');
  writeFileSync(path.join(stage,'content/catalog.json'),json(catalog));
  const verification=verifyCanonicalContent(stage);
  writeFileSync(path.join(work,'catalog.before.json'),json(before));
+ mkdirSync(path.join(work,'content'),{recursive:true});writeFileSync(path.join(work,'content/catalog.json'),json(before));
  writeFileSync(path.join(work,'catalog.after.json'),json(catalog));
  const report={activated:false,archive:work,retiredFamilies:[...retiredFamilies],replacedLaunches:affected.map(launch=>launch.id),verification,sourceSnapshot:snapshot,
-  userEvidence:'Arthur: MTR A246 remastered is up to par; delete the non-remastered version (25 October 2026).'};
+  userEvidence:retired.map(retirement=>retirement.userEvidence)};
  writeFileSync(path.join(work,'report.json'),json(report));
  if(!activate)return report;
  if(!isDeepStrictEqual(ownerSnapshot(publicRoot),snapshot))throw Error('Live content changed during retirement verification; reconcile and retry');

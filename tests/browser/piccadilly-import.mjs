@@ -4,20 +4,20 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 const base=process.env.BASE_URL??'http://127.0.0.1:5173',out='reference-content/piccadilly-import/evidence';
 await mkdir(out,{recursive:true});
 const catalog=JSON.parse(await readFile('public/content/catalog.json','utf8'));
-const launches=catalog.launches.filter(l=>l.trainId==='train-lt1973');assert.equal(launches.length,3);
+const launches=catalog.launches.filter(l=>['train-lt1973','train-lt1973-remastered'].includes(l.trainId));assert.equal(launches.length,3);
 assert.equal(catalog.routes.filter(r=>r.sourcePath.includes('Piccadilly')&&r.availability==='unsupported').length,2);
 const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 const results=[];
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const launch of launches){
-  assert.equal(launch.routeFamilyId,'piccadilly-line');assert.equal(launch.trainFamilyId,'lt1973');
+  assert.equal(launch.routeFamilyId,'piccadilly-line');assert.ok(['lt1973','lt1973-remastered'].includes(launch.trainFamilyId));
   await page.goto(`${base}/?service=${launch.id}`);
   await page.getByRole('button',{name:'Play',exact:true}).waitFor({timeout:120000});
   await page.getByRole('button',{name:'Play',exact:true}).click();
   await page.waitForFunction(()=>window.mindthecabDebug&&!window.mindthecabDebug.snapshot().paused,{},{timeout:120000});
   const report=await page.evaluate(()=>window.mindthecabDebug.report());
-  assert.equal(report.trainId,'train-lt1973');assert.equal(report.cabKind,'source');assert.equal(report.snapshot.positionMeters,68294);assert.equal(report.errors.length,0);
+  assert.equal(report.trainId,launch.trainId);assert.equal(report.cabKind,'source');assert.equal(report.snapshot.positionMeters,68294);assert.equal(report.errors.length,0);
   assert.equal(report.audio.errors.length,0);assert.ok(report.world.activeMeshes>0);
   await page.screenshot({path:`${out}/${launch.routeId}.png`});
   results.push({launchId:launch.id,report});console.log('PASS',launch.title);

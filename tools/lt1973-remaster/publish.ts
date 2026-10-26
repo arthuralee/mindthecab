@@ -1,5 +1,5 @@
 /** Saved-asset LT1973 cab publisher. Packaging never invokes creative generation. */
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, existsSync, cpSync, renameSync, rmSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, existsSync, cpSync, renameSync, rmSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -22,8 +22,18 @@ export function dialFace(radius:number) {
  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${radius}" fill="#111718" stroke="#89908b" stroke-width="3"/><g fill="#eee" font-family="Arial,sans-serif" font-size="${radius*.12}">${marks.join('')}<text x="${c}" y="${c+radius*.36}" text-anchor="middle">km/h</text></g></svg>`);
 }
 function liveSnapshot(root:string){const result:Record<string,string>={};for(const plural of ['routes','trains'])for(const id of readdirSync(path.join(root,'content',plural))){const url=`/content/${plural}/${id}/manifest.json`;if(existsSync(path.join(root,url)))result[url]=sha(readFileSync(path.join(root,url)));}result['/content/catalog.json']=sha(readFileSync(path.join(root,'content/catalog.json')));return result;}
+/** Authoring may read the retired source privately without restoring its player offering. */
+export function lt1973SourceRoot(publicRoot=path.resolve('public')) {
+ if(existsSync(path.join(publicRoot,'content/trains/lt1973/manifest.json')))return publicRoot;
+ const archives=path.resolve('reference-content/train-retirements');
+ if(path.resolve(publicRoot)===path.resolve('public')&&existsSync(archives)){
+  const candidates=readdirSync(archives).filter(id=>id.startsWith('lt1973-')).map(id=>path.join(archives,id)).filter(root=>existsSync(path.join(root,'content/trains/lt1973/manifest.json'))&&existsSync(path.join(root,'content/catalog.json'))).sort((a,b)=>statSync(b).mtimeMs-statSync(a).mtimeMs);
+  if(candidates.length)return candidates[0];
+ }
+ throw Error('Missing LT1973 source package; restore its private retirement archive');
+}
 export function buildLT1973Overlay(publicRoot=path.resolve('public'),directory=path.resolve('reference-content/remaster/candidates/lt1973-wide-cab-v1')) {
- const snapshot=liveSnapshot(publicRoot),read=(url:string)=>readFileSync(path.join(publicRoot,url));
+ const snapshot=liveSnapshot(publicRoot),sourceRoot=lt1973SourceRoot(publicRoot),read=(url:string)=>readFileSync(path.join(sourceRoot,url));
  const sourceBytes=read('/content/trains/lt1973/manifest.json'),source=JSON.parse(sourceBytes.toString()),input=source.variants['train-lt1973'];
  const candidate=JSON.parse(readFileSync(path.join(directory,'candidate.json'),'utf8')) as WideCabCandidate;
  if(candidate.schemaVersion!==1||candidate.reviewStatus!=='awaiting-user-review'||sha(sourceBytes)!==candidate.source.manifestSha256||sha(read(input.panelUrl))!==candidate.source.panelSha256||sha(read(input.trainUrl))!==candidate.source.trainSha256)throw Error('LT1973 source mapping conflict or unsupported review status');
@@ -51,19 +61,23 @@ export function buildLT1973Overlay(publicRoot=path.resolve('public'),directory=p
  train.definition.id=variant;train.definition.name='London Underground 1973 Stock · Remastered cab';
  const vp=prefix+'variants/'+variant+'/',trainUrl=put(vp+'train.json',json(rewrite(train))),panelUrl=put(vp+'panel.json',json(panel));
  for(const name of ['IMPORT-REPORT.md','IMPORT-REPORT.json']){const url=`/content/trains/lt1973/variants/train-lt1973/${name}`;if(pins.has(url))put(vp+name,checked(url));}
- const catalog=JSON.parse(read('/content/catalog.json').toString()) as ContentLibrary,original=catalog.trains.find(t=>t.id==='train-lt1973');if(!original)throw Error('Missing LT1973 catalog entry');
- const item={...original,id:variant,title:train.definition.name,manifestUrl:prefix+'manifest.json',familyId:family,baseFamilyId:'lt1973',edition:'remastered' as const,remasterOfTrainIds:['train-lt1973'],presentation:{...original.presentation,badge:'Cab remaster · candidate',remasterNote:'Widescreen lowered console · source handling and recordings'}};
+ const catalog=JSON.parse(readFileSync(path.join(publicRoot,'content/catalog.json'),'utf8')) as ContentLibrary,original=catalog.trains.find(t=>t.id==='train-lt1973')??(JSON.parse(read('/content/catalog.json').toString()) as ContentLibrary).trains.find(t=>t.id==='train-lt1973');if(!original)throw Error('Missing LT1973 source catalog entry');
+ let accepted:Buffer|undefined;const approvalPath=path.join(publicRoot,prefix,'approval.json');
+ if(existsSync(approvalPath)){const b=readFileSync(approvalPath),live=JSON.parse(readFileSync(path.join(publicRoot,prefix,'manifest.json'),'utf8')),pin=live.files.find((p:any)=>p.url===prefix+'approval.json');if(!pin||pin.sha256!==sha(b)||pin.bytes!==b.length)throw Error('Changed LT1973 acceptance evidence');const a=JSON.parse(b.toString());if(a.reviewStatus==='accepted'&&a.candidateSha256===sha(json(candidate)))accepted=b;}
+ const item={...original,id:variant,title:train.definition.name,manifestUrl:prefix+'manifest.json',familyId:family,baseFamilyId:'lt1973',edition:'remastered' as const,remasterOfTrainIds:['train-lt1973'],presentation:{...original.presentation,badge:accepted?'Cab remaster':'Cab remaster · candidate',remasterNote:'Widescreen lowered console · source handling and recordings'}};
  catalog.trains=[...catalog.trains.filter(t=>t.id!==variant),item];
- const expanded=withCompatibleRemasteredTrains(catalog),inherited=expanded.launches.filter(l=>l.trainId===variant),expected=catalog.launches.filter(l=>l.trainId==='train-lt1973');
+ const expanded=withCompatibleRemasteredTrains(catalog),inherited=expanded.launches.filter(l=>l.trainId===variant),expected=catalog.launches.filter(l=>l.trainId==='train-lt1973'||l.trainId===variant);
  for(const launch of expected)if(!inherited.some(l=>l.routeId===launch.routeId&&l.trainManifestUrl===item.manifestUrl))throw Error('Lost inherited route pairing '+launch.id);
  const note=`# LT1973 widescreen cab candidate\n\nOriginal family/configuration: lt1973 / train-lt1973. Separate family/configuration: ${family} / ${variant}.\n\nOnly the panel presentation changes: saved transparent ${width} × ${height} cab artwork with lowered console, directly authored exact 0–100 km/h dial, original live speed needle texture/origin and original door-closed subject. Source sweep −130° to 120°. Generated art is not trusted for instrument markings. All original handling, formation, motor tables, recordings and exterior dependencies are retained in this self-contained family. All route data and original family remain unchanged.\n\nCompatibility: remasterOfTrainIds = [train-lt1973]; ${expected.length} inherited original pairings resolve through standard derived library launch IDs.\n\nSource manifest SHA-256: ${candidate.source.manifestSha256}\nSource panel SHA-256: ${candidate.source.panelSha256}\nSource train SHA-256: ${candidate.source.trainSha256}\nSaved artwork SHA-256: ${candidate.image.sha256}\n\nReview status: awaiting-user-review. Source references, tool/prompt provenance and candidate mapping are retained in candidate.json. ${candidate.provenance.runtimeReview?'Runtime visual/driving review recorded in candidate provenance; user review pending.':'Browser review and user approval remain pending.'} Evidence: reference-content/evidence/lt1973-remaster/. Native ATS/rain/wiper, fixed daytime artwork and source needle damping limitations remain inherited; the cab is an interpreted remaster, not surveyed hardware. Next step: matched original/remastered browser driving and visual review.\n`;
- put(prefix+'REMASTER.md',Buffer.from(note));put(vp+'REMASTER.md',Buffer.from(note));put(prefix+'candidate.json',json(candidate));
+ const acceptedNote=accepted?'\n## Accepted replacement and original retirement\n\nReview status: accepted for this exact saved candidate. Arthur accepted its appearance and requested the remastered 1973 Stock as the sole player offering on 25 October 2026. Earlier pending-review text describes the preceding checkpoint. Original package/source evidence is privately archived; later changed candidates require their own review.\n':'';
+ put(prefix+'REMASTER.md',Buffer.from(note+acceptedNote));put(vp+'REMASTER.md',Buffer.from(note+acceptedNote));put(prefix+'candidate.json',json(candidate));if(accepted)put(prefix+'approval.json',accepted);
  for(const name of ['IMPORT-REPORT.md','IMPORT-REPORT.json']){const url='/content/trains/lt1973/'+name;if(pins.has(url))put(prefix+name,checked(url));}
- const variants={[variant]:{...input,id:variant,title:train.definition.name,trainUrl,panelUrl,assets,provenance:{...input.provenance,sourceFamily:'lt1973',sourceVariant:'train-lt1973',sourcePanelSha256:candidate.source.panelSha256,sourceTrainSha256:candidate.source.trainSha256}}};
+ const evidence=Object.fromEntries(['IMPORT-REPORT.md','IMPORT-REPORT.json','REMASTER.md'].filter(name=>output.has(vp+name)).map(name=>[name,vp+name]));if(accepted)evidence['approval.json']=prefix+'approval.json';
+ const variants={[variant]:{...input,id:variant,title:train.definition.name,trainUrl,panelUrl,assets,evidence,provenance:{...input.provenance,sourceFamily:'lt1973',sourceVariant:'train-lt1973',sourcePanelSha256:candidate.source.panelSha256,sourceTrainSha256:candidate.source.trainSha256}}};
  const files=[...output].map(([url,b])=>({url,bytes:b.length,sha256:sha(b)})).sort((a,b)=>a.url.localeCompare(b.url)),manifest={...source,id:family,title:train.definition.name,baseFamilyId:'lt1973',edition:'remastered',variants,files,buildId:sha(json({variants,files})).slice(0,24)};
  const parent=path.resolve('reference-content/lt1973-publication');mkdirSync(parent,{recursive:true});const overlay=mkdtempSync(path.join(parent,'overlay-'));
  for(const [url,b]of output){const file=path.join(overlay,url);mkdirSync(path.dirname(file),{recursive:true});writeFileSync(file,b);}writeFileSync(path.join(overlay,prefix,'manifest.json'),json(manifest));
- return {overlay,catalog,manifest,snapshot,report:{buildId:manifest.buildId,originalPairings:expected.length,compatiblePairings:inherited.length,familyBytes:files.reduce((n,f)=>n+f.bytes,0),reviewStatus:candidate.reviewStatus}};
+ return {overlay,catalog,manifest,snapshot,report:{buildId:manifest.buildId,originalPairings:expected.length,compatiblePairings:inherited.length,familyBytes:files.reduce((n,f)=>n+f.bytes,0),reviewStatus:accepted?'accepted':candidate.reviewStatus}};
 }
 /** Validate the saved bytes and runtime closure, not merely the in-memory build result. */
 export function verifyLT1973Overlay(built:ReturnType<typeof buildLT1973Overlay>) {

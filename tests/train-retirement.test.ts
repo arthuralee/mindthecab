@@ -33,6 +33,15 @@ it('requires explicit source compatibility and leaves source-only conversion inp
  expect(()=>applyApprovedTrainRetirements(source)).toThrow('explicitly inherit');
  source.trains.pop();expect(applyApprovedTrainRetirements(source)).toEqual(source);
 });
+it('keeps only remastered 1973 Stock while preserving all service links, stops and announcement overrides',()=>{
+ const source=catalog();source.trains=source.trains.map((t,i)=>({...t,id:i?'train-lt1973-remastered':'train-lt1973',familyId:i?'lt1973-remastered':'lt1973',manifestUrl:`/content/trains/${i?'lt1973-remastered':'lt1973'}/manifest.json`,...(i?{remasterOfTrainIds:['train-lt1973'],presentation:{badge:'Cab remaster · candidate'}}:{})}));
+ source.launches=[0,1,2].map(i=>({...source.launches[0],id:'piccadilly-'+i,trainId:'train-lt1973',trainFamilyId:'lt1973',trainManifestUrl:'/content/trains/lt1973/manifest.json',scenarioOverride:{serviceStops:[{id:'knightsbridge',positionMeters:72596,arrivalSeconds:690,departureSeconds:710,dwellSeconds:20,doorSide:'right',name:'Knightsbridge',sourceLine:526,arrivalAssetId:'restored-announcement'}]}}));
+ const before=JSON.stringify(source),next=applyApprovedTrainRetirements(source);
+ expect(JSON.stringify(source)).toBe(before);expect(next.trains.map(t=>t.id)).toEqual(['train-lt1973-remastered']);expect(next.trains[0].presentation?.badge).toBe('Cab remaster');
+ for(const [i,launch]of next.launches.entries()){expect(launch.id).toBe(source.launches[i].id);expect(launch.trainId).toBe('train-lt1973-remastered');expect(launch.scenarioOverride).toEqual(source.launches[i].scenarioOverride);expect(launch.description).toBe('Saved remastered 1973 Stock cab.');}
+ expect(applyApprovedTrainRetirements(next)).toEqual(next);
+ expect(resolveLibraryLaunch(next,'compatible:route:train-lt1973-remastered').trainId).toBe('train-lt1973-remastered');
+});
 it('keeps a saved replacement when reimport replaces bulk launches that now use it',()=>{
  const source=applyApprovedTrainRetirements(catalog());source.launches[0].id='bulk-old';
  const bulk={routes:source.routes,trains:[{...catalog().trains[0],id:'train-island-line-a246'}],launches:[{...catalog().launches[0],id:'bulk-new',trainId:'train-island-line-a246'}]};
