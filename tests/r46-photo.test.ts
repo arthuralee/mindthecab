@@ -24,7 +24,7 @@ function fixture(){
  const put=(base:string,url:string,bytes:Buffer)=>{mkdirSync(path.dirname(path.join(base,url)),{recursive:true});writeFileSync(path.join(base,url),bytes);return{url,bytes:bytes.length,sha256:sha256(bytes)};};
  const json=(v:unknown)=>Buffer.from(JSON.stringify(v)),variants:any={},locks:any={},files:any[]=[],ids=['train-r46-2014-4-car','train-r46-2014-8-car'];
  const photo=Buffer.from(encodePng(source)),audio=Buffer.from('original source sound');files.push(put(publicRoot,prefix+'assets/photo.png',photo),put(publicRoot,prefix+'assets/source.wav',audio));
- for(const id of ids){const train={schemaVersion:1,definition:{id,name:id,massKg:id.includes('4-car')?492000:984000},sounds:{run0:'sound'},motorTables:{p1:[1,2]},formation:{physicalCarCount:id.includes('4-car')?4:8}},p=panel();
+ for(const id of ids){const train={schemaVersion:1,cockpit:{xMeters:id.includes('4-car')?1.191:.3,yMeters:2.7,zMeters:id.includes('4-car')?-.555:-.812},definition:{id,name:id,massKg:id.includes('4-car')?492000:984000},sounds:{run0:'sound'},motorTables:{p1:[1,2]},formation:{physicalCarCount:id.includes('4-car')?4:8}},p=panel();
   const trainUrl=prefix+id+'/train.json',panelUrl=prefix+id+'/panel.json';files.push(put(publicRoot,trainUrl,json(train)),put(publicRoot,panelUrl,json(p)));locks[id]={trainSha256:sha256(json(train)),panelSha256:sha256(json(p))};
   variants[id]={id,trainUrl,panelUrl,assets:{photo:{id:'photo',kind:'texture',url:prefix+'assets/photo.png',sourcePath:'Trains/R46/panel.png',sourceSha256:sha256(photo),bytes:photo.length},sound:{id:'sound',kind:'audio',url:prefix+'assets/source.wav',sourcePath:'Trains/R46/run.wav',sourceSha256:sha256(audio),bytes:audio.length}}};
  }
@@ -36,7 +36,7 @@ function fixture(){
 }
 it('packages independent 4/8-car photographic variants with preserved audio, handling, pairing and deterministic hashes',()=>{
  const f=fixture(),a=f.build(),b=f.build();expect(a.manifest).toEqual(b.manifest);expect(a.report.pairings).toBe(2);
- for(const v of Object.values(a.manifest.variants)as any[]){expect(v.cabDeliveryManifestUrl).toBeUndefined();const train=JSON.parse(a.output.get(v.trainUrl)!.toString());expect(train.sounds).toEqual({run0:'sound'});expect(train.motorTables).toEqual({p1:[1,2]});expect(train.definition.massKg).toBe(v.id.includes('4-car')?492000:984000);expect(a.output.get(v.assets.sound.url)).toEqual(f.audio);expect(JSON.parse(a.output.get(v.panelUrl)!.toString()).cab.viewport.height).toBe(960);}
+ for(const v of Object.values(a.manifest.variants)as any[]){expect(v.cabDeliveryManifestUrl).toBeUndefined();const train=JSON.parse(a.output.get(v.trainUrl)!.toString());expect(v.presentation.cameraEye).toEqual({...train.cockpit,yMeters:2.25});expect(train.cockpit.yMeters).toBe(2.7);expect(train.sounds).toEqual({run0:'sound'});expect(train.motorTables).toEqual({p1:[1,2]});expect(train.definition.massKg).toBe(v.id.includes('4-car')?492000:984000);expect(a.output.get(v.assets.sound.url)).toEqual(f.audio);expect(JSON.parse(a.output.get(v.panelUrl)!.toString()).cab.viewport.height).toBe(960);}
  for(const pin of a.manifest.files){expect(pin.url.startsWith('/content/trains/r46-remastered/')).toBe(true);expect(sha256(a.output.get(pin.url)!)).toBe(pin.sha256);}
 });
 it('rejects stale source locks, missing saved art and lower-photo edits rather than silently replacing them',()=>{
