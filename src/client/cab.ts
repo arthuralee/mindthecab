@@ -25,7 +25,7 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
     const layout = applyCabLayout(canvas, canvas.width, canvas.height);
     layout();
     const ctx = canvas.getContext('2d')!;
-    const lighting=createCabLighting(service.brightnessEvents);
+    const lighting=createCabLighting(service.brightnessEvents,service.scenery?.lighting);
     const images = new Map<string, HTMLImageElement>();
     const boundIds=panel.imageBindings?new Set(Object.values(panel.imageBindings)):undefined;
     const cabAssets = Object.values(service.assets).filter(a => (!boundIds||boundIds.has(a.id))&&a.kind === 'texture' && a.sourcePath.replaceAll('\\', '/').toLowerCase().startsWith(assetSourcePrefix.replaceAll('\\', '/').toLowerCase()));

@@ -4,6 +4,8 @@ import {validateAnimatedCab,type AnimatedCab,type AnimatedCabPart,type CabMotion
 import type {ImportedService} from '../content/imported';
 import type {CabState} from './cab';
 import {contentDependencyUrl,contentUrl} from './contentTransport';
+import{createCabLighting}from'./cabLighting';
+import{createCabMaterialLighting}from'./cabMaterialLighting';
 export function sourceCabMotion(motion:CabMotion,state:CabState){
  if(motion.kind==='constant')return motion.value;
  if(motion.kind==='handle')return state.powerNotch>=1?-1.4-.3*state.powerNotch:-1.4+.3*state.brakeNotch;
@@ -17,6 +19,7 @@ export async function createSourceCab(scene:Scene,camera:Camera,service:Imported
  const root=new TransformNode('source animated cab',scene);root.parent=driver;
  root.position.set(...sourceCabOffset(cab.driverEye??eye,cab.carLengthMeters??carLength));
  const parts:{part:AnimatedCabPart;pivot:TransformNode;states:(AssetContainer|null)[]}[]=[];
+ const protectedMaterials=new Set<PBRMaterial>();
  for(const part of cab.parts){
   const pivot=new TransformNode('source cab part',scene);pivot.parent=root;pivot.position.set(...part.position);
   const states=[];
@@ -28,6 +31,7 @@ export async function createSourceCab(scene:Scene,camera:Camera,service:Imported
    for(const resource of [...(document.images??[]),...(document.buffers??[])])if(resource.uri)resource.uri=contentDependencyUrl(resource.uri,asset.url);
    const container=await SceneLoader.LoadAssetContainerAsync('',`data:${JSON.stringify(document)}`,scene,undefined,'.gltf');container.addAllToScene();
    for(const material of container.materials)if(material instanceof PBRMaterial){material.unlit=true;if(material.metadata?.gltf?.extras?.sourceBlendMode==='additive'){material.alphaMode=Constants.ALPHA_ADD;material.transparencyMode=PBRMaterial.PBRMATERIAL_ALPHABLEND;material.disableDepthWrite=true;}}
+   if(part.state!=='constant')for(const material of container.materials)if(material instanceof PBRMaterial)protectedMaterials.add(material);
    for(const node of container.rootNodes)node.parent=pivot;
    for(const mesh of container.meshes){mesh.renderingGroupId=2;mesh.isPickable=false;}
    states.push(container);
@@ -35,15 +39,16 @@ export async function createSourceCab(scene:Scene,camera:Camera,service:Imported
   parts.push({part,pivot,states});
  }
  scene.setRenderingAutoClearDepthStencil(2,true,true,true);
+ const lighting=createCabLighting(service.brightnessEvents,service.scenery?.lighting),exposure=createCabMaterialLighting(parts.flatMap(p=>p.states.flatMap(s=>s?.materials??[])),[],protectedMaterials);
  return {
   setEnabled(enabled:boolean){root.setEnabled(enabled);},
-  render(state:CabState){for(const {part,pivot,states} of parts){
+  render(state:CabState,distanceMeters=service.scenario.startPositionMeters){exposure.update(lighting.update(distanceMeters));for(const {part,pivot,states} of parts){
    let rotation=Quaternion.Identity();
    for(const turn of part.rotations)rotation=rotation.multiply(Quaternion.RotationAxis(Vector3.FromArray(turn.axis),sourceCabMotion(turn.motion,state)));
    pivot.rotationQuaternion=rotation;
    const active=part.state==='constant'?0:part.state==='closed'?Number(!state.doorsOpen):Number(state.doorsOpen&&(state.doorSide===undefined||state.doorSide==='both'||state.doorSide===(part.state==='left-open'?'left':'right')));
    states.forEach((container,index)=>container?.rootNodes.forEach(node=>node.setEnabled(index===active)));
   }},
-  resources:()=>({format:'source-animated-cab',parts:parts.length,meshStates:parts.reduce((n,p)=>n+p.states.length,0),limitations:cab.limitations}),
+  resources:()=>({format:'source-animated-cab',parts:parts.length,meshStates:parts.reduce((n,p)=>n+p.states.length,0),limitations:cab.limitations,...lighting.resources(),...exposure.resources()}),
  };
 }

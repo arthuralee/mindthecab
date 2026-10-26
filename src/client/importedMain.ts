@@ -110,14 +110,14 @@ async function boot() {
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
     const world = await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined, runtimePerformance);
     if (!hasSavedCab && panel.animatedCab && !genericCab) world.camera.fov = Math.PI / 3;
-    const savedCab = session.cabDeliveryManifest ? await createSavedCab(world.scene, world.camera, session.cabDeliveryManifest, train.definition.maxBrakeNotch) : null;
+    const savedCab = session.cabDeliveryManifest ? await createSavedCab(world.scene, world.camera, session.cabDeliveryManifest, train.definition.maxBrakeNotch,service.brightnessEvents,service.scenery?.lighting) : null;
     const sourceCab = !savedCab && !genericCab && panel.animatedCab ? await createSourceCab(world.scene, world.camera, service, panel.animatedCab, train.cockpit, train.car.lengthMeters, cameraPitchRadians) : null;
     const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, trainName)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch,train.definition.maxPowerNotch);
     let cab = savedCab || sourceCab ? null : await makeCab();
     await world.scene.whenReadyAsync();
-    function updateCabBeforeSceneRender() {
-        savedCab?.render(sim.state);
-        sourceCab?.render(sim.state);
+    function updateCabBeforeSceneRender(distance:number) {
+        savedCab?.render(sim.state,distance);
+        sourceCab?.render(sim.state,distance);
     }
     function renderVisuals(distance: number) {
         world.setSignalStates(sim.state.routeSignals ?? []);
@@ -125,7 +125,7 @@ async function boot() {
         savedCab?.setEnabled(cabVisible);
         sourceCab?.setEnabled(cabVisible);
         byId('cab').classList.toggle('hidden', !!savedCab || !!sourceCab || !cabVisible);
-        world.render(distance, updateCabBeforeSceneRender);
+        world.render(distance, ()=>updateCabBeforeSceneRender(distance));
         cab?.render(sim.state,distance);
     }
     const command = (value: ServiceCommand) => { sim.dispatch(value); events.push(...sim.drainEvents()); previous = sim.state; };

@@ -32,7 +32,7 @@ export async function createNormalizedCab(canvas: HTMLCanvasElement, service: Im
   const layout = applyCabLayout(canvas, canvas.width, canvas.height, cab.fit);
   layout();
   const ctx = canvas.getContext('2d')!;
-  const lighting=createCabLighting(service.brightnessEvents);
+  const lighting=createCabLighting(service.brightnessEvents,service.scenery?.lighting);
   const raw = new Map<string, HTMLImageElement>();
   const prepared = new Map<string, HTMLCanvasElement>();
   for (const assetId of new Set(cab.elements.map(element => element.image.assetId))) {

@@ -5,9 +5,13 @@ import type { CabState } from './cab';
 import { savedCabControlValue, validateSavedCabControls } from './savedCabControls';
 import {savedCabMaterial} from './savedCabMaterials';
 import {contentUrl} from './contentTransport';
+import{createCabLighting}from'./cabLighting';
+import{createCabMaterialLighting}from'./cabMaterialLighting';
+import type{BrightnessEvent}from'../content/brightness';
+import type{ScenerySettings}from'../content/scenery';
 
 /** Attach a saved dimensional cab to an existing route renderer without replacing its scenery. */
-export async function createSavedCab(scene: Scene, camera: Camera, manifest: CabDeliveryManifest, maxBrake = manifest.cab.maxBrakeNotch ?? 3) {
+export async function createSavedCab(scene: Scene, camera: Camera, manifest: CabDeliveryManifest, maxBrake = manifest.cab.maxBrakeNotch ?? 3,brightnessEvents:readonly BrightnessEvent[]=[],environment?:ScenerySettings['lighting']) {
   const resource = manifest.resources[manifest.cab.resourceId];
   if (!resource) throw new Error('Selected delivery is missing its cab resource.');
   async function verified(file: DeliveryResource) {
@@ -52,9 +56,11 @@ export async function createSavedCab(scene: Scene, camera: Camera, manifest: Cab
     const node = nodes.get(control.node)!;
     if (node.rotationQuaternion) { node.rotation.copyFrom(node.rotationQuaternion.toEulerAngles()); node.rotationQuaternion = null; }
   }
+  const lighting=createCabLighting(brightnessEvents,environment),exposure=createCabMaterialLighting(cab.materials,cab.lights,new Set(materials.values()));
   return {
     setEnabled(enabled: boolean) { for (const root of cab.rootNodes) root.setEnabled(enabled); },
-    render(state: CabState) {
+    render(state: CabState,distanceMeters=0) {
+      exposure.update(lighting.update(distanceMeters));
       for(const control of controls){
         if(control.kind==='viewport-position'){
           const halfWidth=Math.tan(camera.fov/2)*scene.getEngine().getAspectRatio(camera)*control.depthMeters;
@@ -69,6 +75,6 @@ export async function createSavedCab(scene: Scene, camera: Camera, manifest: Cab
         else nodes.get(control.node)!.setEnabled(value as boolean);
       }
     },
-    resources: () => ({ format: 'saved-dimensional-cab', buildId: manifest.buildId, meshes: cab.meshes.length, images: cab.textures.length, controls: controls.length, instruments: controls.map(control => ({ node: control.node, value: control.kind === 'rotation' ? nodes.get(control.node)!.rotation[control.axis] : control.kind==='material' ? materials.get(control.node)!.albedoColor.asArray() : control.kind==='viewport-position'?nodes.get(control.node)!.position.x:nodes.get(control.node)!.isEnabled() })) }),
+    resources: () => ({ format: 'saved-dimensional-cab', buildId: manifest.buildId, meshes: cab.meshes.length, images: cab.textures.length, controls: controls.length,...lighting.resources(),...exposure.resources(), instruments: controls.map(control => ({ node: control.node, value: control.kind === 'rotation' ? nodes.get(control.node)!.rotation[control.axis] : control.kind==='material' ? materials.get(control.node)!.albedoColor.asArray() : control.kind==='viewport-position'?nodes.get(control.node)!.position.x:nodes.get(control.node)!.isEnabled() })) }),
   };
 }

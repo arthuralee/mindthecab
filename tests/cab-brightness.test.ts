@@ -18,6 +18,11 @@ it('imports CSV brightness into shared service data instead of leaving an ignore
  const route=importCsvRoute('With Track\n0,.Brightness 255,.Sta Start;0;0.0030;0;-1;1;ats;;30;50\n25,.Stop 0\n75,.Brightness 0\n100,.Sta End;0.0100;0.0130;0;-1;1;ats;;30;50\n125,.Stop 0',{sourceFile:'fixture.csv',sourceSha256:'fixture',encoding:'utf8',endMeters:150});
  expect(route.brightnessEvents?.map(e=>e.value)).toEqual([1,0]);expect(route.report.supportedCommands).toContain('brightness');expect(route.report.diagnostics.some(d=>/brightness.*approximation/.test(d.message))).toBe(false);
 });
+it('uses existing route ambient ranges only when native brightness cues are absent',()=>{
+ const values={ambient:.1,pointIntensity:0,pointColor:[1,1,1]as[number,number,number],lateralMeters:0};const environment={default:values,zones:[{...values,id:'station',name:'Station',startMeters:0,endMeters:100,ambient:.5}]};
+ const lighting=createCabLighting([],environment);expect(lighting.update(0,0)).toBe(1);expect(lighting.update(200,16)).toBe(.35);expect(lighting.resources().brightnessSource).toBe('route-ambient');
+ const native=createCabLighting([{positionMeters:0,value:.8,sourceLine:1}],environment);expect(native.update(200,0)).toBe(.8);expect(native.resources().brightnessSource).toBe('route-brightness');
+});
 it('refreshes only saved presentation metadata, pins it, is idempotent and rejects changed source identities',()=>{
  const root=mkdtempSync(path.join(tmpdir(),'cab-brightness-')),converted=path.join(root,'converted'),prefix='/content/routes/fixture/',serviceUrl=prefix+'variants/route-fixture/service.json';
  const sha=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex'),hash=sha('source');
