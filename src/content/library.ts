@@ -41,6 +41,8 @@ export interface LibraryLaunch {
 }
 export interface ContentLibrary {
   schemaVersion: 1;
+  /** Immutable uploaded folder selected for each canonical family root. Required in hosted builds. */
+  packageVersions?: { routes: Record<string, string>; trains: Record<string, string> };
   defaultLaunchId: string;
   routes: LibraryItem[];
   trains: LibraryItem[];

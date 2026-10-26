@@ -9,9 +9,10 @@ import type { ContentManifest, ImportedService } from '../content/imported';
 import type { ImportedTrain, ImportedPanel } from '../import/train';
 import type { RoutePackage, TrainPackage, RouteService, RouteFamilyPackage, TrainFamilyPackage } from '../content/packages';
 import type { SavedDeliveryManifest, CabDeliveryManifest } from '../content/delivery';
+import { contentUrl, setContentVersions } from './contentTransport';
 
 export async function readContentJson<T>(url: string, sha256?: string): Promise<T> {
-  const response = await fetch(url);
+  const response = await fetch(contentUrl(url));
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   const bytes = await response.arrayBuffer();
   if (sha256) {
@@ -30,10 +31,12 @@ export async function loadSessionContent(search = location.search) {
   let launch: LibraryLaunch | null = null;
   if (selection !== null) {
     const catalog = await readContentJson<ContentLibrary>(CONTENT_LIBRARY_URL);
+    setContentVersions(catalog);
     launch = resolveLibraryLaunch(catalog, selection);
   } else {
     // Checkpoint links redirect to the canonical owners once migration is present.
     const catalog = await readContentJson<ContentLibrary>(CONTENT_LIBRARY_URL);
+    setContentVersions(catalog);
     const look = new URLSearchParams(search).get('look');
     const checkpoint = look === 'remastered' ? 'island-line-remastered-a246-remastered' : 'island-line-a246';
     const candidate = catalog.launches.find(item => item.id === checkpoint);

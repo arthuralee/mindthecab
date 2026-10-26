@@ -3,6 +3,7 @@ import {SceneLoader,TransformNode,Quaternion,Vector3,PBRMaterial,Constants,type 
 import {validateAnimatedCab,type AnimatedCab,type AnimatedCabPart,type CabMotion} from '../content/cab';
 import type {ImportedService} from '../content/imported';
 import type {CabState} from './cab';
+import {contentDependencyUrl,contentUrl} from './contentTransport';
 export function sourceCabMotion(motion:CabMotion,state:CabState){
  if(motion.kind==='constant')return motion.value;
  if(motion.kind==='handle')return state.powerNotch>=1?-1.4-.3*state.powerNotch:-1.4+.3*state.brakeNotch;
@@ -22,9 +23,9 @@ export async function createSourceCab(scene:Scene,camera:Camera,service:Imported
   for(const id of part.states){
    if(id===null){states.push(null);continue;}
    const asset=service.assets[id];if(!asset||asset.kind!=='mesh')throw new Error('Missing source cab mesh '+id);
-   const response=await fetch(asset.url);if(!response.ok)throw new Error('Source cab HTTP '+response.status);
+   const response=await fetch(contentUrl(asset.url));if(!response.ok)throw new Error('Source cab HTTP '+response.status);
    const document=await response.json().catch(error=>{throw new Error(`Source cab mesh ${asset.url}: ${String(error)}`);});
-   for(const resource of [...(document.images??[]),...(document.buffers??[])])if(resource.uri)resource.uri=new URL(resource.uri,new URL(asset.url,location.href)).href;
+   for(const resource of [...(document.images??[]),...(document.buffers??[])])if(resource.uri)resource.uri=contentDependencyUrl(resource.uri,asset.url);
    const container=await SceneLoader.LoadAssetContainerAsync('',`data:${JSON.stringify(document)}`,scene,undefined,'.gltf');container.addAllToScene();
    for(const material of container.materials)if(material instanceof PBRMaterial){material.unlit=true;if(material.metadata?.gltf?.extras?.sourceBlendMode==='additive'){material.alphaMode=Constants.ALPHA_ADD;material.transparencyMode=PBRMaterial.PBRMATERIAL_ALPHABLEND;material.disableDepthWrite=true;}}
    for(const node of container.rootNodes)node.parent=pivot;

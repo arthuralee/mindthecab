@@ -12,6 +12,7 @@ import '@babylonjs/loaders/glTF';
 import { Engine, Scene, SceneLoader, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
+import { contentDependencyUrl, contentUrl } from './contentTransport';
 /** Asset placement is owned by the importer. The renderer only applies its poses. */
 export async function createImportedWorld(canvas: HTMLCanvasElement, service: ImportedService, sample: (distance: number) => TrackSample, eye: {
     xMeters: number;
@@ -51,7 +52,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
             if (!assetId) continue;
             const asset = service.assets[assetId];
             if (!asset) throw new Error('Source background asset is absent');
-            const texture = new Texture(asset.url, scene);
+            const texture = new Texture(contentUrl(asset.url), scene);
             texture.uScale = sourceBackground.repeatX;
             backgroundTextures.set(assetId, texture);
         }
@@ -107,7 +108,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         const asset = service.assets[id];
         if (!asset)
             throw new Error(`Missing placed mesh ${id}`);
-        const response = await fetch(asset.url);
+        const response = await fetch(contentUrl(asset.url));
         if (!response.ok)
             throw new Error(`Mesh ${response.status}: ${asset.url}`);
         const bytes=await response.arrayBuffer();
@@ -117,7 +118,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         // This preserves root-relative manifest URLs and avoids loader root concatenation.
         for (const resource of [...(document.images ?? []), ...(document.buffers ?? [])])
             if (resource.uri)
-                resource.uri = new URL(resource.uri, new URL(asset.url, location.href)).href;
+                resource.uri = contentDependencyUrl(resource.uri, asset.url);
         for (const image of document.images ?? [])
             if (image.uri)
                 textureUrls.add(image.uri);

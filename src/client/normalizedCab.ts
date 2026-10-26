@@ -1,6 +1,7 @@
 import { applyCabLayout } from './cabLayout';
 import type { NormalizedCab, CabSubject, CabPrimitive } from '../content/cab';
 import type { ImportedService } from '../content/imported';
+import {contentUrl} from './contentTransport';
 import type { CabState } from './cab';
 
 export function cabSubjectValue(subject: CabSubject, state: CabState, maxBrake = 3): number {
@@ -35,7 +36,7 @@ export async function createNormalizedCab(canvas: HTMLCanvasElement, service: Im
   for (const assetId of new Set(cab.elements.map(element => element.image.assetId))) {
     const asset = service.assets[assetId];
     if (!asset || asset.kind !== 'texture') throw new Error(`Cab image asset is missing: ${assetId}`);
-    const image = new Image(); image.src = asset.url; await image.decode(); raw.set(assetId, image);
+    const image = new Image(); image.src = contentUrl(asset.url); await image.decode(); raw.set(assetId, image);
   }
   function image(element: CabPrimitive) {
     const tint = element.type === 'needle' ? element.color : undefined;

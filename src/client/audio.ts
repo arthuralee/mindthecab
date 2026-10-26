@@ -4,6 +4,7 @@ import { AudioEventLedger } from './audioEvents';
 import { audioEnvironmentAt } from './audioEnvironment';
 import {sampleImportedTrack} from '../import/track';
 import {spatialSoundPose} from './spatialAudio';
+import {contentUrl} from './contentTransport';
 export interface AudioState {
     speedMps: number;
     motorAccelerationMps2: number;
@@ -85,7 +86,7 @@ export class TrainAudio {
                 while(nextAsset<assets.length){
                     const asset=assets[nextAsset++];
                     try{
-                        const response=await fetch(asset.url);
+                        const response=await fetch(contentUrl(asset.url));
                         if(!response.ok)throw new Error(`HTTP ${response.status}`);
                         decodedBuffers.set(asset.id,await ctx.decodeAudioData(await response.arrayBuffer()));
                     }catch(error){this.errors.push(`Audio recording muted: ${asset.sourcePath}: ${String(error)}`);}

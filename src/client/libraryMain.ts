@@ -3,6 +3,7 @@ import {itemBaseFamily, libraryFamilies, selectLibraryRoute} from './libraryGrou
 import {isShortenedTestRoute, libraryFamilyCity, libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
 import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, withCompatibleRemasteredTrains, type ContentLibrary } from '../content/library';
+import { contentUrl, setContentVersions } from './contentTransport';
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
 export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
     catalog = withCompatibleRemasteredTrains(catalog);
@@ -18,7 +19,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
             'nyc-f': '/content/routes/nyc-f/preview.png',
             'tsuen-wan': '/content/routes/tsuen-wan/preview.png',
         };
-        const routeImage = (id: string) => presentation(id)?.previewImage ?? previews[id] ?? '';
+        const routeImage = (id: string) => { const logical = presentation(id)?.previewImage ?? previews[id] ?? ''; return logical ? contentUrl(logical) : ''; };
         const playableRoutes = catalog.routes.filter(route => catalog.launches.some(launch => launch.routeId === route.id));
         const families = libraryFamilies(playableRoutes, catalog.launches.find(launch => launch.id === catalog.defaultLaunchId)?.routeId);
         const selectedRoute = catalog.routes.find(route => route.id === selected?.routeId);
@@ -96,6 +97,7 @@ async function bootLibrary() {
         const catalog = await response.json() as ContentLibrary;
         if (catalog.schemaVersion !== 1)
             throw new Error('The service library needs an update.');
+        setContentVersions(catalog);
         renderLibrary(root, catalog);
     }
     catch (error) {

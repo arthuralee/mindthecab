@@ -3,13 +3,14 @@ import { Color3, PBRMaterial, SceneLoader, type Scene, type Camera, type AssetCo
 import type { CabDeliveryManifest, DeliveryResource } from '../content/delivery';
 import type { CabState } from './cab';
 import { savedCabControlValue, validateSavedCabControls } from './savedCabControls';
+import {contentUrl} from './contentTransport';
 
 /** Attach a saved dimensional cab to an existing route renderer without replacing its scenery. */
 export async function createSavedCab(scene: Scene, camera: Camera, manifest: CabDeliveryManifest, maxBrake = manifest.cab.maxBrakeNotch ?? 3) {
   const resource = manifest.resources[manifest.cab.resourceId];
   if (!resource) throw new Error('Selected delivery is missing its cab resource.');
   async function verified(file: DeliveryResource) {
-    const response = await fetch(file.url);
+    const response = await fetch(contentUrl(file.url));
     if (!response.ok) throw new Error(`${file.url}: HTTP ${response.status}`);
     const bytes = await response.arrayBuffer();
     const digest = await crypto.subtle.digest('SHA-256', bytes);

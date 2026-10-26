@@ -2,6 +2,7 @@ import { applyCabLayout } from './cabLayout';
 import { createNormalizedCab } from './normalizedCab';
 import type { ImportedPanel } from '../import/train';
 import type { ImportedService } from '../content/imported';
+import {contentUrl} from './contentTransport';
 export interface CabState {
     speedMps: number;
     doorsOpen: boolean;
@@ -26,7 +27,7 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
     const images = new Map<string, HTMLImageElement>();
     const boundIds=panel.imageBindings?new Set(Object.values(panel.imageBindings)):undefined;
     const cabAssets = Object.values(service.assets).filter(a => (!boundIds||boundIds.has(a.id))&&a.kind === 'texture' && a.sourcePath.replaceAll('\\', '/').toLowerCase().startsWith(assetSourcePrefix.replaceAll('\\', '/').toLowerCase()));
-    await Promise.all(cabAssets.map(async (asset) => { const image = new Image(); image.src = asset.url; await image.decode(); images.set(asset.sourcePath.replaceAll('\\', '/').split('/').at(-1)!.replace(/\.[^.]+$/, '').toLowerCase(), image); }));
+    await Promise.all(cabAssets.map(async (asset) => { const image = new Image(); image.src = contentUrl(asset.url); await image.decode(); images.set(asset.sourcePath.replaceAll('\\', '/').split('/').at(-1)!.replace(/\.[^.]+$/, '').toLowerCase(), image); }));
     const image = (name: string | undefined) => {if(!name)return undefined;const bound=panel.imageBindings?.[name.toLowerCase().replaceAll('\\','/')];if(bound){const asset=service.assets[bound];return asset?images.get(asset.sourcePath.replaceAll('\\','/').split('/').at(-1)!.replace(/\.[^.]+$/, '').toLowerCase()):undefined;}return images.get(name.toLowerCase().replace(/\.[^.]+$/, ''));};
     function centerImage(name: string | undefined, x: number, y: number) {
         const img = image(name);
