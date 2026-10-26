@@ -32,6 +32,7 @@ export function retireApprovedTrains(publicRoot=path.resolve('public'),activate=
  if(!retired.length)return {alreadyRetired:true};
  const affected=before.launches.filter(launch=>retired.some(retirement=>retirement.sourceIds.includes(launch.trainId)));
  const retiredFamilies=new Set(retired.map(retirement=>retirement.familyId));
+ for(const family of retiredFamilies)if(catalog.trains.some(train=>train.familyId===family))throw Error(`Cannot archive a train family with retained configurations: ${family}`);
  // Check physics against both saved source configurations before deleting either owner.
  for(const retirement of retired){
   const replacement=catalog.trains.find(train=>train.id===retirement.replacementId)!;
@@ -48,7 +49,8 @@ export function retireApprovedTrains(publicRoot=path.resolve('public'),activate=
   const comparable=(launch:typeof original)=>({routeId:launch.routeId,routeFamilyId:launch.routeFamilyId,routeManifestUrl:launch.routeManifestUrl,stops:launch.stops,distanceMeters:launch.distanceMeters,durationSeconds:launch.durationSeconds,
    override:launch.scenarioOverride?{...launch.scenarioOverride,scenario:launch.scenarioOverride.scenario?{...launch.scenarioOverride.scenario,trainId:'same'}:undefined}:undefined});
   if(!isDeepStrictEqual(comparable(original),comparable(replacement)))throw Error(`Retirement changes route operations: ${original.id}`);
-  if(resolveLibraryLaunch(catalog,compatibleLaunchId(replacement.routeId,replacement.trainId)).id!==replacement.id)throw Error('Compatible link no longer resolves');
+  const compatible=resolveLibraryLaunch(catalog,compatibleLaunchId(replacement.routeId,replacement.trainId));
+  if(compatible.routeId!==replacement.routeId||compatible.trainId!==replacement.trainId)throw Error('Compatible link no longer resolves to the same route and train');
  }
  mkdirSync(workParent,{recursive:true});const work=mkdtempSync(path.join(workParent,[...retiredFamilies].join('-')+'-'));
  const stage=path.join(work,'staged-public');mkdirSync(path.join(stage,'content/trains'),{recursive:true});

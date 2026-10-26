@@ -3,7 +3,7 @@ const base=process.env.BASE_URL??'http://127.0.0.1:43188',out=process.env.EVIDEN
 const browser=await chromium.launch({headless:false,executablePath:process.env.BROWSER_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[],results=[];page.on('pageerror',e=>errors.push(e.message));
- const catalog=await(await page.request.get(base+'/content/catalog.json')).json(),full=catalog.launches.find(l=>l.trainId==='train-r46-2014-4-car').routeId;
+ const catalog=await(await page.request.get(base+'/content/catalog.json')).json(),full=catalog.launches.find(l=>l.trainId==='train-r46-2014-4-car-remastered').routeId;
  for(const[routeId,trainId]of[[full,'train-r46-2014-4-car-remastered'],['nyc-f-remastered','train-r46-2014-8-car-remastered'],['nyc-f','train-r46-2014-8-car-remastered']]){
   const service=`compatible:${routeId}:${trainId}`;await page.goto(base+'/?service='+encodeURIComponent(service));await page.bringToFront();await page.getByRole('heading',{name:'Start',exact:true}).waitFor({timeout:120000});
   await page.getByRole('button',{name:'Play',exact:true}).click();await page.waitForFunction(()=>!window.mindthecabDebug.snapshot().paused,null,{timeout:120000});await page.locator('dialog').waitFor({state:'hidden'});

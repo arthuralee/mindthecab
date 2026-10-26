@@ -1,18 +1,30 @@
 /** Package saved photographic artwork into the existing sibling family; never generate art. */
-import{readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,symlinkSync,renameSync,cpSync,existsSync,rmSync}from'node:fs';
+import{readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,symlinkSync,renameSync,cpSync,existsSync,rmSync,statSync}from'node:fs';
 import path from'node:path';import{isDeepStrictEqual}from'node:util';import{pathToFileURL}from'node:url';
 import{sha256,localRead,pinIndex,pinnedRead,savedName}from'./safety';
 import{extendSourcePanel,PHOTO_EXTENSION}from'./photo-art';
 import{decodePng}from'../../src/import/png';
 import{consolidateR46Configurations}from'../content/r46Configurations';
+import{applyApprovedTrainRetirements}from'../content/trainRetirements';
 import{withCompatibleRemasteredTrains,type ContentLibrary}from'../../src/content/library';
 import{verifyCanonicalContent}from'../content/verify';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const FAMILY='r46-remastered',prefix='/content/trains/'+FAMILY+'/',sourcePrefix='/content/trains/r46/';
 export const photoCandidateRoot=path.resolve('reference-content/remaster/candidates/r46-photo-v4');
+/** Read the retired original as private authoring evidence without restoring its selection. */
+export function r46PhotoSourceRoot(publicRoot=path.resolve('public'),archives=path.resolve('reference-content/train-retirements')){
+ if(existsSync(path.join(publicRoot,sourcePrefix,'manifest.json')))return publicRoot;
+ if(existsSync(archives)){
+  const candidates=readdirSync(archives).filter(id=>id.startsWith('r46-')).map(id=>path.join(archives,id)).filter(root=>existsSync(path.join(root,sourcePrefix,'manifest.json'))&&existsSync(path.join(root,'content/catalog.json'))).sort((a,b)=>statSync(b).mtimeMs-statSync(a).mtimeMs);
+  if(candidates.length)return candidates[0];
+ }
+ throw Error('Missing R46 source package; restore its private retirement archive');
+}
 export function buildR46Photo(publicRoot=path.resolve('public'),directory=photoCandidateRoot){
  const metadata=(url:string)=>JSON.parse(localRead(publicRoot,url.slice(1)).toString());
- const source=metadata(sourcePrefix+'manifest.json'),catalog=consolidateR46Configurations(metadata('/content/catalog.json') as ContentLibrary);
+ const sourceRoot=r46PhotoSourceRoot(publicRoot),sourceMetadata=(url:string)=>JSON.parse(localRead(sourceRoot,url.slice(1)).toString());
+ const source=sourceMetadata(sourcePrefix+'manifest.json'),catalog=consolidateR46Configurations(metadata('/content/catalog.json') as ContentLibrary);
+ const sourceCatalog=consolidateR46Configurations(sourceMetadata('/content/catalog.json') as ContentLibrary);
  if(source.schemaVersion!==2||source.id!=='r46'||source.kind!=='train')throw Error('Invalid R46 source owner');
  const candidate=JSON.parse(localRead(directory,'candidate.json').toString());
  if(candidate.schemaVersion!==1||candidate.sourceFamily!=='r46'||candidate.extensionPixels!==PHOTO_EXTENSION)throw Error('Invalid photographic candidate');
@@ -21,7 +33,7 @@ export function buildR46Photo(publicRoot=path.resolve('public'),directory=photoC
  const background=pinnedRead(directory,candidate.background.file,candidate.background),image=decodePng(background);
  if(image.width!==1280||image.height!==960)throw Error('Unexpected photo outpaint dimensions');
  const pins=pinIndex(source.files,'url',url=>{if(typeof url!=='string'||!url.startsWith(sourcePrefix))throw Error('External R46 source');savedName(url.slice(1));});
- const read=(url:string)=>{if(!url.startsWith(sourcePrefix))throw Error('External R46 dependency');return pinnedRead(publicRoot,url.slice(1),pins.get(url));};
+ const read=(url:string)=>{if(!url.startsWith(sourcePrefix))throw Error('External R46 dependency');return pinnedRead(sourceRoot,url.slice(1),pins.get(url));};
  const output=new Map<string,Buffer>(),memo=new Map<string,string>(),active=new Set<string>();
  const put=(url:string,b:Buffer)=>{if(output.has(url)&&!output.get(url)!.equals(b))throw Error('Conflicting photographic package output');output.set(url,b);return url;};
  const asset=(b:Buffer,ext:string)=>put(prefix+'assets/'+sha256(b)+ext,b);
@@ -33,7 +45,7 @@ export function buildR46Photo(publicRoot=path.resolve('public'),directory=photoC
  };
  const variants:Record<string,any>={},coverage:any[]=[];
  for(const sourceId of sourceIds){
-  const input=source.variants[sourceId],lock=candidate.variants[sourceId],item=catalog.trains.find(t=>t.id===sourceId);if(!input||!item)throw Error('Missing source formation '+sourceId);
+  const input=source.variants[sourceId],lock=candidate.variants[sourceId],item=sourceCatalog.trains.find(t=>t.id===sourceId);if(!input||!item)throw Error('Missing source formation '+sourceId);
   const trainBytes=read(input.trainUrl),panelBytes=read(input.panelUrl);
   if(sha256(trainBytes)!==lock.trainSha256||sha256(panelBytes)!==lock.panelSha256)throw Error('Stale photo source mapping '+sourceId);
   const originalPanel=JSON.parse(panelBytes.toString()),backgroundElement=originalPanel.cab.elements.find((e:any)=>e.id==='background');
@@ -59,9 +71,9 @@ export function buildR46Photo(publicRoot=path.resolve('public'),directory=photoC
  put(prefix+'IMPORT-REPORT.json',json({sourceFamily:'r46',variants:coverage,notes:'Source photograph retained unchanged below a new upper strip; no source reimport.'}));
  const files=[...output].map(([url,b])=>({url,bytes:b.length,sha256:sha256(b)})).sort((a,b)=>a.url.localeCompare(b.url));
  const manifest={schemaVersion:2,kind:'train',id:FAMILY,title:'NYCT R46',baseFamilyId:'r46',edition:'remastered',referenceCommit:source.referenceCommit,sources:source.sources,variants,files,buildId:sha256(json({variants,files})).slice(0,24)};
- const expanded=withCompatibleRemasteredTrains(catalog),pairings=expanded.launches.filter(l=>variants[l.trainId]);
- for(const sourceId of sourceIds)for(const launch of catalog.launches.filter(l=>l.trainId===sourceId))if(!pairings.some(l=>l.routeId===launch.routeId&&l.trainId===sourceId+'-remastered'))throw Error('Lost photographic route pairing');
- return{catalog,manifest,output,report:{variants:coverage,pairings:pairings.length,backgroundBytes:background.length,buildId:manifest.buildId}};
+ const retiredCatalog=applyApprovedTrainRetirements(catalog),expanded=withCompatibleRemasteredTrains(retiredCatalog),pairings=expanded.launches.filter(l=>variants[l.trainId]);
+ for(const sourceId of sourceIds)for(const launch of catalog.launches.filter(l=>[sourceId,sourceId+'-remastered'].includes(l.trainId)))if(!pairings.some(l=>l.routeId===launch.routeId&&l.trainId===sourceId+'-remastered'))throw Error('Lost photographic route pairing');
+ return{catalog:retiredCatalog,manifest,output,report:{variants:coverage,pairings:pairings.length,backgroundBytes:background.length,buildId:manifest.buildId}};
 }
 export function stageR46Photo(publicRoot=path.resolve('public'),directory=photoCandidateRoot){
  const snapshot=()=>Object.fromEntries(['/content/catalog.json',...['routes','trains'].flatMap(kind=>readdirSync(path.join(publicRoot,'content',kind)).map(id=>`/content/${kind}/${id}/manifest.json`))].map(url=>[url,sha256(readFileSync(path.join(publicRoot,url)))]));

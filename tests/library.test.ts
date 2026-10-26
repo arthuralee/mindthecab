@@ -76,7 +76,7 @@ describe("content library selection", () => {
  });
  it('drives representative canonical RW and full F services through ordinary controls',async()=>{
    localFetch();const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
-   const selected=[catalog.launches.find(l=>l.id.startsWith('bulk-')&&/island-line/.test(l.trainId))??(catalog.launches.find(l=>l.id==='island-line-full-remastered-a246-remastered')??catalog.launches.find(l=>l.id==='island-line-a246'))!,catalog.launches.find(l=>l.id.startsWith('bulk-')&&l.trainId==='train-r46-2014-8-car')??catalog.launches.find(l=>l.id==='nyc-f-r46')!];
+   const selected=[catalog.launches.find(l=>l.id.startsWith('bulk-')&&/island-line/.test(l.trainId))??(catalog.launches.find(l=>l.id==='island-line-full-remastered-a246-remastered')??catalog.launches.find(l=>l.id==='island-line-a246'))!,catalog.launches.find(l=>l.id.startsWith('bulk-')&&['train-r46-2014-8-car','train-r46-2014-8-car-remastered'].includes(l.trainId))??catalog.launches.find(l=>l.id==='nyc-f-r46')!];
    for(const launch of selected){
     const {service,train}=await loadSessionContent('?service='+encodeURIComponent(launch.id));
     const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals};
