@@ -47,26 +47,47 @@ export async function handleRequest(request: Request, env: Env, edgeCache: Cache
   if (!catalog && (!match || !safeTail(match[4]) || path.endsWith('.br'))) return new Response('Invalid content path', {status: 404, headers: {'Cache-Control': 'no-store'}});
   const key = path.slice(1);
   // Catalog is always fetched fresh. Package sidecars are optional; old uploads remain readable.
-  const rangeHeader = request.headers.get('Range');
+  let rangeHeader = request.method === 'GET' ? request.headers.get('Range') : null;
   const acceptEncoding = request.headers.get('Accept-Encoding');
   const wantsBrotli = !catalog && !rangeHeader && accepts(acceptEncoding, 'br') && /\.(json|gltf)$/.test(path);
   let encoding: string | undefined;
   let cacheKey = new Request(`${url.origin}${path}`);
   if (!catalog && !rangeHeader) {
     const brKey = new Request(`${url.origin}${path}?encoding=br`);
-    const cached = (wantsBrotli ? await edgeCache.match(brKey) : null) ?? (accepts(acceptEncoding, 'identity') ? await edgeCache.match(cacheKey) : null);
-    if (cached) {
+    const encoded = wantsBrotli ? await edgeCache.match(brKey) : null;
+    if (encoded) {
+      const headers = new Headers(encoded.headers); headers.set('Cache-Control', 'private, no-cache');
+      if (matchingEtags(request.headers.get('If-None-Match'), headers.get('ETag') ?? '')) return new Response(null, {status: 304, headers});
+      return request.method === 'HEAD' ? new Response(null, {status: 200, headers}) : new Response(encoded.body, {status: 200, headers, encodeBody: 'manual'} as ResponseInit);
+    }
+    if (!wantsBrotli && accepts(acceptEncoding, 'identity')) {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) {
       const headers = new Headers(cached.headers); headers.set('Cache-Control', 'private, no-cache');
       if (matchingEtags(request.headers.get('If-None-Match'), headers.get('ETag') ?? '')) return new Response(null, {status: 304, headers});
-      return request.method === 'HEAD' ? new Response(null, {status: 200, headers}) : new Response(cached.body, {status: 200, headers, encodeBody: headers.has('Content-Encoding') ? 'manual' : 'automatic'} as ResponseInit);
+      return request.method === 'HEAD' ? new Response(null, {status: 200, headers}) : new Response(cached.body, {status: 200, headers});
+      }
     }
   }
   const sidecar = wantsBrotli ? await env.CONTENT_BUCKET.head(`${key}.br`) : null;
   if (sidecar) {encoding = 'br'; cacheKey = new Request(`${url.origin}${path}?encoding=br`);}
   if (!sidecar && !accepts(acceptEncoding, 'identity')) return new Response('Not acceptable', {status: 406, headers: {'Cache-Control': 'no-store'}});
+  if (!sidecar && wantsBrotli && !rangeHeader && !catalog) {
+    const cached = await edgeCache.match(cacheKey);
+    if (cached) {
+      const headers = new Headers(cached.headers); headers.set('Cache-Control', 'private, no-cache');
+      if (matchingEtags(request.headers.get('If-None-Match'), headers.get('ETag') ?? '')) return new Response(null, {status: 304, headers});
+      return request.method === 'HEAD' ? new Response(null, {status: 200, headers}) : new Response(cached.body, {status: 200, headers});
+    }
+  }
   const objectKey = sidecar ? `${key}.br` : key;
   const object = request.method === 'HEAD' || rangeHeader ? await env.CONTENT_BUCKET.head(objectKey) : null;
   if ((request.method === 'HEAD' || rangeHeader) && !object) return new Response('Content not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
+  if (object && matchingEtags(request.headers.get('If-None-Match'), `"${object.etag}"`)) {
+    const headers = responseHeaders(object, key, encoding); if (catalog) headers.set('Cache-Control', 'no-store');
+    return new Response(null, {status: 304, headers});
+  }
+  if (rangeHeader && request.headers.has('If-Range') && request.headers.get('If-Range') !== `"${object!.etag}"`) rangeHeader = null;
   const range = rangeHeader ? parseRange(rangeHeader, object!.size) : null;
   if (rangeHeader && !range) { const headers = responseHeaders(object!, key); headers.set('Content-Range', `bytes */${object!.size}`); return new Response(null, {status: 416, headers}); }
   if (request.method === 'HEAD') {

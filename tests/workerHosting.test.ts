@@ -51,14 +51,24 @@ describe('hosted content Worker', () => {
   it('keeps compressed bytes intact and avoids R2 on warm encoded hits', async () => {
     const {request, reads, heads, files} = fixture(), path = '/content/packages/routes/island/v1/manifest.json';
     files.set('content/packages/routes/island/v1/manifest.json.br', new Uint8Array([1, 2, 3]));
+    await request(path); // Identity cache must not prevent a later Brotli request from using the sidecar.
     const first = await request(path, {headers: {'Accept-Encoding': 'br'}});
     expect(first.headers.get('Content-Encoding')).toBe('br');
     expect([...new Uint8Array(await first.arrayBuffer())]).toEqual([1, 2, 3]);
     const second = await request(path, {headers: {'Accept-Encoding': 'br'}});
     expect([...new Uint8Array(await second.arrayBuffer())]).toEqual([1, 2, 3]);
-    expect(reads).toHaveLength(1); expect(heads).toHaveLength(1);
+    expect(reads).toHaveLength(2); expect(heads).toHaveLength(1);
     const identity = await request(path, {headers: {'Accept-Encoding': 'br;q=0'}});
     expect(identity.headers.get('Content-Encoding')).toBeNull();
     expect((await request(path, {headers: {'Accept-Encoding': 'br;q=0, identity;q=0'}})).status).toBe(406);
+  });
+  it('applies conditional requests before ranges and ignores nonmatching If-Range', async () => {
+    const {request} = fixture(), path = '/content/packages/routes/island/v1/manifest.json';
+    const etag = '"etag-content/packages/routes/island/v1/manifest.json"';
+    expect((await request(path, {headers: {'Range': 'bytes=999-', 'If-None-Match': etag}})).status).toBe(304);
+    const full = await request(path, {headers: {'Range': 'bytes=0-2', 'If-Range': '"old"'}});
+    expect(full.status).toBe(200); expect(await full.text()).toBe('{"route":true}');
+    const head = await request(path, {method: 'HEAD', headers: {'Range': 'bytes=0-2'}});
+    expect(head.status).toBe(200); expect(head.headers.get('Content-Range')).toBeNull();
   });
 });
