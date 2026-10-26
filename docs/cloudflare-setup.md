@@ -1,0 +1,50 @@
+# Cloudflare hosting setup
+
+The hosting code is ready for a **private R2 bucket** and one **Worker with Static Assets**. No Cloudflare resource has been created or deployed by this repository change. Keep the bucket's `r2.dev` access and custom domains disabled; browser content requests go through the Worker. The Worker currently allows public access. Its `accessAllowed` function is the server-side point for a later entitlement check and runs before package cache reads.
+
+## One-time account setup
+
+1. In Cloudflare, create a private R2 bucket for a preview deployment. Create an R2 S3 API token scoped to that bucket, with object read/write access. Keep its key ID and secret out of Git and chat.
+2. Copy `wrangler.jsonc` to ignored `wrangler.preview.jsonc`. Set its Worker `name` and `r2_buckets[0].bucket_name` to your preview Worker and bucket. Keep the binding name `CONTENT_BUCKET` and the Static Assets binding `ASSETS`. If you later add production, use a distinct Worker, bucket and configuration. Avoid pointing preview at the production bucket.
+3. Install a recent AWS CLI v2 whose `aws s3api put-object help` lists `--if-match` and `--if-none-match`. The publisher checks these flags before a real upload. Install Wrangler locally or run it with `npx` when deploying. Confirm your account ID from Cloudflare; `package.json`'s domain is not proof of domain ownership.
+4. Make the preview Worker available at its `workers.dev` URL or a preview hostname. Attach your intended custom hostname only after the preview works and you control that DNS zone.
+
+The Worker reads `content/catalog.json` and `content/packages/...` from its R2 binding. The bucket remains private; do not add a public bucket URL. No database, queue or other service is required.
+
+## Choose and prepare saved content
+
+Publication reads the **current saved** `public/content/` packages. It does not import source data, regenerate art or remaster anything. The default accepted Island/A246 launch can be staged alone:
+
+```sh
+node --import tsx tools/hosting/publish.ts --dry-run --launch island-line-full-remastered-a246-remastered
+```
+
+The dry run copies the selected complete route and train families into a private system temporary folder, verifies every manifest pin and catalog preview, checks the source files did not change during the copy, and prints the staging path, byte counts and planned immutable versions. Review that staged folder and any `IMPORT-REPORT` or `REMASTER` metadata before uploading. Use repeated `--launch ID` flags to add or refresh particular launches. Use `--all` only when you intend to publish every currently active local launch; it replaces the remote active catalog with the current local selection. `--launch` merges selected launches into the remote catalog, retains other still-active launches and removes entries retired from the current local catalog. It never restores the retired Island routes or original A246 by scanning source directories.
+
+## Upload packages and activate the catalog
+
+Set the R2 S3 endpoint, bucket and credentials in your local shell or a secure credential manager. Do not save credentials in a repository file:
+
+```sh
+export R2_ENDPOINT='https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com'
+export R2_BUCKET='YOUR_PRIVATE_PREVIEW_BUCKET'
+export AWS_ACCESS_KEY_ID='YOUR_R2_TOKEN_ID'
+export AWS_SECRET_ACCESS_KEY='YOUR_R2_TOKEN_SECRET'
+node --import tsx tools/hosting/publish.ts --launch island-line-full-remastered-a246-remastered
+```
+
+The command uploads each selected family under `content/packages/{routes|trains}/{family}/{version}/`. A version is derived from all saved family file names and SHA-256 digests. Existing objects are read and compared, never overwritten with different bytes. Large JSON/glTF files also get Brotli sidecars; the original saved bytes remain available and keep their manifest SHA-256 pins. The publisher downloads each uploaded object and checks SHA-256 and byte count. It stores a copy of the previous catalog and a successful upload log in the printed staging folder. Only after every object verifies does it conditionally replace `content/catalog.json` using the remote catalog's ETag **as a concurrency token**, not as a content digest. If an upload, readback or conditional catalog write fails, the active catalog stays as it was. Uploaded unused versions can remain safely in R2. The command never deletes old packages.
+
+The catalog is the sole activation pointer. A running game keeps the package version map it loaded at startup; a new game loads the current catalog. If a launch disappears, the game shows an unavailable selection with a route back to the library. To undo an update, inspect the saved previous catalog and current remote catalog, restore only the intended pointers, and make a conditional catalog update against the current ETag. Retain old version folders for now.
+
+## Build and deploy the application
+
+```sh
+npm run typecheck
+MTR_HOSTED_BUILD=1 VITE_HOSTED=1 npx vite build --outDir dist-hosted
+npx wrangler deploy --config wrangler.preview.jsonc
+```
+
+`dist-hosted/` contains the Vite app without `public/content/`; do not deploy the ordinary `dist/` build to Static Assets. The Worker binding and Static Assets are deployed together. Deploy code separately from content updates, and keep old hashed application chunks available while existing tabs may still request them. The Worker routes `/content/*` first, returns real 404s for missing content, serves the catalog with `no-store`, and caches complete immutable package responses at the edge. Browser package responses use `private, no-cache` so a later access policy can run on each request. Check `GET`, `HEAD`, ranges, conditional requests, backgrounds, cab assets, scenery, markers and audio on the preview hostname before attaching production traffic.
+
+Cloudflare references: [Worker-first Static Assets](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/), [R2 S3 API](https://developers.cloudflare.com/r2/api/s3/api/), [R2 conditional writes](https://developers.cloudflare.com/r2/reference/consistency/).

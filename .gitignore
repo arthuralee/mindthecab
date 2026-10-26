@@ -9,3 +9,5 @@ reference-content/
 public/content/
 
 dist-hosted/
+wrangler.preview.jsonc
+wrangler.local.jsonc
