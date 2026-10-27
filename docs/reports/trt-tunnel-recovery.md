@@ -1,0 +1,18 @@
+# Taipei Nankang tunnel recovery
+
+Arthur reported missing tunnel scenery at 352.5 m on 26 October 2026. The previous import had omitted five source CSV objects after encountering empty command fields with orphan numeric or `x,y,z` arguments. This removed 264 placements, including 249 instances of `TRT/wall/Bored Tunnel-L.csv`, leaving the track visible against a black void.
+
+The offline recovering object parser now ignores only empty CSV command rows whose remaining cells contain numbers or axis placeholders. OpenBVE's saved `Plugins/Formats.OpenBve/CSVB3D/CSVB3DFile.cs` reads column zero as the command and does not enqueue an empty name. No missing vertex or face command is reconstructed. Named unknown commands, embedded named columns and non-CSV syntax remain strict. Recovery diagnostics retain source filenames and line numbers as `OBJECT_EMPTY_COMMAND_IGNORED`.
+
+Fourteen rows were recovered across `Bored Tunnel-L.csv` (six), `plat/bil.csv` (one), `wall/SAU.csv` (three), `wall/SAUUP.csv` (one) and `wall/SAU1.csv` (three). All five objects now convert; there are no remaining `OBJECT_CONVERSION_FAILED` diagnostics for this route. The converted inventory increases from 422 to 429 assets, including two newly reachable textures. Published placements increase from 2,527 to all 2,791 normalized placements. The unused `bil.csv` is retained without inventing placements. The two previously omitted isolated invalid faces remain disclosed.
+
+Only family `route-1125d40684657d16` was replaced. Existing placements and assets compare exactly; the only service differences are newly bound assets and restored placements. Normalized source geometry, operational data, source IR, stops, signals, recordings, all 451 pole/third-rail placements and all 44 authored cab brightness events remain unchanged. Original and remastered C341 owners and the complete catalog retain their previous bytes. No renderer changes or creative generation were needed.
+
+Verification:
+
+- 16 focused mesh/recovery tests pass, covering adjacent command preservation, no invented faces, source line numbers and rejection of unknown commands. Typechecking and the production build pass.
+- Independent batch audit passes for all 548 source files and 620 output files. `append.ts --refresh` updated the source-identical saved route conversion with a backup; the combined audit passes for 19,828 source files, 13,540 outputs, 70 route results and 16 train results. This does not reconvert unrelated content.
+- Canonical verification passes: 471 authored launches, 17 families, 103 variants, 15,181 pinned files and 3,573,817,362 bytes. The catalog and other 16 owner manifests retain their hashes.
+- Visible Codex browser checks show the restored enclosure at 352.5 m, a continuous curved tunnel at 850 m, and crossover scenery at 5,150 m. The installed port-5173 view was reloaded at the reported location and reached Ready. These are representative visual checks, not a full-route driving or listening acceptance.
+
+Private evidence and recovery inputs live under `reference-content/trt-tunnel-repair/`: `converted/`, `reports/`, `fresh/` and `evidence/{before-352,preview-352,preview-850,preview-5150,installed-352}.jpg`. The affected-owner backup and guarded activation record are in `stage-zabRQF/{previous-owner,activation.json}`. That staging tree is partial after activation and must not replace the full public tree. Installed audit backup: `reference-content/bulk-conversion/import-batches/trt-tunnel-repair-1793075979006/`. The temporary port-4192 preview was stopped; the user-owned port-5173 server remains running.
