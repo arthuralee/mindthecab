@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "recoveries": [
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/elevated curves/el705l3l.csv",
+      "targetPath": "Object/IND Valley Stream1/EL705L3L.csv",
+      "targetSha256": "346eadb6aff752ecf4e004beaddd4f76fae924461b7297f43e0c4b5503846116",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/elevated curves/el705l3r.csv",
+      "targetPath": "Object/IND Valley Stream1/El705L3R.csv",
+      "targetSha256": "35c1189dbfcd20de8295716576e2c1b317d4c00c282812c4b03219bd57db86b8",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/eltiegre4.b3d",
+      "targetPath": "Object/Octavia1/ElTieGre4.b3d",
+      "targetSha256": "747c7d42adaa2211b942dfcbb5372a38a3a37e3bf7e0db0a747a228fb479b670",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/new ballast3rl.b3d",
+      "targetPath": "Object/IND Valley Stream1/New Ballast3RL.b3d",
+      "targetSha256": "5da9d9dbe770ad16940ef87a154935cecbca94ed23a3b0610abbfdf4abe2449d",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/new ballast3rr.b3d",
+      "targetPath": "Object/IND Valley Stream1/New Ballast3RR.b3d",
+      "targetSha256": "8380c2d7cffd5a24e9662d8e927d4715af8e6591dc629c94352820a03c8af30e",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/darkballast3rl.b3d",
+      "targetPath": "Object/LefShut1/DarkBallast3RL.b3d",
+      "targetSha256": "cbb6ed80784baa2ead3d77c6208f16480795f0f0bc6b1c140289579f0fc8a0b0",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/darkballast3rr.b3d",
+      "targetPath": "Object/LefShut1/DarkBallast3RR.b3d",
+      "targetSha256": "e58b32efe3c850e6f07889a6a484ce5fcfd56045836d8b7052b718ec39edf4b7",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/darkballast.b3d",
+      "targetPath": "Object/LefShut1/DarkBallast.b3d",
+      "targetSha256": "20ad1949b0a002a51727d3f1f8b8dff1d1405d950c75fb5b2d6010bd6af1569a",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/lisaraye2/rails/156l3rdkbal.b3d",
+      "targetPath": "Object/Octavia1/156L3RDkBal.B3D",
+      "targetSha256": "f38ae2803489472a842b2ddf6732ab9b94b22a12b18421c1b1f31a0ffbf739fb",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/nyctcommon/rails/blueballast3rl.b3d",
+      "targetPath": "Object/Octavia1/SI West/BlueBallast3RL.b3d",
+      "targetSha256": "a54bd5c08362d174442420ffdd7b1caeb826513a52eaedd2d61d01352d2f8428",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/nyctcommon/rails/blueballast3rr.b3d",
+      "targetPath": "Object/Octavia1/SI West/BlueBallast3RR.b3d",
+      "targetSha256": "40d58022c1762ca278f19d50f0e0c67a513fd11e962b93f7e4a90605697dd7d8",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/NYC Subway F Line - v5.0 RC",
+      "requestedPath": "Object/8thave/10m3rltun.b3d",
+      "targetPath": "Object/V Line1/10M3RLTun.B3D",
+      "targetSha256": "1c7ad5227db45593205c6b11c8bfff8faac6b0a999e27dcd9090829d6c4bdcf1",
+      "evidence": "docs/reports/f-line-track-recovery.md"
+    }
+  ]
+}

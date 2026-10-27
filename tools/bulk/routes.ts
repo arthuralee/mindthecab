@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {decodeLegacy,tokenizeRw} from '../../src/import/text';
 import {tokenizeCsvRoute,importCsvRoute,type CsvSignalSource} from '../../src/import/csvRoute';
 import {importRwRoute,type NormalizedRoute} from '../../src/import/route';
-import {createPathResolver} from '../../src/import/files';
+import {createSourceDependencyResolver,sourcePathRecoveries,railwayRoot,dependencyBlocker,type SourcePathRecovery,type DependencyFinding,type DependencyAudit} from './dependencies';
 import {parseAnimatedParts} from '../../src/import/animated';
 import type {LegacyMesh} from '../../src/import/b3d';
 import {parseB3dRecovering} from '../../src/import/b3d';
@@ -20,7 +20,7 @@ import {normalizeBrowserWav,browserAudioDurationSeconds} from '../../src/import/
 export interface RouteVariant {id:string;sourceFile:string;railwayRoot?:string;title?:string}
 export interface BulkRouteDiagnostic {file:string;line:number;severity:'error'|'warning'|'info';code:string;message:string}
 export interface BulkRouteAsset {id:string;kind:'mesh'|'texture'|'audio';sourceFile:string;sourceSha256:string;files:{path:string;sha256:string;bytes:number}[];dependencies:string[]}
-export interface BulkRouteResult {id:string;sourceFile:string;sourceSha256?:string;requiredTrainFolder?:string;status:'converted'|'partial'|'blocked';playable:false;normalizedPath?:string;sourceIrPath?:string;extent?:{startMeters:number;endMeters:number;lastStopMeters:number};assets:BulkRouteAsset[];diagnostics:BulkRouteDiagnostic[];sourceCoverage?:{commandCount:number;stopCommandCount:number;maxChainageMeters:number};normalizedCoverage?:{geometryBlockCount:number;geometryEndMeters:number;stopCount:number;placementCount:number}}
+export interface BulkRouteResult {id:string;sourceFile:string;sourceSha256?:string;requiredTrainFolder?:string;status:'converted'|'partial'|'blocked';playable:false;normalizedPath?:string;sourceIrPath?:string;dependencyAudit?:DependencyAudit;extent?:{startMeters:number;endMeters:number;lastStopMeters:number};assets:BulkRouteAsset[];diagnostics:BulkRouteDiagnostic[];sourceCoverage?:{commandCount:number;stopCommandCount:number;maxChainageMeters:number};normalizedCoverage?:{geometryBlockCount:number;geometryEndMeters:number;stopCount:number;placementCount:number}}
 const hash=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
 
 interface RejectedExpression {line:number;expression:string;reason:string;phase:'tokenization'|'normalization'}
@@ -57,11 +57,12 @@ function sourceChainages(text:string,csv:boolean):{positionMeters:number;line:nu
  }return chainages;
 }
 /** Offline source-only conversion. Outputs are deliberately not launchable services. */
-export async function convertRoutes(options:{library:string;output:string;variants:RouteVariant[]}):Promise<BulkRouteResult[]> {
+export async function convertRoutes(options:{library:string;output:string;variants:RouteVariant[];pathRecoveries?:SourcePathRecovery[]}):Promise<BulkRouteResult[]> {
  const library=path.resolve(options.library),output=path.resolve(options.output);
  const relative=(file:string)=>path.relative(library,file).split(path.sep).join('/');
  const save=(name:string,bytes:Uint8Array|string)=>{const target=path.join(output,name);mkdirSync(path.dirname(target),{recursive:true});if(!existsSync(target)||!name.startsWith('assets/'))writeFileSync(target,bytes);return {path:name,sha256:hash(bytes),bytes:typeof bytes==='string'?Buffer.byteLength(bytes):bytes.length};};
- const resolvers=new Map<string,ReturnType<typeof createPathResolver>>();
+ const resolvers=new Map<string,ReturnType<typeof createSourceDependencyResolver>>();
+ const cachedFindings=new Map<string,DependencyFinding[]>();
  const cache=new Map<string,BulkRouteAsset>();
  const failures=new Map<string,string>();
  const byId=new Map<string,BulkRouteAsset>();
@@ -76,9 +77,17 @@ export async function convertRoutes(options:{library:string;output:string;varian
    if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(variant.id))throw new Error('Unsafe route output id');
    if(relative(source).startsWith('../')||path.isAbsolute(relative(source)))throw new Error('Route source escapes library');
    const bytes=readFileSync(source);result.sourceSha256=hash(bytes);const decoded=decodeLegacy(bytes);
-   let root=variant.railwayRoot?path.resolve(library,variant.railwayRoot):path.dirname(source);
-   if(!variant.railwayRoot){while(path.dirname(root)!==root&&!existsSync(path.join(root,'Object')))root=path.dirname(root);if(!existsSync(path.join(root,'Object')))root=path.dirname(source);}
-   let resolve=resolvers.get(root);if(!resolve){resolve=createPathResolver(root);resolvers.set(root,resolve);}
+   const root=variant.railwayRoot?path.resolve(library,variant.railwayRoot):railwayRoot(library,source);
+   let resolver=resolvers.get(root);if(!resolver){resolver=createSourceDependencyResolver(root,(options.pathRecoveries??sourcePathRecoveries).filter(r=>r.packageRoot===relative(root)));resolvers.set(root,resolver);}
+   result.dependencyAudit={schemaVersion:1,packageRoot:relative(root),findings:[]};
+   const observed=new Map<string,DependencyFinding>(),observers=new Set<Set<DependencyFinding>>();let dependencyRequired=true;
+   const recordFinding=(finding:DependencyFinding)=>{
+    for(const observer of observers)observer.add(finding);
+    let owned=observed.get(finding.requestedPath);if(owned&&(owned.required||!dependencyRequired))return;
+    if(owned)owned.required=true;else{owned={...finding,required:dependencyRequired};observed.set(finding.requestedPath,owned);result.dependencyAudit!.findings.push(owned);}
+    note(source,0,'SOURCE_DEPENDENCY_'+owned.status.replaceAll('-','_').toUpperCase(),JSON.stringify(owned),dependencyBlocker(owned)?'error':'info');
+   };
+   const resolve=(base:string,value:string)=>{const resolution=resolver!(base,value);if(resolution.finding)recordFinding(resolution.finding);return resolution.file;};
    const required=(base:string,value:string)=>{const found=resolve!(base,value);if(!found)throw new Error(`Missing source dependency ${value} relative to ${relative(base)}`);return found;};
    const bve4Signals=new Map<string,Bve4Signal>();
    const signalSources=new Map<string,CsvSignalSource>();
@@ -86,8 +95,10 @@ export async function convertRoutes(options:{library:string;output:string;varian
    const signalFile=(value:string)=>{const declaration=signalSources.get(value);return declaration&&!/\.animated$/i.test(value)?signalFor(declaration).file:required(path.join(root,'Object'),value);};
    const convert=(file:string,kind:BulkRouteAsset['kind'],key?:readonly number[],lateralTransform?:LateralTransform,signalSource?:CsvSignalSource,mirrorX=false):BulkRouteAsset=>{
     const original=readFileSync(file),sourceHash=hash(original),cacheKey=kind+':'+relative(file)+':'+sourceHash+':'+JSON.stringify(key??null)+':'+JSON.stringify(lateralTransform??null)+':'+JSON.stringify(signalSource??null)+(mirrorX?':mirror-x':'');
+    cachedFindings.get(cacheKey)?.forEach(recordFinding);
     if(failures.has(cacheKey))throw new Error(failures.get(cacheKey));
     const cached=cache.get(cacheKey);if(cached){used.set(cached.id,cached);for(const id of cached.dependencies){const dep=byId.get(id);if(dep)used.set(id,dep);}return cached;}
+    const findings=new Set<DependencyFinding>();observers.add(findings);
     try{
      const asset:BulkRouteAsset={id:`${kind}-${hash(cacheKey).slice(0,24)}`,kind,sourceFile:relative(file),sourceSha256:sourceHash,files:[],dependencies:[]};
      if(kind==='texture'){const image=original[0]===137&&original[1]===80?decodePng(original):decodeBmp(original),png=encodePng(image,key);asset.files.push(save(`assets/textures/${hash(png)}.png`,png));const pixels=decodePng(png).pixels;alpha.set(asset.id,pixels.some((v,i)=>i%4===3&&v<255)?pixels.some((v,i)=>i%4===3&&v>0&&v<255)?'BLEND':'MASK':undefined);}
@@ -116,6 +127,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
      }
      asset.dependencies=[...new Set(asset.dependencies)].sort();cache.set(cacheKey,asset);byId.set(asset.id,asset);used.set(asset.id,asset);return asset;
     }catch(error){failures.set(cacheKey,String(error));throw error;}
+    finally{observers.delete(findings);cachedFindings.set(cacheKey,[...findings]);}
    };
    const csv=/\.csv$/i.test(source);
    let parsed:ReturnType<typeof tokenizeRw>|undefined;
@@ -148,9 +160,11 @@ export async function convertRoutes(options:{library:string;output:string;varian
     const bindings:Record<string,string>={};
     const objectDeclarations=normalized?Object.entries(normalized.objectDefinitions).map(([key,value])=>({section:'object',name:key.split(':')[0],index:Number(key.split(':')[1]),value:value.path,line:value.line,bindingKey:key,lateralTransform:value.lateralTransform,mirrorX:value.mirrorX})):parsed.declarations.filter(d=>d.section==='object').map(d=>({...d,bindingKey:`${d.name}:${d.index}`,lateralTransform:undefined as LateralTransform|undefined,mirrorX:undefined as boolean|undefined}));
     for(const declaration of objectDeclarations.sort((a,b)=>a.line-b.line)){
+     dependencyRequired=!normalized||declaration.name==='back'||normalized.placements.some(p=>p.assetId===declaration.bindingKey);
      let objectFile:string|undefined;
      try{const file=signalFile(declaration.value);objectFile=file;const kind=declaration.name==='back'?'texture':'mesh';const signalSource=signalSources.get(declaration.value);bindings[declaration.bindingKey]=convert(file,kind,undefined,declaration.lateralTransform,signalSource&&!/\.animated$/i.test(declaration.value)?signalSource:undefined,declaration.mirrorX).id;}
      catch(error){const line=Number(/:(\d+):/.exec(String(error))?.[1]??0);note(objectFile&&line?objectFile:source,objectFile&&line?line:declaration.line,'OBJECT_CONVERSION_FAILED',`${relative(source)}:${declaration.line} declares ${declaration.value}: ${String(error)}`);}
+     finally{dependencyRequired=true;}
     }
     if(normalized){
      normalized.signalVisualBindings=[];

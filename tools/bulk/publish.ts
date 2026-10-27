@@ -18,12 +18,14 @@ import {convertedRelative} from './paths';
 import {tmpdir} from 'node:os';
 import {publishFamilyOverlay} from '../content/families';
 import {exportCanonicalPair,exportCanonicalTrain} from '../content/package';
+import {dependencyBlocker} from './dependencies';
 const hash=(value:string|Uint8Array)=>createHash('sha256').update(value).digest('hex');
 export interface CompatibilityDecision {featureId:string;decision:'accept-limitation';reason:string;userEvidence:string;scopeSha256:string}
 export interface PendingFeature {featureId:string;sourceId:string;message:string;resolution:string;accepted:boolean;scopeSha256:string;canAcceptLimitation:boolean}
 export interface PublishReport {schemaVersion:1;launches:string[];pending:PendingFeature[];dryRun:boolean;summary:{runnableServices:number;pendingSources:number;requiredConverterOrCoreRepairs:number}}
 /** User authorization: optional scenery/media recovery, generic cab and native ATS disclosure. */
 export function acceptedRecoveryCategory(message:string):string|undefined {
+ if(/^SOURCE_DEPENDENCY_(?:RELOCATED|AMBIGUOUS|RECOVERY_CONFLICT|AUDIT_REQUIRED):/.test(message))return undefined;
  if (/^ACCELERATION_RECOVERY:/.test(message))return 'native-acceleration-recovery';
  if (/:(\d+): empty CSV command ignored:/.test(message))return 'scenery';
  if (/:\d+: invalid vertex component [1-6] .* defaulted to zero, matching native object parsing$/.test(message))return 'scenery';
@@ -71,7 +73,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
  const inputUrl=(url:string)=>path.join(bulk,convertedRelative(url));
  const writtenRoutes=new Set<string>(),writtenTrains=new Set<string>(),verifiedFiles=new Set<string>(),writtenReports=new Set<string>();
  const pending:PendingFeature[]=[],launches:ContentLibrary['launches']=[],routes:ContentLibrary['routes']=[],trains:ContentLibrary['trains']=[];
- const converterScope=hash(['publish.ts','routes.ts','trains.ts'].map(name=>readFileSync(new URL(name,import.meta.url),'utf8')).join('\n'));
+ const converterScope=hash(['publish.ts','routes.ts','trains.ts','dependencies.ts','source-path-recoveries.json'].map(name=>readFileSync(new URL(name,import.meta.url),'utf8')).join('\n'));
  const scopes=new Map<string,string>();
  const accepted=new Map((options.decisions??[]).filter(d=>d.decision==='accept-limitation'&&d.reason?.trim()&&d.userEvidence?.trim()).map(d=>[d.featureId,d.scopeSha256]));
  function feature(sourceId:string,message:string,resolution='Implement core support or explicitly accept this exact limitation in the saved compatibility decisions.',hard=false){const scopeSha256=scopes.get(sourceId)!,featureId=`${sourceId}:${hash(message).slice(0,20)}`,ok=!hard&&(accepted.get(featureId)===scopeSha256||!!acceptedRecoveryCategory(message));pending.push({featureId,sourceId,message,resolution,accepted:ok,scopeSha256,canAcceptLimitation:!hard});return ok;}
@@ -100,6 +102,10 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
   if(!result.sourceFile.startsWith('Routes/')||/\/object\/|back.?up/i.test(result.sourceFile))continue;
   scopes.set(result.id,hash(converterScope+JSON.stringify(result)+(result.normalizedPath?readFileSync(path.join(bulk,result.normalizedPath),'utf8'):'')));
   let ok=true;for(const d of result.diagnostics)if(d.severity!=='info'&&!feature(result.id,`${d.code}: ${d.file}:${d.line}: ${d.message}`))ok=false;
+  for(const finding of result.dependencyAudit?.findings??[])if(dependencyBlocker(finding)){
+   feature(result.id,`SOURCE_DEPENDENCY_${finding.status.replaceAll('-','_').toUpperCase()}: ${JSON.stringify(finding)}`,'Review a package-scoped path mapping with the exact target hash and rerun conversion; existing scenery-omission approval does not cover files present elsewhere.',true);ok=false;
+  }
+  if(!result.dependencyAudit&&result.diagnostics.some(d=>d.message.includes('Missing source dependency '))){feature(result.id,'SOURCE_DEPENDENCY_AUDIT_REQUIRED: saved conversion predates stale-folder checks.','Run bulk:check-dependencies, then reconvert the affected source with reviewed mappings before publication.',true);ok=false;}
   if(!result.normalizedPath){feature(result.id,'Route has no normalized service geometry.','Implement the reported required route features and rerun conversion.',true);ok=false;}
   let saved:{normalized:NormalizedRoute;unboundScenario:ImportedService['scenario'];assetBindings:Record<string,string>}|undefined;
   if(result.normalizedPath){saved=read(path.join(bulk,result.normalizedPath));const n=saved!.normalized;
@@ -141,7 +147,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
    const canonical=exportCanonicalPair({publicRoot:outputRoot,routeId:result.id,trainId,manifest,service,train:t.train,panel:t.panel,resolveInputUrl:inputUrl,dryRun:!!options.dryRun,writeRoute:!writtenRoutes.has(result.id),writeTrain:!writtenTrains.has(trainId)});writtenRoutes.add(result.id);writtenTrains.add(trainId);
    if(!options.dryRun)for(const [kind,sourceId]of [['routes',result.id],['trains',trainId]] as const){
     if(writtenReports.has(kind+'/'+sourceId))continue;writtenReports.add(kind+'/'+sourceId);const target=path.join(outputRoot,'content',kind,sourceId),report={schemaVersion:1,sourceId,sourcePath:kind==='routes'?result.sourceFile:t.result.sourcePath,recoveryPolicy:'User authorized optional scenery/media omissions and generic cab; native plugins never executed.',items:pending.filter(f=>f.sourceId===sourceId),futureRemaster:pending.filter(f=>f.sourceId===sourceId&&f.accepted).map(f=>f.message)};
-    mkdirSync(target,{recursive:true});writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify(report,null,2)+'\n');
+    mkdirSync(target,{recursive:true});writeFileSync(path.join(target,'IMPORT-REPORT.json'),JSON.stringify({...report,...(kind==='routes'?{sourceDependencyAudit:result.dependencyAudit}:{})},null,2)+'\n');
     const categories=new Map<string,{count:number;examples:string[]}>();for(const item of report.items){const category=acceptedRecoveryCategory(item.message)??item.message.split(':')[0];const group=categories.get(category)??{count:0,examples:[]};group.count++;if(group.examples.length<8&&!group.examples.includes(item.message))group.examples.push(item.message);categories.set(category,group);}
     const summary=[...categories].map(([category,group])=>`## ${category}: ${group.count} records\n\n`+group.examples.map(message=>'- '+message).join('\n')).join('\n\n');
     writeFileSync(path.join(target,'IMPORT-REPORT.md'),`# Import report: ${sourceId}\n\nSource: ${report.sourcePath}\n\n${report.recoveryPolicy}\n\nMissing or invalid schedule times use explicit deterministic estimates; valid authored times are retained. These estimates are experimental service targets, not faithful source times.\n\nThis report groups recovery categories with representative source examples. IMPORT-REPORT.json retains every source recovery record and future remaster item.\n\n`+summary+'\n');

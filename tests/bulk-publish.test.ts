@@ -26,6 +26,16 @@ function fixture(){
  return {root,save,result,route,catalog};
 }
 describe('standard bulk service publication',()=>{
+ it('blocks relocated artwork even under generic scenery or exact limitation approval',()=>{
+  const f=fixture();Object.assign(f.result,{dependencyAudit:{schemaVersion:1,packageRoot:'Routes/Fixture',findings:[{requestedPath:'Object/old/track.b3d',status:'relocated',candidates:[{path:'Object/new/track.b3d',sha256:'b'.repeat(64)}]}]}});
+  f.result.diagnostics.push({severity:'error',code:'OBJECT_CONVERSION_FAILED',file:'route.csv',line:1,message:'Missing source dependency old/track.b3d relative to Routes/Fixture/Object'});f.save('content/bulk/routes/route-fixture/result.json',f.result);
+  const options={publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true};const report=publishBulk(options);expect(report.launches).toEqual([]);expect(report.pending.some(p=>p.message.startsWith('SOURCE_DEPENDENCY_RELOCATED:')&&!p.canAcceptLimitation)).toBe(true);
+  const decisions=report.pending.map(p=>({featureId:p.featureId,decision:'accept-limitation' as const,reason:'Generic omission approval must not bypass a path repair',userEvidence:'fixture',scopeSha256:p.scopeSha256}));expect(publishBulk({...options,decisions}).launches).toEqual([]);
+ });
+ it('requires fresh dependency auditing for old missing-path conversions before republishing',()=>{
+  const f=fixture();f.result.diagnostics.push({severity:'error',code:'OBJECT_CONVERSION_FAILED',file:'route.csv',line:1,message:'Missing source dependency old/track.b3d relative to Routes/Fixture/Object'});f.save('content/bulk/routes/route-fixture/result.json',f.result);
+  const report=publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),dryRun:true});expect(report.launches).toEqual([]);expect(report.pending.some(p=>p.message.startsWith('SOURCE_DEPENDENCY_AUDIT_REQUIRED:')&&!p.canAcceptLimitation)).toBe(true);
+ });
  it('preserves unrelated family files and launch text byte-for-byte during incremental publication',()=>{
   const first=fixture();publishBulk({publicRoot:first.root,convertedRoot:path.join(first.root,'converted')});
   const ownerPath=path.join(first.root,'content/routes/route-fixture/manifest.json'),owner=JSON.parse(readFileSync(ownerPath,'utf8'));owner.buildId='a'.repeat(64);writeFileSync(ownerPath,JSON.stringify(owner));

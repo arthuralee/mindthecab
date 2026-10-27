@@ -8,6 +8,7 @@
     "bulk:convert": "node --import tsx tools/bulk/run.ts",
     "bulk:publish": "node --import tsx tools/bulk/publish.ts",
     "bulk:verify": "node --import tsx tools/bulk/verify.ts",
+    "bulk:check-dependencies": "node --import tsx tools/bulk/check-dependencies.ts",
     "bulk:verify-services": "node --import tsx tools/bulk/verify-services.ts",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",

@@ -11,6 +11,7 @@ import {decodeBmp,encodePng} from '../../src/import/image';
 import {decodePng} from '../../src/import/png';
 import {sharp} from './surfaces';
 import {recoverZeroScale,sourceToneGain,applySourceTone} from './recovery';
+import {sourcePathRecoveries} from '../bulk/dependencies';
 const sha=(b:Buffer|string|Uint8Array)=>createHash('sha256').update(b).digest('hex'),json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const input=path.resolve(process.argv[2]??'reference-content/remaster/candidates/f-faithful-v2'),out=path.resolve(process.argv[3]??'reference-content/remaster/candidates/f-faithful-v3');
 if(existsSync(out))throw Error('Use a fresh saved candidate directory');
@@ -42,19 +43,10 @@ for(const r of mapping.meshes){
 }
 const objectRoot=path.resolve('reference-content/library/Routes/NYC Subway F Line - v5.0 RC/Object'),library=path.resolve('reference-content/library'),resolve=createPathResolver(objectRoot);
 // Deliberate, reviewable source path substitutions; no arbitrary basename search at publication time.
+const reviewedPaths=sourcePathRecoveries.filter(r=>r.packageRoot==='Routes/NYC Subway F Line - v5.0 RC');
+for(const r of reviewedPaths)assert.equal(sha(readFileSync(path.join(library,r.packageRoot,r.targetPath))),r.targetSha256,'Reviewed F recovery target changed');
 const aliases:Record<string,string>={
- 'lisaraye2/elevated curves/el705l3l.csv':'IND Valley Stream1/EL705L3L.csv',
- 'lisaraye2/elevated curves/el705l3r.csv':'IND Valley Stream1/El705L3R.csv',
- 'lisaraye2/eltiegre4.b3d':'Octavia1/ElTieGre4.b3d',
- 'lisaraye2/new ballast3rl.b3d':'IND Valley Stream1/New Ballast3RL.b3d',
- 'lisaraye2/new ballast3rr.b3d':'IND Valley Stream1/New Ballast3RR.b3d',
- 'lisaraye2/darkballast3rl.b3d':'LefShut1/DarkBallast3RL.b3d',
- 'lisaraye2/darkballast3rr.b3d':'LefShut1/DarkBallast3RR.b3d',
- 'lisaraye2/darkballast.b3d':'LefShut1/DarkBallast.b3d',
- 'lisaraye2/rails/156l3rdkbal.b3d':'Octavia1/156L3RDkBal.B3D',
- 'nyctcommon/rails/blueballast3rl.b3d':'Octavia1/SI West/BlueBallast3RL.b3d',
- 'nyctcommon/rails/blueballast3rr.b3d':'Octavia1/SI West/BlueBallast3RR.b3d',
- '8thave/10m3rltun.b3d':'V Line1/10M3RLTun.B3D',
+ ...Object.fromEntries(reviewedPaths.map(r=>[r.requestedPath.replace(/^Object\//i,'').toLowerCase(),r.targetPath.replace(/^Object\//i,'')])),
  'nyctobj/harry/lex63/staformisland.csv':'NYCTobj/Harry/Lex63/StaFormIsland.csv',
  'nyctobj/harry/lex63/column.csv':'NYCTobj/Harry/Lex63/Column.csv',
 };
