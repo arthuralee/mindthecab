@@ -16,7 +16,8 @@ The M2 Island/A246 checkpoint remains at `?demo=imported`; the M1 synthetic demo
 
 The old `?demo=imported` and `?look=remastered` checkpoint links now select the canonical original Island/A246 and separate Island remaster packages. Legacy procedural art-study assets and appearance toggles are archived and unavailable from the active public content tree; the dated [study handoff](docs/reports/art-study-handoff.md) and [M3 report](docs/reports/milestone-3-handoff.md) preserve their evidence. `?look=study` resolves to the playable original rather than regenerating the historical study.
 
-The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. It does not regenerate accepted art during ordinary builds. With the current saved local candidate available, run `npm run build:remaster` and `npm run verify:remaster` before the production build. The builder packages into private staging and automatically publishes canonical route/train owners. `npm run publish:remaster` explicitly republishes an existing staged delivery. The builder defaults to the saved three-stop softened Island candidate; explicitly select an older export only to reproduce its checkpoint. `npm run export:remaster` is a separate, explicit authoring step requiring the development server and local reference assets; see [authoring and packaging commands](tools/remaster/README.md). Neither original nor generated content is committed.
+The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. The [tool index](tools/README.md) lists shared conversion/remaster commands and saved package publishers. The full Island publisher consumes its saved candidate; legacy three-stop build/migration commands retain archived package compatibility. Ordinary packaging never regenerates accepted artwork. Neither source nor generated content is committed.
+
 
 The application uses `mindthecab` for code and storage identifiers. Existing player settings migrate automatically on the same browser origin. Historical reports retain the paths and provenance of their recorded builds.
 
@@ -69,15 +70,14 @@ npm run build
 Browser checks run against a running local server and an installed Chrome executable. On macOS, the default executable is Google Chrome in Applications; other hosts can set `BROWSER_EXECUTABLE`.
 
 ```sh
-BASE_URL=http://127.0.0.1:4173 EVIDENCE_DIR=reference-content/evidence/m2-browser/normal node tests/browser/m2-verify.mjs
-BASE_URL=http://127.0.0.1:4173 TRAINING=1 EVIDENCE_DIR=reference-content/evidence/m2-browser/training node tests/browser/m2-verify.mjs
+BASE_URL=http://127.0.0.1:5173 node tests/browser/library-selection.mjs
+BASE_URL=http://127.0.0.1:5173 node tests/browser/player-startup.mjs
+BASE_URL=http://127.0.0.1:5173 node tests/browser/station-jump.mjs
 ```
 
-Each check runs a full service; `SMOKE_ONLY=1` runs only the shorter interaction checks. Tests use isolated browser contexts and never attach to personal browser tabs. Screenshots and audio containing original content remain under ignored `reference-content/`.
+Feature regressions and service-selectable visual/audio tools are documented in [tests/browser/README.md](tests/browser/README.md). Tests use isolated browser contexts and never attach to personal browser tabs. Screenshots/audio remain under ignored `reference-content/`. Audio captures and performance measurements run separately; audio capture requires the development server. Actual visual/listening acceptance is separate from automated checks.
 
-Historical visual-study checks and captures describe archived content, not active library acceptance. Use the canonical package and current service browser checks for new changes.
-
-M3 has separate functional (`tests/browser/m3-delivery.mjs`), throttled production performance (`tests/browser/m3-performance.mjs`) and matched audio (`tests/browser/m3-audio.mjs`) checks. Run audio and performance measurements separately; the audio authoring harness uses the development server. The M3 report records the exact tested candidate, budgets and remaining review items.
+The [script audit](docs/reports/script-tooling-audit.md) records retired checkpoint scripts and retained tooling. Historical milestone reports describe archived commands and evidence.
 
 [M4 content and player handoff](docs/reports/m4-content-player-handoff.md) · [Content compatibility](docs/reports/m4-content-library.md) · [Player experience](docs/reports/m4-player-experience.md)
 

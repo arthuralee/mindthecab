@@ -10,7 +10,10 @@ try {
     const page = await browser.newPage({viewport: {width: 1048, height: 733}});
     const errors = [], results = [];
     page.on('pageerror', error => errors.push(error.message));
-    for (const query of ['?demo=synthetic', '?service=nyc-f-r46']) {
+    const catalog=await(await page.request.get(base+'/content/catalog.json')).json();
+    const service=process.env.SERVICE_ID??catalog.launches.find(l=>l.trainId==='train-r46-2014-8-car-remastered')?.id;
+    assert.ok(service,'Choose a retained service');
+    for (const query of ['?demo=synthetic', '?service='+encodeURIComponent(service)]) {
         await page.goto(base + '/' + query);
         const play = query.includes('service=') ? page.locator('dialog').getByRole('button', {name: 'Play', exact: true}) : page.locator('#start');
         await play.waitFor({state: 'visible', timeout: 120000});

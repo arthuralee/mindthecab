@@ -33,7 +33,7 @@ try{
   const launch=catalog.launches.find(l=>l.routeId===full.routeId&&l.trainId===trainId);
   return [{trainId,routeId:full.routeId,service:launch.id},{trainId,routeId:full.routeId,service:`compatible:${full.routeId}:${trainId}`}];
  });
- for(const service of ['nyc-f-r46','nyc-f-remastered-r46']){const l=catalog.launches.find(l=>l.id===service);samples.push({trainId:l.trainId,routeId:l.routeId,service});}
+ for(const service of ['nyc-f-r46','nyc-f-remastered-r46'])assert.equal(catalog.launches.some(l=>l.id===service),false,'Retired short/original F launch stays unavailable');
  for(const {trainId,routeId,service} of samples){
   await page.goto(base+'/?service='+encodeURIComponent(service));
   await page.getByRole('heading',{name:'Start',exact:true}).waitFor({timeout:120000});
@@ -47,5 +47,5 @@ try{
  assert.deepEqual(retiredRequests,[]);
  await page.screenshot({path:out+'/remastered-cab.png'});
  await writeFile(out+'/results.json',JSON.stringify({routes:results,launches,errors,retiredRequests},null,2));
- console.log(`PASS ${routes.length} F route selectors: only remastered 4/8-car choices; both lengths, legacy and compatible URLs load and start without original package requests`);
+ console.log(`PASS ${routes.length} F route selectors: only remastered 4/8-car choices; both lengths, authored and compatible URLs load and start without original package requests`);
 }finally{await browser.close();}

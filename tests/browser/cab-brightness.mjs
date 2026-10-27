@@ -3,7 +3,7 @@ const base=process.env.BASE_URL??'http://127.0.0.1:43189',out='reference-content
 const browser=await chromium.launch({headless:false,executablePath:process.env.BROWSER_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[],results=[];page.on('pageerror',e=>errors.push(e.message));
- const catalog=await(await page.request.get(base+'/content/catalog.json')).json(),launch=catalog.launches.find(l=>l.routeId==='route-08e23b193acff69f'&&l.trainId==='train-r46-2014-8-car');assert.ok(launch);
+ const catalog=await(await page.request.get(base+'/content/catalog.json')).json(),launch=catalog.launches.find(l=>l.trainId==='train-r46-2014-8-car-remastered');assert.ok(launch);
  await page.goto(base+'/?service='+encodeURIComponent(`compatible:${launch.routeId}:train-r46-2014-8-car-remastered`)+'&inspect=route&at=8800&cab=1&hud=1');await page.bringToFront();
  const sample=async distance=>{
   const input=page.getByRole('spinbutton',{name:'Go to distance'});await input.fill(String(distance));await input.press('Enter');await input.blur();

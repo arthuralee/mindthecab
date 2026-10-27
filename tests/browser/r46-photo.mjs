@@ -3,13 +3,14 @@ const base=process.env.BASE_URL??'http://127.0.0.1:43188',out=process.env.EVIDEN
 const browser=await chromium.launch({headless:false,executablePath:process.env.BROWSER_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[],results=[];page.on('pageerror',e=>errors.push(e.message));
- const catalog=await(await page.request.get(base+'/content/catalog.json')).json(),full=catalog.launches.find(l=>l.trainId==='train-r46-2014-4-car-remastered').routeId;
- for(const[routeId,trainId]of[[full,'train-r46-2014-4-car-remastered'],['nyc-f-remastered','train-r46-2014-8-car-remastered'],['nyc-f','train-r46-2014-8-car-remastered']]){
+ const catalog=await(await page.request.get(base+'/content/catalog.json')).json();
+ const pairings=['train-r46-2014-4-car-remastered','train-r46-2014-8-car-remastered'].map(id=>catalog.launches.find(l=>l.trainId===id));assert.ok(pairings.every(Boolean));
+ for(const {routeId,trainId} of pairings){
   const service=`compatible:${routeId}:${trainId}`;await page.goto(base+'/?service='+encodeURIComponent(service));await page.bringToFront();await page.getByRole('heading',{name:'Start',exact:true}).waitFor({timeout:120000});
   await page.getByRole('button',{name:'Play',exact:true}).click();await page.waitForFunction(()=>!window.mindthecabDebug.snapshot().paused,null,{timeout:120000});await page.locator('dialog').waitFor({state:'hidden'});
   const frame=await page.evaluate(()=>window.mindthecabDebug.report().allFrameCount);await page.waitForFunction(prev=>window.mindthecabDebug.report().allFrameCount>prev+3,frame);
   const report=await page.evaluate(()=>window.mindthecabDebug.report());assert.equal(report.trainId,trainId);assert.equal(report.routeId,routeId);assert.equal(report.cab.format,'normalized-cab');assert.deepEqual(report.errors,[]);
-  if(routeId==='nyc-f'){
+  if(trainId==='train-r46-2014-8-car-remastered'){
    for(const[width,height]of[[1440,900],[1280,960],[1280,720],[390,844]]){
     await page.setViewportSize({width,height});await page.waitForTimeout(150);
     const layout=await page.locator('#cab').evaluate(canvas=>{const a=canvas.getBoundingClientRect(),b=canvas.parentElement.getBoundingClientRect(),c=canvas.getContext('2d');return{width:canvas.width,height:canvas.height,top:a.top,parentTop:b.top,bottom:a.bottom,parentBottom:b.bottom,left:a.left,parentLeft:b.left,upperPillar:c.getImageData(300,10,1,1).data[3],upperWindow:c.getImageData(600,10,1,1).data[3]};});
@@ -24,5 +25,5 @@ try{
    await page.screenshot({path:out+'/moving.png'});results.push({service,movingSpeedMps:moving.snapshot.speedMps,resources:moving.cab});
   }else results.push({service,resources:report.cab});
  }
- assert.deepEqual(errors,[]);await writeFile(out+'/results.json',JSON.stringify({results,errors},null,2));console.log('PASS two photographic formations, original/remastered routes, four frame sizes, transparent upper glass, live controls and bounded departure');
+ assert.deepEqual(errors,[]);await writeFile(out+'/results.json',JSON.stringify({results,errors},null,2));console.log('PASS two photographic formations, retained route pairings, four frame sizes, transparent upper glass, live controls and bounded departure');
 }finally{await browser.close();}

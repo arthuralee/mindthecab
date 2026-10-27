@@ -8,15 +8,16 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.BR
 try {
  const page=await browser.newPage({viewport:{width:1048,height:733}});
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto(`${base}/?service=island-line-a246`);
+ await page.goto(`${base}/?service=island-line-full-remastered-a246-remastered`);
  const dialog=page.locator('dialog');
  await dialog.getByRole('heading',{name:'Start',exact:true}).waitFor({timeout:120000});
  await dialog.getByRole('button',{name:'Stations',exact:true}).click();
  await dialog.getByRole('heading',{name:'Stations',exact:true}).waitFor();
- assert.deepEqual(await dialog.locator('[data-station-id]').allTextContents(),['Sheung Wan','Central','Admiralty']);
+ const stationNames=await dialog.locator('[data-station-id]').allTextContents();
+ assert.ok(stationNames.includes('Central')&&stationNames.length>3,'Exercise the retained full-service station list');
  await page.screenshot({path:`${out}/station-list.png`});
  const results=[];
- for(const [index,name] of [[1,'Central'],[0,'Sheung Wan'],[2,'Admiralty']]) {
+ for(const [index,name] of [[stationNames.indexOf('Central'),'Central'],[0,stationNames[0]],[stationNames.length-1,stationNames.at(-1)]]) {
   if(!await dialog.getByRole('heading',{name:'Stations',exact:true}).isVisible()) {
    await page.locator('[data-player="stations"]').click();
    await dialog.getByRole('heading',{name:'Stations',exact:true}).waitFor();

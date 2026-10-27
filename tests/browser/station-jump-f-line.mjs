@@ -3,7 +3,7 @@ import {chromium} from '@playwright/test';
 import {mkdir, writeFile} from 'node:fs/promises';
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5173';
-const service = process.env.SERVICE_ID ?? 'bulk-route-08e23b193acff69f-train-r46-2014-8-car';
+
 const out = process.env.EVIDENCE_DIR ?? 'reference-content/evidence/station-jump-f-line';
 await mkdir(out, {recursive: true});
 const browser = await chromium.launch({headless: true, executablePath: process.env.BROWSER_EXECUTABLE ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
@@ -11,7 +11,9 @@ try {
     const page = await browser.newPage({viewport: {width: 1048, height: 733}});
     const errors = [], results = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(`${base}/?service=${service}`);
+    const catalog=await(await page.request.get(base+'/content/catalog.json')).json();
+    const service=process.env.SERVICE_ID??catalog.launches.find(l=>l.trainId==='train-r46-2014-8-car-remastered'&&l.stops.includes('Stillwell Av-Coney Island'))?.id;assert.ok(service);
+    await page.goto(`${base}/?service=${encodeURIComponent(service)}`);
     const dialog = page.locator('dialog');
     async function openStations() {
         if (await dialog.getByRole('heading', {name: 'Stations', exact: true}).isVisible()) return;

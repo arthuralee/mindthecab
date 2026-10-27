@@ -42,7 +42,8 @@ it('loads the sole A246 replacement on all retained routes and resolves old comp
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal('fetch', async (url: string) => new Response(url === '/content/catalog.json' ? JSON.stringify(source) : readFileSync('public' + url)));
   const launches=source.launches.filter(launch=>launch.trainId==='a246-remastered');
-  expect(launches.map(launch=>launch.id)).toEqual(expect.arrayContaining(['island-line-full-remastered-a246-remastered','tsuen-wan-a246']));
+  expect(launches.map(launch=>launch.id)).toEqual(expect.arrayContaining(['island-line-full-remastered-a246-remastered']));
+  expect(source.launches.some(launch=>launch.id==='tsuen-wan-a246')).toBe(false);
   const retiredIslandRoutes=['island-line','island-line-remastered','route-1d9108616e2c03da'];
   expect(source.routes.some(route=>retiredIslandRoutes.includes(route.id))).toBe(false);
   expect(source.launches.some(launch=>retiredIslandRoutes.includes(launch.routeId))).toBe(false);

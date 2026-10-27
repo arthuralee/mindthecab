@@ -1,0 +1,42 @@
+# Browser regression and review tools
+
+Use a running development server (`npm run dev`) and an installed Chrome executable. Set `BASE_URL` to the server; `BROWSER_EXECUTABLE` overrides the default macOS Google Chrome path. Every script launches an isolated context. Visual captures should use a visible foreground renderer; audio capture is separate from performance measurement.
+
+## Reusable review tools
+
+```sh
+# Capture any retained service at matching distances. Output must be a fresh directory.
+BASE_URL=http://127.0.0.1:5173 node tools/ui/capture-route.mjs island-line-full-remastered-a246-remastered 317.5,700 reference-content/evidence/my-review
+
+# Capture actual audio for one service through its first arrival.
+SERVICE_ID=island-line-full-remastered-a246-remastered node tests/browser/capture-service-audio.mjs
+
+# Check that delivery hold/resume preserves in-flight announcements.
+SERVICE_ID=island-line-full-remastered-a246-remastered node tests/browser/audio-delivery-hold.mjs
+
+# Measure any saved capture; ffmpeg is required. --loop <saved.wav> may be repeated.
+python3 tools/audio/analyze-captures.py reference-content/evidence/my-audio/service.webm --output reference-content/evidence/my-audio/metrics.json
+```
+
+`capture-route.mjs` accepts a service ID, comma-separated distances and an optional new evidence directory. It checks the exact rendered distance, completed loading and fresh frames before saving screenshots and a JSON report. `HEADLESS=1` is available for mechanical checks; viewport defaults to 1440×900 and can be set with `VIEWPORT_WIDTH`/`VIEWPORT_HEIGHT`. Run twice at identical positions/frame sizes against separately served source/candidate stages for before/after evidence. Retired source services require their deliberately restored private stage.
+
+`capture-service-audio.mjs` accepts `SERVICE_ID`, optional `COMPARE_SERVICE_ID`, `EVIDENCE_DIR` and `MAX_TICKS` (default 15000). Two-service comparison requires identical tick-addressed simulation/command hashes. Both are captured in the same run; no earlier recording is silently reused. It records actual TrainAudio in real time until 22 seconds after first arrival, or the tick bound; a missing arrival fails the check. A single capture makes no comparison claim. The scripts use the existing source recordings and never author replacements. Choose a fresh evidence directory for each run.
+
+The analyzer accepts one or more capture paths, optional repeated `--loop` paths and a required new `--output` report. It checks finite samples, full-scale counts, RMS, stereo silence and optional loop endpoint jumps. `--cues <json>` supplies a JSON array of `{ "label": "departure", "sourceStartSeconds": 10, "durationSeconds": 5 }` to export review WAV excerpts. No route IDs, train owners or fixed milestone cue timings are assumed. Metrics do not establish perceptual quality.
+
+## Retained regression coverage
+
+| Area | Scripts |
+| --- | --- |
+| Library grouping, labels, layout and remembered selection | `library-*.mjs` |
+| Startup, keyboard, orientation, signal setting and HUD | `player-*.mjs` |
+| Station jumps and large-family streaming | `station-jump.mjs`, `station-jump-f-line.mjs` |
+| Route scanning, failure/retry and visibility | `route-scanner*.mjs`, `visibility.mjs` |
+| Slow-frame recovery and F streaming profile | `frame-stall.mjs`, `f-line-stalls.mjs` |
+| Synthetic driving | `synthetic-service.mjs` (`SMOKE_ONLY=1` for bounded interactions) |
+| Cab exposure, controls and retained formations | `cab-*.mjs`, `saved-cab.mjs`, `a279-framing.mjs`, `r46-photo.mjs`, `r46-configurations.mjs` |
+| Source-bound package checks | `piccadilly-*.mjs`, `island-screen-doors.mjs`, `sheung-wan-doors.mjs` |
+
+Package-specific checks retain their explicit source/layout expectations. They are regression checks for those packages, not conversion tools for arbitrary content. General loader, source preservation, publication policies and geometry tests run through `npm test`.
+
+Milestone snapshots, retired short/original service captures and completed one-time retirement/recovery checks were removed in the [script audit](../../docs/reports/script-tooling-audit.md). Their saved measurements remain evidence; use current feature regressions for new changes.

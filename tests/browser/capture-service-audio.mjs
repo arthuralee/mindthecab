@@ -1,25 +1,34 @@
+import path from 'node:path';
 import { chromium } from '@playwright/test';
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const out = process.env.EVIDENCE_DIR ?? 'reference-content/evidence/m3-audio';
-await mkdir(out, { recursive: true });
+const serviceIds=[process.env.SERVICE_ID,process.env.COMPARE_SERVICE_ID].filter(Boolean);
+if(process.argv.includes('--help')||!serviceIds.length){
+ console.log('Usage: SERVICE_ID=<launch-id> [COMPARE_SERVICE_ID=<same-operation-launch>] [EVIDENCE_DIR=<new-directory>] node tests/browser/capture-service-audio.mjs');
+ process.exit(process.argv.includes('--help')?0:1);
+}
+const maximumTicks=Number(process.env.MAX_TICKS??15000);
+if(!Number.isInteger(maximumTicks)||maximumTicks<60||maximumTicks>1000000)throw Error('MAX_TICKS must be an integer from 60 to 1000000');
+const out = process.env.EVIDENCE_DIR ?? `reference-content/evidence/service-audio/${Date.now()}`;
+await mkdir(path.dirname(out),{recursive:true});
+await mkdir(out); // Require a fresh run; preserve prior recordings and partial evidence.
 const browser = await chromium.launch({ headless: true, executablePath: process.env.BROWSER_EXECUTABLE ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
  const page = await browser.newPage();
  await page.route('**/@vite/client', route => route.fulfill({status:200,contentType:'text/javascript',body:''}));
  const errors = []; page.on('pageerror', e => errors.push(e.message));
- await page.goto((process.env.BASE_URL ?? 'http://127.0.0.1:5173') + '/tests/browser/m3-audio.html');
+ await page.goto((process.env.BASE_URL ?? 'http://127.0.0.1:5173') + '/tests/browser/audio-harness.html');
  const reports=[];
- for (const remastered of (process.env.AUDIO_MODE==='remastered' ? [true] : [false,true])) {
-  console.log('Capturing', remastered ? 'remastered' : 'original');
-  const result = await page.evaluate(async remastered => {
+ for (const serviceId of serviceIds) {
+  console.log('Capturing', serviceId);
+  const result = await page.evaluate(async ({serviceId,maximumTicks}) => {
    const [{ TrainAudio }, { createService }, { serviceDrivingCommands }] = await Promise.all([import('/src/client/audio.ts'), import('/src/core/service.ts'), import('/src/core/serviceReplay.ts')]);
    const {loadSessionContent}=await import('/src/client/sessionContent.ts');
-   const {manifest,service,train}=await loadSessionContent('?service='+(remastered?'island-line-remastered-a246-remastered':'island-line-a246'));
+   const {manifest,service,train}=await loadSessionContent('?service='+encodeURIComponent(serviceId));
    const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents};
    const sim=createService(service.route,train,configuration), frames=[], commands=[];
    let arrivedTick=null, events=sim.drainEvents();
-   while(sim.state.tick<15000) {
+   while(sim.state.tick<maximumTicks) {
     for(const command of serviceDrivingCommands(sim.state,train,configuration)) {commands.push({tick:sim.state.tick,command});sim.dispatch(command);events.push(...sim.drainEvents());}
     sim.step(); events.push(...sim.drainEvents());
     if(sim.state.tick%3===0) {frames.push({state:{...sim.state,rollingSoundIndex:service.runSoundEvents?.filter(e=>e.positionMeters<=sim.state.positionMeters).at(-1)?.runIndex??0},events});events=[];}
@@ -27,7 +36,7 @@ try {
     if(arrivedTick && sim.state.tick>arrivedTick+22*60) break;
    }
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({frames,commands}))))).map(v=>v.toString(16).padStart(2,'0')).join('');
-   const audio=new TrainAudio(train,service);await audio.start();audio.startCapture();
+   const audio=new TrainAudio(train,service,manifest.presentation?.assetSourcePrefix);await audio.start();audio.startCapture();
    const started=performance.now(), checkpoints=[], cues=[];
    for(let i=0;i<frames.length;i++) {
     const frame=frames[i];const target=started+i*50;const wait=target-performance.now();if(wait>0) await new Promise(r=>setTimeout(r,wait));
@@ -37,14 +46,13 @@ try {
    }
    const blob=await audio.stopCapture();const resources=audio.resources();audio.pause();
    const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(const b of bytes)binary+=String.fromCharCode(b);
-   return {base64:btoa(binary),remastered,replaySha256:hash,commands,checkpoints,cues,resources,buildId:manifest.buildId,durationSeconds:frames.length*.05,arrivedTick,userAgent:navigator.userAgent};
-  },remastered);
-  const {base64,...report}=result;const name=remastered?'remastered':'original';
+   return {base64:btoa(binary),serviceId,replaySha256:hash,commands,checkpoints,cues,resources,buildId:manifest.buildId,durationSeconds:frames.length*.05,arrivedTick,userAgent:navigator.userAgent};
+  },{serviceId,maximumTicks});
+  const {base64,...report}=result;const name=reports.length?'comparison':'service';
   await writeFile(`${out}/${name}.webm`,Buffer.from(base64,'base64'));await writeFile(`${out}/${name}.json`,JSON.stringify(report,null,2));reports.push(report);
   assert.equal(report.resources.errors.length,0);assert.ok(report.arrivedTick,'Replay includes first arrival');
  }
- if(reports.length===1)reports.unshift(JSON.parse(await readFile(`${out}/original.json`,'utf8')));
- assert.equal(reports[0].replaySha256,reports[1].replaySha256);
- assert.deepEqual(errors,[]);await writeFile(`${out}/comparison.json`,JSON.stringify({browser:browser.version(),replaySha256:reports[0].replaySha256,errors,method:'Actual real-time browser TrainAudio; same deterministic createService replay in both modes, sampled each three fixed ticks. Dedicated audio harness excludes scenery/performance measurement. Human listening pending.'},null,2));
- console.log('PASS matched browser audio',reports.map(r=>({mode:r.remastered,duration:r.durationSeconds,replay:r.replaySha256})));
+ if(reports.length===2)assert.equal(reports[0].replaySha256,reports[1].replaySha256,'Compared services must have identical tick-addressed operation');
+ assert.deepEqual(errors,[]);await writeFile(`${out}/summary.json`,JSON.stringify({browser:browser.version(),replaySha256:reports[0].replaySha256,errors,method:'Actual real-time browser TrainAudio; same deterministic createService replay in both modes, sampled each three fixed ticks. Dedicated audio harness excludes scenery/performance measurement. Human listening pending. Optional comparison requires identical operation; a single capture makes no comparison claim.'},null,2));
+ console.log('PASS matched browser audio',reports.map(r=>({service:r.serviceId,duration:r.durationSeconds,replay:r.replaySha256})));
 } finally {await browser.close();}

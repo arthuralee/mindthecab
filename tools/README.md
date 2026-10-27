@@ -15,7 +15,9 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Preview any saved complete stage or partial owner overlay | `node --import tsx tools/content/preview.ts <saved-public-root> [port]` |
 | Measure any normalized train's acceleration and braking | `node --import tsx tools/content/benchmark-train.ts <train.json> [target-kmh] [new-report.json]` |
 | Author periodic normal/ORM maps into a fresh directory | `node tools/remaster/author-material-maps.mjs <new-output-directory> [size] [tile,concrete,paint,timber]` |
-| Upload selected owners to hosting | `npm run upload:content:dry-run -- --help`; see the hosting options before publishing |
+| Upload selected owners to hosting | `npm run upload:content:dry-run -- --launch <launch-id>`; repeat `--launch` to select more services |
+| Capture any service at matching inspection distances | `node tools/ui/capture-route.mjs <service-id> <distance,distance,...> <new-evidence-directory>` |
+| Capture/analyze source audio and loop joins | [browser/audio review guide](../tests/browser/README.md) |
 | Compare native simulation trajectories | [reference probes](reference/) |
 
 The preview serves `/content/` files from the selected stage, falling through to the installed library for files absent from a partial overlay. A complete stage must contain its own catalog. It listens only on localhost, disables HMR, and does not build, activate or approve content. Stop the server you started after review.
@@ -43,3 +45,5 @@ The [Island](remaster/README.md), [F route](f-remaster/README.md), [R46](r46-rem
 `content/repair-*`, retirement policies and exact source-recovery modules preserve prior repairs and player selections during later publication. `library/`, `build-content.ts` and migration modules retain legacy curated source-package compatibility. Inspect prerequisites before using these older inputs.
 
 Put reusable commands here with explicit inputs, bounded checks and documented outputs. Keep captures and generated assets in ignored evidence/candidate directories. Remove temporary experiment or activation scripts after extracting useful logic and recording the outcome; do not retain executable scripts as the only record of a source decision.
+
+The complete retained/moved/deleted inventory is recorded in the [script audit](../docs/reports/script-tooling-audit.md).

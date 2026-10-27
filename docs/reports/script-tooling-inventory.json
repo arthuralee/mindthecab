@@ -1,0 +1,2048 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "scope": "Tracked tools and browser scripts plus agent-authored private task executables; excludes application/runtime source, upstream dependencies, generated bundles and Vite caches.",
+  "tracked": [
+    {
+      "path": "tests/browser/a246-retirement.mjs",
+      "sha256": "608a58c3e0d0a673be6fdeba975696e84dfb8d12b90baade6bcbc8636d0019c7",
+      "bytes": 3162,
+      "lines": 46,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/a279-framing.mjs",
+      "sha256": "72e1f26c26b1cb54a9c974f47704304963b50401df7df2a8ea4fbac09c4e67cf",
+      "bytes": 4270,
+      "lines": 28,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/analyze_m2_audio.py",
+      "sha256": "bb250b2db8142ed495b7979de05bfe87d58a7d22e54a8289e3572eef8977c142",
+      "bytes": 4261,
+      "lines": 37,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/art-study.mjs",
+      "sha256": "064331e37d9fa353345a49be89ee4ec1da0909d729dac07c22ccb991cc83ae59",
+      "bytes": 8654,
+      "lines": 130,
+      "disposition": "removed-obsolete",
+      "reason": "Browser capture/check for deleted standalone art study, rejected dimensional R46 or retired short F preview; active library and photographic tests retained."
+    },
+    {
+      "path": "tests/browser/cab-3d-brightness.mjs",
+      "sha256": "23bfcc36c97c3afbfff88564014666307f67e7f04920ef48271e1ec3798e6958",
+      "bytes": 3886,
+      "lines": 15,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/cab-brightness.mjs",
+      "sha256": "4894e29b6c79e77cbc81dee03c93e490d817604b932e8432c80909862448a24a",
+      "bytes": 4582,
+      "lines": 27,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/f-announcements.mjs",
+      "sha256": "a7e51c2b81dc4d4f8c88ca8b2e65a4e54455f8036e7b339ec35d68619778b792",
+      "bytes": 4793,
+      "lines": 38,
+      "disposition": "removed-obsolete",
+      "reason": "Completed original-F recovery/retirement task; original F owner is privately archived. Durable source-bound announcement and F selection policies/tests remain in publication."
+    },
+    {
+      "path": "tests/browser/f-line-stalls.mjs",
+      "sha256": "55556ae4569c0606ff21bceb5b9ed36c6d3dcc08d16164549df5a7035943b09b",
+      "bytes": 5175,
+      "lines": 73,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/f-queens-plaza.mjs",
+      "sha256": "76004ca0dbd2a6b45dd4b88ec8bb75564ed46ec098403b885f55df171f04fcfc",
+      "bytes": 3244,
+      "lines": 21,
+      "disposition": "removed-obsolete",
+      "reason": "Completed original-F recovery/retirement task; original F owner is privately archived. Durable source-bound announcement and F selection policies/tests remain in publication."
+    },
+    {
+      "path": "tests/browser/frame-stall.mjs",
+      "sha256": "e98991075a0ddf3e4e5fc9d7a42811beb20f7da5deb93e34872946f973f19fac",
+      "bytes": 3957,
+      "lines": 60,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/island-full-remaster.mjs",
+      "sha256": "e666663b123c6c4081a46a189bcd54d1d8052359ae0e9117d3b0a654503a5c16",
+      "bytes": 6090,
+      "lines": 53,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/island-performance.mjs",
+      "sha256": "4ef0bc0fde4e25dd602dba32e2f33fd2c8614424e0898612b5e91ea48932250e",
+      "bytes": 4402,
+      "lines": 22,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/island-remaster.mjs",
+      "sha256": "96b343eb3a38a7fce532c7fa36c1a1a60870c9ebf3be3306503946187d569603",
+      "bytes": 7432,
+      "lines": 89,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/island-retirement.mjs",
+      "sha256": "7f18bac742a66b36ea994bb3921826d62ee72d380dce0f53e785cabcf22882a0",
+      "bytes": 2278,
+      "lines": 11,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/island-screen-doors.mjs",
+      "sha256": "b82adff41b956adf6da68796473f0f50ee6eba5cfb21fdec8a7f86845eb25377",
+      "bytes": 6566,
+      "lines": 45,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/library-labels.mjs",
+      "sha256": "ac7db97187abf4d5d17577ff8236ff7ed21daf3cc06062f8f65515b1f23e67f1",
+      "bytes": 2104,
+      "lines": 29,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/library-layout.mjs",
+      "sha256": "ff07b5959924ec4a3701dc8350831c47be9c3bba616902603ffd09d3239f84fa",
+      "bytes": 2560,
+      "lines": 44,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/library-selection.mjs",
+      "sha256": "66f4e73ba13a166586e4bb90964ffd876a757094c56eee93e24dc34004f517eb",
+      "bytes": 3560,
+      "lines": 69,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/lt1973-retirement.mjs",
+      "sha256": "8343d356d111351b33433ce50905919171b8c8e7ddc0e31859fc1505f094614e",
+      "bytes": 3164,
+      "lines": 16,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m2-departure.mjs",
+      "sha256": "064bde8a4687b4445286bcce13369fbff7675a030cc12547a3a2af28ba06f077",
+      "bytes": 4349,
+      "lines": 57,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m2-lifecycle.mjs",
+      "sha256": "159a21b90bbefc920b60daaf94ded6af7621a30ef778462e0645e6208cb66314",
+      "bytes": 5981,
+      "lines": 11,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m2-verify.mjs",
+      "sha256": "707f6df1ad617dfbbbb712eab2b86d97735b26a53a728f11fb2c19e3cd4113ff",
+      "bytes": 6971,
+      "lines": 36,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m2-viewpoints.mjs",
+      "sha256": "0f79ef344bd7d9bba2ecbf2205e63ac715b4b7e47bf82c29ecad9e9afed7e81d",
+      "bytes": 2382,
+      "lines": 5,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m3-audio-analyze.py",
+      "sha256": "6b569119eac1c8b0de82d79c5cbd8d84d111c95818faffbf6e8cc7da6f3b9e2c",
+      "bytes": 6056,
+      "lines": 104,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/audio/analyze-captures.py",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tests/browser/m3-audio-held.mjs",
+      "sha256": "9a3ca3b3b84ed0f030c0b162aad977e76b14773ee765a95fa8b0384f1544ea96",
+      "bytes": 3040,
+      "lines": 30,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tests/browser/audio-delivery-hold.mjs",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tests/browser/m3-audio.html",
+      "sha256": "9fc5aa1ca1944cfa7e06c51ffc6600346ef5f522f77437f4b56e95c1ade370c8",
+      "bytes": 190,
+      "lines": 1,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tests/browser/audio-harness.html",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tests/browser/m3-audio.mjs",
+      "sha256": "26c94921a92e32f0c6279a5a8c8149de466ae9afa914ca0caad0a48445849eb3",
+      "bytes": 4831,
+      "lines": 50,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tests/browser/capture-service-audio.mjs",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tests/browser/m3-checkpoints.mjs",
+      "sha256": "3876ced53f1dd7670687d8a09a1b20abce699e3cd0d3a3496ed646a20465d58b",
+      "bytes": 2687,
+      "lines": 15,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m3-delivery.mjs",
+      "sha256": "769a50e065861e9207bab9631cb2b55866c79243f160333c273f0363ea9751ff",
+      "bytes": 6576,
+      "lines": 38,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m3-lifecycle.mjs",
+      "sha256": "7b14724c0d4226648318b5c26ff56261204fdfc1ce8b8e7af7604857b2ab2a4f",
+      "bytes": 5285,
+      "lines": 32,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m3-performance.mjs",
+      "sha256": "25a6f4ef58c459a7738fa21b1d415c88ea6061b18f3c045afa408d4cea369608",
+      "bytes": 4331,
+      "lines": 22,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m4-checkpoints.mjs",
+      "sha256": "cbaeb81868528efde9a5afc0559a608c95d65607f0303fd357fc21f4829ec08e",
+      "bytes": 2188,
+      "lines": 27,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m4-completion.mjs",
+      "sha256": "184e6850def14b06d5fd4b9040af85cbc35fe16e80be72fe2d289ee0cba66dc2",
+      "bytes": 2640,
+      "lines": 34,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m4-generic-cab.mjs",
+      "sha256": "47cef63f83713cbd392d602f0f6385b5a05b1cdb5798cac1b7eaebcd0c6e3c09",
+      "bytes": 2864,
+      "lines": 35,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m4-player.mjs",
+      "sha256": "d37c4b10137362e348f7ea2e47fa96ebcff92cdecaa59998c7c0668398414c72",
+      "bytes": 3510,
+      "lines": 39,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m4-resume-cancel.mjs",
+      "sha256": "3777190563501e470df7183eb50f7a0c0f2aaf6ae92658b0d4c4b2bc7b545482",
+      "bytes": 1825,
+      "lines": 30,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/m4-sessions.mjs",
+      "sha256": "dc3ddbf88c57b79d54198eeec11ab7d3b3e3ffbf77001e8db1bba81da66202e4",
+      "bytes": 4207,
+      "lines": 57,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/nyc-departure-views.mjs",
+      "sha256": "fc32eac96cf979085f3962ac5bb6bd4a966d7f7012a1880f28dbc763bcf7d982",
+      "bytes": 6240,
+      "lines": 76,
+      "disposition": "removed-obsolete",
+      "reason": "Browser capture/check for deleted standalone art study, rejected dimensional R46 or retired short F preview; active library and photographic tests retained."
+    },
+    {
+      "path": "tests/browser/nyc-f-library.mjs",
+      "sha256": "1dcac333107cfe9a142f4a4190e4dc860a66e4051436b1548ab3c5e6881e0deb",
+      "bytes": 5686,
+      "lines": 78,
+      "disposition": "removed-obsolete",
+      "reason": "Browser capture/check for deleted standalone art study, rejected dimensional R46 or retired short F preview; active library and photographic tests retained."
+    },
+    {
+      "path": "tests/browser/nyc-f-r46.mjs",
+      "sha256": "f84c694e4c1bd26a9e08df7bafc5fabaf263934fd159c84727cec9b5f8f6c0a7",
+      "bytes": 6371,
+      "lines": 71,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/nyc-f-terminal.mjs",
+      "sha256": "926264f43c4481e831000dabcc5a780d75b25196f6ef56c08a3e643c8664cff6",
+      "bytes": 1882,
+      "lines": 25,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/piccadilly-announcements.mjs",
+      "sha256": "1b6fac43043a0c4654368adf9710cdb137c6c4df63614ca48002d1960b300dca",
+      "bytes": 3686,
+      "lines": 32,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/piccadilly-import.mjs",
+      "sha256": "2a569da20c0df9378f4079f40d173672b7ded8b4e7332416dbf68a47b63685a6",
+      "bytes": 3366,
+      "lines": 36,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/player-hud-layout.mjs",
+      "sha256": "1ca011df4a12c7a3d8e1d35ac50adbd7feb06bcacfb7652a8ddad156b7e7149f",
+      "bytes": 3821,
+      "lines": 48,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/player-keyboard.mjs",
+      "sha256": "b0908cb9de57f53231723bd5a6988ca6f65d7f95e723b1ac19608fcc6930d225",
+      "bytes": 7469,
+      "lines": 121,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/player-orientation.mjs",
+      "sha256": "b3c1dbbcad40dfdd9c5ec67db7e75a1d4448dab5420413ebac72e8a4e9a1da9a",
+      "bytes": 3027,
+      "lines": 54,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/player-signal-enforcement.mjs",
+      "sha256": "0c99b535b1e30dd52ecefd31fe4a81f9c24758cf25b68a24e68d554bea76aafa",
+      "bytes": 1764,
+      "lines": 36,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/player-startup.mjs",
+      "sha256": "f6434dcdb7da946fd41cc64cc7322090f3ce3cab5695a9ebcaa559bd9e5c610a",
+      "bytes": 2684,
+      "lines": 27,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/r46-configurations.mjs",
+      "sha256": "459aac69e096bf8e73ed051c48785bab3a0ebb6aceebe17c10deca6dedce7177",
+      "bytes": 3735,
+      "lines": 51,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/r46-height.mjs",
+      "sha256": "327fb7b8e2c48fb4157b624ed76e63ab03ec87d0e4acc91a062ddada13e0c9b6",
+      "bytes": 4101,
+      "lines": 39,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/r46-photo.mjs",
+      "sha256": "1567d573c12ede67595e15524336e74eb0e67bc570aeff299287f83bd0f8c5d6",
+      "bytes": 4390,
+      "lines": 28,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/r46-remaster.mjs",
+      "sha256": "aa5b1cade22f6ad8e9c5d1b8f00b1cd4b5730eed27bde429beb6ab40014a6673",
+      "bytes": 10345,
+      "lines": 121,
+      "disposition": "removed-obsolete",
+      "reason": "Browser capture/check for deleted standalone art study, rejected dimensional R46 or retired short F preview; active library and photographic tests retained."
+    },
+    {
+      "path": "tests/browser/route-scanner-recovery.mjs",
+      "sha256": "7b1f5ce42632d9cc1b318f3c55fff630c0d49ed5eda9354787f12905afb2529f",
+      "bytes": 3442,
+      "lines": 19,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/route-scanner.mjs",
+      "sha256": "ac928110b1b8b5754fd17651346fedfe3c30bbeae12e668be282c1d7c9f46202",
+      "bytes": 6611,
+      "lines": 43,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/saved-cab.mjs",
+      "sha256": "f8deabe10a787a1c68c09aef5e6b739ddb46a6cce594eecd5cd29f011c5fbe47",
+      "bytes": 2212,
+      "lines": 30,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/separate-remaster-session.mjs",
+      "sha256": "d2d0d0543f12aa7db884711ec8d1fd738c2153f9b142c6ad787eab733199e995",
+      "bytes": 5415,
+      "lines": 93,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/shared-route-runtime.mjs",
+      "sha256": "8e2ab96a55997a9eb28a6833f8b3e70ead36fadfa238fa5df8e7e68d6dceeaaa",
+      "bytes": 6075,
+      "lines": 36,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/sheung-wan-doors.mjs",
+      "sha256": "b1411b12bf8e03b78cca1e70ee7ccee3b2cafec245b73a5241fab313675fb495",
+      "bytes": 3851,
+      "lines": 20,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/station-jump-f-line.mjs",
+      "sha256": "f4ecb9cf0facdec0c3025c98016aac55c4e127492d01df439312cad392863a67",
+      "bytes": 4010,
+      "lines": 61,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/station-jump.mjs",
+      "sha256": "bde02cedbea152a3141f5fcd3df3ecace2384597c530b8140102d598312a776a",
+      "bytes": 3389,
+      "lines": 53,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tests/browser/stillwell-controls.mjs",
+      "sha256": "06684ef7173f7f0461d742a41d2b3a1d492cf862d318da8883e1b25367404e8e",
+      "bytes": 2629,
+      "lines": 38,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/stillwell-runtime.mjs",
+      "sha256": "9ae25e6f37b9321ded2f7895b176b2bad9d969e90368393d3346dffa3f7f9769",
+      "bytes": 3242,
+      "lines": 45,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/ui-redesign-player.mjs",
+      "sha256": "df459ff4c9e0667d9e6c52dbb911a06b72a4016d085592cb01fd85fc6e485fc4",
+      "bytes": 3678,
+      "lines": 63,
+      "disposition": "removed-obsolete",
+      "reason": "Historical milestone/retirement/short-preview capture with fixed old layouts, build IDs or retired services; current feature regressions and generic route/audio capture retained."
+    },
+    {
+      "path": "tests/browser/verify.mjs",
+      "sha256": "7a244ff1a97eac0f089c4c69fd1eb1231d531a606cf4880e85ba4c6d8426093e",
+      "bytes": 4882,
+      "lines": 37,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tests/browser/synthetic-service.mjs",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tests/browser/visibility.mjs",
+      "sha256": "b70f5276f04bb2f597892e0128e5f88b909d36b8858ac22a31978f28fe8fa8ca",
+      "bytes": 4640,
+      "lines": 51,
+      "disposition": "retained-regression",
+      "reason": "Active feature/package regression; retired-service references refreshed where necessary."
+    },
+    {
+      "path": "tools/a279-remaster/author.ts",
+      "sha256": "440666bf16c0d4ac67136158c2322fc924f842bdd4e42afe00545aa96fe123d6",
+      "bytes": 11135,
+      "lines": 96,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/a279-remaster/publish.ts",
+      "sha256": "fe9d033214ef3876715f32359ea5fb430ce68006969323cee0c83aec77702c71",
+      "bytes": 6192,
+      "lines": 48,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/audit-bve-routes.py",
+      "sha256": "f14495cefd76fb5d9a94c387b805e4930389364544cf6a4c06665c7e042123e9",
+      "bytes": 5381,
+      "lines": 91,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/build-content.ts",
+      "sha256": "d3d38334ec83c1103d7d5688d3d396cd7e080ba3e96ecb62ceb5c7e7270d6931",
+      "bytes": 25065,
+      "lines": 433,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/bulk/append.ts",
+      "sha256": "5784329aacac6e164918ce92d0989d9ce5f6583a218e817c43e645eae5dde85b",
+      "bytes": 4750,
+      "lines": 35,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/bve4Signals.ts",
+      "sha256": "4eb636088367cad71003263a1809fc51e2a82626ad0375a0b4e79945ab8b648d",
+      "bytes": 2781,
+      "lines": 45,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/catalog.ts",
+      "sha256": "ee14d050853ddacb06101c6f9a17914db51c48822b68f0e71ec93bf74c454176",
+      "bytes": 2630,
+      "lines": 28,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/check-dependencies.ts",
+      "sha256": "c9440470e12cdd80dec765e82acb90d06dff33f882d0f102a64de32bcf385c1c",
+      "bytes": 3989,
+      "lines": 32,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/dependencies.ts",
+      "sha256": "e59238527547c8c7bdf870492bf0dd80fade898042624391ed5249f2b8062d74",
+      "bytes": 3467,
+      "lines": 41,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/inventory.ts",
+      "sha256": "75f547d2243c5944a80442499ffe583056a83c4f37b961d21a05c8be5d35bdae",
+      "bytes": 1983,
+      "lines": 23,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/paths.ts",
+      "sha256": "e4bf8505642a6ba7f95fabad19b91923dfff7cc5ce9ffd16240779f5e31f27ef",
+      "bytes": 555,
+      "lines": 7,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/publish.ts",
+      "sha256": "522186f84751e4f9e04746762d65c2ed664779f9759831e8ddcba73acb69b550",
+      "bytes": 27239,
+      "lines": 170,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/refresh-panels.ts",
+      "sha256": "40cdf78c2c6b1e08f4561b76e156694820c8515336a3217681c9b7595b439375",
+      "bytes": 4894,
+      "lines": 47,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/report-flange.ts",
+      "sha256": "adcf0c5fecb9bf1b2e45c9362f77b992685f413a542a93b9640c97280c1e571f",
+      "bytes": 3078,
+      "lines": 23,
+      "disposition": "removed-obsolete",
+      "reason": "Completed one-time live-data migration; durable consolidation, retirement and announcement policies remain in family/saved publication. F original owner is retired, making its old audio activation launcher obsolete."
+    },
+    {
+      "path": "tools/bulk/routes.ts",
+      "sha256": "1b36c0f88be733a69742f3042c9761d2018041a70d407d56f7afaca882a71db1",
+      "bytes": 24495,
+      "lines": 204,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/run.ts",
+      "sha256": "84be5212d6adba2ad22d4acbff942a676d19866a99ef20744e5e8ea979eb1a37",
+      "bytes": 5044,
+      "lines": 46,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/trains.ts",
+      "sha256": "1f5d478cc740638cbcd2fddfc27add9dfe1ed348b9f0f8c2d643945b4af5942d",
+      "bytes": 12855,
+      "lines": 83,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/verify-services.ts",
+      "sha256": "7912a6ced957b833236557c15aa181127a02a787895336a8a87a66b17e294286",
+      "bytes": 11121,
+      "lines": 101,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/bulk/verify.ts",
+      "sha256": "edc846aac35dcc03e041b3190b2ac766636aa3eb1014e15f279bd9c1ad2e9da1",
+      "bytes": 6562,
+      "lines": 42,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/c341-remaster/art.ts",
+      "sha256": "9526aa29f9bdef2a6cce44e6f227cd1f3f08fcdb89ba88861152226fb969c854",
+      "bytes": 2600,
+      "lines": 16,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/c341-remaster/brightness.ts",
+      "sha256": "09f492bf59e9c8cd6458a40e834d71326fb9196af2af9bae6d28384e062edcd3",
+      "bytes": 7881,
+      "lines": 51,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/c341-remaster/handling.ts",
+      "sha256": "a251881570a4705f7fe3bbbe34492de8422ac297b7fecdf816503f494c6cd0de",
+      "bytes": 2048,
+      "lines": 21,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/c341-remaster/preview.ts",
+      "sha256": "558296e56e289f9a4fa434ecc6ea0ecea6e8581474bb7ca6b59ed3fd7c031d47",
+      "bytes": 1533,
+      "lines": 6,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/c341-remaster/publish.ts",
+      "sha256": "af420d1108def15ef8b52d687c7c25c8dd93c8edf1b6e1b5bf5edd01ca2c4f62",
+      "bytes": 22845,
+      "lines": 153,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/content/author-f-announcements.ts",
+      "sha256": "abd6eec496ee99ea230ee9a173aa194569334de7e833a87cfd1e7a7dfb30496f",
+      "bytes": 4823,
+      "lines": 45,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/consolidate-r46.ts",
+      "sha256": "8096cd5127cfe4325fd447c4de5b01255711003b43d4268c567a6ca3cf670427",
+      "bytes": 4401,
+      "lines": 45,
+      "disposition": "removed-obsolete",
+      "reason": "Completed one-time live-data migration; durable consolidation, retirement and announcement policies remain in family/saved publication. F original owner is retired, making its old audio activation launcher obsolete."
+    },
+    {
+      "path": "tools/content/fAnnouncementSources.ts",
+      "sha256": "3ac3511aef6f43fe8b1af1a2accf4b71eb6fc9ddc4d9e0f18ae0b36f250e8b61",
+      "bytes": 2965,
+      "lines": 40,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/fServiceSelection.ts",
+      "sha256": "dd4390401fdf8ab03917f739d9b681637c81aeaeae8348c94d8e3c922a83747a",
+      "bytes": 2921,
+      "lines": 41,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/families.ts",
+      "sha256": "a53ec433a100e376863fdf6bb10439025a60aa7bfe4240d253036a4e5a4fc20f",
+      "bytes": 18442,
+      "lines": 168,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/migrate.ts",
+      "sha256": "2681e6f5bbe3cbcf7438468a84e37d59f42e5708ae7048d878b484908b71d3c4",
+      "bytes": 9533,
+      "lines": 99,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/package.ts",
+      "sha256": "5c7a770608239b2d93646481c1f7689d8c0e2542dcfb6673b91f3351dbc351c7",
+      "bytes": 8888,
+      "lines": 94,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/publish-brightness.ts",
+      "sha256": "12c45512569ab591898bd3b5775a509385f3e529f59b2dd7627df6cffa308d78",
+      "bytes": 3633,
+      "lines": 20,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/publish-f-announcements.ts",
+      "sha256": "49981e62cb005a910b2124f0f4e86caebf7e100d5a4ae0eae5ee774acd32dff7",
+      "bytes": 2859,
+      "lines": 21,
+      "disposition": "removed-obsolete",
+      "reason": "Completed one-time live-data migration; durable consolidation, retirement and announcement policies remain in family/saved publication. F original owner is retired, making its old audio activation launcher obsolete."
+    },
+    {
+      "path": "tools/content/publish-piccadilly-announcements.ts",
+      "sha256": "b5190c1e3f735e05b86a08dd6e56eb9d1e1d45de36e4a52d42d08d5b1baa055a",
+      "bytes": 4807,
+      "lines": 33,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/r46Configurations.ts",
+      "sha256": "5f32191fb2bca076a9f1a7c01eb3e3860672265f237a5229bbe6f48937aadfde",
+      "bytes": 2260,
+      "lines": 35,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/recoverSourceCab.ts",
+      "sha256": "d5f585d41b7441445a897a5665aae5e74a6b8040c595cf6f30edfaa607f28ebd",
+      "bytes": 3800,
+      "lines": 31,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/repair-backgrounds.ts",
+      "sha256": "4602e33ae97d1de0cdc95e330acbedcb4bcd04d4aef84fa0722957a00db2277f",
+      "bytes": 5778,
+      "lines": 69,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/repair-brightness.ts",
+      "sha256": "17294bb024c7548a76d29b3efddc86f3176d4b05c99e551bd6ba6a4546b7bbc2",
+      "bytes": 5315,
+      "lines": 44,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/repair-f-announcements.ts",
+      "sha256": "f85c17f9a5bd97bbdc33c39048671bfd51e69fad2d047eae53f12bbdd620b3ea",
+      "bytes": 10064,
+      "lines": 71,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/repair-piccadilly-announcements.ts",
+      "sha256": "dcdec2f0a19d6dac3d4161032f77b872a113bb351e1583b6d18f259ccbb5d995",
+      "bytes": 9393,
+      "lines": 76,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/repairPiccadillyRails.ts",
+      "sha256": "591bc0042811e482f6d9ea532d5093f49eef51dacf85f55c4a28bfd88129d0f7",
+      "bytes": 7717,
+      "lines": 73,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/repairSourcePane.ts",
+      "sha256": "e417f4721224aaac42cecc00486d30365f1954cdea44337de4a17a0fd6325978",
+      "bytes": 7333,
+      "lines": 60,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/retire-f-patterns.ts",
+      "sha256": "184078f0e1d8e04f2ab2e2a5b6abb10f6c74926c0779264cb5de738232044753",
+      "bytes": 4931,
+      "lines": 48,
+      "disposition": "removed-obsolete",
+      "reason": "Completed original-F recovery/retirement task; original F owner is privately archived. Durable source-bound announcement and F selection policies/tests remain in publication."
+    },
+    {
+      "path": "tools/content/retire-island.ts",
+      "sha256": "fe1f2867aa2033a4d428d6a7434f69436e9dc3921ce718e1207afb6af4dce5f5",
+      "bytes": 3940,
+      "lines": 19,
+      "disposition": "removed-obsolete",
+      "reason": "Completed one-time live-data migration; durable consolidation, retirement and announcement policies remain in family/saved publication. F original owner is retired, making its old audio activation launcher obsolete."
+    },
+    {
+      "path": "tools/content/retire-trains.ts",
+      "sha256": "0a138ab34a0b346e814ad55c1ac07cb02c5b41542e68599b712c5f300db3a2f6",
+      "bytes": 6942,
+      "lines": 86,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/retire-tsuen-wan-test.ts",
+      "sha256": "fb7d570198a11877cae27c2273ae7eea5f1aaee1cffaffd7ac7b0f47b5bae171",
+      "bytes": 4025,
+      "lines": 23,
+      "disposition": "removed-obsolete",
+      "reason": "Completed one-time live-data migration; durable consolidation, retirement and announcement policies remain in family/saved publication. F original owner is retired, making its old audio activation launcher obsolete."
+    },
+    {
+      "path": "tools/content/routeRetirements.ts",
+      "sha256": "1b956309b940c9452d46834efbec5f613df2bc928b0996677d9c49b37bfc929a",
+      "bytes": 11615,
+      "lines": 99,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/trainRetirements.ts",
+      "sha256": "c4a5550d37dbe89f38f4a538dc24fa1b1a3aefc0ab18a8a8f95405b0444ec6bf",
+      "bytes": 3902,
+      "lines": 47,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/content/verify.ts",
+      "sha256": "ce1bf26cb4f08f28772e98fc835b54b09570cf4aee9986dd26b132d40fb85f6c",
+      "bytes": 3989,
+      "lines": 36,
+      "disposition": "retained-policy-or-recovery",
+      "reason": "Canonical packaging, source-bound repair or persistent selection policy; supports saved conversions and later publication."
+    },
+    {
+      "path": "tools/extract-bve-library.py",
+      "sha256": "ad06dc0c83603f2f45fcc692f503737a6f7188115b180403d4fd29dac82c04a1",
+      "bytes": 13195,
+      "lines": 247,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/f-remaster/author.ts",
+      "sha256": "ed1654a06bfb5164d6f31e618ca8be1c5e2074cb567119307c6f6e24dacf3892",
+      "bytes": 10468,
+      "lines": 72,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/f-remaster/geometry.ts",
+      "sha256": "01e884e378f6a9ecf8c5b41b8aeb197c789fd25c13bb34bf81b89354634b6cfc",
+      "bytes": 5230,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/remaster/railProfiles.ts",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tools/f-remaster/ground-family.ts",
+      "sha256": "df9251898c20ecbf1d353bb958b5ae94e0ea062a2b742f2758cdb65d6c864496",
+      "bytes": 6628,
+      "lines": 43,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/f-remaster/ground-preview.ts",
+      "sha256": "9e76857fad0cdd852c442cd2540e4453a6a9353b81ea16cadb590eb9f632353c",
+      "bytes": 7271,
+      "lines": 49,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/f-remaster/ground.ts",
+      "sha256": "1640f9534d07398dda4c46b9eb15f92723d993c1d3b758df15d0ed91b70dc797",
+      "bytes": 8053,
+      "lines": 50,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/f-remaster/publish.ts",
+      "sha256": "1ed5cfa773842d21cde2dc1f18a513f94a1f68c587d817fd24c72fa5aea5dc72",
+      "bytes": 18117,
+      "lines": 130,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/f-remaster/recover.ts",
+      "sha256": "c158594a19055838422809e739794bcd060560b8ee88829d5725da2966d58da0",
+      "bytes": 10867,
+      "lines": 102,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/f-remaster/recovery.ts",
+      "sha256": "9dbd617af345e533fa3a299947005f1e5689ae9290157b7147b9f36231e632fd",
+      "bytes": 1661,
+      "lines": 24,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/f-remaster/surfaces.ts",
+      "sha256": "90d14ebc1349be0f032179b3f3650b8620c5c1b2ebbd680970089a17d2541065",
+      "bytes": 2816,
+      "lines": 42,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/f-remaster/verify.ts",
+      "sha256": "3b1409088c2642600a1785e9a11612e8f283785f2dc38135a1cc6dcedafe7e39",
+      "bytes": 5347,
+      "lines": 53,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/hosting/publish.ts",
+      "sha256": "169ed4b225d2a59ad6eb1d336a3347a142ac74a856e4dcb56ee1f65220e54bab",
+      "bytes": 11552,
+      "lines": 144,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/hosting/publishCore.ts",
+      "sha256": "213ec7a1559747b88f09a7dcd5aa6ace9b290fd48e9f08d74a40d23d0bd299e0",
+      "bytes": 1754,
+      "lines": 33,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/hosting/publisherCatalog.ts",
+      "sha256": "f4c1e93a05efc6a25ba343dad2908df7c62c757e9c1926fc17c252d5d278e7df",
+      "bytes": 1774,
+      "lines": 22,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/hosting/s3Remote.ts",
+      "sha256": "f3d6ff695c1e1fe00053b0b0332fffa92d1f345a5d3639e540efaa8a8d28cd04",
+      "bytes": 4039,
+      "lines": 93,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/library/build.ts",
+      "sha256": "c9868ea82326ce7a094461f1c381f4791d531f0e2616e1742eea875aaa4ed6cc",
+      "bytes": 8383,
+      "lines": 63,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/library/config.ts",
+      "sha256": "d8b151802bb652771ccff3fa6d0d73919f6b6683fccb9d625c4b2008bbdafdc1",
+      "bytes": 1953,
+      "lines": 17,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/library/departure.test.ts",
+      "sha256": "08d2c3dfab97d1c0c13563118a81b89c64f19f171d0b09cf0b847edf185c9fa9",
+      "bytes": 1229,
+      "lines": 13,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/library/departure.ts",
+      "sha256": "adabaea877730c344275d9ec2e641c7fdf34d0d29b8a2650c91c19567c62dc23",
+      "bytes": 1923,
+      "lines": 35,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/library/remastered.ts",
+      "sha256": "a6c194ceaa378d8399bacf1510596564fcb1e18fda6847b5447771fd930bf29f",
+      "bytes": 10226,
+      "lines": 116,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/library/replay.ts",
+      "sha256": "57b49a63b7b7fc83715f165cc19189c7d2ffd6c21de956379159ffb0383e3c13",
+      "bytes": 2086,
+      "lines": 30,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/library/stillwell.test.ts",
+      "sha256": "d1352eca6b8222dab6e35fe2fdb840320db8219bb3eea0a3b0c9a9748397f77d",
+      "bytes": 3259,
+      "lines": 43,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/library/stillwell.ts",
+      "sha256": "f3ea915f8dd5ce6a7b6cd6406e651d9d9f177921003b08a73853ade2b460fda8",
+      "bytes": 14138,
+      "lines": 89,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/library/verify.ts",
+      "sha256": "78c33d3b502483c6d10c46b48b47e91f1a82770bad3255ce81a86287940438c7",
+      "bytes": 2017,
+      "lines": 32,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/lt1973-remaster/publish.ts",
+      "sha256": "2c4c108e4e8e1f749b4665dd8908b703250f18f8325cb89c4146a5c6fa8fc8da",
+      "bytes": 18111,
+      "lines": 102,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/nyc-departure/author.ts",
+      "sha256": "9509a274bd7387d9516b5e5909e05a1d03272619d1c29a86d1f0af71d615d894",
+      "bytes": 16338,
+      "lines": 81,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-departure/geometry.test.ts",
+      "sha256": "a652b03b61c6e09df3203f353a4054f17ce25a3682d48e35d45261a551cd1fcd",
+      "bytes": 1784,
+      "lines": 9,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-departure/geometry.ts",
+      "sha256": "ab939b8441c8fd797edbf63e562debc7a49c6f69ee81231bd65e6a45acbac983",
+      "bytes": 3208,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/remaster/sourceMeshDetails.ts",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tools/nyc-departure/material-check.mjs",
+      "sha256": "fc2aae01ba33f61d9e87c2a62df9262f5a9da3daeacc12b6674a6a5e906ddef2",
+      "bytes": 4160,
+      "lines": 59,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-departure/signal.test.ts",
+      "sha256": "297cf10815bacc2100de5e79d94cdd334d68bf472f8633b9719de32e7ff03e77",
+      "bytes": 1256,
+      "lines": 2,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-departure/signal.ts",
+      "sha256": "4196148520a37ca29f36bcc27d91df465c87990c3b4e974736fc1c4fb7e0e691",
+      "bytes": 2095,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/remaster/signalHousing.ts",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tools/nyc-departure/verify.ts",
+      "sha256": "6bb15c81afeae64d1666c21a8434f3d9084ab50c920b35429d3fa85d51b8c016",
+      "bytes": 4160,
+      "lines": 64,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-departure/vitest.config.ts",
+      "sha256": "186ed932a23a382a014c2881460193fd09412afce5b181468c073344d2ad7945",
+      "bytes": 124,
+      "lines": 1,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-remaster/author.ts",
+      "sha256": "bf4e19d62dd10bd396e535fd81e30260edc5343482ff90deb03a489801eb6f2b",
+      "bytes": 13326,
+      "lines": 130,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-remaster/build.mjs",
+      "sha256": "0551674cefb4b96f645d8a6a87186d216eba8c76604b477e52bb2e9ca2c942bf",
+      "bytes": 2278,
+      "lines": 25,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-remaster/geometry.ts",
+      "sha256": "b1b806fa6b2a6f9d7223f1fb27d7636b929918cc996128617a087ef8a8c09788",
+      "bytes": 2558,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/remaster/meshPrimitives.ts",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tools/nyc-remaster/index.html",
+      "sha256": "2fc0a091bc9cc5e295301a068286c3b7ff09123d458be1ff8b7e3d42eae1ed3f",
+      "bytes": 3164,
+      "lines": 3,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-remaster/source.test.ts",
+      "sha256": "ea9742bf30f5ecc6fd62334198d1737e0512522511f28abfc79024fee7f92745",
+      "bytes": 1866,
+      "lines": 18,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-remaster/source.ts",
+      "sha256": "5744ea94de90297eebfbdd3aa32204a5ddf787ef8dd16bf960575d587ed7361e",
+      "bytes": 1817,
+      "lines": 29,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-remaster/verify.ts",
+      "sha256": "2071d546e40de5cc3cbd13e6fd28151eea82c34cd0daa5aeb40a75c527ac1997",
+      "bytes": 4018,
+      "lines": 40,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-remaster/viewer.ts",
+      "sha256": "0152641e129e9eaab9611fc6186eec5b8f69c748f1eb73e543ce7a0d2e6fb74b",
+      "bytes": 8276,
+      "lines": 67,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-study/author-surfaces.mjs",
+      "sha256": "c4508bb4d7361ef26ab9c1ae78a6201778b62348d98aa9016243192d276832fa",
+      "bytes": 4809,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/remaster/author-material-maps.mjs",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tools/nyc-study/build.mjs",
+      "sha256": "94c5f29c0e37045be8b83c3daf4c686fb4ff85e1dba0702bc7408ba3ca6b7eb9",
+      "bytes": 2548,
+      "lines": 29,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-study/daylightSky.ts",
+      "sha256": "7b589e613cf9e13a26b5755af8a195c686205de79b95619b290eec8a092aa5bf",
+      "bytes": 2863,
+      "lines": 67,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-study/index.html",
+      "sha256": "3e8cdf5508e338ea5d543b74d90e6d53dec24d86487da4673dbf1d004ec788f7",
+      "bytes": 4278,
+      "lines": 16,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-study/preview.ts",
+      "sha256": "688cf600742b206f6ab6326e22414e38257d4b6ca330178f26af934c625c2a0e",
+      "bytes": 15361,
+      "lines": 134,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/nyc-study/surfaceStudy.ts",
+      "sha256": "9b6d12cc504904a7729410556fc341b0999914ae91aeb22da2fa6ec7546d2325",
+      "bytes": 8839,
+      "lines": 78,
+      "disposition": "removed-obsolete",
+      "reason": "Superseded standalone NYC study/short-departure authoring or preview; saved outputs remain private. Reusable geometry and map recipes moved to tools/remaster with fixture tests; source parser duplicates src/import/b3d.ts."
+    },
+    {
+      "path": "tools/prepare-reference.ts",
+      "sha256": "d40243612371e91a641b9c6c1c75a6ebdc41c1c954f18fc4e34c644ef90b2bc5",
+      "bytes": 3295,
+      "lines": 94,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/r46-remaster/author-photo.ts",
+      "sha256": "9c223703e6fc2d35a30b20928d76b52dc8a4dfbf8770082b78a9182ec7cfbad0",
+      "bytes": 3396,
+      "lines": 18,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/r46-remaster/author.html",
+      "sha256": "85e5ace1f905970635043fee6475fff1792c4c92d374636a612e77cc4ac1c17a",
+      "bytes": 235,
+      "lines": 1,
+      "disposition": "removed-obsolete",
+      "reason": "Rejected dimensional R46 candidate, superseded by saved photographic cab. Retain photographic publisher/tests, saved-input checks and private art/evidence."
+    },
+    {
+      "path": "tools/r46-remaster/author.mjs",
+      "sha256": "f180ef1cbae63488271363ed93b7620074edcd98ede0255be6f5996448c07af6",
+      "bytes": 4318,
+      "lines": 32,
+      "disposition": "removed-obsolete",
+      "reason": "Rejected dimensional R46 candidate, superseded by saved photographic cab. Retain photographic publisher/tests, saved-input checks and private art/evidence."
+    },
+    {
+      "path": "tools/r46-remaster/photo-art.ts",
+      "sha256": "0bafc22e4e0f4a084b54ffc413b369acc1593cc4cf1d3024a4f49f9a97a12be1",
+      "bytes": 4321,
+      "lines": 56,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/r46-remaster/photo.ts",
+      "sha256": "08af23328b1f93ef260e87813b65c2ea94109a460e1937de5a7722c73214b2a7",
+      "bytes": 14752,
+      "lines": 101,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/r46-remaster/publish.ts",
+      "sha256": "c4d832aaae54d167b9d5ffdd462d001a62000d6dcc35dbdfe990a1f08cc9cf10",
+      "bytes": 16249,
+      "lines": 137,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/r46-remaster/safety.ts",
+      "sha256": "5d1f6fa7ee79b1a952608ecc819e99a131af6edffa0a7bf79f71edb00b0380b1",
+      "bytes": 4105,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/content/saved-inputs.ts",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tools/r46-remaster/scene.ts",
+      "sha256": "58fa6dcf5b65cd15d19569469f51228a0d115d650b885b9399b07b9fa84ccd48",
+      "bytes": 14651,
+      "lines": 152,
+      "disposition": "removed-obsolete",
+      "reason": "Rejected dimensional R46 candidate, superseded by saved photographic cab. Retain photographic publisher/tests, saved-input checks and private art/evidence."
+    },
+    {
+      "path": "tools/reference/Probe.cs",
+      "sha256": "1a72a9918ebdb90fa8047b8f63d3b59e6144aace2fb82971ff733bb0f6e47eb6",
+      "bytes": 4310,
+      "lines": 49,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/reference/TrajectoryProbe.cs",
+      "sha256": "8706e54ebbfc958539a731614fc2b8335fc752e1ec7d8ef71db941570e24002c",
+      "bytes": 8264,
+      "lines": 80,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/reference/compare-trajectories.ts",
+      "sha256": "d3b015b85a93d9f571add3ea0fad5635e2581c725ff4e53ff5204e2dd51f00b2",
+      "bytes": 3505,
+      "lines": 22,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/reference/run-probe.sh",
+      "sha256": "3a6c890262feba078c7e728654fd984cd04024ec3523f875183bc1410cbf25f8",
+      "bytes": 751,
+      "lines": 10,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/reference/run-trajectories.sh",
+      "sha256": "81851c2a7ff6e2444026d2819c2cec17d7312ecb2b41a563c65db0d6ae3cb690",
+      "bytes": 1008,
+      "lines": 12,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/remaster/add-island-doors.ts",
+      "sha256": "63de81633a3908340342f007edbd71329cd31f1ff0e8ebcdffa1412ae21db6f7",
+      "bytes": 13128,
+      "lines": 100,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/approval.ts",
+      "sha256": "2edc55ea4452c934496ebd50a10da5817a15858f1f9b346675d59a4670fe7b35",
+      "bytes": 3559,
+      "lines": 25,
+      "disposition": "removed-obsolete",
+      "reason": "Archived procedural Island concept authoring, superseded by source-bound full Island candidate. Retain saved package/migration support and islandCabReadings.ts; concept-only tests removed with their deleted scene."
+    },
+    {
+      "path": "tools/remaster/audioLoop.ts",
+      "sha256": "514d0c6d0f323015405bb4869b1004ef8aade06e78dd8d8719bd7a023fc19c36",
+      "bytes": 769,
+      "lines": 14,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/author.html",
+      "sha256": "543a806bc4a6690e0fcec7756cb880cb23f3b7c9d9f3ea2613e097f03d4f25f1",
+      "bytes": 102,
+      "lines": 1,
+      "disposition": "removed-obsolete",
+      "reason": "Archived procedural Island concept authoring, superseded by source-bound full Island candidate. Retain saved package/migration support and islandCabReadings.ts; concept-only tests removed with their deleted scene."
+    },
+    {
+      "path": "tools/remaster/author.ts",
+      "sha256": "201239a9af7e2d43d02fa4c598483783d7dae5ddffbe39749be119dfc4839600",
+      "bytes": 3050,
+      "lines": 37,
+      "disposition": "removed-obsolete",
+      "reason": "Archived procedural Island concept authoring, superseded by source-bound full Island candidate. Retain saved package/migration support and islandCabReadings.ts; concept-only tests removed with their deleted scene."
+    },
+    {
+      "path": "tools/remaster/build.ts",
+      "sha256": "dcf093571924ba15cab49217f24a2de3805e57ef359e9df7821cc5b701539a68",
+      "bytes": 4852,
+      "lines": 55,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/remaster/clipMesh.ts",
+      "sha256": "6a2229e113284fa912f71195dc4ae85813d28b15461218537011ba1b00c75b37",
+      "bytes": 2831,
+      "lines": 27,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/export-island.ts",
+      "sha256": "e0402cefe5b82d1ac3b1df4e2379e97b0856950b798fd6ed81b41030b4c1e473",
+      "bytes": 14860,
+      "lines": 137,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/export.ts",
+      "sha256": "41d1f7a739a65ecaa6f975ab7fefc90509da8835693c8a7ac7efb0a348fde6bf",
+      "bytes": 2733,
+      "lines": 30,
+      "disposition": "removed-obsolete",
+      "reason": "Archived procedural Island concept authoring, superseded by source-bound full Island candidate. Retain saved package/migration support and islandCabReadings.ts; concept-only tests removed with their deleted scene."
+    },
+    {
+      "path": "tools/remaster/full-island.ts",
+      "sha256": "fe7bebf5450bebdb43d55ab70470b391ef59eaeb3b52775a171c63bedb8eb672",
+      "bytes": 17336,
+      "lines": 153,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/imageTreatment.ts",
+      "sha256": "99d283e96e4397789a2112eb2cc5f362af621957b3c6b979dbdf420499c9fdb7",
+      "bytes": 562,
+      "lines": 9,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/immutable.ts",
+      "sha256": "0a6087322902cfd501d45c4760f90c466bc0f4a55e811157ff0ae516a1a86383",
+      "bytes": 1462,
+      "lines": 14,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/islandFull.ts",
+      "sha256": "9dc7123dfb53e6662636be492a52e7e103dd07bcbc692c2edad4cb6be4f1078c",
+      "bytes": 1546,
+      "lines": 20,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/islandLine.ts",
+      "sha256": "f3a497929c3374836c18f95408d7a6c7719acc386820f79e66f27581a0d02a6b",
+      "bytes": 1541,
+      "lines": 22,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/islandPresentation.ts",
+      "sha256": "89ccb24b95bd239f6d6a00c526acaa1acdc3dd9b343f4cdb7826905d62862f9e",
+      "bytes": 3265,
+      "lines": 32,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/islandSource.ts",
+      "sha256": "53baf4c9bfb268c1d40860059bb6a9fdea3db7505c8a12aa57b22874757dddb5",
+      "bytes": 5069,
+      "lines": 70,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/materialRecipe.ts",
+      "sha256": "c913f2731206380515316fad741b4be3986cd842ab6d535203c417c57adde9bf",
+      "bytes": 1351,
+      "lines": 16,
+      "disposition": "removed-obsolete",
+      "reason": "Archived procedural Island concept authoring, superseded by source-bound full Island candidate. Retain saved package/migration support and islandCabReadings.ts; concept-only tests removed with their deleted scene."
+    },
+    {
+      "path": "tools/remaster/overrides.ts",
+      "sha256": "87d8424aefbdf11fcea69fa77e6848cca63cd568161e417acc389cbf198d4ed0",
+      "bytes": 3913,
+      "lines": 50,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/package.ts",
+      "sha256": "5c195093e94cc123864785d121e069f5943b0f2a84669be2b943c5a2938fc5d3",
+      "bytes": 4670,
+      "lines": 48,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/platformScreen.ts",
+      "sha256": "35e449faaed8a1bf0438f4d6827f3b9ec56e3a58c4eb5773c832c077daad9b4f",
+      "bytes": 2608,
+      "lines": 34,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/prepareAudio.ts",
+      "sha256": "7816df583438ba9e187ad2e2efd2682aaaaa65b6d284401e60fdc265763915ed",
+      "bytes": 2363,
+      "lines": 16,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/publish.ts",
+      "sha256": "80e507ba75715f84eebef664edc14cbf2ec7576ab77be70a6cc9187f98cbfa2b",
+      "bytes": 4107,
+      "lines": 35,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/remaster/soften-island.ts",
+      "sha256": "6598afec56df96f4adb19fdc5e40ff70963795be15a37032b07c59a1017bb349",
+      "bytes": 8291,
+      "lines": 75,
+      "disposition": "retained-saved-pipeline",
+      "reason": "Source-bound saved remaster authoring/publication or a shared offline helper; required to maintain existing catalog content."
+    },
+    {
+      "path": "tools/remaster/standardize.ts",
+      "sha256": "0ebdc7379d5dfe707be5a14f4d78a792eb6d324eb4e889fc29cb7cdb6a4f277f",
+      "bytes": 14183,
+      "lines": 114,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/remaster/study/artCab.ts",
+      "sha256": "076998dd7fecd7232b57f9360b0880c9e22d6def712f68ac23a2d2506a293676",
+      "bytes": 22751,
+      "lines": 340,
+      "disposition": "removed-obsolete",
+      "reason": "Archived procedural Island concept authoring, superseded by source-bound full Island candidate. Retain saved package/migration support and islandCabReadings.ts; concept-only tests removed with their deleted scene."
+    },
+    {
+      "path": "tools/remaster/study/artWorld.ts",
+      "sha256": "fe4be2de5d2b9a1e7a337a8cba8a59de469f6f574fe6668915f4f3e2c8c45fbf",
+      "bytes": 20162,
+      "lines": 299,
+      "disposition": "removed-obsolete",
+      "reason": "Archived procedural Island concept authoring, superseded by source-bound full Island candidate. Retain saved package/migration support and islandCabReadings.ts; concept-only tests removed with their deleted scene."
+    },
+    {
+      "path": "tools/remaster/study/cabReadings.ts",
+      "sha256": "d13a2cb2e50f86260f7f04800100af23381affa6f11e0ba7c44e506aa57685f6",
+      "bytes": 1128,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/remaster/islandCabReadings.ts",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tools/remaster/verify.ts",
+      "sha256": "b61d14e1dc14032b91a4805dde7477f26331d9972c6ddb7d2c2630e3d8318897",
+      "bytes": 5450,
+      "lines": 64,
+      "disposition": "retained-package-compatibility",
+      "reason": "Legacy saved-source package assembly/migration still referenced by current publisher modules/tests. Not a universal remaster command."
+    },
+    {
+      "path": "tools/test-extract-bve-library.py",
+      "sha256": "dbd96bb879ec9c2a46118cfe2fd58d725c28841f3c2bc2f27eee3de9cd87df9f",
+      "bytes": 2611,
+      "lines": 59,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    },
+    {
+      "path": "tools/ui/capture-library.mjs",
+      "sha256": "8367c5e4e8855a91ec46152cd42695fa95a67757d6afcd3fb12ee4804dfd5cc4",
+      "bytes": 4515,
+      "lines": 53,
+      "disposition": "moved-or-generalized",
+      "currentPath": "tools/ui/capture-route.mjs",
+      "reason": "Reusable behavior retained under a name describing purpose; see tool/browser guides."
+    },
+    {
+      "path": "tools/verify-content.ts",
+      "sha256": "81100e7bd265fd63e4c14b130324918a7bbdd2704cba6958a6326829a4745fc6",
+      "bytes": 7729,
+      "lines": 111,
+      "disposition": "retained-reusable",
+      "reason": "General conversion, audit, hosting or native-reference infrastructure and its verification."
+    }
+  ],
+  "private": [
+    {
+      "path": "reference-content/c341-acceleration-audit/production.ts",
+      "sha256": "931dde45d26024ef66ec763636987f699bc0188b19374867ad19a813a8d52b53",
+      "bytes": 1300,
+      "lines": 6,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-acceleration-audit/audit.ts",
+      "sha256": "acd23bbc567b9631b2ac9fc287fc07106f45da0a7622b9784bb1079dfb772a78",
+      "bytes": 3955,
+      "lines": 16,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained.",
+      "replacement": "tools/content/benchmark-train.ts"
+    },
+    {
+      "path": "reference-content/c341-viewpoint/activate.ts",
+      "sha256": "918f406f8f4840b5695ffade72beca3012874f6be461acd035f180b9bb8dcd5d",
+      "bytes": 1381,
+      "lines": 9,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-viewpoint/verify.ts",
+      "sha256": "bee851a14fccd59115fbfe386e859238190f61b72e3ac26e1bd231c2963d9164",
+      "bytes": 1724,
+      "lines": 10,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/remaster/candidates/c341-photo-cab-v1/register.ts",
+      "sha256": "43a2b34429161794ca31be76030c1c9b9993566508e94d5f794c367aa2f784c1",
+      "bytes": 2356,
+      "lines": 8,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/evidence/r46-pitch/stage.ts",
+      "sha256": "6c685751faa327b7a298553edd3a586078b1bc345644968deb585b58a23f313a",
+      "bytes": 2139,
+      "lines": 9,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/evidence/r46-pitch/compare.mjs",
+      "sha256": "bac83b90dcd804fe51481b614a285958b41ee54226baebd8af0a1ea3b4260842",
+      "bytes": 1334,
+      "lines": 7,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/evidence/tsuen-wan-retirement/check.mjs",
+      "sha256": "a5c810b15387cde05ebdb22c339170b7e2723167e51b5563b7fe7d1979ad5e50",
+      "bytes": 1652,
+      "lines": 3,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/evidence/a279-framing/explore.mjs",
+      "sha256": "e03350681b7837a59c0d8b81caa9d84ed5675f3556b45108d8089b1d2930d991",
+      "bytes": 2786,
+      "lines": 15,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/evidence/a279-framing/explore-scaled.mjs",
+      "sha256": "5d08ac7cee3fdc0066f87b99376c183513ebdbb036f4960833eb7f51f70e1937",
+      "bytes": 2743,
+      "lines": 25,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/evidence/a279-framing/explore-console.mjs",
+      "sha256": "4eba3a738bf64dad5cf75f20095f4f3791994e3ae3366b1dcfb8773ea5a07457",
+      "bytes": 2818,
+      "lines": 25,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/evidence/a279-framing/serve.mjs",
+      "sha256": "51299e5246793e62fcf3db899d2c5a87fdb964a4e2eaf7e68503d7beca869e3c",
+      "bytes": 271,
+      "lines": 2,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained.",
+      "replacement": "tools/content/preview.ts"
+    },
+    {
+      "path": "reference-content/evidence/r46-height/stage.ts",
+      "sha256": "3abf3669f1f6a3fabe8d6b1a2639e41ce965e60f5e4002fe5806c880156e904d",
+      "bytes": 2109,
+      "lines": 9,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-tunnel-repair/activate.ts",
+      "sha256": "2f9bf0adaea69aec88a8ba632ea023bc8075b967c586a5755e52ad6f4da1b9e2",
+      "bytes": 1427,
+      "lines": 7,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-tunnel-repair/stage.ts",
+      "sha256": "08e7a7401da8f8041d10d2443e76b068a48d0b414562045793e590d203f1fd65",
+      "bytes": 2785,
+      "lines": 15,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-tunnel-repair/serve.ts",
+      "sha256": "c1375000432e37ac7cc7d551a87ce84a803fe3ee7c45458ca7ca18d80756e43a",
+      "bytes": 1000,
+      "lines": 5,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained.",
+      "replacement": "tools/content/preview.ts"
+    },
+    {
+      "path": "reference-content/trt-tunnel-repair/convert.ts",
+      "sha256": "8c1c5d172c22c52b331265fe3c2789437177ff6a90e75113356f1cfb5d09142d",
+      "bytes": 1408,
+      "lines": 14,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-tunnel-repair/audit.ts",
+      "sha256": "50ebb456c7ec8e418a07c109df486df1b4168512ede93b51fd6f72494a040829",
+      "bytes": 1883,
+      "lines": 14,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-nkl-import/check-route.ts",
+      "sha256": "0afd54b556bca4643c2023569a11c68d8a20a77328d7ef384b9317b00b052246",
+      "bytes": 674,
+      "lines": 6,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-nkl-import/activate.ts",
+      "sha256": "84fff82a0792495bb31a1829e7467bffd548009d1e12e949a5f2cb3a3dba6822",
+      "bytes": 3545,
+      "lines": 24,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-nkl-import/attempted-chrome.mjs",
+      "sha256": "4aa4c0be49b2ff84de235e2049066e216f104b9f39365b5bb098ae50a768876b",
+      "bytes": 3681,
+      "lines": 31,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-nkl-import/stage-new-owners.ts",
+      "sha256": "0aa9f2076dd53018c8e6ba03dc7d5fef895982cbff3facca5d2e730412660d82",
+      "bytes": 3729,
+      "lines": 26,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-nkl-import/stage.ts",
+      "sha256": "e843cf7cbe5aa20ee70fc90bc6b0f77daf38045dd41de81f04022b2c31814ed8",
+      "bytes": 2377,
+      "lines": 22,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-nkl-import/replay.ts",
+      "sha256": "20013281cb41a0ef1966b750499cb8e573271e4661992d0ab9de9937ca89eb60",
+      "bytes": 2785,
+      "lines": 25,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-nkl-import/convert.ts",
+      "sha256": "733bcf4e678a537e9fd8dc7a08145afd801056f869ea7ba0a61871c49d77bc15",
+      "bytes": 1608,
+      "lines": 17,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/trt-nkl-import/serve-stage.ts",
+      "sha256": "ec0077042ecd301e0ca07ba79fc406652c875ff3d7f9932a587c60a014ca48d2",
+      "bytes": 419,
+      "lines": 4,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained.",
+      "replacement": "tools/content/preview.ts"
+    },
+    {
+      "path": "reference-content/trt-nkl-import/debug-replay.ts",
+      "sha256": "508aaf5688293659dd078d103b791664f83dbd087b67109cbeb44d9cf2f5e386",
+      "bytes": 1022,
+      "lines": 11,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-publication/activate.ts",
+      "sha256": "eae7fd1b411004c7b557fb29da3ee356e5701bf021f60fafc7f93b5a03dec3bf",
+      "bytes": 5782,
+      "lines": 30,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/visual-audit/reconcile-latest-live.ts",
+      "sha256": "002b0ac934bc06c87b76536c1ebc51e58d2c36c97f80c77e22acfae80d5e2fd9",
+      "bytes": 2443,
+      "lines": 20,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-handling/activate.ts",
+      "sha256": "da3e61f504d495a6c54d3c858ba9bb1748d27a1dba4332e5b7f37f4c354342ae",
+      "bytes": 1063,
+      "lines": 5,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-handling/preserve.ts",
+      "sha256": "fd0db6357e8cf0287d4e4016f65294ab9d0eccb41c83ab2cb9d12aafedb26ce1",
+      "bytes": 2143,
+      "lines": 8,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-handling/replay.ts",
+      "sha256": "4380ab5e2954e262a4372e88f9d85131c29fbbaf05b994fe1654faffeace73ef",
+      "bytes": 2948,
+      "lines": 25,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-handling/braking.ts",
+      "sha256": "6f08be38575da1d084fca81e84554e841b8265f66454409bf10f390fc85f715e",
+      "bytes": 2269,
+      "lines": 10,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained.",
+      "replacement": "tools/content/benchmark-train.ts"
+    },
+    {
+      "path": "reference-content/c341-handling/benchmark.ts",
+      "sha256": "b849665af184dfd3846f32657a567ba4dae0585843fe1c3d8122adba6ff45512",
+      "bytes": 3575,
+      "lines": 14,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained.",
+      "replacement": "tools/content/benchmark-train.ts"
+    },
+    {
+      "path": "reference-content/c341-handling/verify-production.ts",
+      "sha256": "69fc26c2f2761e99503137da3e8a25b3a58b25117d52de35259aee40b6ad9cb6",
+      "bytes": 5521,
+      "lines": 29,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-r2-publication/preflight.ts",
+      "sha256": "ac54318b996716ecac680b4e0a2824630dad5bda6bce4787a2ed7ecec4a8f22b",
+      "bytes": 1969,
+      "lines": 9,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-r2-publication/verify.ts",
+      "sha256": "abab7fecf638890acac4ca41051945d6fb98cb558b5b015ca8513a377bbacade",
+      "bytes": 4983,
+      "lines": 29,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/train-retirements/accept-lt1973.ts",
+      "sha256": "a8bb536faa1599903eb844befe3a555b63c08de11c890915769fad92ff95d109",
+      "bytes": 3838,
+      "lines": 12,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-brightness/activate.ts",
+      "sha256": "0dcbd4ff9ae906ce9936b1486903f7ef7604825dbb4cf95e4dcb07cc0c114464",
+      "bytes": 2208,
+      "lines": 9,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-brightness/author.ts",
+      "sha256": "cd7ce4b791adcc15b0c1dddb3749f2d2c76ad93beee5cb0ac23a8b55235a3c9b",
+      "bytes": 3484,
+      "lines": 17,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/c341-brightness/preview.ts",
+      "sha256": "d182985221c1ca0099859b73642aa3957a545952553522724066abd495874cc5",
+      "bytes": 1365,
+      "lines": 5,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained.",
+      "replacement": "tools/content/preview.ts"
+    },
+    {
+      "path": "reference-content/runtime-migration/probe.mjs",
+      "sha256": "787ad2374695c883e3f91b22a9314fd5d2377072a5a5648b56293bbd6a89ef97",
+      "bytes": 615,
+      "lines": 1,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/runtime-migration/before.mjs",
+      "sha256": "d549575e63563f04557c61ed1936c5f80cac755d2ca71c268d042d48ff910978",
+      "bytes": 1443,
+      "lines": 8,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/runtime-migration/after.mjs",
+      "sha256": "e2be5323bec4dcd507699e599a0c9cc41b8d5242dc7ccb2877e46f4fdcdc2b91",
+      "bytes": 1442,
+      "lines": 8,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    },
+    {
+      "path": "reference-content/runtime-migration/vite.config.ts",
+      "sha256": "8498228fcaf7e4eba9f37341752215a8d3f12f99cddde17973af7cbd7aef21d9",
+      "bytes": 215,
+      "lines": 2,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained.",
+      "replacement": "tools/content/preview.ts"
+    },
+    {
+      "path": "reference-content/runtime-migration/verify-semantics.mjs",
+      "sha256": "cc0b22cdf16b3afddec95572a7df6f2e79a50561f2f50fb0dc782e8119d1a826",
+      "bytes": 2202,
+      "lines": 9,
+      "disposition": "removed-task-script",
+      "reason": "Completed named-task experiment/activation/diagnostic. Preview and train benchmark logic promoted; all saved output/evidence/metadata retained."
+    }
+  ],
+  "newSharedTools": [
+    "tools/content/preview.ts",
+    "tools/content/benchmark-train.ts"
+  ],
+  "notes": [
+    "Hashes identify pre-cleanup source; removed tracked files are recoverable from Git history.",
+    "Private task scripts had a temporary recovery copy at /tmp/mtrsim-retired-task-scripts.tar.gz; no backup executable copies remain inside the repository.",
+    "Saved candidate/source media, approvals, reports, captures, conversion outputs and retirement snapshots are unchanged."
+  ]
+}

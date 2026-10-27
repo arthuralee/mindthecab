@@ -7,7 +7,9 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const base = process.env.BASE_URL ?? 'http://127.0.0.1:5173';
-  await page.goto(`${base}/?service=nyc-f-r46`);
+  const catalog=await(await page.request.get(base+'/content/catalog.json')).json();
+  const service=process.env.SERVICE_ID??catalog.launches.find(l=>l.trainId==='train-r46-2014-8-car-remastered')?.id;assert.ok(service);
+  await page.goto(`${base}/?service=${encodeURIComponent(service)}`);
   const dialog = page.locator('dialog');
   const openSettings = async () => {
     await dialog.getByRole('button',{name:'Settings',exact:true}).waitFor({timeout:120000});

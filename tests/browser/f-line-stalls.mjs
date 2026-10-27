@@ -11,7 +11,9 @@ try {
     const page = await browser.newPage({viewport: {width: 1048, height: 733}});
     const errors = [], samples = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(`${base}/?service=bulk-route-08e23b193acff69f-train-r46-2014-8-car`);
+    const catalog=await(await page.request.get(base+'/content/catalog.json')).json();
+    const service=process.env.SERVICE_ID??catalog.launches.find(l=>l.trainId==='train-r46-2014-8-car-remastered'&&l.stops.includes('East Broadway'))?.id;assert.ok(service);
+    await page.goto(`${base}/?service=${encodeURIComponent(service)}`);
     const dialog = page.locator('dialog');
     await dialog.getByRole('heading', {name: 'Start', exact: true}).waitFor({timeout: 120000});
     await dialog.getByRole('button', {name: 'Stations', exact: true}).click();

@@ -42,7 +42,10 @@ describe("content library selection", () => {
  it('loads every canonical catalog route/train pairing through the actual session loader',async()=>{
    localFetch();const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
    expect(catalog.launches.length).toBeGreaterThanOrEqual(7);
-   for(const id of ['nyc-f-remastered-r46','nyc-f-r46'])expect(resolveLibraryLaunch(catalog,id)).toBeDefined();
+   const retainedF=catalog.launches.filter(launch=>launch.routeFamilyId==='nyc-f-remastered');
+   expect(retainedF.length).toBeGreaterThan(0);
+   for(const launch of retainedF)expect(resolveLibraryLaunch(catalog,launch.id)).toBeDefined();
+   for(const id of ['nyc-f-remastered-r46','nyc-f-r46'])expect(()=>resolveLibraryLaunch(catalog,id)).toThrow('unavailable');
    for(const launch of catalog.launches){
     const loaded=await loadSessionContent('?service='+encodeURIComponent(launch.id));
     expect(loaded.train.definition.id,launch.id).toBe(launch.trainId);expect(loaded.service.route.id).toBe(launch.routeId);

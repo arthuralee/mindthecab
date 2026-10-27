@@ -34,7 +34,7 @@ node --import tsx tools/remaster/standardize.ts <public-root> <work-root>
 
 `export:island-remaster` authors source-faithful geometry/material detail and door bindings. `soften:island-remaster` applies the cached image treatment to a saved candidate. Inspect their source-package prerequisites and output directories before running them; they are separate from packaging. Compare actual normal-cab views and motion before extending a treatment.
 
-Use `BASE_URL=<preview-url> node tests/browser/island-remaster.mjs` for matching views, repeated disposal and a full drive. `REVIEW_MODE=source REVIEW_LAUNCH=island-line-a246` selects original views. `tests/browser/shared-route-runtime.mjs` also checks shared rendering and independent cab combinations. Acoustic review commands are linked from the [remastering skill](../../skills/remaster-route/SKILL.md#review-and-save).
+Use `BASE_URL=<preview-url> node tools/ui/capture-route.mjs <service-id> 317.5,700,1420 <new-evidence-directory>` for matching route views, and the current `station-jump`, `route-scanner`, `saved-cab` and door regressions in the [browser guide](../../tests/browser/README.md) for interactions. Restore retired originals only in an explicitly selected private source stage when needed for comparison. Acoustic review commands are linked from the [remastering skill](../../skills/remaster-route/SKILL.md#review-and-save).
 
 ## Shared authoring tools and historical study
 
