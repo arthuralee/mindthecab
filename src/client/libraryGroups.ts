@@ -1,8 +1,7 @@
 import type {ContentLibrary, LibraryItem, LibraryLaunch} from '../content/library';
-import {displayName} from './displayNames';
 export const itemFamily = (item: LibraryItem) => item.familyId ?? item.id;
 export const itemBaseFamily = (item: LibraryItem) => item.baseFamilyId ?? itemFamily(item);
-export const itemEdition = (item: LibraryItem) => item.edition ?? (item.id.includes('remastered') ? 'remastered' : 'original');
+export const itemEdition = (item: LibraryItem) => item.edition ?? 'original';
 export interface LibraryFamily {id: string; title: string; items: LibraryItem[]}
 /** Legacy service links may select the same route/configuration after consolidation. */
 export function libraryTrainChoices(catalog:ContentLibrary,routeId:string):LibraryLaunch[] {
@@ -16,7 +15,7 @@ export function libraryFamilies(items: LibraryItem[], preferredItemId?: string):
  const groups = new Map<string, LibraryFamily>();
  for (const item of items) {
   const id = itemBaseFamily(item);
-  const group = groups.get(id) ?? {id, title: displayName(item.familyTitle ?? item.title.split(' · ')[0]), items: []};
+  const group = groups.get(id) ?? {id, title: item.familyTitle ?? item.title, items: []};
   group.items.push(item); groups.set(id, group);
  }
  const families = [...groups.values()];

@@ -17,6 +17,8 @@ The Worker reads `content/catalog.json` and `content/packages/...` from its R2 b
 
 ## Choose and prepare saved content
 
+Display labels, city/coverage fields and palette choices are authored in `content/library-metadata.json`; the application treats identities and source paths as opaque. For a metadata-only change, publish locally with `node --import tsx tools/hosting/catalog-metadata.ts local public <new-evidence-directory>` and to the configured bucket with `node --env-file-if-exists=.env --import tsx tools/hosting/catalog-metadata.ts remote <new-evidence-directory>`. This conditionally updates only catalog metadata and preserves all package versions and operating data. Content renaming does not require an application deployment. See [the boundary correction](reports/content-metadata-boundary.md).
+
 Publication reads the **current saved** `public/content/` packages. It does not import source data, regenerate art or remaster anything. The default accepted Island/A246 launch can be staged alone:
 
 ```sh

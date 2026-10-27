@@ -10,6 +10,7 @@ import {verifyCanonicalContent} from '../content/verify';
 import {publishPrepared, type UploadFile} from './publishCore';
 import {createR2Client, S3Remote} from './s3Remote';
 import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
+import {applyLibraryMetadata} from '../content/libraryMetadata';
 
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -87,7 +88,7 @@ function stage(publicRoot: string, source: ContentLibrary, selected: ReturnType<
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const sourceBytes = readFileSync(path.join(options.publicRoot, 'content/catalog.json'));
-  const source = JSON.parse(sourceBytes.toString()) as ContentLibrary;
+  const source = applyLibraryMetadata(JSON.parse(sourceBytes.toString()) as ContentLibrary);
   const selected = selection(source, options.selected, options.all);
   const staged = stage(options.publicRoot, source, selected);
   if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed while staging.');

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {verifyCanonicalContent} from '../content/verify';
+import {applyLibraryMetadata} from '../content/libraryMetadata';
 import {applyFServiceSelection,F_SERVICE_SELECTION,isRetiredFRoute} from '../content/fServiceSelection';
 import {retainSavedGround} from './ground';
 const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
@@ -104,7 +105,7 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  put(prefix+'REMASTER.md',Buffer.from(`# NYC Subway F remastered family\n\nExisting partial checkpoint retained. ${mappings.variants.length} additional full supplied service variants receive the faithful-realism pass. Per-variant REMASTER.md and faithful-evidence/coverage.json define actual coverage and retained source artwork. Pending playable user visual review. Saved status: ${approvalUrl.replace(prefix,'')}.\n`));
  manifest.sources=[...new Map([...manifest.sources,...sourceManifest.sources].map((s:any)=>[JSON.stringify(s),s])).values()];
  manifest.files=[...pins.values()].sort((a,b)=>a.url.localeCompare(b.url));manifest.buildId=sha(json({variants:manifest.variants,files:manifest.files})).slice(0,24);
- writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(applyFServiceSelection(catalog)));
+ writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(applyLibraryMetadata(applyFServiceSelection(catalog))));
  const ground=retainSavedGround(stage,manifest,publicRoot);
  const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:liveSourceManifestBytes?sha(liveSourceManifestBytes):null,targetManifestSha256:sha(targetManifestBytes),summaries,buildId:ground?.buildId??manifest.buildId};
  mkdirSync(workRoot,{recursive:true});writeFileSync(path.join(workRoot,'staging.json'),json(record));

@@ -149,7 +149,7 @@ export function electricBrakePressureStep(
   return pressurePa;
 }
 
-/** Selected A246 aggregate model. See compatibility report for deliberate deviations. */
+/** Shared aggregate service model; normalized train data supplies handling parameters. */
 export function createService(
   route: RouteDefinition,
   train: ImportedTrain,

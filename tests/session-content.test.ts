@@ -7,7 +7,7 @@ const files = {
   '/content/test/panel.json': { schemaVersion: 1, elements: [] },
 };
 const manifest = { id: 'second', schemaVersion: 2, serviceUrl: '/content/test/service.json', trainUrl: '/content/test/train.json', files: Object.entries(files).map(([url, value]) => ({ url, sha256: createHash('sha256').update(JSON.stringify(value)).digest('hex') })) };
-const catalog = { schemaVersion: 1, defaultLaunchId: 'second', launches: [{ id: 'second', routeId: 'r2', trainId: 'train-two', manifestUrl: '/content/test/manifest.json' }], routes: [{ id: 'r2', availability: 'supported' }], trains: [{ id: 'train-two', availability: 'supported' }] };
+const catalog = { schemaVersion: 1, defaultLaunchId: 'second', launches: [{ id: 'second', title: 'Authored launch', routeId: 'r2', trainId: 'train-two', manifestUrl: '/content/test/manifest.json' }], routes: [{ id: 'r2', title: 'Authored route label', availability: 'supported' }], trains: [{ id: 'train-two', title: 'Authored train label', availability: 'supported' }] };
 function mockContent(overrides: Record<string, unknown> = {}) {
   const content: Record<string, unknown> = { ...files, '/content/test/manifest.json': manifest, '/content/catalog.json': catalog, ...overrides };
   vi.stubGlobal('crypto', webcrypto);
@@ -23,6 +23,7 @@ describe('selected runtime content', () => {
     expect(loaded.service.id).toBe('route-two');
     expect(loaded.train.definition.id).toBe('train-two');
     expect(loaded.launch?.id).toBe('second');
+    expect(loaded.labels).toEqual({service:'Authored route label',route:'Authored route label',train:'Authored train label'});
     expect(fetcher.mock.calls.map(([url]) => url)).not.toContain('/content/island-line/manifest.json');
   });
   it('rejects a valid manifest for another library selection', async () => {
@@ -33,6 +34,18 @@ describe('selected runtime content', () => {
     const fetcher = mockContent();
     await expect(loadSessionContent('?service=unknown')).rejects.toThrow('unavailable');
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it('requires a catalog selection instead of choosing a route from a legacy appearance query', async () => {
+    const fetcher = mockContent();
+    await expect(loadSessionContent('?look=remastered')).rejects.toThrow('No service selected');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it('changes session labels through catalog data without changing pinned source documents', async () => {
+    const renamed={...catalog,routes:[{...catalog.routes[0],title:'New catalog title'}]};
+    mockContent({'/content/catalog.json':renamed});
+    const session=await loadSessionContent('?service=second');
+    expect(session.labels.service).toBe('New catalog title');
+    expect(session.service).toEqual(files['/content/test/service.json']);
   });
   it('rejects a changed service before loading its train or panel', async () => {
     const fetcher = mockContent({ '/content/test/service.json': { ...files['/content/test/service.json'], id: 'changed' } });
@@ -177,6 +190,16 @@ describe('separate route and train owners', () => {
     expect(session.train.definition.id).toBe('train-two');
     expect(session.service.scenario.routeId).toBe('r2');
     expect(session.service.serviceStops[0].id).toBe('override');
+  });
+  it('uses catalog labels for canonical families without rewriting pinned service or train names', async () => {
+    const content=familyFixture();
+    content['/content/catalog.json'].routes[0].title='Changed only in catalog';
+    content['/content/catalog.json'].trains[0].title='Catalog train';
+    mockContent(content);
+    const session=await loadSessionContent('?service=second');
+    expect(session.labels).toEqual({service:'Changed only in catalog',route:'Changed only in catalog',train:'Catalog train'});
+    expect(session.service.route.id).toBe('r2');
+    expect(session.train.definition.id).toBe('train-two');
   });
   it('rejects a family mismatch and an absent variant', async () => {
     const content = familyFixture();

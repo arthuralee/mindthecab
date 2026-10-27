@@ -13,9 +13,11 @@ export interface LibraryItem {
   reason?: string;
   sourcePath: string;
   presentation?: {
+    /** Authored location label; the client never infers geography from identities. */
+    city?: string;
     /** True only when playable route coverage was shortened for a test checkpoint. */
     shortenedForTesting?: boolean;
-    theme?: "island" | "tsuen" | "nyc";
+    theme?: "blue" | "red" | "orange";
     previewImage?: string;
     previewCaption?: string;
     remasterNote?: string;

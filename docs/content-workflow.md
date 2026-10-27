@@ -4,6 +4,8 @@ Agreed 25 October 2026. This is the maintained workflow authority. Milestone rep
 
 ## Original playable content
 
+Application/content separation is mandatory. Authored catalogs/packages own titles, cities, coverage and source-specific settings. Browser/runtime code consumes those fields generically and treats IDs/source paths as opaque. Content-specific names, translations, route detection and business rules must not be encoded in UI/runtime switches or filename parsers. `content/library-metadata.json` is offline authoring data; only offline tools may read it. Catalog metadata can be published independently of package assets and application code. Source names remain provenance. The client renders catalog titles in the library and live session rather than reinterpreting source filenames.
+
 BVE source → deterministic offline import and validation → saved standard playable package → the content library → browser play. Source inspection and conversion are explicit content operations. Ordinary application builds and package assembly consume saved inputs and never invoke creative generation.
 
 Import a route's full declared extent unless the user selects a shorter service. Preserve its normalized geometry, placement identities, train handling, cab and available recordings. Assign stable route, train and service identities; record source hashes, adapter versions, options, dependencies and compatibility decisions. Determinism applies to fixed inputs and tools, with exporter limitations stated explicitly.

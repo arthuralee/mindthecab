@@ -29,22 +29,13 @@ export async function readContentJson<T>(url: string, sha256?: string): Promise<
 
 export async function loadSessionContent(search = location.search) {
   const selection = new URLSearchParams(search).get('service');
-  let launch: LibraryLaunch | null = null;
-  if (selection !== null) {
-    const catalog = await readContentJson<ContentLibrary>(CONTENT_LIBRARY_URL);
-    setContentVersions(catalog);
-    launch = resolveLibraryLaunch(catalog, selection);
-  } else {
-    // Checkpoint links redirect to the canonical owners once migration is present.
-    const catalog = await readContentJson<ContentLibrary>(CONTENT_LIBRARY_URL);
-    setContentVersions(catalog);
-    const look = new URLSearchParams(search).get('look');
-    const checkpoint = look === 'remastered' ? 'island-line-remastered-a246-remastered' : 'island-line-a246';
-    const candidate = catalog.launches.find(item => item.id === checkpoint);
-    if (candidate?.routeManifestUrl && candidate.trainManifestUrl) launch = resolveLibraryLaunch(catalog, checkpoint);
-    else throw new Error("The checkpoint is unavailable. Prepare the canonical content library, then select a service.");
-  }
-  if (launch?.routeManifestUrl && launch.trainManifestUrl) return loadOwnedPackages(launch);
+  if (selection === null) throw new Error('No service selected. Choose a service from the content library.');
+  const catalog = await readContentJson<ContentLibrary>(CONTENT_LIBRARY_URL);
+  setContentVersions(catalog);
+  const launch = resolveLibraryLaunch(catalog, selection);
+  const routeTitle = catalog.routes.find(item => item.id === launch.routeId)?.title ?? launch.title ?? 'Service';
+  const labels = {service: routeTitle, route: routeTitle, train: catalog.trains.find(item => item.id === launch.trainId)?.title ?? 'Train'};
+  if (launch.routeManifestUrl && launch.trainManifestUrl) return loadOwnedPackages(launch, labels);
   const manifestUrl = launch!.manifestUrl;
   const manifest = await readContentJson<ContentManifest>(manifestUrl);
   if (manifest.schemaVersion !== 2 || !manifest.serviceUrl || !manifest.trainUrl || !Array.isArray(manifest.files)) {
@@ -114,11 +105,11 @@ export async function loadSessionContent(search = location.search) {
       throw new Error('Selected delivery is missing its cab resource.');
     }
   }
-  return { manifest, service, train, panel, launch, deliveryManifest, cabDeliveryManifest: null as CabDeliveryManifest | null };
+  return { manifest, service, train, panel, launch, labels, deliveryManifest, cabDeliveryManifest: null as CabDeliveryManifest | null };
 }
 
 
-async function loadOwnedPackages(launch: LibraryLaunch) {
+async function loadOwnedPackages(launch: LibraryLaunch, labels: {service: string; route: string; train: string}) {
   const routeOwner = await readContentJson<RoutePackage | RouteFamilyPackage>(launch.routeManifestUrl!);
   const trainOwner = await readContentJson<TrainPackage | TrainFamilyPackage>(launch.trainManifestUrl!);
   function selectVariant(owner: RoutePackage | TrainPackage | RouteFamilyPackage | TrainFamilyPackage, kind: 'route' | 'train', id: string, familyId?: string) {
@@ -183,5 +174,5 @@ async function loadOwnedPackages(launch: LibraryLaunch) {
   if (cab && !cab.resources[cab.cab.resourceId]) throw new Error('Selected delivery is missing its cab resource.');
   if (scenery) throw new Error('Saved scenery requires offline migration to standard placed route assets. Rebuild the content through the offline package migration.');
   const manifest: ContentManifest = { schemaVersion: 2, id: launch.id, buildId: `${route.buildId}/${trainPackage.buildId}`, serviceUrl: route.serviceUrl, trainUrl: trainPackage.trainUrl, files: [...route.files, ...trainPackage.files], sources: [...route.sources, ...trainPackage.sources], referenceCommit: route.referenceCommit, presentation: { ...route.presentation, ...trainPackage.presentation } as ContentManifest['presentation'] };
-  return { manifest, service, train, panel, launch, deliveryManifest, cabDeliveryManifest: cab && !scenery ? cab : null };
+  return { manifest, service, train, panel, launch, labels, deliveryManifest, cabDeliveryManifest: cab && !scenery ? cab : null };
 }

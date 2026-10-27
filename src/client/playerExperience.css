@@ -17,9 +17,6 @@ source checkpoints keep their layouts. */
   --route-color: #63a9ea;
   font-family: "Helvetica Neue",Helvetica,Arial,sans-serif
 }
-.imported.player-session[data-route="tsuen-wan"] {
-  --route-color: #ef6a64
-}
 .imported.player-session #overlay,.imported.player-session .utility {
   display: none!important
 }

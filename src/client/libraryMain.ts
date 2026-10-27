@@ -1,10 +1,9 @@
-import {displayName} from './displayNames';
+import {displayName,escapeHtml} from './displayNames';
 import {itemBaseFamily, libraryFamilies, libraryTrainChoices, selectLibraryRoute} from './libraryGroups';
-import {isShortenedTestRoute, libraryFamilyCity, libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
+import {isShortenedTestRoute, libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
 import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, withCompatibleRemasteredTrains, type ContentLibrary } from '../content/library';
 import { contentUrl, setContentVersions } from './contentTransport';
-export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
 const selectionKey = 'mindthecab.library.selection';
 export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
     catalog = withCompatibleRemasteredTrains(catalog);
@@ -25,15 +24,9 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         }
         const shortTitle = (id: string) => {const route=catalog.routes.find(route=>route.id===id);return route?libraryRouteLabel(route):id;};
         const presentation = (id: string) => catalog.routes.find(route => route.id === id)?.presentation;
-        const theme = (id: string) => presentation(id)?.theme ?? (id.startsWith('nyc-f') ? 'nyc' : id.includes('tsuen') ? 'tsuen' : 'island');
-        const routeClass = selected ? theme(selected.routeId) : 'island';
-        const previews: Record<string, string> = {
-            'island-line': '/content/routes/island-line/preview.png',
-            'island-line-remastered': '/content/routes/island-line-remastered/preview.png',
-            'nyc-f': '/content/routes/nyc-f/preview.png',
-            'tsuen-wan': '/content/routes/tsuen-wan/preview.png',
-        };
-        const routeImage = (id: string) => { const logical = presentation(id)?.previewImage ?? previews[id] ?? ''; return logical ? contentUrl(logical) : ''; };
+        const theme = (id: string) => presentation(id)?.theme ?? '';
+        const routeClass = selected ? theme(selected.routeId) : '';
+        const routeImage = (id: string) => { const logical = presentation(id)?.previewImage; return logical ? contentUrl(logical) : ''; };
         const playableRoutes = catalog.routes.filter(route => catalog.launches.some(launch => launch.routeId === route.id));
         const families = libraryFamilies(playableRoutes, catalog.launches.find(launch => launch.id === catalog.defaultLaunchId)?.routeId);
         const selectedRoute = catalog.routes.find(route => route.id === selected?.routeId);
@@ -55,7 +48,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         const launch = selectLibraryRoute(catalog, family.items.map(item => item.id), selected)!;
         const active = selectedFamily?.id === family.id;
         const variantCount = family.items.length;
-        const city = libraryFamilyCity(family.id);
+        const city = family.items[0]?.presentation?.city;
         const shortened = isShortenedTestRoute(family.items.find(route => route.id === launch.routeId)!);
         return `<button class="library-service ${theme(launch.routeId)}${active ? ' selected' : ''}" data-family="${escapeHtml(family.id)}" aria-pressed="${active}">
         <div class="library-card-image" style="background-image:url('${routeImage(launch.routeId)}')"></div>

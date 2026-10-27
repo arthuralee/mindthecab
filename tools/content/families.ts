@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync,renameSync,cpSync,mkdtempSync,rmSync,statSync} from 'node:fs';
 import path from 'node:path';
 import {verifyCanonicalContent} from './verify';
+import {applyLibraryMetadata} from './libraryMetadata';
 import {pathToFileURL} from 'node:url';
 import {applyApprovedTrainRetirements,approvedTrainRetirements} from './trainRetirements';
 import {applyApprovedRouteRetirements,pruneRetiredIslandOwner,pruneRetiredTsuenWanOwner,islandRetirementActive,ISLAND_ROUTE_RETIREMENT} from './routeRetirements';
@@ -40,7 +41,7 @@ export function familyIdentity(kind:'route'|'train',item:{id:string;title?:strin
 /** Aggregate saved, pinned owners. No source conversion or creative generation occurs. Destination must be separate. */
 export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,options:{overlayRoot?:string}={}) {
  if(path.resolve(sourceRoot)===path.resolve(destinationRoot))throw Error('Family aggregation requires separate staging');
- const catalog=applyApprovedRouteRetirements(applyApprovedTrainRetirements(JSON.parse(read(options.overlayRoot&&existsSync(path.join(options.overlayRoot,'content/catalog.json'))?options.overlayRoot:sourceRoot,'/content/catalog.json').toString())));
+ const catalog=applyLibraryMetadata(applyApprovedRouteRetirements(applyApprovedTrainRetirements(JSON.parse(read(options.overlayRoot&&existsSync(path.join(options.overlayRoot,'content/catalog.json'))?options.overlayRoot:sourceRoot,'/content/catalog.json').toString()))));
  const stats={before:{files:0,bytes:0},after:{files:0,bytes:0},routes:catalog.routes.length,trains:catalog.trains.length,launches:catalog.launches.length,families:0};
  for(const kind of ['route','train'] as const){
   const plural=kind==='route'?'routes':'trains',items=catalog[plural] as any[];
@@ -147,7 +148,7 @@ export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalo
   next.launches=next.launches.map((launch:any)=>{const old=previous.launches.find((old:any)=>old.id===launch.id);return old&&old.trainId===launch.trainId&&!affected.has('routes/'+launch.routeFamilyId)&&!affected.has('trains/'+launch.trainFamilyId)?old:launch;});
   pruneRetiredIslandOwner(stage,next);
   pruneRetiredTsuenWanOwner(stage,next);
-  writeFileSync(path.join(stage,'content/catalog.json'),json(next));
+  writeFileSync(path.join(stage,'content/catalog.json'),json(applyLibraryMetadata(next)));
   repairSavedFAnnouncements(stage);
   repairSavedPiccadillyAnnouncements(stage);
   repairSavedCabBrightness(stage);

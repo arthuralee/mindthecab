@@ -1,5 +1,6 @@
 # Project workflow
 
+- Keep content data and rules out of application code. Route/train names, label translations, cities, coverage flags, source-specific capabilities and identity mappings belong in authored catalogs/packages or offline content tooling. Browser/runtime code must treat content IDs and source paths as opaque and consume explicit metadata. Never add route/train-specific switches, filename parsers or hardcoded checkpoints to render or operate imported content. Renaming content must require only a content metadata publication, not an application deployment. Generic schema handling and shared UI decoration remain application concerns.
 - Read `docs/agent-handoff.md` for shared-workspace publication precautions and verification caveats; dated snapshots there are not a substitute for inspecting current files.
 - Make a separate Git commit for each completed, verified work area. Keep each commit focused and describe its concrete outcome.
 - Milestone 1's existing implementation checkpoint is acceptable; apply work-area commits to future implementation and feedback fixes.

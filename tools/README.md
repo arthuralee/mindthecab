@@ -16,6 +16,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Measure any normalized train's acceleration and braking | `node --import tsx tools/content/benchmark-train.ts <train.json> [target-kmh] [new-report.json]` |
 | Author periodic normal/ORM maps into a fresh directory | `node tools/remaster/author-material-maps.mjs <new-output-directory> [size] [tile,concrete,paint,timber]` |
 | Upload selected owners to hosting | `npm run upload:content:dry-run -- --launch <launch-id>`; repeat `--launch` to select more services |
+| Publish authored catalog labels without package uploads | Edit `content/library-metadata.json`; `node --import tsx tools/hosting/catalog-metadata.ts local public <new-evidence-directory>`; production: `node --env-file-if-exists=.env --import tsx tools/hosting/catalog-metadata.ts remote <new-evidence-directory>` |
 | Capture any service at matching inspection distances | `node tools/ui/capture-route.mjs <service-id> <distance,distance,...> <new-evidence-directory>` |
 | Capture/analyze source audio and loop joins | [browser/audio review guide](../tests/browser/README.md) |
 | Benchmark a directory's audio as FLAC, retaining sources | `python3 tools/audio/benchmark-flac.py <input-directory> --output <new-evidence-directory> [--avoid-clipping]` |
