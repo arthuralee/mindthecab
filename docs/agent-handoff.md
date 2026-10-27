@@ -27,6 +27,8 @@ Recorded 25 October 2026 after the representative route visual audit. This captu
 
 ## Working alongside other agents
 
+Arthur requested a small rightward C341 cab viewpoint correction on 26 October 2026. The remastered train now overrides only eye x to **−0.45 m**, 40 cm right of the original −0.85 m; height/depth remain 2.50/−2.50 m. `tools/c341-remaster/publish.ts` retains this existing presentation override without modifying source cockpit data, art, instruments, audio, route geometry or brightness. Original train remains unchanged. Codex matching/moving/ordinary-launch checks passed; visual acceptance is pending. See [C341 cab report](reports/c341-photoreal-cab.md) for the reviewed build and backup.
+
 Arthur reported missing Nankang tunnel scenery at 352.5 m on 26 October 2026. Offline native empty-command CSV recovery now preserves five formerly rejected meshes, restoring all 264 omitted placements (249 bored-tunnel segments). All 2,791 normalized placements are published. Source operations, IR, existing assets/placements, C341 brightness cues, train owners and catalog are unchanged. The saved route conversion was refreshed in the installed audits; only the Taipei route owner was activated. Preserve that recovered conversion on future publication. See [Taipei tunnel recovery](reports/trt-tunnel-recovery.md) for source diagnostics, verification, browser views and the scoped backup under `reference-content/trt-tunnel-repair/stage-zabRQF/previous-owner`.
 
 The user has independent remastering work running in the same repository. Inspect Git status and the live content inventory before editing, staging or publishing. Preserve unrelated edits, untracked reports and newly published families. Stage only files belonging to the completed work area.
