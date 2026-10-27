@@ -6,6 +6,7 @@ export interface PlayerSettings {
   volume: number;
   quality: 'low' | 'high';
   signalEnforcement: boolean;
+  pauseWhenUnfocused: boolean;
 }
 export interface PlayerUpdate {
   /** A deliberate paused reference view remains visible without opening the pause menu. */
@@ -33,13 +34,14 @@ export interface PlayerExperienceOptions {
   setVolume(volume: number): void;
   setQuality(quality: 'low' | 'high'): void;
   setSignalEnforcement(enabled: boolean): void;
+  setPauseWhenUnfocused(enabled: boolean): void;
   replay(): void | Promise<void>;
   returnToLibrary(): void;
   stations?: readonly { id: string; name: string }[];
   jumpToStation?(stationId: string): void | Promise<void>;
 }
 
-const defaults: PlayerSettings = { volume: .7, quality: 'high', signalEnforcement: false };
+const defaults: PlayerSettings = { volume: .7, quality: 'high', signalEnforcement: false, pauseWhenUnfocused: true };
 const settingsKey = 'mindthecab.player.settings';
 // Read the previous name once so a rename does not discard existing choices.
 const legacySettingsKey = 'mtrsim.player.settings';
@@ -54,6 +56,7 @@ export function readPlayerSettings(): PlayerSettings {
         ? Math.max(0, Math.min(1, saved.volume)) : defaults.volume,
       quality: saved.quality === 'low' ? 'low' : 'high',
       signalEnforcement: saved.signalEnforcement === true,
+      pauseWhenUnfocused: saved.pauseWhenUnfocused !== false,
     };
     if (legacy !== null) {
       try {
@@ -154,6 +157,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     options.setVolume(settings.volume);
     options.setQuality(settings.quality);
     options.setSignalEnforcement(settings.signalEnforcement);
+    options.setPauseWhenUnfocused(settings.pauseWhenUnfocused);
     try {
       localStorage.setItem(settingsKey, JSON.stringify(settings));
     } catch {
@@ -346,8 +350,22 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
       enforcement.append(enforcementSelect);
       const enforcementHelp = paragraph('Automatically apply emergency brakes for signal violations. Signals and warnings remain visible when off.');
       enforcementHelp.id = 'signal-enforcement-help';
+      const focusPause = document.createElement('label');
+      focusPause.textContent = 'Pause when unfocused';
+      const focusPauseSelect = document.createElement('select');
+      focusPauseSelect.dataset.menuItem = 'pauseWhenUnfocused';
+      focusPauseSelect.innerHTML = '<option value="on">On</option><option value="off">Off</option>';
+      focusPauseSelect.value = settings.pauseWhenUnfocused ? 'on' : 'off';
+      focusPauseSelect.setAttribute('aria-describedby', 'focus-pause-help');
+      focusPauseSelect.addEventListener('change', () => {
+        settings.pauseWhenUnfocused = focusPauseSelect.value === 'on';
+        apply();
+      });
+      focusPause.append(focusPauseSelect);
+      const focusPauseHelp = paragraph('Pause automatically when you switch tabs or windows. Browsers may still suspend hidden tabs when off.');
+      focusPauseHelp.id = 'focus-pause-help';
       dialog.append(
-        label, quality, enforcement, enforcementHelp,
+        label, quality, enforcement, enforcementHelp, focusPause, focusPauseHelp,
         button('Reset', () => { settings = { ...defaults }; apply(); show('settings', true); }),
         button('Back', back),
       );

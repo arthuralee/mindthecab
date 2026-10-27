@@ -29,7 +29,7 @@ The analyzer accepts one or more capture paths, optional repeated `--loop` paths
 | Area | Scripts |
 | --- | --- |
 | Library grouping, labels, layout and remembered selection | `library-*.mjs` |
-| Startup, keyboard, orientation, signal setting and HUD | `player-*.mjs` |
+| Startup, keyboard, orientation, signal/focus-pause settings and HUD | `player-*.mjs` (including `player-focus-pause.mjs` for saved focus behavior) |
 | Station jumps and large-family streaming | `station-jump.mjs`, `station-jump-f-line.mjs` |
 | Route scanning, failure/retry and visibility | `route-scanner*.mjs`, `visibility.mjs` |
 | Slow-frame recovery and F streaming profile | `frame-stall.mjs`, `f-line-stalls.mjs` |

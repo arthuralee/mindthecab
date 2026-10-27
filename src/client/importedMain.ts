@@ -79,6 +79,7 @@ async function boot() {
     let comparisonDistance: number | null = null;
     let training = false;
     let signalEnforcement = readPlayerSettings().signalEnforcement;
+    let pauseWhenUnfocused = readPlayerSettings().pauseWhenUnfocused;
     let assist = false;
     let started = false;
     let resumeEpoch = 0;
@@ -335,11 +336,11 @@ async function boot() {
         }
     });
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden)
+        if (document.hidden && pauseWhenUnfocused)
             pause('visibility-hidden');
     });
     window.addEventListener('blur', () => {
-        if (started || selected)
+        if (pauseWhenUnfocused && (started || selected))
             pause('window-blur');
     });
     window.addEventListener('resize', world.resize);
@@ -421,6 +422,7 @@ async function boot() {
         setVolume: value => audio.setMasterVolume(value),
         setQuality: value => { world.engine.setHardwareScalingLevel(value === 'low' ? 2 : 1); world.resize(); },
         setSignalEnforcement: value => { signalEnforcement = value; sim.setSignalEnforcement(value); },
+        setPauseWhenUnfocused: value => { pauseWhenUnfocused = value; },
         replay: reset, returnToLibrary: () => { pause('return-to-library'); location.assign('/'); },
         stations: service.serviceStops.map(stop => ({id:stop.id, name:stop.name})), jumpToStation,
     });
