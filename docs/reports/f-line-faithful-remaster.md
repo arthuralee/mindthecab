@@ -2,6 +2,10 @@
 
 26 October 2026. Arthur selected **A — Faithful realism**, confirmed the lowest-effort direction, and emphasized the overall moving-cab feeling rather than texture inspection. The full supplied F family now has 36 additional remastered service variants. This is a playable first visual pass awaiting Arthur's assessment of the overall feel; the generated style studies were not game screenshots or a promise of identical rendering.
 
+## Feedback update
+
+The initial publication below is historical. Arthur subsequently reported seven track/platform/color issues. The content-only [track and Lexington recovery](f-line-track-recovery.md) records the saved v6 repairs and current verification/publication. It restores supplied source pieces, retains source baked tone, and adds narrow continuations at three uncovered switch blocks. No new detail-art pass was undertaken.
+
 ## Delivered scope
 
 The pass changes 23 shared source texture/backdrop inputs and 393 distinct mesh resources across the full service family. It restores concrete and timber, adds restrained ceramic/painted-steel/rail surface artwork, fits rail profiles below existing source rail tops, and reuses source-matched saved Stillwell/departure architectural improvements. A quiet generic urban daylight panorama replaces the former mountain compatibility image. Original black/tunnel background transitions remain. The skyline is artistic compatibility content, not a surveyed view of New York.
