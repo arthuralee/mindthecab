@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {groundMesh} from '../tools/f-remaster/ground';
-import {accessor} from '../tools/f-remaster/geometry';
+import {accessor} from '../tools/remaster/railProfiles';
 it('keeps gravel readable on both a horizontal bed and its vertical edge without changing geometry',()=>{
  const positions=[0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1],normals=[0,1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0,0],original=Buffer.alloc((positions.length+normals.length+12)*4);
  [...positions,...normals,...Array(12).fill(0)].forEach((v,i)=>original.writeFloatLE(v,i*4));

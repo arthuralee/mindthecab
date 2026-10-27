@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {appendRailProfiles,accessor} from '../tools/f-remaster/geometry';
+import {appendRailProfiles,accessor} from '../tools/remaster/railProfiles';
 function source(){
  const values=[[-.06,0,0],[.06,0,0],[.06,0,25],[-.06,0,0],[.06,0,25],[-.06,0,25]].flat(),buffer=Buffer.alloc(values.length*4);values.forEach((n,i)=>buffer.writeFloatLE(n,i*4));
  return {buffer,g:{buffers:[{uri:'source.bin',byteLength:buffer.length}],bufferViews:[{buffer:0,byteOffset:0,byteLength:buffer.length}],accessors:[{bufferView:0,componentType:5126,type:'VEC3',count:6}],images:[{uri:'rail.png'}],textures:[{source:0}],materials:[{pbrMetallicRoughness:{baseColorTexture:{index:0}}}],meshes:[{primitives:[{attributes:{POSITION:0},material:0}]}]}};

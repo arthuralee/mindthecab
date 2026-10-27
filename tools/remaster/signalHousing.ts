@@ -1,4 +1,4 @@
-import type {LegacyMesh} from '../../src/import/b3d';import {toGltf} from '../../src/import/gltf';import {box,metal} from './geometry';
+import type {LegacyMesh} from '../../src/import/b3d';import {toGltf} from '../../src/import/gltf';import {box,metal} from './sourceMeshDetails';
 /** Append opaque casing behind source lenses. Existing source arrays remain exact prefixes. */
 export function appendSignalHousing(input:any,bufferUri:string){
  const g=structuredClone(input),parts:LegacyMesh[]=[],steel=metal([.18,.20,.19,1]),edge=metal([.30,.32,.30,1]);

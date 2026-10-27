@@ -4,8 +4,8 @@ import {
 } from '@babylonjs/core';
 import type { CabState } from '../../../src/client/cab';
 
-import { artCabReadings, artCabNeedleRadians } from './cabReadings';
-export { artCabReadings, artCabNeedleRadians } from './cabReadings';
+import { artCabReadings, artCabNeedleRadians } from '../islandCabReadings';
+export { artCabReadings, artCabNeedleRadians } from '../islandCabReadings';
 const DEG = Math.PI / 180;
 
 /** Camera-local, fully dimensional visual study. It never changes the route camera or world lighting. */

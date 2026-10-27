@@ -1,8 +1,8 @@
 /** Explicit authoring only; ordinary package builds consume its saved outputs. */
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,statSync} from 'node:fs';
 import path from 'node:path';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';
-import {appendSignalHousing} from './signal';
-import {parseStaticObject} from '../nyc-remaster/source';import {toGltf} from '../../src/import/gltf';import {createPathResolver} from '../../src/import/files';import {decodeBmp,encodePng} from '../../src/import/image';import type {LegacyMesh,MeshMaterial} from '../../src/import/b3d';import {railDetail,towerFacade,bar,metal} from './geometry';
+import {appendSignalHousing} from '../remaster/signalHousing';
+import {parseStaticObject} from '../nyc-remaster/source';import {toGltf} from '../../src/import/gltf';import {createPathResolver} from '../../src/import/files';import {decodeBmp,encodePng} from '../../src/import/image';import type {LegacyMesh,MeshMaterial} from '../../src/import/b3d';import {railDetail,towerFacade,bar,metal} from '../remaster/sourceMeshDetails';
 const sourcePublic=path.resolve('reference-content/staging/public');
 const root=process.cwd(),library=path.join(root,'reference-content/library'),output=path.join(root,'reference-content/remaster/candidates/nyc-departure-v1');const service=JSON.parse(readFileSync(path.join(sourcePublic,'content/library/nyc-f-r46/service.json'),'utf8'));
 const resolveRoute=createPathResolver(path.join(library,'Routes/NYC Subway F Line - v5.0 RC'));const sha=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');const dependencies=new Map<string,string>(),files=new Set<string>();

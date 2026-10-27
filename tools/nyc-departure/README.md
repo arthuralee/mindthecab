@@ -15,7 +15,7 @@ Verify with:
 ```
 npx vitest run --config tools/nyc-departure/vitest.config.ts
 node --import tsx tools/nyc-departure/verify.ts
-npx tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck tools/nyc-departure/author.ts tools/nyc-departure/geometry.ts tools/nyc-departure/verify.ts tools/nyc-departure/geometry.test.ts tools/nyc-departure/signal.ts tools/nyc-departure/signal.test.ts
+npx tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck tools/nyc-departure/author.ts tools/remaster/sourceMeshDetails.ts tools/nyc-departure/verify.ts tools/nyc-departure/geometry.test.ts tools/remaster/signalHousing.ts tools/nyc-departure/signal.test.ts
 ```
 
 The saved glTF verifier checks unique file locks, confined transitive resources (including symlinks), finite vertex attributes and triangle winding relative to exported normals. It permits retained original source defects only where remaster counts do not exceed original counts. Current imported 117L geometry contains 140 normal/winding disagreements and several degenerate source triangles; new detail must not add these.

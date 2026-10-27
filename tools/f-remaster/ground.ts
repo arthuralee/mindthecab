@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {accessor} from './geometry';
+import {accessor} from '../remaster/railProfiles';
 export const groundPrefix='/content/routes/nyc-f-remastered/';
 export const groundHash=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
 export const groundJson=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');

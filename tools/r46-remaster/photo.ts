@@ -1,7 +1,7 @@
 /** Package saved photographic artwork into the existing sibling family; never generate art. */
 import{readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,symlinkSync,renameSync,cpSync,existsSync,rmSync,statSync}from'node:fs';
 import path from'node:path';import{isDeepStrictEqual}from'node:util';import{pathToFileURL}from'node:url';
-import{sha256,localRead,pinIndex,pinnedRead,savedName}from'./safety';
+import{sha256,localRead,pinIndex,pinnedRead,savedName}from'../content/saved-inputs';
 import{extendSourcePanel,PHOTO_EXTENSION}from'./photo-art';
 import{decodePng}from'../../src/import/png';
 import{consolidateR46Configurations}from'../content/r46Configurations';

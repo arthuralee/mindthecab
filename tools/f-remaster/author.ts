@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync,mkdirSync,existsSync,copyFileSync} from 'node
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {sharp,ceramic,steel,rail} from './surfaces';
-import {appendRailProfiles} from './geometry';
+import {appendRailProfiles} from '../remaster/railProfiles';
 const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const publicRoot=path.resolve('public'),full=process.argv.includes('--all');

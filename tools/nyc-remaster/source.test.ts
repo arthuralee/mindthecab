@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseStaticObject } from './source';
-import { box, metal, truss } from './geometry';
+import { box, metal, truss } from '../remaster/meshPrimitives';
 function outward(mesh:ReturnType<typeof box>){
  const center=mesh.vertices.reduce((a,v)=>a.map((n,i)=>n+v.position[i]/mesh.vertices.length),[0,0,0]);
  for(const face of mesh.faces){const [a,b,c]=face.indices.slice(0,3).map(i=>mesh.vertices[i].position);const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];assert.ok(n.reduce((s,x,i)=>s+x*(a[i]-center[i]),0)>0,'face normal points outwards');}

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {railDetail,towerFacade} from './geometry';import type {LegacyMesh} from '../../src/import/b3d';
+import {railDetail,towerFacade} from '../remaster/sourceMeshDetails';import type {LegacyMesh} from '../../src/import/b3d';
 const mesh:LegacyMesh={vertices:[{position:[-.8,0,0],uv:[0,1]},{position:[-.8,0,25],uv:[1,1]},{position:[-.72,0,25],uv:[1,0]},{position:[-.72,0,0],uv:[0,0]}],faces:[{indices:[0,1,2,3],doubleSided:true,material:{color:[1,1,1,1],texture:'rail.bmp'}}]};
 describe('source-fitted departure geometry',()=>{
  it('keeps rail running top elevation and its source centerline',()=>{const r=railDetail(mesh);expect(r.length).toBeGreaterThan(100);const heads=r[0].vertices.map(v=>v.position);expect(Math.max(...heads.map(v=>v[1]))).toBeCloseTo(0);expect(Math.min(...heads.map(v=>v[0]))).toBeCloseTo(-.8);expect(Math.max(...heads.map(v=>v[0]))).toBeCloseTo(-.72);expect(Math.min(...heads.map(v=>v[2]))).toBeCloseTo(0);expect(Math.max(...heads.map(v=>v[2]))).toBeCloseTo(25);});

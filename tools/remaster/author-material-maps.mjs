@@ -5,9 +5,18 @@ import { deflateSync } from 'node:zlib';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-const size=1024;
-const output=path.resolve(import.meta.dirname,'../../reference-content/remaster/candidates/nyc-f-r46-study-v1/materials/surface-v2');
-await mkdir(output,{recursive:true});
+const args=process.argv.slice(2);
+if(!args.length||args.includes('--help')){
+ console.log('Usage: node tools/remaster/author-material-maps.mjs <new-output-directory> [size: 16..2048] [tile,concrete,paint,timber]');
+ process.exit(args.includes('--help')?0:1);
+}
+const output=path.resolve(args[0]),size=Number(args[1]??1024);
+if(!Number.isInteger(size)||size<16||size>2048)throw Error('Map size must be an integer from 16 to 2048');
+const requested=(args[2]??'tile,concrete,paint,timber').split(',');
+if(!requested.length||new Set(requested).size!==requested.length||requested.some(n=>!['tile','concrete','paint','timber'].includes(n)))throw Error('Select distinct tile,concrete,paint,timber materials');
+// Require a fresh directory; saved reviewed maps must never be overwritten.
+await mkdir(path.dirname(output),{recursive:true});
+await mkdir(output);
 const mod=(x,n)=>(x%n+n)%n,clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 function hash(x,y){let n=Math.imul(x+1987,374761393)^Math.imul(y+233,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
@@ -22,7 +31,7 @@ const crcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++
 function chunk(type,data){const name=Buffer.from(type),body=Buffer.concat([name,data]);let crc=0xffffffff;for(const byte of body)crc=crcTable[(crc^byte)&255]^(crc>>>8);const result=Buffer.alloc(data.length+12);result.writeUInt32BE(data.length);name.copy(result,4);data.copy(result,8);result.writeUInt32BE((crc^0xffffffff)>>>0,result.length-4);return result;}
 function png(pixels){const rows=Buffer.alloc((size*4+1)*size);for(let y=0;y<size;y++)pixels.copy(rows,y*(size*4+1)+1,y*size*4,(y+1)*size*4);const header=Buffer.alloc(13);header.writeUInt32BE(size,0);header.writeUInt32BE(size,4);header[8]=8;header[9]=6;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);}
 const manifest={status:'candidate-awaiting-visual-review',authoring:'Analytic periodic height and roughness fields; original color images untouched',channelConvention:'Normal RGB = tangent-space XYZ, ORM RGB = occlusion/roughness/metallic, alpha=255; read as linear data',maps:[]};
-for(const [name,def] of Object.entries(definitions)){
+for(const [name,def] of Object.entries(definitions).filter(([name])=>requested.includes(name))){
  const heights=new Float32Array(size*size),orm=Buffer.alloc(size*size*4),normal=Buffer.alloc(size*size*4);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=y*size+x,s=def.sample(x/size,y/size);heights[i]=s.height;orm[i*4]=Math.round(s.ao*255);orm[i*4+1]=Math.round(s.rough*255);orm[i*4+2]=0;orm[i*4+3]=255;}
  const pixelMeters=def.meters/size;

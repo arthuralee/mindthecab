@@ -8,7 +8,7 @@ import { toGltf } from '../../src/import/gltf';
 import { createPathResolver } from '../../src/import/files';
 import { decodeBmp, encodePng } from '../../src/import/image';
 import type { LegacyMesh, MeshMaterial } from '../../src/import/b3d';
-import { box, truss, metal } from './geometry';
+import { box, truss, metal } from '../remaster/meshPrimitives';
 const root=process.cwd(), library=path.join(root,'reference-content/library');
 const output=path.join(root,'reference-content/remaster/candidates/nyc-source-v1');
 const study=path.join(root,'reference-content/remaster/candidates/nyc-f-r46-study-v1/materials');

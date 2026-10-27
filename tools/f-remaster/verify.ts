@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {accessor} from './geometry';
+import {accessor} from '../remaster/railProfiles';
 import {applySourceTone} from './recovery';
 const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
 const root=path.resolve(process.argv[2]??'reference-content/remaster/candidates/f-faithful-sample-v1');

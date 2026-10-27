@@ -1,7 +1,7 @@
 import{afterEach,expect,it}from'vitest';
 import{mkdtempSync,mkdirSync,writeFileSync,rmSync}from'node:fs';import path from'node:path';import{tmpdir}from'node:os';
 import{assemblePhotoExtension,extendSourcePanel,PHOTO_EXTENSION}from'../tools/r46-remaster/photo-art';
-import{buildR46Photo}from'../tools/r46-remaster/photo';import{sha256}from'../tools/r46-remaster/safety';
+import{buildR46Photo}from'../tools/r46-remaster/photo';import{sha256}from'../tools/content/saved-inputs';
 import{encodePng,type RgbaImage}from'../src/import/image';import{decodePng}from'../src/import/png';
 const roots:string[]=[];afterEach(()=>{for(const root of roots.splice(0))rmSync(root,{recursive:true,force:true});});
 function image(height:number):RgbaImage{const pixels=new Uint8Array(1280*height*4);for(let y=0;y<height;y++)for(let x=0;x<1280;x++){const i=(y*1280+x)*4;pixels[i]=80;pixels[i+1]=90;pixels[i+2]=70;pixels[i+3]=(x>=237&&x<458||x>=867&&x<1221)?255:0;}return{width:1280,height,pixels};}

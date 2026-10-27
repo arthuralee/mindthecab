@@ -1,0 +1,45 @@
+# Conversion and remaster tools
+
+Run commands from the repository root. Start with the [content workflow](../docs/content-workflow.md), [shared-workspace precautions](../docs/agent-handoff.md) and, for creative work, the [remastering skill](../skills/remaster-route/SKILL.md). Saved candidate assets and approval records remain authoritative; authoring and publishing are separate operations.
+
+## Reusable entry points
+
+| Task | Command or module |
+| --- | --- |
+| Extract downloads, preserving source identities | `python3 tools/extract-bve-library.py --help` |
+| Audit source route syntax | `python3 tools/audit-bve-routes.py --help` |
+| Convert, publish and verify saved imports | `npm run bulk:convert`, `bulk:publish`, `bulk:verify`; see [bulk guidance](bulk/README.md) |
+| Check source dependencies before remastering | `npm run bulk:check-dependencies -- --route <source-route-id>` |
+| Check full-service semantics and driving | `npm run bulk:verify-services` |
+| Verify the installed library | `npm run verify:library` |
+| Preview any saved complete stage or partial owner overlay | `node --import tsx tools/content/preview.ts <saved-public-root> [port]` |
+| Measure any normalized train's acceleration and braking | `node --import tsx tools/content/benchmark-train.ts <train.json> [target-kmh] [new-report.json]` |
+| Author periodic normal/ORM maps into a fresh directory | `node tools/remaster/author-material-maps.mjs <new-output-directory> [size] [tile,concrete,paint,timber]` |
+| Upload selected owners to hosting | `npm run upload:content:dry-run -- --help`; see the hosting options before publishing |
+| Compare native simulation trajectories | [reference probes](reference/) |
+
+The preview serves `/content/` files from the selected stage, falling through to the installed library for files absent from a partial overlay. A complete stage must contain its own catalog. It listens only on localhost, disables HMR, and does not build, activate or approve content. Stop the server you started after review.
+
+The train benchmark uses normal simulation commands on level track for every power/service-brake notch and emergency braking. It retains source delays, jerk and handling. Trials stop at their time bound and report unreachable targets; the output is a diagnostic, not validation against a real train. Input files remain unchanged and an existing output report is never overwritten.
+
+Material maps are mathematical appearance recipes, not recovered scans. Size defaults to 1024; the optional comma-separated material selection defaults to all four. Output requires a new directory. Packaging must consume reviewed saved maps rather than invoke this authoring command.
+
+## Shared offline modules
+
+| Module | Responsibility |
+| --- | --- |
+| `content/saved-inputs.ts` | Confined saved-file reads, hashes, pin validation and typed cab-control validation |
+| `content/package.ts`, `families.ts`, `verify.ts` | Canonical owner assembly, reconciled publication and closure verification |
+| `remaster/railProfiles.ts` | Append rail head/web/foot detail to source glTF quads while retaining original geometry |
+| `remaster/meshPrimitives.ts` | Solid members, boxes and UV-fitted trusses |
+| `remaster/sourceMeshDetails.ts`, `signalHousing.ts` | Source-fitted rail/facade details and append-only signal casings |
+| `remaster/clipMesh.ts`, `overrides.ts`, `immutable.ts` | Mesh clipping, source-bound replacement checks and immutable output publication |
+| `remaster/audioLoop.ts`, `prepareAudio.ts` | Offline loop crossfades and WAV preparation |
+
+## Saved package pipelines
+
+The [Island](remaster/README.md), [F route](f-remaster/README.md), [R46](r46-remaster/README.md), [A279](a279-remaster/README.md), [1973 Stock](lt1973-remaster/README.md) and [C341](c341-remaster/README.md) pipelines contain package-specific mappings and source guards. They remain necessary to republish saved content. Their names intentionally identify their scope; they are not arbitrary-route remaster commands.
+
+`content/repair-*`, retirement policies and exact source-recovery modules preserve prior repairs and player selections during later publication. `library/`, `build-content.ts` and migration modules retain legacy curated source-package compatibility. Inspect prerequisites before using these older inputs.
+
+Put reusable commands here with explicit inputs, bounded checks and documented outputs. Keep captures and generated assets in ignored evidence/candidate directories. Remove temporary experiment or activation scripts after extracting useful logic and recording the outcome; do not retain executable scripts as the only record of a source decision.

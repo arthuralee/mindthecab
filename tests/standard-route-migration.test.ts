@@ -9,7 +9,7 @@ import {clipSourceMesh} from '../tools/remaster/clipMesh';
 import {readAccessor} from '../tools/remaster/islandSource';
 import {islandCabControls,islandAudioEnvironment} from '../tools/remaster/islandPresentation';
 import {savedCabControlValue} from '../src/client/savedCabControls';
-import {artCabReadings,artCabNeedleRadians} from '../tools/remaster/study/cabReadings';
+import {artCabReadings,artCabNeedleRadians} from '../tools/remaster/islandCabReadings';
 import {validateScenery} from '../src/content/scenery';
 import {validateAudioEnvironment} from '../src/content/audio';
 const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');

@@ -3,7 +3,7 @@ import { writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { localRead, savedName, pinnedRead, pinIndex, validateControls } from './safety';
+import { localRead, savedName, pinnedRead, pinIndex, validateControls } from '../content/saved-inputs';
 import { publishFamilyOverlay } from '../content/families';
 import { withCompatibleRemasteredTrains, type ContentLibrary } from '../../src/content/library';
 import type { SavedCabControl } from '../../src/content/delivery';

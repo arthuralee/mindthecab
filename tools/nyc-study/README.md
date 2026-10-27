@@ -25,7 +25,7 @@ Open <http://127.0.0.1:4173/content/nyc-art-preview/index.html> with the existin
 
 The two saved generated color images are 1254 × 1254. Tile coverage is nominally 1.2 × 1.2 m with eight tiles per axis; concrete coverage is 2 × 2 m. Exact dimensions, hashes, prompts and approval distinctions are in the candidate directory. Surface Study 02 adds eight mathematically authored 1024 × 1024 normal/ORM maps for tile, concrete, paint and sleeper timber. They are designed relief and roughness fields, not detail recovered from color images or measured scans. Original color files remain unchanged. No source replacements, train audio or operation changes are included.
 
-`node tools/nyc-study/author-surfaces.mjs` is the separate explicit authoring operation for these periodic data maps. It writes saved candidate PNGs and provenance. Normal packaging does not call it. The generated photographic color images are never recreated by this tool.
+`node tools/remaster/author-material-maps.mjs` is the separate explicit authoring operation for these periodic data maps. It writes saved candidate PNGs and provenance. Normal packaging does not call it. The generated photographic color images are never recreated by this tool.
 
 ## Surface Study 02 — verified candidate, 24 October 2026
 

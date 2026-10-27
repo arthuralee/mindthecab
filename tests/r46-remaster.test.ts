@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildR46Overlay } from '../tools/r46-remaster/publish';
-import { sha256 } from '../tools/r46-remaster/safety';
+import { sha256 } from '../tools/content/saved-inputs';
 import { withCompatibleRemasteredTrains } from '../src/content/library';
 import {consolidateR46Configurations} from '../tools/content/r46Configurations';
 

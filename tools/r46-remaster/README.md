@@ -99,7 +99,7 @@ Run from the repository root:
 ```sh
 npx vitest run tests/r46-remaster.test.ts
 npm run typecheck
-npx tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck tools/r46-remaster/publish.ts tools/r46-remaster/safety.ts tools/r46-remaster/scene.ts
+npx tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck tools/r46-remaster/publish.ts tools/content/saved-inputs.ts tools/r46-remaster/scene.ts
 ```
 
 The fixture tests use temporary roots and exercise preservation, deterministic

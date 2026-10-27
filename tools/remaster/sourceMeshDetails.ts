@@ -1,5 +1,5 @@
 import type { LegacyMesh, MeshMaterial } from '../../src/import/b3d';
-import { bar, box, metal } from '../nyc-remaster/geometry';
+import { bar, box, metal } from './meshPrimitives';
 export {bar,box,metal};
 type V=[number,number,number];
 const mix=(a:V,b:V,t:number)=>a.map((x,i)=>x+(b[i]-x)*t) as V;

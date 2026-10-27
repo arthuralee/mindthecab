@@ -4,7 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {sharp} from './surfaces';
-import {accessor} from './geometry';
+import {accessor} from '../remaster/railProfiles';
 import {sourceToneGain} from './recovery';
 const hash=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex'),json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const [input,work]=process.argv.slice(2);assert(input&&work,'Use <saved gravel image> <fresh preview directory>');
