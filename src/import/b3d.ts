@@ -308,11 +308,22 @@ export function combineLegacyMeshes(meshes: readonly LegacyMesh[]): LegacyMesh[]
   return combined.vertices.length||combined.faces.length?[combined]:[];
 }
 
-/** Optional scenery recovery: discard an isolated malformed face, preserving vertex numbering. */
+/** Optional scenery recovery: retain valid commands around isolated native-ignored source defects. */
 export function parseB3dRecovering(text: string, sourceName: string, onRecovery: (message: string) => void): LegacyMesh[] {
   const lines = text.split(/\r?\n/);
   const reported = new Set<string>();
   const recover = (message: string) => { if (!reported.has(message)) { reported.add(message); onRecovery(message); } };
+  // OpenBVE CSVB3DFile parses column zero as the command. Empty commands do
+  // nothing; orphan vertex/face arguments are not an implicit previous command.
+  // Restrict recovery to numeric/axis placeholders so embedded named commands
+  // (including native multi-column syntax) still require explicit support.
+  if (/\.csv$/i.test(sourceName)) for (const [index, raw] of lines.entries()) {
+    const value = raw.replace(/^\uFEFF/, '').replace(/;.*/, '').trim();
+    if (value.startsWith(',') && value.split(',').every(cell => /^(?:[xyz]|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)?$/i.test(cell.trim())) && !/^[,\s]+$/.test(value)) {
+      recover(`${sourceName}:${index + 1}: empty CSV command ignored: ${raw}`);
+      lines[index] = '';
+    }
+  }
   for (let attempt = 0; attempt <= lines.length; attempt++) {
     try { return parseB3d(lines.join('\n'), sourceName, undefined, (line, argument, value) => recover(`${sourceName}:${line}: invalid vertex component ${argument} ${JSON.stringify(value)} defaulted to zero, matching native object parsing`)); }
     catch (error) {

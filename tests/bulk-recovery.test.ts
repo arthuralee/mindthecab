@@ -3,6 +3,19 @@ import {parseB3d,parseB3dRecovering} from '../src/import/b3d';
 import {parsePanel2Cfg,bindPanelImages} from '../src/import/panel2';
 import {acceptedRecoveryCategory,trainMatchesRoute,flangeCompatibilityMessage} from '../tools/bulk/publish';
 describe('authorized optional content recovery',()=>{
+ it('ignores empty CSV numeric/axis command rows without inventing faces or losing later geometry',()=>{
+  const valid='CreateMeshBuilder\nAddVertex,0,0,0\nAddVertex,1,0,0\nAddVertex,0,1,0\nFace,0,1,2';
+  const source=valid+'\n ,2,3,4,5\n,x,y,z,\nTranslate,2,3,4\n'+valid;
+  const notes:string[]=[];const recovered=parseB3dRecovering(source,'tunnel.CSV',m=>notes.push(m));
+  expect(recovered).toEqual(parseB3d(valid+'\n\n\nTranslate,2,3,4\n'+valid,'tunnel.CSV'));
+  expect(recovered.flatMap(m=>m.faces)).toHaveLength(2);expect(notes).toHaveLength(2);
+  expect(notes[0]).toContain('tunnel.CSV:6: empty CSV command ignored');
+  expect(acceptedRecoveryCategory('OBJECT_EMPTY_COMMAND_IGNORED: '+notes[0])).toBe('scenery');
+  expect(()=>parseB3d(source,'tunnel.csv')).toThrow('invalid B3D syntax');
+  expect(()=>parseB3dRecovering(source,'tunnel.b3d',()=>{})).toThrow('invalid B3D syntax');
+  for(const row of [',MysteryCommand,1,2',',0,0,0,CreateMeshBuilder','MysteryCommand,1,2'])expect(()=>parseB3dRecovering(valid+'\n'+row,'tunnel.csv',()=>{})).toThrow();
+  expect(()=>parseB3dRecovering(source+'\nFace,0,9,2\nMysteryCommand,1','tunnel.csv',()=>{})).toThrow('tunnel.csv:15:');
+ });
  it('recovers native invalid vertex defaults without dropping source rail builders or weakening other numbers',()=>{
   const source='CreateMeshBuilder\nAddVertex,.001,.05,.\nAddVertex,.001,-.1,.\nAddVertex,.1,.05,25\nAddFace,0,1,2';
   const notes:string[]=[];const mesh=parseB3dRecovering(source,'rail.csv',message=>notes.push(message))[0];
