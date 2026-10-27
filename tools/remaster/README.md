@@ -36,9 +36,9 @@ node --import tsx tools/remaster/standardize.ts <public-root> <work-root>
 
 Use `BASE_URL=<preview-url> node tests/browser/island-remaster.mjs` for matching views, repeated disposal and a full drive. `REVIEW_MODE=source REVIEW_LAUNCH=island-line-a246` selects original views. `tests/browser/shared-route-runtime.mjs` also checks shared rendering and independent cab combinations. Acoustic review commands are linked from the [remastering skill](../../skills/remaster-route/SKILL.md#review-and-save).
 
-## Archived study
+## Shared authoring tools and historical study
 
-`export:remaster` exports the older procedural concept. It requires an explicitly restored authoring environment, including the source package and `public/content/art-study/materials/concrete-v1.png`; it is not available through the active game. Its exporter defaults to `reference-content/remaster/approved/`. `REMASTER_AUTHOR_URL` selects the authoring preview, and `REMASTER_MOVING_DOORS=1` with a separate `REMASTER_EXPORT_DIRECTORY` saves the optional three-bay motion candidate. Selecting this older output for packaging does not make it current or approved. Consult the [study provenance](../../docs/reports/art-study-provenance.md) and [handoff](../../docs/reports/art-study-handoff.md) before restoring it.
+See the [tool index](../README.md) for shared geometry, rail detail, periodic material maps, stage preview and train diagnostics. The old procedural concept exporter and its standalone art scenes were removed in the [script audit](../../docs/reports/script-tooling-audit.md). Saved outputs, approval records and historical reports remain available. Legacy saved-package build/verification and source-bound full-line authoring below remain separate from generating new artwork.
 
 ## Full supplied Island Line
 

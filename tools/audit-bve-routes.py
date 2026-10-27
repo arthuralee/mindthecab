@@ -1,7 +1,13 @@
 """Read-only static RW/B3D/CSV candidate audit; not a BVE loader or compatibility claim."""
 from pathlib import Path
-import re,json,posixpath,sys
-root=Path(sys.argv[1] if len(sys.argv)>1 else 'reference-content/library')
+import re,json,posixpath,argparse
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('library',type=Path)
+parser.add_argument('--output',type=Path,required=True)
+args=parser.parse_args()
+root=args.library
+if not root.is_dir():parser.error('Source library must be an existing directory')
+if args.output.exists():parser.error('Keep saved reports; choose a new output path')
 files=[p for p in root.rglob('*') if p.is_file()]
 index={str(p).casefold():p for p in files}
 def text(p):
@@ -85,7 +91,7 @@ def is_route_entry(p):
  return bool(re.search(r'^\s*\[railway\]\s*$',source,re.M|re.I) and re.search(r'^\s*\[train\]\s*$',source,re.M|re.I))
 routes=[p for p in files if is_route_entry(p)]
 results=[audit(p) for p in sorted(routes)]
-out=Path('docs/reports/bve-content-audit/route-reference-audit.json');out.write_text(json.dumps(results,ensure_ascii=False,indent=2).replace(str(root)+'/', '')+'\n')
+out=args.output;out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(results,ensure_ascii=False,indent=2).replace(str(root)+'/', '')+'\n')
 for r in results:
  missing=[x['reference'] for x in r['directReferences'] if not x['resolved']];tex=[x for x in r['textureReferences'] if not x['resolved']]
  print(Path(r['path']).name,'stations',len(r['stations']),'direct',len(r['directReferences']),'missing',len(missing),'objects',r['objectClosureCount'],'textureUses',r['textureLoadUses'],'missingTextureUses',len(tex));print('MISSING',missing);print('TEXTURES',sorted(set(x['reference'] for x in tex)))

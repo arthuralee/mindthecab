@@ -7,7 +7,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Task | Command or module |
 | --- | --- |
 | Extract downloads, preserving source identities | `python3 tools/extract-bve-library.py --help` |
-| Audit source route syntax | `python3 tools/audit-bve-routes.py --help` |
+| Audit source route syntax | `python3 tools/audit-bve-routes.py <source-library> --output <new-report.json>` |
 | Convert, publish and verify saved imports | `npm run bulk:convert`, `bulk:publish`, `bulk:verify`; see [bulk guidance](bulk/README.md) |
 | Check source dependencies before remastering | `npm run bulk:check-dependencies -- --route <source-route-id>` |
 | Check full-service semantics and driving | `npm run bulk:verify-services` |

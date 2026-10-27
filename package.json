@@ -26,12 +26,13 @@
     "verify:remaster": "node --import tsx tools/remaster/verify.ts",
     "soften:island-remaster": "node --import tsx tools/remaster/soften-island.ts",
     "export:island-remaster": "node --import tsx tools/remaster/export-island.ts",
-    "export:remaster": "node --import tsx tools/remaster/export.ts",
     "build:library": "node --import tsx tools/library/build.ts",
     "verify:library": "node --import tsx tools/content/verify.ts",
     "publish:remaster": "node --import tsx tools/remaster/publish.ts",
     "migrate:content": "node --import tsx tools/content/migrate.ts",
-    "migrate:families": "node --import tsx tools/content/families.ts"
+    "migrate:families": "node --import tsx tools/content/families.ts",
+    "preview:content": "node --import tsx tools/content/preview.ts",
+    "benchmark:train": "node --import tsx tools/content/benchmark-train.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",
