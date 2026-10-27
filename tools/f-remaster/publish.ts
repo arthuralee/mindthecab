@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {verifyCanonicalContent} from '../content/verify';
 import {applyFServiceSelection,F_SERVICE_SELECTION,isRetiredFRoute} from '../content/fServiceSelection';
+import {retainSavedGround} from './ground';
 const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const family='nyc-f-remastered',prefix=`/content/routes/${family}/`;
@@ -103,7 +104,8 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  manifest.sources=[...new Map([...manifest.sources,...sourceManifest.sources].map((s:any)=>[JSON.stringify(s),s])).values()];
  manifest.files=[...pins.values()].sort((a,b)=>a.url.localeCompare(b.url));manifest.buildId=sha(json({variants:manifest.variants,files:manifest.files})).slice(0,24);
  writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(applyFServiceSelection(catalog)));
- const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:sha(liveSourceManifestBytes),targetManifestSha256:sha(targetManifestBytes),summaries,buildId:manifest.buildId};
+ const ground=retainSavedGround(stage,manifest,publicRoot);
+ const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:sha(liveSourceManifestBytes),targetManifestSha256:sha(targetManifestBytes),summaries,buildId:ground?.buildId??manifest.buildId};
  mkdirSync(workRoot,{recursive:true});writeFileSync(path.join(workRoot,'staging.json'),json(record));
  return record;
 }
