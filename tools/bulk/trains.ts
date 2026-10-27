@@ -50,7 +50,8 @@ export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrain
  // Hash every source, including unsupported plugin/cab dependencies, without executing any.
  const files=walk(root);for(const f of files)read(f);
  for(const f of files.filter(f=>/\.(wav|mp3|flac|bmp|png)$/i.test(f)))try{asset(f)}catch(e){diagnostics.push(`Asset conversion failed ${slash(path.relative(root,f))}: ${String(e)}`)}
- let train=parseTrainDat(text(path.join(library,v.sourcePath)),v.sourcePath,{id:v.id,name:path.basename(root)},{cabSectionAlias:true});
+ let train=parseTrainDat(text(path.join(library,v.sourcePath)),v.sourcePath,{id:v.id,name:path.basename(root)},{cabSectionAlias:true,nativeAccelerationRecovery:true});
+ diagnostics.push(...train.diagnostics.filter(message=>message.startsWith('ACCELERATION_RECOVERY:')));
  const extFile=resolve(path.dirname(path.join(library,v.sourcePath)),'extensions.cfg')??lookup('extensions.cfg');
  const units=train.car.motorCars+train.car.trailerCars;const set=/Car Lengths\/(4|8) Car Set\//i.exec(v.sourcePath),folderCount=/R46 2014 \((4|8) Car\)/i.exec(v.assetRoot);
  const physical=set?Number(set[1]):folderCount?Number(folderCount[1]):units;
@@ -74,7 +75,7 @@ export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrain
  const unsupported=files.filter(f=>/\.(animated|dll|exe|so|dylib|a)$/i.test(f)).map(f=>slash(path.relative(root,f)));
  if(unsupported.length)diagnostics.push(`${unsupported.length} animated/native files inventoried; native code is not executed. Only the typed cab subset is recovered; other exterior animation/assemblies remain unsupported.`);
  diagnostics.push('Partial conversion: authored 120 km/h simulation ceiling and parser geometric defaults retained where absent; no generation/remastering.');
- train.diagnostics.push(...diagnostics);json('train.json',train);json('panel.json',panel);json('assets.json',{assets,exteriors,unsupported});
+ train.diagnostics.push(...diagnostics.filter(message=>!train.diagnostics.includes(message)));json('train.json',train);json('panel.json',panel);json('assets.json',{assets,exteriors,unsupported});
  result.assetCount=Object.keys(assets).length;result.trainUrl=prefix+'train.json';result.panelUrl=prefix+'panel.json';result.manifestUrl=prefix+'manifest.json';
  const manifest={schemaVersion:1,id:v.id,source:v,conversion:'deterministic-offline-no-generation',status:'partial',dependencyClosure:{sourceFiles:[...sources].sort(([a],[b])=>a.localeCompare(b,'en')).map(([path,sha256])=>({path,sha256})),assets},files:[...outputs].sort(([a],[b])=>a.localeCompare(b,'en')).map(([file,info])=>({url:prefix+file,...info})),diagnostics};json('manifest.json',manifest);
  }catch(e){result.status='failed';diagnostics.push(String(e));json('failure.json',result)}return result;

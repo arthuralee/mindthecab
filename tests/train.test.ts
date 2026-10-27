@@ -44,6 +44,18 @@ describe("selected A246 BVE2060000 import", () => {
     expect(t.devices.atc).toBe(false);
     expect(t.devices.constantSpeed).toBe(true);
   });
+  it("recovers a zero stage-one acceleration with the native SI default only when enabled", () => {
+    const source = a246Characteristics.replace("4.8,4.8,65,65,4", "4.8,0,130,22,1");
+    expect(() => parseTrainDat(source, "source.dat")).toThrow(/invalid acceleration curve/);
+    const recovered = parseTrainDat(source, "source.dat", undefined, {nativeAccelerationRecovery: true});
+    const curve = recovered.accelerationCurves[2]!;
+    expect(curve).toEqual({initialAccelerationMps2: 4.8/3.6, stageOneAccelerationMps2: 1, stageOneSpeedMps: 130/3.6, stageTwoSpeedMps: 130/3.6, exponent: 1});
+    expect(accelerationAt(curve, 65/3.6)).toBeCloseTo((4.8/3.6+1)/2, 12);
+    expect(accelerationAt(curve, 260/3.6)).toBeCloseTo(.5, 12);
+    expect(recovered.diagnostics.filter(d=>d.startsWith('ACCELERATION_RECOVERY:'))).toHaveLength(2);
+    expect(() => parseTrainDat(source.replace("4.8,0,130", "4.8,-1,130"), "source.dat", undefined, {nativeAccelerationRecovery: true})).toThrow(/invalid acceleration curve/);
+    expect(parseTrainDat(a246Characteristics, "source.dat", undefined, {nativeAccelerationRecovery: true})).toEqual(parseTrainDat(a246Characteristics, "source.dat"));
+  });
   it("matches independent analytic acceleration stages from pinned OpenBVE formula", () => {
     const t = parseTrainDat(a246Characteristics),
       curve = t.accelerationCurves[2]!;

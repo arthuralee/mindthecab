@@ -101,7 +101,7 @@ export function parseTrainDat(
   text: string,
   sourceName = "A246/Train.dat",
   identity?: { id: string; name: string },
-  options: { cabSectionAlias?: boolean } = {},
+  options: { cabSectionAlias?: boolean; nativeAccelerationRecovery?: boolean } = {},
 ): ImportedTrain {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
   const sourceFormat = lines[0]?.trim().toUpperCase();
@@ -164,17 +164,21 @@ export function parseTrainDat(
     car[4]! <= 0
   )
     throw new Error(`${sourceName}: invalid notch/car count or dimensions`);
+  const accelerationRecovery: string[] = [];
   const curves = (sections["#acceleration"] ?? [])
     .slice(0, powerNotches)
     .map((row) => {
       const n = row.text.split(",").map(Number);
-      if (n.length !== 5 || !n.every(Number.isFinite) || n.some((x) => x <= 0))
+      const recoverStageOne = options.nativeAccelerationRecovery && n[1] === 0;
+      if (n.length !== 5 || !n.every(Number.isFinite) || n.some((x, index) => x <= 0 && !(index === 1 && recoverStageOne)))
         throw new Error(
           `${sourceName}:${row.line}: invalid acceleration curve`,
         );
+      if (recoverStageOne) accelerationRecovery.push(`ACCELERATION_RECOVERY: ${sourceName}:${row.line}: zero stage-one acceleration uses OpenBVE's 1 m/s² default; source values retained in provenance.`);
+      if (options.nativeAccelerationRecovery && n[3]! < n[2]!) accelerationRecovery.push(`ACCELERATION_RECOVERY: ${sourceName}:${row.line}: stage-two speed ${n[3]} km/h raised to stage-one speed ${n[2]} km/h, matching OpenBVE.`);
       return {
         initialAccelerationMps2: n[0]! / 3.6,
-        stageOneAccelerationMps2: n[1]! / 3.6,
+        stageOneAccelerationMps2: recoverStageOne ? 1 : n[1]! / 3.6,
         stageOneSpeedMps: n[2]! / 3.6,
         stageTwoSpeedMps: Math.max(n[2]!, n[3]!) / 3.6,
         exponent: n[4]!,
@@ -302,7 +306,7 @@ export function parseTrainDat(
         Array.from({ length: 10 }, (_, i) => [`motor${i}`, `Motor${i}.wav`]),
       ),
     },
-    diagnostics: identity ? [
+    diagnostics: [...accelerationRecovery, ...(identity ? [
       "Browser compatibility mode: native plugins, animated cab, external ATS and source panel logic are not executed.",
       "Train.dat acceleration, delays, brake, car mass and motor tables imported; 120km/h simulation boundary is authored.",
     ] : [
@@ -310,7 +314,7 @@ export function parseTrainDat(
       "Explicit repair: source #CAR front motor flag0 with8motor/0trailer creates a massless unpowered front car in OpenBVE; normalized to flag1 for8powered120t/144m. Raw and normalized native trajectories retained separately.",
       "Default ATS-Sn enabled; ATC/EB disabled. No source route operational beacons; training safety is separately authored.",
       "120km/h simulation boundary is authored; train.dat specifies no maximum speed.",
-    ],
+    ])],
   };
 }
 

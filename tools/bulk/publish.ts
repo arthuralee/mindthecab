@@ -24,6 +24,7 @@ export interface PendingFeature {featureId:string;sourceId:string;message:string
 export interface PublishReport {schemaVersion:1;launches:string[];pending:PendingFeature[];dryRun:boolean;summary:{runnableServices:number;pendingSources:number;requiredConverterOrCoreRepairs:number}}
 /** User authorization: optional scenery/media recovery, generic cab and native ATS disclosure. */
 export function acceptedRecoveryCategory(message:string):string|undefined {
+ if (/^ACCELERATION_RECOVERY:/.test(message))return 'native-acceleration-recovery';
  if (/:\d+: invalid vertex component [1-6] .* defaulted to zero, matching native object parsing$/.test(message))return 'scenery';
  if (/^SOURCE_EXPRESSION_OMITTED:/.test(message)&&/unmatched parentheses.*omitted from partial normalization: @(?:freeobj\(0,76|fog\(100,200,0,0,00)\s*$/.test(message))return 'source-syntax-defects';
  if (/^SOURCE_EXPRESSION_OMITTED:/.test(message)&&(/malformed expression (?:\.|[+\-\d.; ]+); rejected expression/.test(message)||/malformed command at @@\w+.*omitted from partial normalization: @$/.test(message)))return 'source-syntax-defects';
