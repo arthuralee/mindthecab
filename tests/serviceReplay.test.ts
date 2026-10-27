@@ -96,6 +96,7 @@ describe("recorded imported Sheung Wan → Central → Admiralty service", () =>
   it("completes separate labelled restrictive training using only public commands", () => {
     const training = {
       ...config,
+      signalEnforcement: true,
       trainingSignal: {
         id: "training-signal",
         positionMeters: 1800,

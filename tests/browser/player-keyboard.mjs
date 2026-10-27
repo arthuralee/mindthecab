@@ -21,6 +21,7 @@ try {
         return window.resumeMode === 'pending' ? new Promise(resolve => { window.finishStart = resolve; }) : true;
       },
       setVolume: volume => { window.volume = volume; }, setQuality: quality => { window.quality = quality; },
+      setSignalEnforcement: enabled => { window.signalEnforcement = enabled; },
       replay: () => { window.replays++; }, returnToLibrary: () => { window.routes++; },
     });
   });
@@ -54,11 +55,19 @@ try {
   // Native select type-ahead works in headless macOS Chrome as well as desktop browsers.
   await press('l');
   assert.equal(await dialog.getByLabel('Quality').inputValue(), 'low');
+  await press('Tab'); assert.equal(await focused(), 'signalEnforcement');
+  assert.equal(await dialog.getByLabel('Signal enforcement').inputValue(), 'off');
+  assert.equal(await page.evaluate(() => window.signalEnforcement), false);
+  await dialog.getByLabel('Signal enforcement').selectOption('on');
+  assert.equal(await page.evaluate(() => window.signalEnforcement), true);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('mindthecab.player.settings')).signalEnforcement), true);
   await press('Tab'); assert.equal(await focused(), 'Reset');
   await press('Enter');
   assert.equal(await focused(), 'Reset');
   assert.equal(await dialog.getByLabel('Volume').inputValue(), '0.7');
   assert.equal(await dialog.getByLabel('Quality').inputValue(), 'high');
+  assert.equal(await dialog.getByLabel('Signal enforcement').inputValue(), 'off');
+  assert.equal(await page.evaluate(() => window.signalEnforcement), false);
   await press('Escape'); assert.equal(await focused(), 'Settings');
   await press('ArrowUp'); await press('Space');
   await dialog.getByRole('heading', {name: 'Controls', exact: true}).waitFor();

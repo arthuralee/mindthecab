@@ -4,12 +4,20 @@ const saved = (value: string | null) => vi.stubGlobal('localStorage', { getItem:
 describe('player settings storage', () => {
   afterEach(() => vi.unstubAllGlobals());
   it('uses usable defaults when storage is broken or absent', () => {
-    saved(null); expect(readPlayerSettings()).toEqual({ volume: .7, quality: 'high' });
-    saved('{broken'); expect(readPlayerSettings()).toEqual({ volume: .7, quality: 'high' });
+    saved(null); expect(readPlayerSettings()).toEqual({ volume: .7, quality: 'high', signalEnforcement: false });
+    saved('{broken'); expect(readPlayerSettings()).toEqual({ volume: .7, quality: 'high', signalEnforcement: false });
   });
   it('restores choices and clamps unsafe volume values', () => {
-    saved('{"volume":0.25,"quality":"low"}'); expect(readPlayerSettings()).toEqual({ volume: .25, quality: 'low' });
-    saved('{"volume":9,"quality":"invalid"}'); expect(readPlayerSettings()).toEqual({ volume: 1, quality: 'high' });
+    saved('{"volume":0.25,"quality":"low"}'); expect(readPlayerSettings()).toEqual({ volume: .25, quality: 'low', signalEnforcement: false });
+    saved('{"volume":9,"quality":"invalid"}'); expect(readPlayerSettings()).toEqual({ volume: 1, quality: 'high', signalEnforcement: false });
+  });
+  it('only enables signal enforcement for an explicit saved boolean', () => {
+    saved('{"signalEnforcement":true}');
+    expect(readPlayerSettings().signalEnforcement).toBe(true);
+    for (const value of [false, null, 1, 'true']) {
+      saved(JSON.stringify({ signalEnforcement: value }));
+      expect(readPlayerSettings().signalEnforcement).toBe(false);
+    }
   });
   it('moves existing choices to the new name without losing them', () => {
     const values = new Map([['mtrsim.player.settings', '{"volume":0.25,"quality":"low"}']]);
@@ -18,15 +26,15 @@ describe('player settings storage', () => {
       setItem: (key: string, value: string) => values.set(key, value),
       removeItem: (key: string) => values.delete(key),
     });
-    expect(readPlayerSettings()).toEqual({ volume: .25, quality: 'low' });
-    expect(JSON.parse(values.get('mindthecab.player.settings')!)).toEqual({ volume: .25, quality: 'low' });
+    expect(readPlayerSettings()).toEqual({ volume: .25, quality: 'low', signalEnforcement: false });
+    expect(JSON.parse(values.get('mindthecab.player.settings')!)).toEqual({ volume: .25, quality: 'low', signalEnforcement: false });
     expect(values.has('mtrsim.player.settings')).toBe(false);
   });
   it('prefers current choices over the previous name', () => {
     const getItem = vi.fn((key: string) => key === 'mindthecab.player.settings'
       ? '{"volume":0.5,"quality":"high"}' : '{"volume":0.25,"quality":"low"}');
     vi.stubGlobal('localStorage', { getItem });
-    expect(readPlayerSettings()).toEqual({ volume: .5, quality: 'high' });
+    expect(readPlayerSettings()).toEqual({ volume: .5, quality: 'high', signalEnforcement: false });
     expect(getItem).toHaveBeenCalledTimes(1);
   });
   it('keeps restored choices and the old copy if migration cannot be saved', () => {
@@ -36,7 +44,7 @@ describe('player settings storage', () => {
       setItem: () => { throw new Error('Storage full'); },
       removeItem,
     });
-    expect(readPlayerSettings()).toEqual({ volume: .25, quality: 'low' });
+    expect(readPlayerSettings()).toEqual({ volume: .25, quality: 'low', signalEnforcement: false });
     expect(removeItem).not.toHaveBeenCalled();
   });
 });

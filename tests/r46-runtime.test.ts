@@ -55,7 +55,7 @@ describe.skipIf(!available)('normalized R46 source compatibility',()=>{
   const s=sim({initialSpeedMps:0});expect(ticks(s,2400).filter(e=>e.type==='departureCue')).toHaveLength(0);
  });
  it('intervenes when crossing an uncleared approach timer',()=>{
-  const s=sim({initialSpeedMps:10,routeSignals:[{id:'timer',positionMeters:11,clearAspect:4,approachTimer:{distanceMeters:55,secondsToClear:4.53}}]});
+  const s=sim({signalEnforcement:true,initialSpeedMps:10,routeSignals:[{id:'timer',positionMeters:11,clearAspect:4,approachTimer:{distanceMeters:55,secondsToClear:4.53}}]});
   const events=ticks(s,20);expect(events.some(e=>e.type==='intervention')).toBe(true);expect(s.state.emergencyBrake).toBe(true);
  });
  it('straight-air pressure responds to service release and emergency application',()=>{

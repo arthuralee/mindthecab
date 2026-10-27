@@ -5,6 +5,7 @@ import {displayName} from './displayNames';
 export interface PlayerSettings {
   volume: number;
   quality: 'low' | 'high';
+  signalEnforcement: boolean;
 }
 export interface PlayerUpdate {
   /** A deliberate paused reference view remains visible without opening the pause menu. */
@@ -31,13 +32,14 @@ export interface PlayerExperienceOptions {
   getResumeError?(): string | undefined;
   setVolume(volume: number): void;
   setQuality(quality: 'low' | 'high'): void;
+  setSignalEnforcement(enabled: boolean): void;
   replay(): void | Promise<void>;
   returnToLibrary(): void;
   stations?: readonly { id: string; name: string }[];
   jumpToStation?(stationId: string): void | Promise<void>;
 }
 
-const defaults: PlayerSettings = { volume: .7, quality: 'high' };
+const defaults: PlayerSettings = { volume: .7, quality: 'high', signalEnforcement: false };
 const settingsKey = 'mindthecab.player.settings';
 // Read the previous name once so a rename does not discard existing choices.
 const legacySettingsKey = 'mtrsim.player.settings';
@@ -51,6 +53,7 @@ export function readPlayerSettings(): PlayerSettings {
       volume: typeof saved.volume === 'number' && Number.isFinite(saved.volume)
         ? Math.max(0, Math.min(1, saved.volume)) : defaults.volume,
       quality: saved.quality === 'low' ? 'low' : 'high',
+      signalEnforcement: saved.signalEnforcement === true,
     };
     if (legacy !== null) {
       try {
@@ -150,6 +153,7 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
   function apply() {
     options.setVolume(settings.volume);
     options.setQuality(settings.quality);
+    options.setSignalEnforcement(settings.signalEnforcement);
     try {
       localStorage.setItem(settingsKey, JSON.stringify(settings));
     } catch {
@@ -328,8 +332,22 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
         apply();
       });
       quality.append(select);
+      const enforcement = document.createElement('label');
+      enforcement.textContent = 'Signal enforcement';
+      const enforcementSelect = document.createElement('select');
+      enforcementSelect.dataset.menuItem = 'signalEnforcement';
+      enforcementSelect.innerHTML = '<option value="off">Off</option><option value="on">On</option>';
+      enforcementSelect.value = settings.signalEnforcement ? 'on' : 'off';
+      enforcementSelect.setAttribute('aria-describedby', 'signal-enforcement-help');
+      enforcementSelect.addEventListener('change', () => {
+        settings.signalEnforcement = enforcementSelect.value === 'on';
+        apply();
+      });
+      enforcement.append(enforcementSelect);
+      const enforcementHelp = paragraph('Automatically apply emergency brakes for signal violations. Signals and warnings remain visible when off.');
+      enforcementHelp.id = 'signal-enforcement-help';
       dialog.append(
-        label, quality,
+        label, quality, enforcement, enforcementHelp,
         button('Reset', () => { settings = { ...defaults }; apply(); show('settings', true); }),
         button('Back', back),
       );

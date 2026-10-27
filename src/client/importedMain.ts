@@ -17,7 +17,7 @@ import { loadSessionContent } from './sessionContent';
 import {contentUrl} from './contentTransport';
 import { createGenericCab } from './genericCab';
 import { createSavedCab } from './savedCab';
-import { mountPlayerExperience } from './playerExperience';
+import { mountPlayerExperience, readPlayerSettings } from './playerExperience';
 import { mountRouteScanner } from './routeScanner';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = '<main class="loading"><p role="status">Loading...</p></main>';
@@ -78,6 +78,7 @@ async function boot() {
     window.addEventListener('error', event => errors.push(event.message));
     let comparisonDistance: number | null = null;
     let training = false;
+    let signalEnforcement = readPlayerSettings().signalEnforcement;
     let assist = false;
     let started = false;
     let resumeEpoch = 0;
@@ -87,7 +88,7 @@ async function boot() {
     let player: ReturnType<typeof mountPlayerExperience> | null = null;
     let resultsShown = false;
     const configuration = () => ({ startPositionMeters: service.scenario.startPositionMeters, stops: service.serviceStops, announcements: service.announcements, speedLimits: service.speedLimitEvents, routeSignals: service.routeSignals, adhesionEvents: service.adhesionEvents, trainingOverspeedProtection: training, trainingSignal: training ? { id: 'training-red', positionMeters: 1800, protectedSectionStartMeters: 1800, protectedSectionEndMeters: 1950, releaseSeconds: 185 } : undefined });
-    const makeSimulation = () => createService(service.route, train, configuration());
+    const makeSimulation = () => createService(service.route, train, {...configuration(), signalEnforcement});
     let sim = makeSimulation();
     sim.dispatch({ type: 'pause' });
     let previous = sim.state;
@@ -419,6 +420,7 @@ async function boot() {
         getResumeError:()=>audioStartError||undefined,
         setVolume: value => audio.setMasterVolume(value),
         setQuality: value => { world.engine.setHardwareScalingLevel(value === 'low' ? 2 : 1); world.resize(); },
+        setSignalEnforcement: value => { signalEnforcement = value; sim.setSignalEnforcement(value); },
         replay: reset, returnToLibrary: () => { pause('return-to-library'); location.assign('/'); },
         stations: service.serviceStops.map(stop => ({id:stop.id, name:stop.name})), jumpToStation,
     });

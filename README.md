@@ -42,7 +42,7 @@ npm run build
 npm run preview -- --port 4173
 ```
 
-Open [the production preview](http://127.0.0.1:4173/). These are local URLs; their corresponding server must be running. Select a route and train, then prepare the service. It opens paused with a driving guide. The service menu provides sound volume, display quality, restart and return to the library; settings persist locally. No Mono, .NET or OpenBVE installation is needed to play.
+Open [the production preview](http://127.0.0.1:4173/). These are local URLs; their corresponding server must be running. Select a route and train, then prepare the service. It opens paused with a driving guide. The service menu provides sound volume, display quality, signal enforcement, restart and return to the library; settings persist locally. Signal enforcement defaults to Off. Enable it in Menu → Settings for automatic emergency braking at restrictive signals. Signals and warnings remain visible when off; an emergency already triggered still requires the usual safety reset at rest. No Mono, .NET or OpenBVE installation is needed to play.
 
 The F content build also requires the pinned OpenBVE checkout at `reference-content/OpenBVE` for its audited missing-background substitute; see [F packaging](docs/reports/nyc-f-packaging.md). This is a build-time asset dependency, not a native runtime requirement.
 

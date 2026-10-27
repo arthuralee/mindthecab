@@ -9,7 +9,7 @@ try{
  await page.evaluate(async()=>{
   const {mountPlayerExperience}=await import('/src/client/playerExperience.ts');
   window.startCalls=0;window.resumeError='Audio output permission denied';
-  window.player=mountPlayerExperience({serviceName:'Source service',trainName:'Selected train',setPaused:paused=>paused?undefined:new Promise((resolve,reject)=>{window.startCalls++;window.finishStart=resolve;window.failStart=reject;}),getResumeError:()=>window.resumeError,setVolume:()=>{},setQuality:()=>{},replay:()=>{},returnToLibrary:()=>{}});
+  window.player=mountPlayerExperience({serviceName:'Source service',trainName:'Selected train',setPaused:paused=>paused?undefined:new Promise((resolve,reject)=>{window.startCalls++;window.finishStart=resolve;window.failStart=reject;}),getResumeError:()=>window.resumeError,setVolume:()=>{},setQuality:()=>{},setSignalEnforcement:()=>{},replay:()=>{},returnToLibrary:()=>{}});
  });
  await page.getByRole('button',{name:'Play'}).click();
  assert.equal(await page.getByRole('button',{name:'Loading…'}).isDisabled(),true);

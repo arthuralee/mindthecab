@@ -32,6 +32,8 @@ export interface ServiceConfiguration {
   trainingSignal?: TrainingSignal;
   routeSignals?: RouteSignalDefinition[];
   initialSpeedMps?: number;
+  /** Player preference: automatic signal braking is off unless explicitly enabled. */
+  signalEnforcement?: boolean;
   /** Demo-only supervisor, absent from the imported historical route. */
   trainingOverspeedProtection?: boolean;
   adhesionEvents?: { positionMeters: number; multiplier: number }[];
@@ -94,6 +96,8 @@ export interface ServiceSimulation {
   reset(): void;
   /** Start a fresh, stopped arrival at this station with earlier stops served. */
   jumpToStop(stopId: string): void;
+  /** Changes future signal checks; an existing emergency still needs the usual reset. */
+  setSignalEnforcement(enabled: boolean): void;
   drainEvents(): ServiceEvent[];
 }
 const clamp = (value: number, low: number, high: number) =>
@@ -152,6 +156,7 @@ export function createService(
   configuration: ServiceConfiguration,
 ): ServiceSimulation {
   const stops = configuration.stops;
+  let signalEnforcement = configuration.signalEnforcement ?? false;
   if (
     !stops.length ||
     !stops.every(
@@ -511,6 +516,7 @@ export function createService(
             : "signal-warning";
       // Authored training ATP: conservative braking-envelope intervention, not source ATS-Sn.
       if (
+        signalEnforcement &&
         distance >= 0 &&
         distance < (oldSpeed * oldSpeed) / (2 * 0.85) + 8 &&
         oldSpeed > 0.2
@@ -730,12 +736,13 @@ export function createService(
         emit("announcement", { assetId: announcement.assetId });
       }
     for (const sourceSignal of state.routeSignals ?? []) {
-      if (sourceSignal.aspect === 'stop' && oldPosition < sourceSignal.positionMeters && state.positionMeters >= sourceSignal.positionMeters) {
+      if (signalEnforcement && sourceSignal.aspect === 'stop' && oldPosition < sourceSignal.positionMeters && state.positionMeters >= sourceSignal.positionMeters) {
         intervene('Source route stop signal passed');
       }
     }
     if (signal) {
       if (
+        signalEnforcement &&
         state.signalAspect === "stop" &&
         oldPosition < signal.positionMeters &&
         state.positionMeters >= signal.positionMeters
@@ -819,6 +826,7 @@ export function createService(
     step,
     reset,
     jumpToStop,
+    setSignalEnforcement(enabled) { signalEnforcement = enabled; },
     drainEvents() {
       const result = events;
       events = [];

@@ -354,6 +354,7 @@ describe("authored operations and event boundaries", () => {
   });
   it("intervenes for an authored stop signal and only acknowledges at rest", () => {
     const sim = rolling({
+      signalEnforcement: true,
       startPositionMeters: 565,
       initialSpeedMps: 15,
       trainingSignal: {
@@ -500,7 +501,7 @@ describe('stop overshoots', () => {
 
 describe('source station departure sections',()=>{
  it('keeps an upcoming skipped stop exit restrictive and trips a train crossing it',()=>{
-  const sim=rolling({startPositionMeters:1419,initialSpeedMps:10,routeSignals:[{id:'exit',positionMeters:1421,clearAspect:4,departureStopId:'central'}]});
+  const sim=rolling({signalEnforcement:true,startPositionMeters:1419,initialSpeedMps:10,routeSignals:[{id:'exit',positionMeters:1421,clearAspect:4,departureStopId:'central'}]});
   expect(sim.state.routeSignals![0].aspect).toBe('stop');
   step(sim,30);expect(sim.state.routeSignals![0].aspect).toBe('stop');expect(sim.state.safetyStatus).toBe('intervention');
  });
@@ -514,6 +515,67 @@ describe('source station departure sections',()=>{
   expect(sim.state.emergencyBrake).toBe(false);
   expect(sim.state.safetyStatus).toBe('normal');
  });
+});
+
+describe('player signal enforcement', () => {
+  const sourceSignal = {id:'timer',positionMeters:446,clearAspect:4,approachTimer:{distanceMeters:55,secondsToClear:60}};
+  const trainingSignal = {id:'training',positionMeters:446,protectedSectionStartMeters:446,protectedSectionEndMeters:500,releaseSeconds:60};
+
+  it.each([undefined, false, true])('gates source signal braking with preference %s', signalEnforcement => {
+    const sim = rolling({signalEnforcement, routeSignals:[sourceSignal]});
+    expect(sim.state.routeSignals![0].aspect).toBe('stop');
+    step(sim, 10);
+    expect(sim.state.positionMeters).toBeGreaterThan(446);
+    expect(sim.state.emergencyBrake).toBe(signalEnforcement === true);
+    expect(sim.drainEvents().filter(event => event.type === 'intervention')).toHaveLength(signalEnforcement ? 1 : 0);
+  });
+
+  it.each([false, true])('gates training braking envelopes and crossings with preference %s', signalEnforcement => {
+    const sim = rolling({signalEnforcement, trainingSignal});
+    sim.step();
+    expect(sim.state.signalAspect).toBe('stop');
+    expect(sim.state.emergencyBrake).toBe(signalEnforcement);
+    if (!signalEnforcement) {
+      expect(sim.state.safetyStatus).toBe('signal-warning');
+      step(sim, 10);
+      expect(sim.state.positionMeters).toBeGreaterThan(446);
+      expect(sim.state.emergencyBrake).toBe(false);
+      expect(sim.drainEvents().some(event => event.type === 'intervention')).toBe(false);
+    }
+  });
+
+  it('applies changes during a session and retains the choice through resets and station jumps', () => {
+    const sim = rolling({routeSignals:[sourceSignal]});
+    sim.setSignalEnforcement(true);
+    step(sim, 10);
+    expect(sim.state.emergencyBrake).toBe(true);
+    sim.reset();
+    step(sim, 10);
+    expect(sim.state.emergencyBrake).toBe(true);
+    sim.setSignalEnforcement(false);
+    // Changing the preference does not release an emergency already in progress.
+    expect(sim.state.emergencyBrake).toBe(true);
+    sim.reset();
+    step(sim, 10);
+    expect(sim.state.emergencyBrake).toBe(false);
+    sim.jumpToStop('origin');
+    sim.dispatch({type:'resume'});
+    step(sim, 900);
+    sim.dispatch({type:'toggleDoors'});
+    sim.dispatch({type:'setPower',notch:3});
+    step(sim, 120);
+    expect(sim.state.positionMeters).toBeGreaterThan(446);
+    expect(sim.state.emergencyBrake).toBe(false);
+  });
+
+  it('keeps driver emergency braking available when enforcement is off', () => {
+    const sim = rolling();
+    sim.dispatch({type:'emergency',active:true});
+    sim.setSignalEnforcement(false);
+    sim.step();
+    expect(sim.state.emergencyBrake).toBe(true);
+    expect(sim.state.brakeCylinderPressurePa).toBeGreaterThan(0);
+  });
 });
 
 describe('station jumping', () => {
