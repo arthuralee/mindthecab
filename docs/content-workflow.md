@@ -40,6 +40,8 @@ Arthur requested retirement of the original C341 on 26 October 2026 after review
 
 Include `REMASTER.md` in each remastered route/train package: source identity, changes and actual coverage, unchanged remaining content, approval/review status, known limitations, evidence and next steps.
 
+Following the C341 acceleration audit, Arthur explicitly authorized a remastered-only realism profile and production publication on 26 October 2026 (“go for it”). Saved `tools/c341-remaster/handling-profile.json` / private `c341-photo-cab-v1/handling-profile-v1.json` replaces its four traction curves and derived maximum traction force, capped at 1.0 m/s² with progressive notches and authored higher-speed taper. Preserve the raw train and native recovery in the private archive/intermediates, and retain source brakes, formation, cab, motor tables and recordings. Existing motor-brake blending derives its ceiling from the new acceleration limit. This is a source-bound saved-data override using existing fields, not authorization to change shared physics code or reinterpret all imports' malformed curves. The private candidate pins the profile hash and publisher refuses to silently revert it. Earlier C341 source-handling preservation statements describe the pre-correction checkpoint.
+
 Package assembly mechanically consumes saved assets and explicit source-bound mappings. Changed, missing or ambiguous targets require a conflict report; reimport must not erase creative work. Preview packaging may retain a pending review status, but never promotes it to approved. Integrity, browser operation, visual review and listening acceptance are separate evidence.
 
 ## Implemented paths and remaining work

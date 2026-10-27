@@ -1,5 +1,7 @@
 # C341 photoreal cab — 26 October 2026
 
+**Later authorized handling correction:** The retained remaster now uses a source-bound authored acceleration profile: progressive notches up to 1.0 m/s², with higher-speed taper. This supersedes earlier unchanged-handling statements while retaining cab, camera, brakes and source recordings. Full-power 0–80 km/h is 29.72 s in the level-track benchmark. Production train version is `v-df32715e37497299b2e3`; see [C341 realistic handling](c341-realistic-handling.md) for calibration limits, checks and backups.
+
 **Later retirement:** Arthur requested the remastered C341 as the sole player offering after the viewpoint correction. The original is now privately archived, and its stable Nankang service link selects the remaster. This supersedes original-availability statements below, which describe the authoring checkpoint. See [C341 retirement](c341-retirement.md).
 
 The C341 now has a separately selectable **[Remastered] TRT C341 · Photoreal cab** in the standard library. The original train remains available. The new view lowers the console, fills the game width and exposes the live route through a broad transparent windshield. No runtime code, route scenery, train handling or source recordings changed in this work area.
