@@ -1,0 +1,38 @@
+/** Integrity/semantic checks are independent of visual acceptance. */
+import {readFileSync,writeFileSync} from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {accessor} from './geometry';
+const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
+const root=path.resolve(process.argv[2]??'reference-content/remaster/candidates/f-faithful-sample-v1');
+const read=(file:string)=>readFileSync(path.join(root,file));
+const approval=JSON.parse(read('approval.json').toString()),mappings=JSON.parse(read('mappings.json').toString());
+assert.equal(approval.mappingsSha256,sha(read('mappings.json')));
+const pins=new Map<string,any>();
+for(const f of approval.outputs){assert(!pins.has(f.path),'Duplicate output');const b=read(f.path);assert.equal(sha(b),f.sha256);assert.equal(b.length,f.bytes);pins.set(f.path,f);}
+const source=(url:string)=>readFileSync(path.join('public',url));
+assert.equal(sha(source('/content/routes/nyc-f/manifest.json')),mappings.sourceManifestSha256);
+let newTriangles=0,changedImageBytes=0,sourceImageBytes=0,decodedTextureDelta=0;
+for(const image of mappings.images){const b=source(image.sourceUrl),out=read(image.file);assert.equal(sha(b),image.sourceSha256);assert.equal(out.subarray(0,8).toString('hex'),'89504e470d0a1a0a');changedImageBytes+=out.length;sourceImageBytes+=b.length;decodedTextureDelta+=(out.readUInt32BE(16)*out.readUInt32BE(20)-b.readUInt32BE(16)*b.readUInt32BE(20))*4;}
+for(const replacement of mappings.meshes){
+ const b=source(replacement.sourceUrl);assert.equal(sha(b),replacement.sourceSha256);assert(!/signal|glow|marker|beacon|speed|tripper|optrip/i.test(replacement.sourcePath));
+ const before=JSON.parse(b.toString()),g=JSON.parse(read(replacement.file).toString()),directory=path.posix.dirname(replacement.file);
+ const buffers=(g.buffers??[]).map((r:any)=>{const file=path.posix.join(directory,r.uri);assert(pins.has(file),`Missing mesh resource ${file}`);return read(file);});
+ for(const r of g.images??[])assert(pins.has(path.posix.join(directory,r.uri)),'Missing image closure');
+ if(replacement.recipe!=='saved-nyc-departure-source-matched'){
+  assert.deepEqual(g.nodes,before.nodes);assert.deepEqual(g.scenes,before.scenes);
+  assert.deepEqual(g.materials.slice(0,before.materials.length),before.materials);
+  assert.deepEqual(g.accessors.slice(0,before.accessors.length),before.accessors);
+  assert.deepEqual(g.bufferViews.slice(0,before.bufferViews.length),before.bufferViews);
+  before.buffers.forEach((r:any,i:number)=>assert.equal(sha(buffers[i]),sha(source(path.posix.resolve(path.posix.dirname(replacement.sourceUrl),r.uri)))));
+  for(let i=0;i<before.meshes.length;i++)assert.deepEqual(g.meshes[i].primitives.slice(0,before.meshes[i].primitives.length),before.meshes[i].primitives);
+  for(const p of g.meshes[0].primitives.slice(before.meshes[0].primitives.length)){
+   const vertices=accessor(g,buffers,p.attributes.POSITION),normals=accessor(g,buffers,p.attributes.NORMAL);assert(vertices.flat().every(Number.isFinite));
+   for(let i=0;i<vertices.length;i+=3){const a=vertices[i+1].map((v,j)=>v-vertices[i][j]),b=vertices[i+2].map((v,j)=>v-vertices[i][j]),cross=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];assert(cross.reduce((sum,v,j)=>sum+v*normals[i][j],0)>0,'New winding/normal disagreement');}
+  }
+ }
+ newTriangles+=replacement.addedTriangles??0;
+}
+const result={variants:mappings.variants.length,images:mappings.images.length,meshes:mappings.meshes.length,files:pins.size,sourceImageBytes,changedImageBytes,decodedTextureDelta,addedRailTrianglesAcrossUniqueAssets:newTriangles,status:'integrity-and-source-geometry-parity-verified-user-visual-review-pending'};
+writeFileSync(path.join(root,'verification.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

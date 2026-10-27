@@ -1,0 +1,37 @@
+# Faithful F line visual pass
+
+Arthur selected direction A and asked to prioritize the overall moving-cab feeling over tiny texture details. This content-only tooling retains every source route/service, source geometry and placement transform, cab/camera, train handling and recordings. It adds sibling remastered variants; it does not retire originals.
+
+Explicit authoring consumes saved generated source material files under `reference-content/remaster/candidates/f-faithful-v1/generated/` and the saved `nyc-departure-v1` architectural study. It never calls an image service. New authoring always uses a fresh candidate directory:
+
+```sh
+F_REMASTER_CANDIDATE=reference-content/remaster/candidates/f-faithful-v3 node --import tsx tools/f-remaster/author.ts --all
+node --import tsx tools/f-remaster/verify.ts reference-content/remaster/candidates/f-faithful-v3
+```
+
+Authoring without `--all` selects one representative full service. Generated raw images, rejected outputs, actual prompts and source-study selection remain private. Code-authored tile, steel and rail surfaces are new material artwork; exact station names, mosaics, advertisements and operational signs are retained. Generated steel was rejected for framing/UV drift. Generated concrete/timber and a generic urban sky are saved images; resizing and timber orientation prepare bounded delivery sizes. The skyline replaces the existing mountain compatibility backdrop and is not a surveyed NYC panorama. Black/tunnel background events are retained.
+
+The current full candidate is `reference-content/remaster/candidates/f-faithful-v2/`. Publishing copies its exact pinned saved outputs and source-bound mappings; it does not run authoring or generation:
+
+```sh
+node --import tsx tools/f-remaster/publish.ts stage reference-content/remaster/candidates/f-faithful-v2 reference-content/f-faithful-publication/fresh-review
+```
+
+Use the verifier API with a supplied root; the general `tools/content/verify.ts` CLI currently verifies its default `public` root. For a private stage:
+
+```sh
+node --import tsx --input-type=module -e 'import {verifyCanonicalContent} from "./tools/content/verify.ts"; console.log(verifyCanonicalContent("reference-content/f-faithful-publication/fresh-review/public"));'
+```
+
+Review the candidate through an isolated Vite preview using that public root. `publish.ts activate <work-root>` verifies it again, checks the live catalog and both F manifests immediately before activation, snapshots the previous catalog/remastered owner and replaces only that owner and catalog. A changed live snapshot requires fresh staging; never overwrite newer content with an old stage. Staged unaffected families are symlinks to live immutable owners. After activation the stage is partial; it is not a recoverable complete library.
+
+Generic family aggregation preserves existing remastered variant IDs, pinned saved assets, approval and provenance; it overlays matching original IDs separately. Source hash changes stop this publisher rather than silently rebasing art. A future deliberate source reimport must preserve these saved sibling identities and review conflicts.
+
+Focused verification:
+
+```sh
+npx vitest run tests/f-remaster-geometry.test.ts
+npx tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM tools/f-remaster/*.ts tests/f-remaster-geometry.test.ts
+```
+
+Geometry tests verify original array retention, below-top placement, outward face winding and exclusion of non-rail/wide faces. The saved-candidate verifier checks hashes, dependency closure, unchanged original geometry prefixes and every new triangle's winding. Staging compares all operational fields and every placement, preserves every authored launch/train formation and checks that every service-stop vicinity contains a changed mesh. Review status remains pending user visual acceptance; successful export and verification do not approve artwork.

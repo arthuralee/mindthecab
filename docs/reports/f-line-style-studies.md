@@ -1,6 +1,6 @@
 # F line art direction studies
 
-26 October 2026. Arthur requested examples to choose the full F remaster's style, together with effort and agent/token estimates. Selection is pending. This is concept exploration; no playable package or runtime has changed.
+26 October 2026. Arthur requested examples to choose the full F remaster's style, together with effort and agent/token estimates. Arthur selected **A — Faithful realism**, then confirmed: “i basically think they all look great so lets go with the lowest effort one”. This selects the visual direction; playable candidate acceptance remains pending.
 
 ## Saved concepts
 
@@ -32,4 +32,4 @@ B costs more because contemporary details require research and station-specific 
 
 All three saved outputs have valid PNG signatures and recorded dimensions/hashes. They were visually inspected as concepts. Image copies and evidence remain private and uncommitted; this report records the work area. No application tests are relevant to this image-only exploration.
 
-Arthur chooses A, B, C or a mixture before further visual authoring. Confirm any sound scope independently; the estimates above retain existing sound. The eventual remaster follows `skills/remaster-route/SKILL.md` and `docs/content-workflow.md`, preserves original offerings and service pairings, and retains pending visual/listening approval until actual review.
+Proceed with A and retain existing sound under the stated estimate assumptions. The remaster follows `skills/remaster-route/SKILL.md` and `docs/content-workflow.md`, preserves original offerings and service pairings, and retains pending visual/listening approval until actual review.
