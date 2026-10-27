@@ -7,13 +7,27 @@ const legacyTestSlices = new Set(['island-line', 'island-line-remastered', 'tsue
 export function isShortenedTestRoute(route: LibraryItem): boolean {
  return route.presentation?.shortenedForTesting ?? legacyTestSlices.has(route.id);
 }
+function fullFRouteLabel(variant: string): string {
+ const match = /^F \[(CI|KH) To 179 - (.+)\]$/.exec(variant);
+ if (!match) return variant;
+ const start = match[1] === 'CI' ? 'Coney Island–Stillwell Avenue' : 'Kings Highway';
+ const pattern = match[2]
+  .replace(/\bLCL & EXP\b/g, 'Local then Express')
+  .replace(/\bLCL\b/g, 'Local')
+  .replace(/\bEXP\b/g, 'Express')
+  .replace(/\b6 Av-53rd St\b/g, 'Sixth Avenue / 53rd Street')
+  .replace(/\b6 Av\b/g, 'Sixth Avenue')
+  .replace(/ - /g, ' · ');
+ return `F · ${start} → 179th Street · ${pattern}`;
+}
 /** Curated names stay compact; bulk source variants retain their distinguishing fields. */
 export function libraryRouteLabel(route:LibraryItem):string{
  if(!route.id.startsWith('route-'))return displayName(route.title.split(' · ')[0]);
  const parts=route.sourcePath.replace(/\\/g,'/').split('/');
  const qualifiers=parts.slice(0,-1).flatMap(part=>/^NTT$/i.test(part)?['Automatic announcements']:/^SMEE$/i.test(part)?['Manual announcements']:[...part.matchAll(/\((\d{4})\)/g)].map(match=>match[1]));
  if(!qualifiers.length)return displayName(route.title);
- const variant=displayName(parts.at(-1)!);
+ const sourceVariant=displayName(parts.at(-1)!);
+ const variant=parts.some(part=>/^NYCT-F\b/.test(part))?fullFRouteLabel(sourceVariant):sourceVariant;
  return `${variant} · ${qualifiers.join(' · ')}`;
 }
 
