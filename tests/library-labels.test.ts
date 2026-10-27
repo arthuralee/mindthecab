@@ -9,19 +9,18 @@ it('keeps operation, announcement style, start and year visible for all full F v
  const before=JSON.stringify(routes);
  const labels=routes.map(route=>libraryVariantLabel(route,libraryRouteLabel(route)));expect(new Set(labels).size).toBe(routes.length);
  for(const [index,route]of routes.entries()){
-  expect(labels[index]).toMatch(/Culver (?:Local|Express)/);
-  expect(labels[index]).toContain('Sixth Avenue');
-  expect(labels[index]).toContain('Queens Express');
+  const compact = (/Culver LCL - /.test(route.sourcePath) && /Hillside LCL/.test(route.sourcePath)) || (/Culver EXP - /.test(route.sourcePath) && !/Hillside LCL/.test(route.sourcePath));
+  expect(labels[index]).toMatch(compact ? / · (?:Local|Express) · / : /Culver (?:Local|Express)/);
   expect(labels[index]).toContain('→ 179th Street');
   expect(labels[index]).toContain(route.sourcePath.includes('/NTT/')?'Automatic announcements':'Manual announcements');
   expect(labels[index]).not.toMatch(/\b(?:NTT|SMEE|CI|KH|LCL|EXP)\b/);
   if(route.sourcePath.includes('(1991)')){
    expect(labels[index]).toContain('1991');
-   expect(labels[index]).toContain('Sixth Avenue / 53rd Street Local');
+   expect(labels[index]).toContain(compact ? 'via 53rd Street' : 'Sixth Avenue / 53rd Street Local');
   }
   expect(labels[index]).toContain(route.sourcePath.includes('Starting at Kings Highway')?'Kings Highway':'Coney Island–Stillwell Avenue');
   if(route.sourcePath.includes('Culver LCL & EXP'))expect(labels[index]).toContain('Culver Local then Express');
-  if(route.sourcePath.includes('Hillside LCL'))expect(labels[index]).toContain('Hillside Local');
+  if(route.sourcePath.includes('Hillside LCL')&&!compact)expect(labels[index]).toContain('Hillside Local');
  }
  expect(routes.map(route=>libraryVariantLabel(route,libraryRouteLabel(route)))).toEqual(labels);
  expect(JSON.stringify(routes)).toBe(before);

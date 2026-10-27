@@ -11,6 +11,9 @@ function fullFRouteLabel(variant: string): string {
  const match = /^F \[(CI|KH) To 179 - (.+)\]$/.exec(variant);
  if (!match) return variant;
  const start = match[1] === 'CI' ? 'Coney Island–Stillwell Avenue' : 'Kings Highway';
+ const local = /^Culver LCL - /.test(match[2]) && / - Hillside LCL$/.test(match[2]);
+ const express = /^Culver EXP - /.test(match[2]) && !/ - Hillside LCL$/.test(match[2]);
+ if (local || express) return `F · ${start} → 179th Street · ${local ? 'Local' : 'Express'}${match[2].includes('6 Av-53rd St') ? ' · via 53rd Street' : ''}`;
  const pattern = match[2]
   .replace(/\bLCL & EXP\b/g, 'Local then Express')
   .replace(/\bLCL\b/g, 'Local')

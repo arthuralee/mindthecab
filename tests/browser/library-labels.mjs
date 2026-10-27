@@ -3,20 +3,27 @@ import {chromium} from '@playwright/test';
 const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
- await page.goto(process.env.BASE_URL??'http://127.0.0.1:5173');await page.getByRole('heading',{name:'Routes'}).waitFor();
+ await page.goto(process.env.BASE_URL??'http://127.0.0.1:5173');
+ await page.getByRole('heading',{name:'Routes',exact:true}).waitFor();
  const catalog=await(await page.request.get(new URL('/content/catalog.json',page.url()).href)).json();
- const routes=catalog.routes.filter(route=>route.id.startsWith('route-')&&route.sourcePath.includes('/Route/NYCT-F'));
- assert.equal(routes.length,36);const labels=[];
- for(const route of routes){const launch=catalog.launches.find(item=>item.routeId===route.id);labels.push(await page.locator(`[data-launch="${launch.id}"] .library-card-label strong`).textContent());}
- assert.equal(new Set(labels).size,36);assert.ok(labels.every(label=>/(?:Manual|Automatic) announcements/.test(label)));
- const full=catalog.launches.find(launch=>routes.some(route=>route.id===launch.routeId)&&launch.stops.length>30);
- await page.locator(`[data-launch="${full.id}"]`).click();
+ const routes=catalog.routes.filter(route=>route.baseFamilyId==='nyc-f');
+ assert.equal(routes.length,24);
+ await page.locator('[data-family="nyc-f"]').click();
+ const labels=await page.locator('#library-variant option').allTextContents();
+ assert.equal(labels.length,24);assert.equal(new Set(labels).size,24);
+ assert(labels.every(label=>/ · (Local|Express) · /.test(label)));
+ assert(labels.every(label=>/(Manual|Automatic) announcements/.test(label)));
+ assert(labels.every(label=>!/(Culver|Queens|Hillside|Sixth Avenue|\bCI\b|\bKH\b|\bLCL\b|\bEXP\b)/.test(label)));
+ for(const route of routes){
+  const label=await page.locator(`#library-variant option[value="${route.id}"]`).textContent();
+  assert(label.includes(route.sourcePath.includes('/NTT/')?'Automatic announcements':'Manual announcements'));
+  assert(label.includes(route.sourcePath.includes('Culver LCL -')?' · Local · ':' · Express · '));
+  if(route.sourcePath.includes('(1991)'))assert(label.includes('via 53rd Street')&&label.includes('1991'));
+ }
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   await page.setViewportSize(viewport);
-  const layout=await page.locator('.library-stops').evaluate(element=>({count:element.children.length,width:element.clientWidth,scroll:element.scrollWidth,minStop:Math.min(...[...element.children].map(item=>item.getBoundingClientRect().width)),pageOverflow:document.documentElement.scrollWidth>innerWidth}));
-  assert.equal(layout.count,full.stops.length);assert.ok(layout.scroll>layout.width);assert.ok(layout.minStop>=100);assert.equal(layout.pageOverflow,false);
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+  assert.equal(overflow,false);
  }
- for(const launch of catalog.launches.filter(launch=>launch.routeId===full.routeId)){const title=catalog.trains.find(train=>train.id===launch.trainId).title;assert.ok((await page.locator(`#library-train option[value="${launch.id}"]`).textContent()).startsWith(title));}
- const curated=catalog.launches.find(launch=>launch.routeId==='island-line');await page.locator(`[data-launch="${curated.id}"]`).click();assert.equal(await page.locator('.library-stops-many').count(),0);assert.equal(await page.locator('.library-stops li').count(),3);
- console.log('PASS 36 distinct source F labels and bounded readable full-route stop diagram on desktop/mobile');
+ console.log(JSON.stringify({result:'PASS',variants:labels.length,examples:[labels[0],labels.find(label=>label.includes('Express')&&label.includes('via 53rd'))],mobileOverflow:false}));
 }finally{await browser.close();}

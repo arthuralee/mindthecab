@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {verifyCanonicalContent} from '../content/verify';
+import {applyFServiceSelection,F_SERVICE_SELECTION,isRetiredFRoute} from '../content/fServiceSelection';
 const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const family='nyc-f-remastered',prefix=`/content/routes/${family}/`;
@@ -16,11 +17,21 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  const checked=new Map<string,Buffer>();
  const candidateFile=(file:string)=>{if(path.isAbsolute(file)||file.includes('..'))throw Error('Unsafe candidate file');if(checked.has(file))return checked.get(file)!;const p=outputs.get(file),b=readFileSync(path.join(candidate,file));if(!p||p.bytes!==b.length||p.sha256!==sha(b))throw Error(`Unpinned/changed saved candidate ${file}`);checked.set(file,b);return b;};
  for(const file of outputs.keys())candidateFile(file);
- const sourceManifestBytes=readFileSync(path.join(publicRoot,'content/routes/nyc-f/manifest.json')),sourceManifest=JSON.parse(sourceManifestBytes.toString());
+ const liveSourceManifestBytes=readFileSync(path.join(publicRoot,'content/routes/nyc-f/manifest.json'));
+ const archiveRoot=path.resolve(F_SERVICE_SELECTION.archivePublicRoot);
+ const sourceRoot=sha(liveSourceManifestBytes)===mappings.sourceManifestSha256?publicRoot:archiveRoot;
+ const sourceManifestBytes=readFileSync(path.join(sourceRoot,'content/routes/nyc-f/manifest.json')),sourceManifest=JSON.parse(sourceManifestBytes.toString());
  assert.equal(sha(sourceManifestBytes),mappings.sourceManifestSha256,'Original family changed; review saved mappings');
  const sourcePins=new Map<string,any>(sourceManifest.files.map((f:any)=>[f.url,f]));
- const sourceRead=(url:string)=>{const p=sourcePins.get(url),b=readFileSync(path.join(publicRoot,url));if(!p||p.bytes!==b.length||p.sha256!==sha(b))throw Error(`Unpinned/changed original ${url}`);return b;};
+ if(sourceRoot!==publicRoot){
+  const liveSource=JSON.parse(liveSourceManifestBytes.toString());
+  for(const [id,variant]of Object.entries(liveSource.variants))assert.deepEqual(variant,sourceManifest.variants[id],'Live source variant changed; review saved mappings');
+  for(const pin of liveSource.files)if(/\/(?:assets|variants)\//.test(pin.url))assert.deepEqual(pin,sourcePins.get(pin.url),'Live source input changed; review saved mappings');
+ }
+ const sourceRead=(url:string)=>{const p=sourcePins.get(url),b=readFileSync(path.join(sourceRoot,url));if(!p||p.bytes!==b.length||p.sha256!==sha(b))throw Error(`Unpinned/changed original ${url}`);return b;};
  const catalogBytes=readFileSync(path.join(publicRoot,'content/catalog.json')),catalog=JSON.parse(catalogBytes.toString());
+ const archiveCatalogFile=path.join(archiveRoot,'content/catalog.json');
+ const archiveCatalog=existsSync(archiveCatalogFile)?JSON.parse(readFileSync(archiveCatalogFile,'utf8')):undefined;
  const targetManifestBytes=readFileSync(path.join(publicRoot,prefix,'manifest.json')),manifest=JSON.parse(targetManifestBytes.toString());
  const stage=path.join(workRoot,'public');if(existsSync(stage))throw Error('Use a fresh staging directory');
  mkdirSync(path.join(stage,'content/routes'),{recursive:true});
@@ -80,7 +91,7 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
   const summary={id,sourceId:source.id,sourceServiceSha256:sha(input),totalPlacements:original.placements.length,changedPlacements,profilePlacements,recoveredPlacements:recovery?.placements.length??0,endMeters:source.endMeters,stopCoverage};summaries.push(summary);
   evidence['REMASTER.md']=put(local+'REMASTER.md',Buffer.from(`# ${service.title}\n\nSource variant: ${source.id}. Full supplied extent: 0–${source.endMeters} m; all ${service.serviceStops.length} source stops and their operating/audio bindings retained.\n\nFaithful-realism visual pass: saved concrete restoration, code-authored ceramic/steel/rail surface detail, append-only rail profiles and source-matched saved Stillwell/departure architectural assets. ${changedPlacements}/${original.placements.length} source placements reference changed meshes. Station names, mosaics, advertisements, passengers, source colour bands and other inherited artwork remain; this is not a bespoke reconstruction of every object.\n\nFeedback recovery adds ${recovery?.placements.length??0} recovered or authored visual placements at their exact saved IR poses. Supplied track pieces resolve old folder references; through-track bed/running-rail continuations fill the uncovered 25 m switch blocks at 24050, 40525 and 44100 m (without changing existing switch pieces or helper rails); native zero-scale-to-one recovery restores Lexington platform/columns. Source baked brightness is retained through saved material calibration or original artwork fallback. Exact substitutions and source/output hashes are in faithful-evidence/mappings.json. Original placements and all operational data are unchanged.\n\nSource-study direction A selected by Arthur. Playable candidate awaits user visual review; style selection and integrity checks do not approve new artwork. All inherited import/operational limitations remain in IMPORT-REPORT, with the above repairs superseding the matching historical omissions. Cab, camera, train handling, recordings, announcements, stopping patterns and track alignment are unchanged.\n\nDetailed saved mappings, exact output hashes and candidate status are in the family evidence directory. Representative cab/motion/performance review is recorded in docs/reports/f-line-faithful-remaster.md.\n`));
   manifest.variants[id]={...sourceVariant,id,title:service.title,serviceUrl,presentation:{...sourceVariant.presentation,sceneryLighting:'daylight'},evidence,provenance:{sourceVariantId:source.id,sourceServiceSha256:sha(input),candidateApprovalSha256:sha(readFileSync(path.join(candidate,'approval.json')))}};
-  const sourceItem=catalog.routes.find((r:any)=>r.id===source.id);if(!sourceItem)throw Error('Missing catalog source');
+  const sourceItem=catalog.routes.find((r:any)=>r.id===source.id)??(isRetiredFRoute(source.id)?archiveCatalog?.routes.find((r:any)=>r.id===source.id):undefined);if(!sourceItem)throw Error('Missing catalog source');
   catalog.routes=catalog.routes.filter((r:any)=>r.id!==id);catalog.routes.push({...sourceItem,id,title:sourceItem.title+' [Remastered]',familyId:family,baseFamilyId:'nyc-f',edition:'remastered',manifestUrl:prefix+'manifest.json',presentation:{...sourceItem.presentation,shortenedForTesting:false,remasterNote:'Full source extent · faithful materials and selected geometry'}});
   const sourceLaunches=catalog.launches.filter((l:any)=>l.routeId===source.id);
   for(const launch of sourceLaunches){const launchId=launch.id+'-route-remastered',scenarioOverride=structuredClone(launch.scenarioOverride);if(scenarioOverride?.scenario){scenarioOverride.scenario.id=launchId;scenarioOverride.scenario.routeId=id;}catalog.launches=catalog.launches.filter((l:any)=>l.id!==launchId);catalog.launches.push({...launch,id:launchId,title:launch.title+' [Remastered route]',routeId:id,routeFamilyId:family,manifestUrl:prefix+'manifest.json',routeManifestUrl:prefix+'manifest.json',scenarioOverride,description:'Full source extent, faithful scenery material/geometry pass; existing train and sound retained.'});}
@@ -91,8 +102,8 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  put(prefix+'REMASTER.md',Buffer.from(`# NYC Subway F remastered family\n\nExisting partial checkpoint retained. ${mappings.variants.length} additional full supplied service variants receive the faithful-realism pass. Per-variant REMASTER.md and faithful-evidence/coverage.json define actual coverage and retained source artwork. Pending playable user visual review. Saved status: ${approvalUrl.replace(prefix,'')}.\n`));
  manifest.sources=[...new Map([...manifest.sources,...sourceManifest.sources].map((s:any)=>[JSON.stringify(s),s])).values()];
  manifest.files=[...pins.values()].sort((a,b)=>a.url.localeCompare(b.url));manifest.buildId=sha(json({variants:manifest.variants,files:manifest.files})).slice(0,24);
- writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(catalog));
- const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:sha(sourceManifestBytes),targetManifestSha256:sha(targetManifestBytes),summaries,buildId:manifest.buildId};
+ writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(applyFServiceSelection(catalog)));
+ const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:sha(liveSourceManifestBytes),targetManifestSha256:sha(targetManifestBytes),summaries,buildId:manifest.buildId};
  mkdirSync(workRoot,{recursive:true});writeFileSync(path.join(workRoot,'staging.json'),json(record));
  return record;
 }

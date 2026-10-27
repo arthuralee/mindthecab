@@ -2,6 +2,7 @@ import type {ContentLibrary} from '../../src/content/library';
 import {readFileSync,writeFileSync,existsSync,readdirSync,rmSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {applyFServiceSelection} from './fServiceSelection';
 export const ISLAND_ROUTE_RETIREMENT={
  replacementId:'island-line-full-remastered',replacementLaunchId:'island-line-full-remastered-a246-remastered',
  sourceIds:['island-line','island-line-remastered','route-1d9108616e2c03da'],retiredFamilyId:'island-line',familyId:'island-line-remastered',
@@ -26,11 +27,11 @@ export function applyApprovedRouteRetirements(input:ContentLibrary):ContentLibra
   launches:input.launches.filter(l=>!retired.has(l.routeId))};
  }
  const policy=TSUEN_WAN_TEST_RETIREMENT;
- if(!next.routes.some(r=>r.id===policy.sourceId)&&!next.launches.some(l=>l.routeId===policy.sourceId))return next;
+ if(!next.routes.some(r=>r.id===policy.sourceId)&&!next.launches.some(l=>l.routeId===policy.sourceId))return applyFServiceSelection(next);
  const preview=next.routes.find(r=>r.id===policy.sourceId)?.presentation?.previewImage;
  const launches=next.launches.filter(l=>l.routeId!==policy.sourceId);
- return {...next,routes:next.routes.filter(r=>r.id!==policy.sourceId).map(r=>r.id===policy.replacementId&&!r.presentation?.previewImage&&preview?{...r,presentation:{...r.presentation,previewImage:preview}}:r),launches,
-  defaultLaunchId:launches.some(l=>l.id===next.defaultLaunchId)?next.defaultLaunchId:(launches.find(l=>l.routeId===policy.replacementId)??launches[0])?.id??''};
+ return applyFServiceSelection({...next,routes:next.routes.filter(r=>r.id!==policy.sourceId).map(r=>r.id===policy.replacementId&&!r.presentation?.previewImage&&preview?{...r,presentation:{...r.presentation,previewImage:preview}}:r),launches,
+  defaultLaunchId:launches.some(l=>l.id===next.defaultLaunchId)?next.defaultLaunchId:(launches.find(l=>l.routeId===policy.replacementId)??launches[0])?.id??''});
 }
 /** Remove only the retired three-stop variant; preserve the full service and its dependency bytes. */
 export function pruneRetiredTsuenWanOwner(root:string,catalog:ContentLibrary){
