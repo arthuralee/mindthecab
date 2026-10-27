@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "familyId": "nyc-f-remastered",
+  "classificationBasis": "Recording-family provenance, not file extensions: original SMEE controls reference F6, while clean original NTT Express controls reference F7. F5 shares 50 byte-identical same-name recordings with F7; F8 shares 80 with F5. Some other original NTT variants already reference F6, so route-folder names alone are not proof of consistency. Original references, pre-repair bindings and local speech transcripts are reviewed separately. FLAC/WAV is corroborating evidence for this pack, not a general style rule or an independent speaker classifier.",
+  "sourceSets": {
+    "Routes/NYC Subway F Line - v5.0 RC/Sound/CulverS/F5/": "automatic",
+    "Routes/NYC Subway F Line - v5.0 RC/Sound/CulverS/F6/": "manual",
+    "Routes/NYC Subway F Line - v5.0 RC/Sound/CulverS/F7/": "automatic",
+    "Routes/NYC Subway F Line - v5.0 RC/Sound/CulverS/F8/": "automatic"
+  },
+  "sourceFormats": {".flac": "automatic", ".wav": "manual"},
+  "recordingDirectories": [
+    "Routes/NYC Subway F Line - v5.0 RC/Sound/CulverS/F5",
+    "Routes/NYC Subway F Line - v5.0 RC/Sound/CulverS/F6",
+    "Routes/NYC Subway F Line - v5.0 RC/Sound/CulverS/F7",
+    "Routes/NYC Subway F Line - v5.0 RC/Sound/CulverS/F8"
+  ],
+  "routes": {
+    "route-0fad1a8e1eeb3865-remastered": "automatic",
+    "route-2b74c6be879f0a27-remastered": "manual",
+    "route-5a5fd7d2ec981293-remastered": "manual",
+    "route-7f441a5bd6312697-remastered": "automatic",
+    "route-82cf2beea50277a6-remastered": "manual",
+    "route-96172c6ca2d2e4f6-remastered": "automatic",
+    "route-98203a19b5f6379f-remastered": "manual",
+    "route-c07980d0822741ba-remastered": "manual",
+    "route-c2400c3ceecb7f1c-remastered": "automatic",
+    "route-ce31872d9861c67f-remastered": "manual",
+    "route-e3233c3b6017e9fe-remastered": "manual",
+    "route-e513211235adbee9-remastered": "manual"
+  }
+}
