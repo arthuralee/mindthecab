@@ -39,4 +39,13 @@ Geometry tests verify original array retention, below-top placement, outward fac
 
 Feedback recovery tests cover native per-component scale fallback and preserving source baked tone without touching alpha or bindings. The candidate verifier locks every added pose to the saved source IR and checks recovered resource closure. Per-variant evidence distinguishes recovered source pieces from the authored switch-block continuation. See `docs/reports/f-line-track-recovery.md` for the seven-view review and scoped activation.
 
-The optional `ground-preview.ts <saved-gravel-image> <fresh-preview-directory>` creates a private one-variant material study from the current live family. It preserves geometry/operations and never activates content. The saved first study is `reference-content/f-ground-preview/v1/`, pending Arthur's comparison before any family expansion. See `docs/reports/f-line-ground-preview.md` for exact scope, generation provenance, captures and bounded texture costs. The normal live candidate remains v6.
+The optional `ground-preview.ts <saved-gravel-image> <fresh-preview-directory>` creates a private one-variant material study from the current live family. It preserves geometry/operations and never activates content. Arthur selected the first study, `reference-content/f-ground-preview/v1/`, for a modest rollout. The full route base remains faithful v6; the saved ground layer is `reference-content/remaster/candidates/f-ground-v2/`. See `docs/reports/f-line-ground-rollout.md` for coverage and review evidence.
+
+Ground packaging consumes saved outputs, including the already selected tile:
+
+```sh
+node --import tsx tools/f-remaster/ground-family.ts stage reference-content/remaster/candidates/f-ground-v2 reference-content/f-ground-publication/fresh-stage
+node --import tsx tools/f-remaster/ground-family.ts activate reference-content/f-ground-publication/fresh-stage
+```
+
+Activation verifies the full staged library, checks current F-owner/catalog hashes, backs up the prior F owner and replaces only that owner. The catalog is untouched. Future faithful F publication automatically reapplies the installed saved ground layer; missing/changed candidate evidence stops publication. `ground-family.ts author <fresh-candidate>` is an explicit separate source-bound operation and never generates an image. Avoid reauthoring the selected tile during packaging. Focused verification also includes `tests/f-remaster-ground.test.ts`, covering the vertical bed edges encountered during rollout.

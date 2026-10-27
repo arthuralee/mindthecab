@@ -1,5 +1,7 @@
 # F ground material comparison
 
+The sample was subsequently selected for a modest shared-material rollout. See [F ground rollout](f-line-ground-rollout.md) for the saved layer, actual scope, verification and activation. The rest of this document records the earlier one-variant study.
+
 26 October 2026. Arthur requested a ground-only improvement, then asked to see a quick before/after before expanding the work. This is a private one-variant study; it does not activate content or change the live 5188 library. The full-family ground pass awaits Arthur's choice.
 
 The representative view is the existing eight-car R46 F service at 8825.3 m, cab/HUD hidden and the route scanner paused Ready. The first treatment replaces only the shared `New Ballast.bmp` artwork used by three existing mesh resources in this variant. Rails, sleepers, walls, grass and other materials retain their existing appearance. A 1.5 m local X/Z UV projection removes the strongly stretched source gravel pattern. Source mean RGB and original per-material shade factors preserve the prior broad illumination. No positions, indices, primitive counts, material counts, placements, operational fields, cab or audio bindings change; the prototype checks those invariants.
