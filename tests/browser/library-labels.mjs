@@ -7,10 +7,10 @@ try{
  await page.getByRole('heading',{name:'Routes',exact:true}).waitFor();
  const catalog=await(await page.request.get(new URL('/content/catalog.json',page.url()).href)).json();
  const routes=catalog.routes.filter(route=>route.baseFamilyId==='nyc-f');
- assert.equal(routes.length,24);
+ assert.equal(routes.length,12);assert(routes.every(route=>route.edition==='remastered'));
  await page.locator('[data-family="nyc-f"]').click();
  const labels=await page.locator('#library-variant option').allTextContents();
- assert.equal(labels.length,24);assert.equal(new Set(labels).size,24);
+ assert.equal(labels.length,12);assert.equal(new Set(labels).size,12);
  assert(labels.every(label=>/ · (Local|Express) · /.test(label)));
  assert(labels.every(label=>/(Manual|Automatic) announcements/.test(label)));
  assert(labels.every(label=>!/(Culver|Queens|Hillside|Sixth Avenue|\bCI\b|\bKH\b|\bLCL\b|\bEXP\b)/.test(label)));

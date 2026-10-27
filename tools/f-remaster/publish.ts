@@ -18,13 +18,14 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  const checked=new Map<string,Buffer>();
  const candidateFile=(file:string)=>{if(path.isAbsolute(file)||file.includes('..'))throw Error('Unsafe candidate file');if(checked.has(file))return checked.get(file)!;const p=outputs.get(file),b=readFileSync(path.join(candidate,file));if(!p||p.bytes!==b.length||p.sha256!==sha(b))throw Error(`Unpinned/changed saved candidate ${file}`);checked.set(file,b);return b;};
  for(const file of outputs.keys())candidateFile(file);
- const liveSourceManifestBytes=readFileSync(path.join(publicRoot,'content/routes/nyc-f/manifest.json'));
+ const liveSourceFile=path.join(publicRoot,'content/routes/nyc-f/manifest.json');
+ const liveSourceManifestBytes=existsSync(liveSourceFile)?readFileSync(liveSourceFile):undefined;
  const archiveRoot=path.resolve(F_SERVICE_SELECTION.archivePublicRoot);
- const sourceRoot=sha(liveSourceManifestBytes)===mappings.sourceManifestSha256?publicRoot:archiveRoot;
+ const sourceRoot=liveSourceManifestBytes&&sha(liveSourceManifestBytes)===mappings.sourceManifestSha256?publicRoot:archiveRoot;
  const sourceManifestBytes=readFileSync(path.join(sourceRoot,'content/routes/nyc-f/manifest.json')),sourceManifest=JSON.parse(sourceManifestBytes.toString());
  assert.equal(sha(sourceManifestBytes),mappings.sourceManifestSha256,'Original family changed; review saved mappings');
  const sourcePins=new Map<string,any>(sourceManifest.files.map((f:any)=>[f.url,f]));
- if(sourceRoot!==publicRoot){
+ if(liveSourceManifestBytes&&sourceRoot!==publicRoot){
   const liveSource=JSON.parse(liveSourceManifestBytes.toString());
   for(const [id,variant]of Object.entries(liveSource.variants))assert.deepEqual(variant,sourceManifest.variants[id],'Live source variant changed; review saved mappings');
   for(const pin of liveSource.files)if(/\/(?:assets|variants)\//.test(pin.url))assert.deepEqual(pin,sourcePins.get(pin.url),'Live source input changed; review saved mappings');
@@ -105,7 +106,7 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  manifest.files=[...pins.values()].sort((a,b)=>a.url.localeCompare(b.url));manifest.buildId=sha(json({variants:manifest.variants,files:manifest.files})).slice(0,24);
  writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(applyFServiceSelection(catalog)));
  const ground=retainSavedGround(stage,manifest,publicRoot);
- const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:sha(liveSourceManifestBytes),targetManifestSha256:sha(targetManifestBytes),summaries,buildId:ground?.buildId??manifest.buildId};
+ const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:liveSourceManifestBytes?sha(liveSourceManifestBytes):null,targetManifestSha256:sha(targetManifestBytes),summaries,buildId:ground?.buildId??manifest.buildId};
  mkdirSync(workRoot,{recursive:true});writeFileSync(path.join(workRoot,'staging.json'),json(record));
  return record;
 }
@@ -113,7 +114,8 @@ export function activateFRemaster(workRoot:string) {
  const record=parse(workRoot,'staging.json'),{publicRoot,stage}=record;
  const reconcileGuard=()=>{
   assert.equal(sha(readFileSync(path.join(publicRoot,'content/catalog.json'))),record.catalogSha256,'Live catalog changed; restage against the latest content');
-  assert.equal(sha(readFileSync(path.join(publicRoot,'content/routes/nyc-f/manifest.json'))),record.sourceManifestSha256,'Original family changed');
+  const sourceFile=path.join(publicRoot,'content/routes/nyc-f/manifest.json');
+  assert.equal(existsSync(sourceFile)?sha(readFileSync(sourceFile)):null,record.sourceManifestSha256,'Original family changed');
   assert.equal(sha(readFileSync(path.join(publicRoot,prefix,'manifest.json'))),record.targetManifestSha256,'Remastered family changed');
  };
  reconcileGuard();

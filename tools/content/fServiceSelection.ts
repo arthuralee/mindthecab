@@ -20,13 +20,14 @@ export const F_SERVICE_SELECTION = {
   'route-d8f2bb03dd1b474b','route-dad13e33637bb996','route-e05c2f653054b813',
   'route-e6b442fa601b422d','route-efb5b7c773a36104','route-fe818d8d6d9661f0',
  ],
- userEvidence: 'Keep the closest existing local and express services; keep both announcement styles for all routes; keep the variant names succinct.',
+ userEvidence: 'Keep the closest existing local and express services; keep both announcement styles for all routes; keep the variant names succinct; delete the non remastered F lines.',
 };
 const retiredIds = new Set([
  'nyc-f','nyc-f-remastered',
+ ...F_SERVICE_SELECTION.retainedSourceIds,
  ...F_SERVICE_SELECTION.retiredSourceIds.flatMap(id => [id, id+'-remastered']),
 ]);
-const retainedIds = new Set(F_SERVICE_SELECTION.retainedSourceIds.flatMap(id => [id,id+'-remastered']));
+const retainedIds = new Set(F_SERVICE_SELECTION.retainedSourceIds.map(id => id+'-remastered'));
 export function isRetiredFRoute(id: string): boolean { return retiredIds.has(id); }
 /** Selection policy only: saved package bytes remain available to source-bound authoring. */
 export function applyFServiceSelection(input: ContentLibrary): ContentLibrary {
