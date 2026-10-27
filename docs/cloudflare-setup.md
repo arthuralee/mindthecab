@@ -1,5 +1,7 @@
 # Cloudflare hosting setup
 
+Production is configured as https://mindthecab.com/ with the private `mindthecab` bucket. On 26 October 2026, the existing Island/A246 production listing was retained while the Taipei Nankang/remastered C341 pair was added using a targeted upload. See [Taipei publication](reports/taipei-r2-publication.md) for versions, verification and the private catalog backup. The setup steps below describe initial provisioning; inspect the configured environment and current remote catalog before any further publication.
+
 The hosting code is ready for a **private R2 bucket** and one **Worker with Static Assets**. No Cloudflare resource has been created or deployed by this repository change. Keep the bucket's `r2.dev` access and custom domains disabled; browser content requests go through the Worker. The Worker currently allows public access. Its `accessAllowed` function is the server-side point for a later entitlement check and runs before package cache reads.
 
 ## One-time account setup
