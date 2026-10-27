@@ -1,7 +1,7 @@
 import {loadBve4Signal,type Bve4Signal} from './bve4Signals';
 import {parseDirectX} from '../../src/import/directX';
 import {compileAnimatedSignalModel} from '../../src/import/animated';
-import {transformStructure,type LateralTransform} from '../../src/import/structureTransform';
+import {transformStructure,mirrorStructure,type LateralTransform} from '../../src/import/structureTransform';
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -84,8 +84,8 @@ export async function convertRoutes(options:{library:string;output:string;varian
    const signalSources=new Map<string,CsvSignalSource>();
    const signalFor=(source:CsvSignalSource)=>{const key=JSON.stringify(source);let signal=bve4Signals.get(key);if(!signal){signal=loadBve4Signal(source,path.join(root,'Object'),resolve!);bve4Signals.set(key,signal);}return signal;};
    const signalFile=(value:string)=>{const declaration=signalSources.get(value);return declaration&&!/\.animated$/i.test(value)?signalFor(declaration).file:required(path.join(root,'Object'),value);};
-   const convert=(file:string,kind:BulkRouteAsset['kind'],key?:readonly number[],lateralTransform?:LateralTransform,signalSource?:CsvSignalSource):BulkRouteAsset=>{
-    const original=readFileSync(file),sourceHash=hash(original),cacheKey=kind+':'+relative(file)+':'+sourceHash+':'+JSON.stringify(key??null)+':'+JSON.stringify(lateralTransform??null)+':'+JSON.stringify(signalSource??null);
+   const convert=(file:string,kind:BulkRouteAsset['kind'],key?:readonly number[],lateralTransform?:LateralTransform,signalSource?:CsvSignalSource,mirrorX=false):BulkRouteAsset=>{
+    const original=readFileSync(file),sourceHash=hash(original),cacheKey=kind+':'+relative(file)+':'+sourceHash+':'+JSON.stringify(key??null)+':'+JSON.stringify(lateralTransform??null)+':'+JSON.stringify(signalSource??null)+(mirrorX?':mirror-x':'');
     if(failures.has(cacheKey))throw new Error(failures.get(cacheKey));
     const cached=cache.get(cacheKey);if(cached){used.set(cached.id,cached);for(const id of cached.dependencies){const dep=byId.get(id);if(dep)used.set(id,dep);}return cached;}
     try{
@@ -110,7 +110,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
         return meshes;
        });
       };
-      const meshes=signalSource?signalFor(signalSource).meshes(key?.[0]??0):loadMeshes(file,key);if(lateralTransform)transformStructure(meshes,lateralTransform);if(!meshes.some(m=>m.faces.length))throw new Error('Source object has no renderable faces');
+      const meshes=signalSource?signalFor(signalSource).meshes(key?.[0]??0):loadMeshes(file,key);if(lateralTransform)transformStructure(meshes,lateralTransform);if(mirrorX)mirrorStructure(meshes);if(!meshes.some(m=>m.faces.length))throw new Error('Source object has no renderable faces');
       const gltf=toGltf(meshes,material=>{if(!material.texture)return undefined;let texture:BulkRouteAsset;try{texture=convert(path.isAbsolute(material.texture)?material.texture:required(path.dirname(file),material.texture),'texture',material.transparent)}catch(error){note(file,0,'TEXTURE_FALLBACK',`${material.texture}: ${String(error)}; geometry retained with neutral material.`,'warning');material.color=[0.65,0.65,0.65,1];return undefined;}asset.dependencies.push(texture.id);if(alpha.get(texture.id))material.alphaMode=alpha.get(texture.id);return `converted:/${texture.files[0].path}`;});
       const binary=save(`assets/meshes/${hash(gltf.binary)}.bin`,gltf.binary);(gltf.json.buffers as {uri:string}[])[0].uri=path.basename(binary.path);const json=JSON.stringify(gltf.json);asset.files.push(binary,save(`assets/meshes/${hash(json)}.gltf`,json));
      }
@@ -146,10 +146,10 @@ export async function convertRoutes(options:{library:string;output:string;varian
     }catch(error){if(omit(error,'normalization'))continue;note(source,Number(/(?:line |:)(\d+)/i.exec(String(error))?.[1]??0),'ROUTE_NORMALIZATION_FAILED',String(error));break;}
     if(!normalized&&!result.diagnostics.some(d=>d.code==='ROUTE_NORMALIZATION_FAILED'))note(source,0,'NORMALIZATION_RETRY_LIMIT','Stopped after 1000 rejected expressions; source retained without further normalization.');
     const bindings:Record<string,string>={};
-    const objectDeclarations=normalized?Object.entries(normalized.objectDefinitions).map(([key,value])=>({section:'object',name:key.split(':')[0],index:Number(key.split(':')[1]),value:value.path,line:value.line,bindingKey:key,lateralTransform:value.lateralTransform})):parsed.declarations.filter(d=>d.section==='object').map(d=>({...d,bindingKey:`${d.name}:${d.index}`,lateralTransform:undefined as LateralTransform|undefined}));
+    const objectDeclarations=normalized?Object.entries(normalized.objectDefinitions).map(([key,value])=>({section:'object',name:key.split(':')[0],index:Number(key.split(':')[1]),value:value.path,line:value.line,bindingKey:key,lateralTransform:value.lateralTransform,mirrorX:value.mirrorX})):parsed.declarations.filter(d=>d.section==='object').map(d=>({...d,bindingKey:`${d.name}:${d.index}`,lateralTransform:undefined as LateralTransform|undefined,mirrorX:undefined as boolean|undefined}));
     for(const declaration of objectDeclarations.sort((a,b)=>a.line-b.line)){
      let objectFile:string|undefined;
-     try{const file=signalFile(declaration.value);objectFile=file;const kind=declaration.name==='back'?'texture':'mesh';const signalSource=signalSources.get(declaration.value);bindings[declaration.bindingKey]=convert(file,kind,undefined,declaration.lateralTransform,signalSource&&!/\.animated$/i.test(declaration.value)?signalSource:undefined).id;}
+     try{const file=signalFile(declaration.value);objectFile=file;const kind=declaration.name==='back'?'texture':'mesh';const signalSource=signalSources.get(declaration.value);bindings[declaration.bindingKey]=convert(file,kind,undefined,declaration.lateralTransform,signalSource&&!/\.animated$/i.test(declaration.value)?signalSource:undefined,declaration.mirrorX).id;}
      catch(error){const line=Number(/:(\d+):/.exec(String(error))?.[1]??0);note(objectFile&&line?objectFile:source,objectFile&&line?line:declaration.line,'OBJECT_CONVERSION_FAILED',`${relative(source)}:${declaration.line} declares ${declaration.value}: ${String(error)}`);}
     }
     if(normalized){

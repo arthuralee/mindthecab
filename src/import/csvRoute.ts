@@ -28,10 +28,12 @@ export function tokenizeCsvRoute(text:string) {
    const token=expression.trim();if(!token||token.startsWith(';'))continue;
    const withSection=/^with\s+(\w+)$/i.exec(token);if(withSection){section=withSection[1].toLowerCase();continue;}
    if(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(token)) {const next=Number(token);if(next<0)throw new Error(`CSV line ${line}: negative chainage`);if(next<distance&&raw.indexOf(expression)>0)diagnostics.push({line,message:`Inline chainage ${distance}→${next} preserved using native expression semantics; source contains a backwards position token.`});distance=next;continue;}
-   const match=/^(?:(\w+)\.)?\.?([a-z][\w]*)(?:\s*\((\d+)\))?(?:\.load)?(?:\s+(.*))?$/i.exec(token);
+   const match=/^(?:(\w+)\.)?\.?([a-z][\w]*)(?:\s*\((\d+(?:\s*;\s*\d+)?)\))?(?:\.load)?(?:\s+(.*))?$/i.exec(token);
    if(!match) {if(section==='track')throw new Error(`CSV line ${line}: malformed expression ${token}`);continue;}
-   const namespace=(match[1]??section).toLowerCase(),name=match[2].toLowerCase(),index=Number(match[3]??0),value=(match[4]??'').trim();
-   if(namespace==='track')operations.push({name,args:value.split(';').map(x=>x.trim()),distanceMeters:distance,line});
+   const namespace=(match[1]??section).toLowerCase(),name=match[2].toLowerCase(),index=Number((match[3]??'0').split(';')[0]),value=(match[4]??'').trim();
+   if(match[3]?.includes(';')&&(namespace!=='structure'||name!=='pole'))throw new Error(`CSV line ${line}: unsupported multi-index declaration ${token}`);
+   if(namespace==='structure'&&name==='pole')declarations.push({section:'object',name:`pole:${index}`,index:Number(match[3]?.split(';')[1]??0),value:value.split(';')[0],line});
+   else if(namespace==='track')operations.push({name,args:value.split(';').map(x=>x.trim()),distanceMeters:distance,line});
    else if((name==='signal'&&(namespace!=='route'||/^signal\s*\(/i.test(token)))||namespace==='signal'){const [path,glowPath]=value.split(';').map(v=>v.trim());signals[index]={path,...(glowPath?{glowPath}:{}),line};}
    else if(namespace==='texture'&&(name==='background'||name==='back'))declarations.push({section:'object',name:'back',index,value:value.split(';')[0],line});
    else if(namespace==='structure')declarations.push({section:'object',name,index,value:value.split(';')[0],line});
@@ -47,7 +49,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  const note=(operation:CsvSourceOperation,code:string,message:string,severity:ImportDiagnostic['severity']='warning')=>extra.push({file:options.sourceFile,line:operation.line,scope:operation.distanceMeters<=end?'service':'outside-service',severity,code,message});
  const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[],ambientSounds:NonNullable<CsvNormalizedRoute['sourceOperations']['ambientSounds']>=[];
  const objectKinds=new Set(['rail','walll','wallr','dikel','diker','ground','back','freeobj','forml','formr','formcl','formcr','roofl','roofr','roofcl','roofcr','crackl','crackr']);
- const declarations=parsed.declarations.filter(d=>objectKinds.has(d.name));
+ const declarations=parsed.declarations.filter(d=>objectKinds.has(d.name)||/^pole:\d+$/.test(d.name));
  const exactSource=options.sourceSha256==='fd4c76b49dde06c079c646c4a5b79d5a213d7fc4e695ed8941c2f7e6313cc3a2';
  const aliases:Record<string,string>={
   '6thave/nothing.b3d':'LefShut1/Nothing.b3d',

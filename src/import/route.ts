@@ -40,13 +40,14 @@ interface BlockState {
   rails: Record<number, Rail>;
   walls: Record<number, { direction: number; type: number; line: number }>;
   dikes: Record<number, { direction: number; type: number; line: number }>;
+  poles: Record<number, { active: boolean; mode: number; location: number; interval: number; type: number; line: number }>;
   commands: RouteCommand[];
 }
 export interface NormalizedRoute extends Omit<
   ImportedService,
   "assets" | "trainUrl"
 > {
-  objectDefinitions: Record<string, { path: string; line: number; lateralTransform?: {nearMeters:number;farMeters:number} }>;
+  objectDefinitions: Record<string, { path: string; line: number; lateralTransform?: {nearMeters:number;farMeters:number}; mirrorX?: boolean }>;
   pendingAnnouncements: {
     id: string;
     positionMeters: number;
@@ -85,6 +86,7 @@ const SUPPORTED = [
   "form",
   "crack",
   "fog",
+  "pole",
   "poleend",
   "signal",
   "sig",
@@ -150,7 +152,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
       d.section === "object"
         ? ["rail", "walll", "wallr", "dikel", "diker", "freeobj", "ground", "back", "forml", "formr", "formcl", "formcr", "roofl", "roofr", "roofcl", "roofcr", "crackl", "crackr"].includes(
             d.name,
-          )
+          ) || /^pole:\d+$/.test(d.name)
         : d.section === "train"
           ? [
               "file",
@@ -212,6 +214,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
     },
     walls: {},
     dikes: {},
+    poles: {},
     commands: [],
   };
   const commandsByBlock = new Map<number, RouteCommand[]>();
@@ -244,6 +247,8 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
         "turn",
         "height",
         "pitch",
+        "pole",
+        "poleend",
         "railtype",
         "rail",
         "railstart",
@@ -264,6 +269,8 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
       const railIndex = numericCommands.includes(c.name) ? n(0) : 0;
       if (
         [
+          "pole",
+          "poleend",
           "railtype",
           "rail",
           "railstart",
@@ -289,8 +296,16 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
           state.turnRatio=n(0);break;
         case "fog":
           diagnostic(c,"SOURCE_FOG_APPROXIMATION",`Source fog ${c.args.join(",")} retained as source evidence; browser atmospheric rendering uses route presentation defaults.`,"info");break;
+        case "pole": {
+          const previous = state.poles[railIndex];
+          const pole = {active:true,mode:n(1,previous?.mode??0),location:n(2,previous?.location??0),interval:n(3,previous?.interval??50),type:n(4,previous?.type??0),line:c.line};
+          if(railIndex<0||!Number.isInteger(pole.mode)||pole.mode<0||!Number.isInteger(pole.type)||pole.type<0||pole.interval<=0)throw new Error(`${options.sourceFile}:${c.line}: invalid pole rail/mode/type/interval`);
+          state.poles[railIndex]=pole;break;
+        }
         case "poleend":
-          diagnostic(c,"SOURCE_POLE_END", "Source pole termination retained; no active pole instance is created by this command.","info");break;
+          if(railIndex<0)throw new Error(`${options.sourceFile}:${c.line}: invalid pole rail index`);
+          if(state.poles[railIndex])state.poles[railIndex].active=false;
+          break;
         case "pitch":
           state.gradient = n(0) / 1000;
           break;
@@ -401,6 +416,7 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
     yaw = 0,
     pitch = 0,
     roll = 0,
+    worldOffset = vec(),
   ) => {
     if (!assetId) return;
     const b = geometry[blockIndex],
@@ -447,9 +463,9 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
       -Math.cos(h) * Math.sin(p),
     );
     position = {
-      x: position.x + localX * right.x + localY * up.x + localZ * forward.x,
-      y: position.y + localY * up.y + localZ * forward.y,
-      z: position.z + localX * right.z + localY * up.z + localZ * forward.z,
+      x: position.x + localX * right.x + localY * up.x + localZ * forward.x + worldOffset.x,
+      y: position.y + localY * up.y + localZ * forward.y + worldOffset.y,
+      z: position.z + localX * right.z + localY * up.z + localZ * forward.z + worldOffset.z,
     };
     const identity = `${kind}-line${line}-block${blockIndex}-rail${railIndex}-${assetId.replace(":", "-")}-offset${localZ}`;
     const occurrence = identityOccurrences.get(identity) ?? 0;
@@ -491,6 +507,18 @@ export function importRouteCommands(parsed: {commands: RouteCommand[]; declarati
           "rail",
           rail.line,
         );
+        const pole=s.poles[j];
+        if(pole?.active){
+          // Native Pole.Create aligns repetition to absolute block chainage, not the command's start.
+          const fraction=geometry[i].startMeters/pole.interval;
+          const residual=fraction-Math.floor(fraction+.5);
+          if(residual>=-.01&&residual<=.01){
+            let asset=object(`pole:${pole.mode}`,pole.type,location("pole",pole.line));
+            if(asset&&pole.mode===0&&pole.location>0){const mirrored=asset+"-mirrored";objectDefinitions[mirrored]={...objectDefinitions[asset],mirrorX:true};asset=mirrored;}
+            const dx=pole.mode===0?0:-pole.location*3.8,h=geometry[i].headingRadians;
+            place(asset,i,j,"free",pole.line,pole.mode===0?0:residual,0,0,0,0,0,vec(Math.cos(h)*dx,0,-Math.sin(h)*dx));
+          }
+        }
         const dike = s.dikes[j];
         if(dike){
           if(dike.direction<=0)place(object("dikel",dike.type,location("dike",dike.line)),i,j,"wall",dike.line);
