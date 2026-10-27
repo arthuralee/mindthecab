@@ -1,0 +1,97 @@
+"""Integration coverage for the offline FLAC benchmark (ffmpeg/flac/numpy required)."""
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+import wave
+
+
+TOOL = Path(__file__).resolve().parents[1] / 'tools/audio/benchmark-flac.py'
+
+
+class FlacBenchmarkTests(unittest.TestCase):
+    def test_exact_integer_roundtrip_and_explicit_float_headroom(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'input'
+            root.mkdir()
+            for bits in (8, 16, 24, 32):
+                scale = 2 ** (bits - 1)
+                integers = [-scale, -1, 0, 1, scale - 1]
+                data = (bytes(value + 128 for value in integers) if bits == 8 else
+                        b''.join(value.to_bytes(bits // 8, 'little', signed=True) for value in integers))
+                with wave.open(str(root / f'int{bits}.wav'), 'wb') as output:
+                    output.setparams((1, bits // 8, 22050, 0, 'NONE', 'not compressed'))
+                    output.writeframes(data)
+            data = struct.pack('<5f', -1.05, -.1234567, 0, .2345678, 1.05)
+            header = b'RIFF' + struct.pack('<I', 36 + len(data)) + b'WAVEfmt ' + struct.pack(
+                '<IHHIIHH', 16, 3, 1, 22050, 88200, 4, 32) + b'data' + struct.pack('<I', len(data))
+            (root / 'float.wav').write_bytes(header + data)
+            subprocess.run(['flac', '--silent', '--no-padding', '--no-seektable',
+                            f'--output-name={root / "existing.flac"}', str(root / 'int16.wav')],
+                           check=True, capture_output=True)
+            before = {file.name: hashlib.sha256(file.read_bytes()).hexdigest() for file in root.iterdir()}
+            output = Path(temporary) / 'evidence'
+            command = ['python3', str(TOOL), str(root), '--output', str(output),
+                       '--levels', '5,8', '--jobs', '2', '--avoid-clipping']
+            subprocess.run(command, check=True, capture_output=True)
+            report_bytes = (output / 'report.json').read_bytes()
+            report = json.loads(report_bytes)
+            self.assertEqual(report['failures'], [])
+            self.assertEqual(report['sampleExactFiles'], 5)
+            self.assertEqual(report['quantizedFiles'], 1)
+            for row in report['files']:
+                self.assertEqual(row['frames'], 5)
+                self.assertEqual(row['sampleRateHz'], 22050)
+                if row['sourceFormat'] == 'flac':
+                    self.assertTrue(row['retainedExistingFlac'])
+                    self.assertEqual(row['sourceBytes'], row['levels']['8']['bytes'])
+                    continue
+                self.assertEqual(row['clippedSamples'], 0)
+                if row['sourceFormat'] == 'float PCM WAV':
+                    self.assertLess(row['conversionGain'], 1)
+                    self.assertLessEqual(row['quantizationPeakError'], 2 ** -24)
+                else:
+                    self.assertTrue(row['sampleExact'])
+                for level in ('5', '8'):
+                    self.assertTrue(row['levels'][level]['verifiedPcmExact'])
+            self.assertEqual(before, {file.name: hashlib.sha256(file.read_bytes()).hexdigest() for file in root.iterdir()})
+            second = subprocess.run(command, capture_output=True)
+            self.assertEqual(second.returncode, 2)
+            self.assertEqual((output / 'report.json').read_bytes(), report_bytes)
+            lower_output = Path(temporary) / 'evidence-16bit'
+            subprocess.run(['python3', str(TOOL), str(root), '--output', str(lower_output),
+                            '--float-bits', '16', '--avoid-clipping'], check=True, capture_output=True)
+            lower = json.loads((lower_output / 'report.json').read_text())
+            self.assertEqual(lower['failures'], [])
+            floating = next(row for row in lower['files'] if row['file'] == 'float.wav')
+            self.assertEqual(floating['flacBitsPerSample'], 16)
+            self.assertEqual(floating['clippedSamples'], 0)
+            self.assertLessEqual(floating['quantizationPeakError'], 2 ** -16)
+            self.assertTrue(next(row for row in lower['files'] if row['file'] == 'int32.wav')['sampleExact'])
+            uniform_output = Path(temporary) / 'evidence-uniform'
+            subprocess.run(['python3', str(TOOL), str(root), '--output', str(uniform_output),
+                            '--target-bits', '16', '--avoid-clipping'], check=True, capture_output=True)
+            uniform = json.loads((uniform_output / 'report.json').read_text())
+            self.assertEqual(uniform['failures'], [])
+            self.assertTrue(all(row['flacBitsPerSample'] == 16 for row in uniform['files']))
+            self.assertTrue(next(row for row in uniform['files'] if row['file'] == 'int8.wav')['sampleExact'])
+            self.assertFalse(next(row for row in uniform['files'] if row['file'] == 'int32.wav')['sampleExact'])
+
+    def test_invalid_audio_fails_with_saved_diagnostics(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'input'
+            root.mkdir()
+            (root / 'invalid.wav').write_bytes(b'invalid audio')
+            output = Path(temporary) / 'evidence'
+            result = subprocess.run(['python3', str(TOOL), str(root), '--output', str(output)], capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            report = json.loads((output / 'report.json').read_text())
+            self.assertEqual(len(report['failures']), 1)
+            self.assertEqual(report['failures'][0]['file'], 'invalid.wav')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -18,11 +18,14 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Upload selected owners to hosting | `npm run upload:content:dry-run -- --launch <launch-id>`; repeat `--launch` to select more services |
 | Capture any service at matching inspection distances | `node tools/ui/capture-route.mjs <service-id> <distance,distance,...> <new-evidence-directory>` |
 | Capture/analyze source audio and loop joins | [browser/audio review guide](../tests/browser/README.md) |
+| Benchmark a directory's audio as FLAC, retaining sources | `python3 tools/audio/benchmark-flac.py <input-directory> --output <new-evidence-directory> [--avoid-clipping]` |
 | Compare native simulation trajectories | [reference probes](reference/) |
 
 The preview serves `/content/` files from the selected stage, falling through to the installed library for files absent from a partial overlay. A complete stage must contain its own catalog. It listens only on localhost, disables HMR, and does not build, activate or approve content. Stop the server you started after review.
 
 The train benchmark uses normal simulation commands on level track for every power/service-brake notch and emergency braking. It retains source delays, jerk and handling. Trials stop at their time bound and report unreachable targets; the output is a diagnostic, not validation against a real train. Input files remain unchanged and an existing output report is never overwritten.
+
+The FLAC benchmark requires `ffmpeg`, `ffprobe`, `flac` and Python `numpy`. It compares levels 5 and 8 (`--levels` overrides), verifies encoded PCM roundtrips, and saves the highest-level candidates plus `report.json`. By default it retains existing FLAC/integer precision and rounds float/MP3 to 24-bit (`--float-bits 16` compares 16-bit). **`--target-bits 16 --avoid-clipping` benchmarks uniform 16-bit FLAC**, including exact promotion of old 8-bit samples and explicit rounding of higher-precision inputs; matching existing FLAC is retained. `--avoid-clipping` measures minimum per-file attenuation for unrepresentable peaks; gains and quantization errors are recorded, never described as lossless. Rate, channels and frame count are retained. A canonical public root also gets pin checks, direct asset reachability and package/catalog concurrency checks. Reports fail on codec errors or changing inputs. This does not publish content, establish browser compatibility or substitute for listening review. Run integration coverage with `python3 -B tests/test_flac_benchmark.py`. See the [initial library benchmark](../docs/reports/flac-audio-benchmark.md).
 
 Material maps are mathematical appearance recipes, not recovered scans. Size defaults to 1024; the optional comma-separated material selection defaults to all four. Output requires a new directory. Packaging must consume reviewed saved maps rather than invoke this authoring command.
 
