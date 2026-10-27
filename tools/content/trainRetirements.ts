@@ -14,6 +14,10 @@ export const approvedTrainRetirements: {
   familyId:'lt1973', sourceIds:['train-lt1973'], replacementId:'train-lt1973-remastered',
   description:'Saved remastered 1973 Stock cab.',
   userEvidence:'Arthur: for Piccadilly Line 1973 Stock, keep the remastered one only; it looks great; delete the non-remastered one (25 October 2026).',
+},{
+  familyId:'train-trt-c341', sourceIds:['train-trt-c341'], replacementId:'train-trt-c341-remastered',
+  description:'Saved photoreal C341 cab with corrected driver viewpoint.', preserveReviewStatus:true,
+  userEvidence:'Arthur: yea, dont think we need to keep the non remastered train anymore (26 October 2026), after reviewing the remastered C341 and its rightward viewpoint correction.',
 },...['4','8'].map(length=>({
   familyId:'r46', sourceIds:[`train-r46-2014-${length}-car`], replacementId:`train-r46-2014-${length}-car-remastered`,
   description:'Saved photographic R46 cab with upper extension.', preserveReviewStatus:true,

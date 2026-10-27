@@ -1,11 +1,12 @@
 import {it,expect} from 'vitest';
-import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,cpSync,renameSync} from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {encodePng} from '../src/import/image';
 import {cabSubjectValue} from '../src/client/normalizedCab';
 import {sourcePanelCamera} from '../src/client/cabLayout';
 import {dialFace} from '../tools/c341-remaster/art';
+import {applyApprovedTrainRetirements} from '../tools/content/trainRetirements';
 import {SOURCE_ID,FAMILY,VARIANT,C341_DRIVER_X_METERS,sha,artworkVisibility,buildC341Overlay,verifyC341Overlay,activateC341Overlay,type PhotoCandidate} from '../tools/c341-remaster/publish';
 function fixture(){
  const temp=mkdtempSync(path.join(os.tmpdir(),'c341-remaster-')),root=path.join(temp,'public'),directory=path.join(temp,'candidate'),prefix=`/content/trains/${SOURCE_ID}/`;
@@ -66,4 +67,17 @@ it('publishes only the sibling owner and merged catalog with a recoverable backu
 });
 it('prints instrument marks directly, without embedding a stationary needle',()=>{
  const svg=dialFace(100,1200,50,100,'bar',100).toString();for(const label of [0,2,4,6,8,10,12])expect(svg).toContain(`>${label}</text>`);expect(svg).not.toContain('needle');
+});
+it('repackages from an archived original without restoring its retired player choice',()=>{
+ const f=fixture();try{
+  const first=buildC341Overlay(f.root,f.directory,path.join(f.temp,'stages'));activateC341Overlay(first,f.root,path.join(f.temp,'backups'));
+  const archive=path.join(f.temp,'archive');mkdirSync(path.join(archive,'content/trains'),{recursive:true});
+  cpSync(path.join(f.root,'content/catalog.json'),path.join(archive,'content/catalog.json'));renameSync(path.join(f.root,'content/trains',SOURCE_ID),path.join(archive,'content/trains',SOURCE_ID));
+  const catalog=applyApprovedTrainRetirements(first.catalog);writeFileSync(path.join(f.root,'content/catalog.json'),JSON.stringify(catalog,null,2)+'\n');
+  const rebuilt=buildC341Overlay(f.root,f.directory,path.join(f.temp,'stages'),archive);
+  expect(rebuilt.catalog).toEqual(catalog);expect(rebuilt.report.sourcePairings).toBe(2);expect(rebuilt.report.inheritedLaunches).toHaveLength(2);
+  expect(rebuilt.manifest.variants[VARIANT].presentation.cameraEye.xMeters).toBe(C341_DRIVER_X_METERS);
+  expect(verifyC341Overlay(rebuilt).variants).toBe(1);
+  expect(readFileSync(path.join(rebuilt.overlay,rebuilt.manifest.variants[VARIANT].panelUrl))).toEqual(readFileSync(path.join(first.overlay,first.manifest.variants[VARIANT].panelUrl)));
+ }finally{rmSync(f.temp,{recursive:true,force:true});}
 });

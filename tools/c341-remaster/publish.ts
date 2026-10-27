@@ -1,5 +1,5 @@
 /** Package the saved C341 photo cab; no runtime changes, source reimport or art generation. */
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,existsSync,cpSync,renameSync,rmSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,existsSync,cpSync,renameSync,rmSync,readdirSync,statSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
@@ -43,8 +43,18 @@ export function artworkVisibility(bytes:Uint8Array){
  if(Object.values(fractions).some(value=>value<.42))throw Error('Insufficient clear exterior area in a supported frame');
  return {width:image.width,height:image.height,fullyTransparentFractions:fractions,maximumViewingCorridorAlpha};
 }
-export function buildC341Overlay(publicRoot=path.resolve('public'),directory=path.resolve('reference-content/remaster/candidates/c341-photo-cab-v1'),stageParent=path.resolve('reference-content/c341-publication')){
- const snapshot=liveSnapshot(publicRoot),read=(url:string)=>readFileSync(path.join(publicRoot,url));
+/** Retired source packages remain private authoring inputs, never player choices. */
+export function c341SourceRoot(publicRoot=path.resolve('public')){
+ if(existsSync(path.join(publicRoot,sourcePrefix+'manifest.json')))return publicRoot;
+ const archives=path.resolve('reference-content/train-retirements');
+ if(path.resolve(publicRoot)===path.resolve('public')&&existsSync(archives)){
+  const candidates=readdirSync(archives).filter(id=>id.startsWith(SOURCE_ID+'-')).map(id=>path.join(archives,id)).filter(root=>existsSync(path.join(root,sourcePrefix+'manifest.json'))&&existsSync(path.join(root,'content/catalog.json'))).sort((a,b)=>statSync(b).mtimeMs-statSync(a).mtimeMs);
+  if(candidates.length)return candidates[0];
+ }
+ throw Error('Missing C341 source package; restore its private retirement archive');
+}
+export function buildC341Overlay(publicRoot=path.resolve('public'),directory=path.resolve('reference-content/remaster/candidates/c341-photo-cab-v1'),stageParent=path.resolve('reference-content/c341-publication'),sourceRoot=c341SourceRoot(publicRoot)){
+ const snapshot=liveSnapshot(publicRoot),read=(url:string)=>readFileSync(path.join(sourceRoot,url));
  const sourceBytes=read(sourcePrefix+'manifest.json'),source=JSON.parse(sourceBytes.toString()),input=source.variants?.[SOURCE_ID];
  if(source.kind!=='train'||source.schemaVersion!==2||!input)throw Error('Missing original C341 family/variant');
  const candidate=JSON.parse(readFileSync(path.join(directory,'candidate.json'),'utf8')) as PhotoCandidate;
@@ -91,10 +101,10 @@ export function buildC341Overlay(publicRoot=path.resolve('public'),directory=pat
  panel.cab=cab;train.definition.id=VARIANT;train.definition.name='TRT C341 · Photoreal cab';
  const vp=prefix+'variants/'+VARIANT+'/',trainUrl=put(vp+'train.json',json(rewrite(train))),panelUrl=put(vp+'panel.json',json(panel));
  const evidence:Record<string,string>={};for(const name of ['IMPORT-REPORT.md','IMPORT-REPORT.json']){const url=input.evidence?.[name];if(url)evidence[name]=put(vp+name,checked(url));}
- const catalog=JSON.parse(read('/content/catalog.json').toString()) as ContentLibrary,original=catalog.trains.find(item=>item.id===SOURCE_ID);if(!original)throw Error('Missing original C341 catalog entry');
+ const catalog=JSON.parse(readFileSync(path.join(publicRoot,'content/catalog.json'),'utf8')) as ContentLibrary,sourceCatalog=JSON.parse(read('/content/catalog.json').toString()) as ContentLibrary,original=sourceCatalog.trains.find(item=>item.id===SOURCE_ID);if(!original)throw Error('Missing original C341 catalog entry');
  const item={...original,id:VARIANT,title:train.definition.name,manifestUrl:prefix+'manifest.json',familyId:FAMILY,familyTitle:'TRT C341',baseFamilyId:SOURCE_ID,edition:'remastered' as const,remasterOfTrainIds:[SOURCE_ID],presentation:{...original.presentation,remasterNote:'Photoreal cab with transparent windshield; original handling and recordings'}};
  catalog.trains=[...catalog.trains.filter(item=>item.id!==VARIANT),item];
- const sourcePairings=catalog.launches.filter(launch=>launch.trainId===SOURCE_ID),expanded=withCompatibleRemasteredTrains(catalog),inherited=expanded.launches.filter(launch=>launch.trainId===VARIANT);
+ const sourcePairings=sourceCatalog.launches.filter(launch=>launch.trainId===SOURCE_ID),expanded=withCompatibleRemasteredTrains(catalog),inherited=expanded.launches.filter(launch=>launch.trainId===VARIANT);
  for(const sourceLaunch of sourcePairings)if(!inherited.some(launch=>launch.routeId===sourceLaunch.routeId&&launch.trainManifestUrl===item.manifestUrl))throw Error('Lost C341 route compatibility');
  const note=`# C341 photoreal cab remaster\n\nSource: ${SOURCE_ID}. Separate family/variant: ${FAMILY} / ${VARIANT}.\n\nSaved ${width} × ${height} RGBA photography replaces only the cab presentation. The lowered desk and genuinely transparent windshield expose the live route. Exact speed (0–87 km/h, ±125°) and pressure (0–1200 kPa, ±130°; bar face labels) scales, three needles, digital speed and source door-closed semantics use existing normalized bindings. The two pressure pointers retain the source's MR and BC roles. All handling, formation, acceleration recovery, original recordings and exterior assets are retained in this self-contained owner. Original train and all routes remain available and unchanged.\n\nExact source compatibility: remasterOfTrainIds = [${SOURCE_ID}]; ${sourcePairings.length} source pairings / ${inherited.length} inherited pairings.\n\nSource and saved-output hashes, image-generation prompt/reference provenance, mappings and review records: candidate.json. Approval: awaiting-user-review; no acceptance is inferred from verification. The image is a photorealistic interpretation informed by the source cab and an official Taipei Metro material reference; the reference photo does not establish exact C341 hardware. Physical controller artwork is static. Existing native plugin/ATC, damping and optional missing-media limitations remain. Audio is unchanged; hash checks do not establish listening approval.\n\nEvidence: reference-content/c341-publication/evidence/. Next step: user driving/visual review of this saved candidate.\n`;
  evidence['REMASTER.md']=put(vp+'REMASTER.md',Buffer.from(note));put(prefix+'REMASTER.md',Buffer.from(note));
@@ -102,6 +112,7 @@ export function buildC341Overlay(publicRoot=path.resolve('public'),directory=pat
  const cameraEye={...train.cockpit,xMeters:C341_DRIVER_X_METERS};
  const viewpointNote=`\n## Driver viewpoint correction\n\nUser feedback requested a small move right because the track appeared too far right through the cab. Presentation eye x is ${C341_DRIVER_X_METERS} m (40 cm right of the source -0.85 m); source eye height/depth, pitch, lens, artwork, instruments, handling and recordings are retained. This approximate visual adjustment awaits user driving review.\n`;
  for(const url of [evidence['REMASTER.md'],prefix+'REMASTER.md'])put(url,Buffer.concat([output.get(url)!,Buffer.from(viewpointNote)]));
+ if(!catalog.trains.some(item=>item.id===SOURCE_ID))for(const url of [evidence['REMASTER.md'],prefix+'REMASTER.md'])put(url,Buffer.concat([output.get(url)!,Buffer.from('\n## Original retirement\n\nArthur requested the remastered C341 as the sole player choice on 26 October 2026. Earlier original-availability text describes the authoring checkpoint. Source package and catalog remain privately archived; publishing reads them without restoring the retired selection. This records selection preference; saved artwork review evidence is retained.\n')]));
  const variants={[VARIANT]:{...input,id:VARIANT,title:train.definition.name,trainUrl,panelUrl,assets,evidence,presentation:{...input.presentation,cameraEye},provenance:{...input.provenance,sourceFamily:SOURCE_ID,sourceVariant:SOURCE_ID,sourcePanelSha256:candidate.source.panelSha256,sourceTrainSha256:candidate.source.trainSha256}}};
  const files=[...output].map(([url,bytes])=>({url,bytes:bytes.length,sha256:sha(bytes)})).sort((a,b)=>a.url.localeCompare(b.url)),manifest={...source,id:FAMILY,title:train.definition.name,baseFamilyId:SOURCE_ID,edition:'remastered',variants,files,buildId:sha(json({variants,files})).slice(0,24)};
  mkdirSync(stageParent,{recursive:true});const overlay=mkdtempSync(path.join(stageParent,'overlay-'));

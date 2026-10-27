@@ -51,6 +51,15 @@ it('keeps a saved replacement when reimport replaces bulk launches that now use 
  expect(published.trains.map(train=>train.id)).toEqual(['a246-remastered']);
  expect(published.launches[0].trainId).toBe('a246-remastered');
 });
+it('retires the original C341 and preserves legacy and compatible links through reimport',()=>{
+ const source=catalog();source.trains=source.trains.map((t,i)=>({...t,id:i?'train-trt-c341-remastered':'train-trt-c341',familyId:i?'trt-c341-remastered':'train-trt-c341',manifestUrl:`/content/trains/${i?'trt-c341-remastered':'train-trt-c341'}/manifest.json`,...(i?{remasterOfTrainIds:['train-trt-c341'],presentation:{badge:'Cab remaster · candidate'}}:{})}));
+ source.launches[0]={...source.launches[0],trainId:'train-trt-c341',trainFamilyId:'train-trt-c341',trainManifestUrl:source.trains[0].manifestUrl,scenarioOverride:{scenario:{schemaVersion:1,id:'service',routeId:'route',trainId:'train-trt-c341',startPositionMeters:0,destinationStationId:'last'}}};
+ const next=applyApprovedTrainRetirements(source);expect(next.trains.map(t=>t.id)).toEqual(['train-trt-c341-remastered']);expect(next.trains[0].presentation?.badge).toBe('Cab remaster · candidate');
+ expect(next.launches[0]).toMatchObject({id:'original-link',routeId:'route',stops:['First','Last'],trainId:'train-trt-c341-remastered',scenarioOverride:{scenario:{trainId:'train-trt-c341-remastered'}}});
+ for(const id of ['original-link',compatibleLaunchId('route','train-trt-c341-remastered')])expect(resolveLibraryLaunch(next,id).trainId).toBe('train-trt-c341-remastered');
+ const reimport=mergeBulkCatalog(next,{routes:source.routes,trains:[source.trains[0]],launches:[source.launches[0]]},true);expect(applyApprovedTrainRetirements(reimport)).toEqual(next);
+ expect(applyApprovedTrainRetirements(next)).toEqual(next);
+});
 it('omits the retired family during deterministic family packaging',()=>{
  const root=mkdtempSync(path.join(tmpdir(),'train-retirement-')),out=mkdtempSync(path.join(tmpdir(),'train-retirement-out-'));roots.push(root,out);
  const c=catalog();c.routes=[];c.launches=[];c.defaultLaunchId='';
