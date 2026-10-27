@@ -9,6 +9,7 @@ import type {NormalizedCab,CabImage,CabPrimitive} from '../../src/content/cab';
 import {decodePng} from '../../src/import/png';
 import {verifyCanonicalContent} from '../content/verify';
 import {dialFace,needleImage,speedDigits,doorLamp,screenFace} from './art';
+import {applyC341Handling,type C341HandlingProfile} from './handling';
 export const SOURCE_ID='train-trt-c341',FAMILY='trt-c341-remastered',VARIANT='train-trt-c341-remastered';
 // User-requested visual correction: move 40 cm right from the source's -0.85 m.
 export const C341_DRIVER_X_METERS=-.45;
@@ -21,6 +22,7 @@ export interface PhotoCandidate {
  pressure:{center:[number,number];radius:number};speed:{center:[number,number];radius:number};
  door:{position:[number,number];size:[number,number]};screen:{position:[number,number]};
  principalPoint:[number,number];reviewStatus:'awaiting-user-review';provenance:Record<string,unknown>;
+ handlingProfile?:{name:string;sha256:string};
 }
 export function liveSnapshot(root:string){
  const result:Record<string,string>={};
@@ -58,6 +60,8 @@ export function buildC341Overlay(publicRoot=path.resolve('public'),directory=pat
  const sourceBytes=read(sourcePrefix+'manifest.json'),source=JSON.parse(sourceBytes.toString()),input=source.variants?.[SOURCE_ID];
  if(source.kind!=='train'||source.schemaVersion!==2||!input)throw Error('Missing original C341 family/variant');
  const candidate=JSON.parse(readFileSync(path.join(directory,'candidate.json'),'utf8')) as PhotoCandidate;
+ const currentOwner=path.join(publicRoot,prefix+'manifest.json');
+ if(existsSync(currentOwner)&&JSON.parse(readFileSync(currentOwner,'utf8')).variants?.[VARIANT]?.evidence?.['handling-profile.json']&&!candidate.handlingProfile)throw Error('Saved C341 handling profile missing; refuse to reset authored physics');
  if(candidate.schemaVersion!==1||candidate.reviewStatus!=='awaiting-user-review'||sha(sourceBytes)!==candidate.source.manifestSha256||sha(read(input.panelUrl))!==candidate.source.panelSha256||sha(read(input.trainUrl))!==candidate.source.trainSha256)throw Error('C341 source lock or review-status conflict');
  if(path.basename(candidate.image.name)!==candidate.image.name)throw Error('Unsafe saved artwork path');
  const image=readFileSync(path.join(directory,candidate.image.name));
@@ -79,7 +83,13 @@ export function buildC341Overlay(publicRoot=path.resolve('public'),directory=pat
   if(Array.isArray(value))return value.map(v=>rewrite(v,base));
   if(value&&typeof value==='object'){const result=Object.fromEntries(Object.entries(value).map(([k,v])=>[k,['sources','provenance'].includes(k)?v:rewrite(v,base,k)]));if(result.url&&output.has(result.url)&&'sha256'in result){const b=output.get(result.url)!;result.sha256=sha(b);result.bytes=b.length;}return result;}return value;
  };
- const assets:Record<string,ImportedAsset>=rewrite(input.assets),panel=JSON.parse(checked(input.panelUrl).toString()),train=JSON.parse(checked(input.trainUrl).toString());
+ const assets:Record<string,ImportedAsset>=rewrite(input.assets),panel=JSON.parse(checked(input.panelUrl).toString());let train=JSON.parse(checked(input.trainUrl).toString());
+ let handling:C341HandlingProfile|undefined,handlingBytes:Buffer|undefined;
+ if(candidate.handlingProfile){
+  const lock=candidate.handlingProfile;if(path.basename(lock.name)!==lock.name)throw Error('Unsafe handling profile path');
+  handlingBytes=readFileSync(path.join(directory,lock.name));if(sha(handlingBytes)!==lock.sha256)throw Error('Saved handling profile hash conflict');
+  handling=JSON.parse(handlingBytes.toString());train=applyC341Handling(train,handling!,candidate.source.trainSha256);
+ }
  const sourceSpeed=panel.elements.find((e:any)=>e.type==='speedometer')?.properties,sourcePressure=panel.elements.find((e:any)=>e.type==='pressuremeter')?.properties,sourceDoor=panel.elements.find((e:any)=>e.type==='pilotlamp')?.properties;
  if(Number(sourceSpeed?.maximum)!==87||Number(sourceSpeed?.angle)!==55||Number(sourcePressure?.maximum)!==1200||Number(sourcePressure?.angle)!==50||sourcePressure?.lowerhand!=='MR:255,255,40'||sourcePressure?.upperhand!=='BC:224,80,64'||sourceDoor?.turnon!=='Dooropn'||sourceDoor?.turnoff!=='Doorcls')throw Error('Source instrument binding conflict');
  const add=(id:string,bytes:Buffer,ext:string):CabImage=>{assets[id]={id,kind:'texture',url:asset(bytes,ext),sourcePath:'Remaster/C341/photo-cab-v1/'+id+ext,sourceSha256:sha(bytes),bytes:bytes.length,dependencies:[]};return {assetId:id,transparentColor:[0,0,255]};};
@@ -102,7 +112,7 @@ export function buildC341Overlay(publicRoot=path.resolve('public'),directory=pat
  const vp=prefix+'variants/'+VARIANT+'/',trainUrl=put(vp+'train.json',json(rewrite(train))),panelUrl=put(vp+'panel.json',json(panel));
  const evidence:Record<string,string>={};for(const name of ['IMPORT-REPORT.md','IMPORT-REPORT.json']){const url=input.evidence?.[name];if(url)evidence[name]=put(vp+name,checked(url));}
  const catalog=JSON.parse(readFileSync(path.join(publicRoot,'content/catalog.json'),'utf8')) as ContentLibrary,sourceCatalog=JSON.parse(read('/content/catalog.json').toString()) as ContentLibrary,original=sourceCatalog.trains.find(item=>item.id===SOURCE_ID);if(!original)throw Error('Missing original C341 catalog entry');
- const item={...original,id:VARIANT,title:train.definition.name,manifestUrl:prefix+'manifest.json',familyId:FAMILY,familyTitle:'TRT C341',baseFamilyId:SOURCE_ID,edition:'remastered' as const,remasterOfTrainIds:[SOURCE_ID],presentation:{...original.presentation,remasterNote:'Photoreal cab with transparent windshield; original handling and recordings'}};
+ const item={...original,id:VARIANT,title:train.definition.name,manifestUrl:prefix+'manifest.json',familyId:FAMILY,familyTitle:'TRT C341',baseFamilyId:SOURCE_ID,edition:'remastered' as const,remasterOfTrainIds:[SOURCE_ID],presentation:{...original.presentation,remasterNote:handling?'Photoreal cab with transparent windshield; authored realistic acceleration; original recordings':'Photoreal cab with transparent windshield; original handling and recordings'}};
  catalog.trains=[...catalog.trains.filter(item=>item.id!==VARIANT),item];
  const sourcePairings=sourceCatalog.launches.filter(launch=>launch.trainId===SOURCE_ID),expanded=withCompatibleRemasteredTrains(catalog),inherited=expanded.launches.filter(launch=>launch.trainId===VARIANT);
  for(const sourceLaunch of sourcePairings)if(!inherited.some(launch=>launch.routeId===sourceLaunch.routeId&&launch.trainManifestUrl===item.manifestUrl))throw Error('Lost C341 route compatibility');
@@ -113,6 +123,11 @@ export function buildC341Overlay(publicRoot=path.resolve('public'),directory=pat
  const viewpointNote=`\n## Driver viewpoint correction\n\nUser feedback requested a small move right because the track appeared too far right through the cab. Presentation eye x is ${C341_DRIVER_X_METERS} m (40 cm right of the source -0.85 m); source eye height/depth, pitch, lens, artwork, instruments, handling and recordings are retained. This approximate visual adjustment awaits user driving review.\n`;
  for(const url of [evidence['REMASTER.md'],prefix+'REMASTER.md'])put(url,Buffer.concat([output.get(url)!,Buffer.from(viewpointNote)]));
  if(!catalog.trains.some(item=>item.id===SOURCE_ID))for(const url of [evidence['REMASTER.md'],prefix+'REMASTER.md'])put(url,Buffer.concat([output.get(url)!,Buffer.from('\n## Original retirement\n\nArthur requested the remastered C341 as the sole player choice on 26 October 2026. Earlier original-availability text describes the authoring checkpoint. Source package and catalog remain privately archived; publishing reads them without restoring the retired selection. This records selection preference; saved artwork review evidence is retained.\n')]));
+ if(handling){
+  evidence['handling-profile.json']=put(prefix+candidate.handlingProfile!.name,handlingBytes!);
+  const note=`\n## Authored realistic acceleration\n\nProfile: ${handling.id}. ${handling.rationale}\n\nThis supersedes earlier unchanged-handling statements. The user authorized this remastered-only correction after the source acceleration audit. All four curves and derived maximum traction force are replaced; raw source and native-recovered intermediate remain archived unchanged. Source formation, mass, brakes, delays, motor tables, recordings, cab and route are retained. The native motor-brake blend derives its ceiling from the lower maximum acceleration, so intermediate brake notches also need driving review. The 40 km/h constant-power transition and exponent-2 tail beyond 90 km/h are authored approximations, not a measured C341 traction trace. Runtime/native jerk and ATC limitations remain. Review status: ${handling.reviewStatus}.\n`;
+  for(const url of [evidence['REMASTER.md'],prefix+'REMASTER.md'])put(url,Buffer.concat([output.get(url)!,Buffer.from(note)]));
+ }
  const variants={[VARIANT]:{...input,id:VARIANT,title:train.definition.name,trainUrl,panelUrl,assets,evidence,presentation:{...input.presentation,cameraEye},provenance:{...input.provenance,sourceFamily:SOURCE_ID,sourceVariant:SOURCE_ID,sourcePanelSha256:candidate.source.panelSha256,sourceTrainSha256:candidate.source.trainSha256}}};
  const files=[...output].map(([url,bytes])=>({url,bytes:bytes.length,sha256:sha(bytes)})).sort((a,b)=>a.url.localeCompare(b.url)),manifest={...source,id:FAMILY,title:train.definition.name,baseFamilyId:SOURCE_ID,edition:'remastered',variants,files,buildId:sha(json({variants,files})).slice(0,24)};
  mkdirSync(stageParent,{recursive:true});const overlay=mkdtempSync(path.join(stageParent,'overlay-'));

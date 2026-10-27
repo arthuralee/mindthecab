@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "c341-realistic-acceleration-v1",
+  "sourceTrainSha256": "d00beafa7a5a26d97db6ecf7b65c079a87b846e4c4b6769a241046a7184a0560",
+  "authoredNotNative": true,
+  "userEvidence": "Arthur authorized the proposed remastered-C341 realism adjustment and production publication: go for it (26 October 2026).",
+  "rationale": "Progressive P1-P4 starting traction of 0.25/0.50/0.75/1.00 m/s²; constant torque through 40 km/h, constant power to 90 km/h, then exponent-2 decay. The 1.0 m/s² starting ceiling follows the Taipei DORTS high-capacity reference; notch ratios and taper are authored approximations.",
+  "reviewStatus": "awaiting-driving-review",
+  "references": [
+    {
+      "url": "https://ebook.dorts.gov.taipei/ebook/no21/files/basic-html/page22.html",
+      "supports": "Taipei high-capacity 1.0 m/s² maximum starting acceleration on straight, level track; 80 km/h operating and 90 km/h design speeds. Does not specify notch fractions or full traction curve."
+    }
+  ],
+  "priorCurves": [
+    {
+      "initialAccelerationMps2": 1.0,
+      "stageOneAccelerationMps2": 1,
+      "stageOneSpeedMps": 36.11111111111111,
+      "stageTwoSpeedMps": 36.11111111111111,
+      "exponent": 1
+    },
+    {
+      "initialAccelerationMps2": 1.1111111111111112,
+      "stageOneAccelerationMps2": 1,
+      "stageOneSpeedMps": 36.11111111111111,
+      "stageTwoSpeedMps": 36.11111111111111,
+      "exponent": 1
+    },
+    {
+      "initialAccelerationMps2": 1.3888888888888888,
+      "stageOneAccelerationMps2": 1,
+      "stageOneSpeedMps": 36.11111111111111,
+      "stageTwoSpeedMps": 36.11111111111111,
+      "exponent": 1
+    },
+    {
+      "initialAccelerationMps2": 1.7222222222222223,
+      "stageOneAccelerationMps2": 1,
+      "stageOneSpeedMps": 36.11111111111111,
+      "stageTwoSpeedMps": 36.11111111111111,
+      "exponent": 1
+    }
+  ],
+  "curves": [
+    {
+      "initialAccelerationMps2": 0.25,
+      "stageOneAccelerationMps2": 0.25,
+      "stageOneSpeedMps": 11.11111111111111,
+      "stageTwoSpeedMps": 25.0,
+      "exponent": 2
+    },
+    {
+      "initialAccelerationMps2": 0.5,
+      "stageOneAccelerationMps2": 0.5,
+      "stageOneSpeedMps": 11.11111111111111,
+      "stageTwoSpeedMps": 25.0,
+      "exponent": 2
+    },
+    {
+      "initialAccelerationMps2": 0.75,
+      "stageOneAccelerationMps2": 0.75,
+      "stageOneSpeedMps": 11.11111111111111,
+      "stageTwoSpeedMps": 25.0,
+      "exponent": 2
+    },
+    {
+      "initialAccelerationMps2": 1,
+      "stageOneAccelerationMps2": 1,
+      "stageOneSpeedMps": 11.11111111111111,
+      "stageTwoSpeedMps": 25.0,
+      "exponent": 2
+    }
+  ]
+}

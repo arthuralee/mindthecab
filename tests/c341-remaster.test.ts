@@ -6,6 +6,7 @@ import {encodePng} from '../src/import/image';
 import {cabSubjectValue} from '../src/client/normalizedCab';
 import {sourcePanelCamera} from '../src/client/cabLayout';
 import {dialFace} from '../tools/c341-remaster/art';
+import type {C341HandlingProfile} from '../tools/c341-remaster/handling';
 import {applyApprovedTrainRetirements} from '../tools/content/trainRetirements';
 import {SOURCE_ID,FAMILY,VARIANT,C341_DRIVER_X_METERS,sha,artworkVisibility,buildC341Overlay,verifyC341Overlay,activateC341Overlay,type PhotoCandidate} from '../tools/c341-remaster/publish';
 function fixture(){
@@ -79,5 +80,25 @@ it('repackages from an archived original without restoring its retired player ch
   expect(rebuilt.manifest.variants[VARIANT].presentation.cameraEye.xMeters).toBe(C341_DRIVER_X_METERS);
   expect(verifyC341Overlay(rebuilt).variants).toBe(1);
   expect(readFileSync(path.join(rebuilt.overlay,rebuilt.manifest.variants[VARIANT].panelUrl))).toEqual(readFileSync(path.join(first.overlay,first.manifest.variants[VARIANT].panelUrl)));
+ }finally{rmSync(f.temp,{recursive:true,force:true});}
+});
+
+it('packages only a pinned source-bound handling profile and retains cab, sound and source evidence',()=>{
+ const f=fixture();try{
+  const original=buildC341Overlay(f.root,f.directory,path.join(f.temp,'stages'));
+  const profile=JSON.parse(readFileSync(new URL('../tools/c341-remaster/handling-profile.json',import.meta.url),'utf8')) as C341HandlingProfile;
+  // The synthetic publisher fixture has one prior curve; the explicit lock binds that fixture only.
+  profile.sourceTrainSha256=f.candidate.source.trainSha256;profile.priorCurves=f.train.accelerationCurves;
+  const bytes=Buffer.from(JSON.stringify(profile));writeFileSync(path.join(f.directory,'handling.json'),bytes);
+  f.candidate.handlingProfile={name:'handling.json',sha256:sha(bytes)};writeFileSync(path.join(f.directory,'candidate.json'),JSON.stringify(f.candidate));
+  const built=buildC341Overlay(f.root,f.directory,path.join(f.temp,'stages')),v=built.manifest.variants[VARIANT];
+  const train=JSON.parse(readFileSync(path.join(built.overlay,v.trainUrl),'utf8'));expect(train.accelerationCurves).toEqual(profile.curves);expect(train.definition.maxTractionForceN).toBe(231000);
+  expect(readFileSync(path.join(built.overlay,v.panelUrl))).toEqual(readFileSync(path.join(original.overlay,original.manifest.variants[VARIANT].panelUrl)));
+  expect(v.assets).toEqual(original.manifest.variants[VARIANT].assets);expect(v.presentation).toEqual(original.manifest.variants[VARIANT].presentation);
+  expect(built.catalog.launches).toEqual(original.catalog.launches);expect(built.catalog.routes).toEqual(original.catalog.routes);
+  expect(verifyC341Overlay(built).variants).toBe(1);expect(readFileSync(path.join(built.overlay,v.evidence['handling-profile.json']))).toEqual(bytes);
+  writeFileSync(path.join(f.directory,'handling.json'),JSON.stringify({...profile,id:'changed'}));expect(()=>buildC341Overlay(f.root,f.directory,path.join(f.temp,'stages'))).toThrow('profile hash conflict');
+  writeFileSync(path.join(f.directory,'handling.json'),bytes);activateC341Overlay(built,f.root,path.join(f.temp,'backups'));
+  delete f.candidate.handlingProfile;writeFileSync(path.join(f.directory,'candidate.json'),JSON.stringify(f.candidate));expect(()=>buildC341Overlay(f.root,f.directory,path.join(f.temp,'stages'))).toThrow('refuse to reset authored physics');
  }finally{rmSync(f.temp,{recursive:true,force:true});}
 });
