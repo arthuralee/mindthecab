@@ -6,6 +6,7 @@ import {sharp} from './surfaces';
 import {sourceToneGain} from './recovery';
 import {groundPrefix as prefix,groundHash as sha,groundJson as json,groundMesh,applySavedGround} from './ground';
 import {verifyCanonicalContent} from '../content/verify';
+import {F_SERVICE_SELECTION,pruneRetiredFOwner} from '../content/fServiceSelection';
 const [command,candidateArg,workArg]=process.argv.slice(2),candidate=path.resolve(candidateArg??'reference-content/remaster/candidates/f-ground-v1'),live=path.resolve('public'),family='nyc-f-remastered';
 const readLive=(url:string)=>readFileSync(path.join(live,url));
 if(command==='author'){
@@ -35,7 +36,7 @@ if(command==='author'){
  for(const d of readdirSync(path.join(live,'content'),{withFileTypes:true}))if(d.name!=='routes'&&d.name!=='catalog.json')symlinkSync(path.join(live,'content',d.name),path.join(stage,'content',d.name));
  for(const d of readdirSync(path.join(live,'content/routes'),{withFileTypes:true}))if(d.name!==family)symlinkSync(path.join(live,'content/routes',d.name),path.join(stage,'content/routes',d.name));
  cpSync(path.join(live,prefix),path.join(stage,prefix),{recursive:true,mode:constants.COPYFILE_FICLONE});writeFileSync(path.join(stage,'content/catalog.json'),catalogBytes);
- const result=applySavedGround(stage,candidate);writeFileSync(path.join(work,'staging.json'),json({candidate,stage,publicRoot:live,manifestSha256:sha(manifestBytes),catalogSha256:sha(catalogBytes),...result}));console.log(JSON.stringify(result));
+ const result=applySavedGround(stage,candidate,F_SERVICE_SELECTION.retainedSourceIds.map(id=>id+'-remastered')),pruning=pruneRetiredFOwner(stage,JSON.parse(catalogBytes.toString()));writeFileSync(path.join(work,'staging.json'),json({candidate,stage,publicRoot:live,manifestSha256:sha(manifestBytes),catalogSha256:sha(catalogBytes),...result,pruning,buildId:pruning?.buildId??result.buildId}));console.log(JSON.stringify({result,pruning}));
 }else if(command==='activate'){
  const work=candidate,record=JSON.parse(readFileSync(path.join(work,'staging.json'),'utf8')),guard=()=>{assert.equal(sha(readLive(prefix+'manifest.json')),record.manifestSha256,'Live F owner changed; restage');assert.equal(sha(readLive('content/catalog.json')),record.catalogSha256,'Live catalog changed; restage');};guard();
  const verification=verifyCanonicalContent(record.stage);guard();const backup=path.join(work,'previous-owner');assert(!existsSync(backup));renameSync(path.join(live,prefix),backup);try{renameSync(path.join(record.stage,prefix),path.join(live,prefix));}catch(e){renameSync(backup,path.join(live,prefix));throw e;}

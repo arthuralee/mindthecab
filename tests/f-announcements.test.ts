@@ -49,6 +49,11 @@ it('restores saved cues at source anchors, preserves operations, is idempotent a
   expect(catalog.launches[0]).toMatchObject({trainId:'kept-train',scenarioOverride:{serviceStops:[{...stop,departureAssetId:'recovered',departureSoundDurationSeconds:.01}]}});
   const manifest=readFileSync(path.join(root,prefix,'manifest.json'));
   expect(repairSavedFAnnouncements(root,candidateRoot)[0].added).toBe(0);expect(readFileSync(path.join(root,prefix,'manifest.json'))).toEqual(manifest);
+  // Remastered IDs resolve their saved recovery through explicit provenance.
+  const remastered=JSON.parse(manifest.toString()),variant=remastered.variants['route-test'];delete remastered.variants['route-test'];remastered.variants['route-saved-remaster']={...variant,provenance:{sourceVariantId:'route-test'}};
+  put(prefix+'manifest.json',remastered);put('/content/catalog.json',{...catalog,routes:catalog.routes.map((r:any)=>({...r,id:'route-saved-remaster'})),launches:catalog.launches.map((l:any)=>({...l,routeId:'route-saved-remaster'}))});
+  const remasteredBefore=readFileSync(path.join(root,prefix,'manifest.json'));expect(repairSavedFAnnouncements(root,candidateRoot)[0]).toMatchObject({routeId:'route-saved-remaster',added:0,corrected:0});expect(readFileSync(path.join(root,prefix,'manifest.json'))).toEqual(remasteredBefore);
+  writeFileSync(path.join(root,prefix,'manifest.json'),manifest);put('/content/catalog.json',catalog);
   // A reviewed source-hash replacement can correct an existing wrong-station clip,
   // including the launch copy and duration; arbitrary replacements still conflict.
   patched.assets.wrong={...patched.assets.recovered,id:'wrong',sourceSha256:'known-wrong-source'};

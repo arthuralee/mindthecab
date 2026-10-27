@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {verifyCanonicalContent} from '../content/verify';
 import {applyLibraryMetadata} from '../content/libraryMetadata';
-import {applyFServiceSelection,F_SERVICE_SELECTION,isRetiredFRoute} from '../content/fServiceSelection';
+import {applyFServiceSelection,F_SERVICE_SELECTION,isRetiredFRoute,pruneRetiredFOwner} from '../content/fServiceSelection';
 import {retainSavedGround} from './ground';
 const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
@@ -35,7 +35,7 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  const catalogBytes=readFileSync(path.join(publicRoot,'content/catalog.json')),catalog=JSON.parse(catalogBytes.toString());
  const archiveCatalogFile=path.join(archiveRoot,'content/catalog.json');
  const archiveCatalog=existsSync(archiveCatalogFile)?JSON.parse(readFileSync(archiveCatalogFile,'utf8')):undefined;
- const targetManifestBytes=readFileSync(path.join(publicRoot,prefix,'manifest.json')),manifest=JSON.parse(targetManifestBytes.toString());
+ const targetManifestBytes=readFileSync(path.join(publicRoot,prefix,'manifest.json')),manifest=JSON.parse(targetManifestBytes.toString()),parentManifest=structuredClone(manifest);
  const stage=path.join(workRoot,'public');if(existsSync(stage))throw Error('Use a fresh staging directory');
  mkdirSync(path.join(stage,'content/routes'),{recursive:true});
  // Unaffected owners remain the live immutable files during private verification.
@@ -67,6 +67,7 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  };
  const summaries:any[]=[];
  for(const source of mappings.variants){
+  if(!F_SERVICE_SELECTION.retainedSourceIds.includes(source.id))continue;
   const sourceVariant=sourceManifest.variants[source.id];if(!sourceVariant)throw Error('Missing source variant');
   const input=sourceRead(sourceVariant.serviceUrl);assert.equal(sha(input),source.serviceSha256,'Source service changed');
   const original=JSON.parse(input.toString()),service=rewrite(original),id=source.id+'-remastered';
@@ -101,13 +102,14 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  }
  const approvalUrl=put(prefix+'faithful-evidence/approval.json',readFileSync(path.join(candidate,'approval.json')));
  put(prefix+'faithful-evidence/mappings.json',json({schemaVersion:1,provenance:mappings}));put(prefix+'faithful-evidence/coverage.json',json(summaries));
- // Keep old checkpoint variants and their evidence; append the new full variants.
+ // Temporary authoring evidence is archived privately; final publication prunes it.
  put(prefix+'REMASTER.md',Buffer.from(`# NYC Subway F remastered family\n\nExisting partial checkpoint retained. ${mappings.variants.length} additional full supplied service variants receive the faithful-realism pass. Per-variant REMASTER.md and faithful-evidence/coverage.json define actual coverage and retained source artwork. Pending playable user visual review. Saved status: ${approvalUrl.replace(prefix,'')}.\n`));
  manifest.sources=[...new Map([...manifest.sources,...sourceManifest.sources].map((s:any)=>[JSON.stringify(s),s])).values()];
  manifest.files=[...pins.values()].sort((a,b)=>a.url.localeCompare(b.url));manifest.buildId=sha(json({variants:manifest.variants,files:manifest.files})).slice(0,24);
  writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(applyLibraryMetadata(applyFServiceSelection(catalog))));
- const ground=retainSavedGround(stage,manifest,publicRoot);
- const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:liveSourceManifestBytes?sha(liveSourceManifestBytes):null,targetManifestSha256:sha(targetManifestBytes),summaries,buildId:ground?.buildId??manifest.buildId};
+ const ground=retainSavedGround(stage,parentManifest,publicRoot,F_SERVICE_SELECTION.retainedSourceIds.map(id=>id+'-remastered'));
+ const pruning=pruneRetiredFOwner(stage,JSON.parse(readFileSync(path.join(stage,'content/catalog.json'),'utf8')));
+ const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:liveSourceManifestBytes?sha(liveSourceManifestBytes):null,targetManifestSha256:sha(targetManifestBytes),summaries,ground,pruning,buildId:pruning?.buildId??ground?.buildId??manifest.buildId};
  mkdirSync(workRoot,{recursive:true});writeFileSync(path.join(workRoot,'staging.json'),json(record));
  return record;
 }

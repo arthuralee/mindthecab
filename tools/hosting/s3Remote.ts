@@ -6,6 +6,7 @@ import {confirmCatalogWrite, type PublisherRemote, type RemoteCatalog, type Uplo
 export function createR2Client(endpoint: string, credentials: S3ClientConfig['credentials']) {
   return new S3Client({
     endpoint, region: 'auto', credentials, maxAttempts: 3,
+    requestHandler: {connectionTimeout: 10_000, requestTimeout: 300_000, socketTimeout: 60_000, throwOnRequestTimeout: true},
     // Keep optional AWS checksum extensions off; publication verifies SHA-256 itself.
     requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED',
   });

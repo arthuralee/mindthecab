@@ -1,6 +1,6 @@
 # Faithful F line visual pass
 
-Arthur selected direction A and asked to prioritize the overall moving-cab feeling over tiny texture details. This content-only tooling retains every source route/service, source geometry and placement transform, cab/camera, train handling and recordings. It adds sibling remastered variants; it does not retire originals.
+Arthur selected direction A and asked to prioritize the overall moving-cab feeling over tiny texture details. This content-only tooling retains source geometry and placement transforms, cab/camera, train handling and recordings. Following the later retirement requests, publication emits only the 12 retained remastered Local/Express variants; retired services and full authoring inputs remain private. Both announcement styles, starts, historical routing and R46 formations remain available.
 
 Explicit authoring consumes saved generated source material files under `reference-content/remaster/candidates/f-faithful-v1/generated/` and the saved `nyc-departure-v1` architectural study. It never calls an image service. New authoring always uses a fresh candidate directory:
 
@@ -26,7 +26,7 @@ node --import tsx --input-type=module -e 'import {verifyCanonicalContent} from "
 
 Review the candidate through an isolated Vite preview using that public root. `publish.ts activate <work-root>` verifies it again, checks the live catalog and both F manifests immediately before activation, snapshots the previous catalog/remastered owner and replaces only that owner and catalog. A changed live snapshot requires fresh staging; never overwrite newer content with an old stage. Staged unaffected families are symlinks to live immutable owners. After activation the stage is partial; it is not a recoverable complete library.
 
-Generic family aggregation preserves existing remastered variant IDs, pinned saved assets, approval and provenance; it overlays matching original IDs separately. Source hash changes stop this publisher rather than silently rebasing art. A future deliberate source reimport must preserve these saved sibling identities and review conflicts.
+Generic family aggregation preserves existing remastered variant IDs, pinned saved assets and explicit per-variant evidence. `pruneRetiredFOwner` removes retired records and unreachable files after assembly, after saved ground application and again at hosting staging. Source hash changes stop this publisher rather than silently rebasing art. A future deliberate source reimport must preserve these saved sibling identities and review conflicts. Full sources/candidates and the old 37-record package remain private; do not restore them as public owners.
 
 Focused verification:
 
@@ -48,4 +48,4 @@ node --import tsx tools/f-remaster/ground-family.ts stage reference-content/rema
 node --import tsx tools/f-remaster/ground-family.ts activate reference-content/f-ground-publication/fresh-stage
 ```
 
-Activation verifies the full staged library, checks current F-owner/catalog hashes, backs up the prior F owner and replaces only that owner. The catalog is untouched. Future faithful F publication automatically reapplies the installed saved ground layer; missing/changed candidate evidence stops publication. `ground-family.ts author <fresh-candidate>` is an explicit separate source-bound operation and never generates an image. Avoid reauthoring the selected tile during packaging. Focused verification also includes `tests/f-remaster-ground.test.ts`, covering the vertical bed edges encountered during rollout.
+Activation verifies the full staged library, checks current F-owner/catalog hashes, backs up the prior F owner and replaces only that owner. The catalog is untouched. Future faithful F publication resolves the current saved ground layer from each retained variant's pinned `GROUND.json` source/candidate hash, then applies it to exactly the 12 retained variants. Missing, conflicting or changed evidence stops publication; it never falls back to an older layer. Root authoring approval/mappings need not ship with the playable package. `ground-family.ts author <fresh-candidate>` is an explicit separate source-bound operation and never generates an image. Avoid reauthoring the selected tile during packaging. Focused verification also includes `tests/f-remaster-ground.test.ts` and `tests/f-ground-retention.test.ts`.

@@ -15,15 +15,18 @@ export async function confirmCatalogWrite(write: () => Promise<void>, read: () =
     throw error;
   }
 }
-export async function publishPrepared(remote: PublisherRemote, before: RemoteCatalog, files: UploadFile[], catalog: Uint8Array, preCommit: () => Promise<void> = async () => {}, concurrency = 4) {
-  let cursor = 0;
+export async function publishPrepared(remote: PublisherRemote, before: RemoteCatalog, files: UploadFile[], catalog: Uint8Array, preCommit: () => Promise<void> = async () => {}, concurrency = 4, progress?: (verified:number,total:number)=>void) {
+  let cursor = 0, verified=0;
   const workers = Array.from({length: Math.min(concurrency, files.length)}, async () => {
     while (cursor < files.length) {
       const file = files[cursor++];
-      await remote.putImmutable(file);
-      const actual = await remote.readFile(file.key);
-      if (!actual) throw new Error(`Uploaded file missing: ${file.key}`);
-      if (actual.sha256 !== file.sha256 || actual.size !== file.size) throw new Error(`Uploaded file digest mismatch: ${file.key}`);
+      try {
+        await remote.putImmutable(file);
+        const actual = await remote.readFile(file.key);
+        if (!actual) throw new Error(`Uploaded file missing: ${file.key}`);
+        if (actual.sha256 !== file.sha256 || actual.size !== file.size) throw new Error(`Uploaded file digest mismatch: ${file.key}`);
+        progress?.(++verified,files.length);
+      } catch(error) {throw new Error(`Package object failed ${file.key}: ${String(error)}`,{cause:error});}
     }
   });
   await Promise.all(workers);

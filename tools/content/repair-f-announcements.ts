@@ -24,7 +24,7 @@ export function repairSavedFAnnouncements(stagedRoot:string,candidateRoot=path.r
   const verified=(url:string)=>{const bytes=readFileSync(path.join(root,url)),pin=oldPins.get(url);if(!pin||sha(bytes)!==pin.sha256||bytes.length!==pin.bytes)throw Error('Changed F recovery input '+url);return bytes;};
   const put=(url:string,bytes:Buffer|string)=>{if(!url.startsWith(prefix))throw Error('F recovery owner boundary');mkdirSync(path.dirname(path.join(root,url)),{recursive:true});writeFileSync(path.join(root,url),bytes);const pin={url,sha256:sha(bytes),bytes:Buffer.byteLength(bytes)};oldPins.set(url,pin);};
   for(const route of routes.filter((r:any)=>r.manifestUrl===manifestUrl)){
-   const variant=manifest.variants[route.id],saved=candidate.variants.find((v:any)=>v.id===route.id);if(!variant||!saved)throw Error('Saved F recovery mapping absent for '+route.id);
+   const variant=manifest.variants[route.id],sourceId=variant?.provenance?.sourceVariantId??route.id,saved=candidate.variants.find((v:any)=>v.id===sourceId);if(!variant||!saved)throw Error('Saved F recovery mapping absent for '+route.id);
    const service=JSON.parse(verified(variant.serviceUrl).toString());
    if(service.report.sourceSha256!==saved.sourceSha256||JSON.stringify(service.serviceStops.map(({id,positionMeters,sourceLine}:any)=>({id,positionMeters,sourceLine})))!==JSON.stringify(saved.stops))throw Error('Changed F source or stop anchors; review recovery mapping for '+route.id);
    const originalStops=new Map<string,any>(service.serviceStops.map((s:any)=>[s.id,{...s}]));

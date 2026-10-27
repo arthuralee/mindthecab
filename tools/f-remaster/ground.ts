@@ -25,7 +25,7 @@ export function groundMesh(g:any,sourceUrl:string,read:(url:string)=>Buffer,imag
  assert.deepEqual(g.accessors.slice(0,before.accessors.length),before.accessors);assert.deepEqual(g.bufferViews.slice(0,before.bufferViews.length),before.bufferViews);assert.deepEqual(g.buffers.slice(0,before.buffers.length),before.buffers);
  return {bytes:groundJson(g),uvBytes:bin.length};
 }
-export function applySavedGround(publicRoot:string,candidate:string){
+export function applySavedGround(publicRoot:string,candidate:string,retainedVariantIds?:string[]){
  const record=JSON.parse(readFileSync(path.join(candidate,'approval.json'),'utf8')),manifestFile=path.join(publicRoot,groundPrefix,'manifest.json'),manifest=JSON.parse(readFileSync(manifestFile,'utf8')),pins=new Map<string,any>(manifest.files.map((p:any)=>[p.url,p]));
  const read=(url:string)=>{const b=readFileSync(path.join(publicRoot,url)),p=pins.get(url);assert(p&&p.sha256===groundHash(b)&&p.bytes===b.length,'Changed ground source '+url);return b;};
  const put=(url:string,b:Buffer)=>{mkdirSync(path.dirname(path.join(publicRoot,url)),{recursive:true});writeFileSync(path.join(publicRoot,url),b);pins.set(url,{url,bytes:b.length,sha256:groundHash(b)});};
@@ -40,11 +40,23 @@ export function applySavedGround(publicRoot:string,candidate:string){
   if(v.evidence['REMASTER.md']){const url=v.evidence['REMASTER.md'],text=read(url).toString();if(!text.includes('## Saved ground pass'))put(url,Buffer.from(text+'\n## Saved ground pass\n\nReviewed fine-ballast tile and 1.5 m texture scale applied to matching ground materials. Original per-material shade factors retained; no geometry, draw primitives, placements, train/cab or operations changed. Bright incompatible ballast and other ground artwork retained. Exact saved mappings and pending broader review: GROUND.json and ground-evidence/approval.json.\n'));}
   counts.push({id,meshes});
  }
- assert.equal(counts.length,record.variantCount,'Ground coverage changed; inspect variants before publishing');
+ if(retainedVariantIds){assert.deepEqual(counts.map(v=>v.id).sort(),retainedVariantIds.slice().sort(),'Ground coverage changed for the retained variants');assert(record.variantCount>=counts.length,'Saved ground coverage is smaller than the retained selection');}
+ else assert.equal(counts.length,record.variantCount,'Ground coverage changed; inspect variants before publishing');
  put(groundPrefix+'ground-evidence/approval.json',readFileSync(path.join(candidate,'approval.json')));if(existsSync(path.join(candidate,'generation.json')))put(groundPrefix+'ground-evidence/generation.json',readFileSync(path.join(candidate,'generation.json')));manifest.files=[...pins.values()].sort((a,b)=>a.url.localeCompare(b.url));manifest.buildId=groundHash(groundJson({variants:manifest.variants,files:manifest.files})).slice(0,24);writeFileSync(manifestFile,groundJson(manifest));return {buildId:manifest.buildId,variants:counts.length,bindings:counts.reduce((n,v)=>n+v.meshes,0)};
 }
-export function retainSavedGround(stage:string,parentManifest:any,publicRoot:string){
- const url=groundPrefix+'ground-evidence/approval.json',pin=parentManifest.files.find((p:any)=>p.url===url);if(!pin)return undefined;
- const b=readFileSync(path.join(publicRoot,url));assert.equal(groundHash(b),pin.sha256,'Changed saved ground evidence');const record=JSON.parse(b.toString()),candidate=path.resolve(record.savedCandidate);
- assert.equal(groundHash(readFileSync(path.join(candidate,'approval.json'))),pin.sha256,'Saved ground candidate missing or changed; restore it before publication');return applySavedGround(stage,candidate);
+export function retainSavedGround(stage:string,parentManifest:any,publicRoot:string,retainedVariantIds?:string[]){
+ const url=groundPrefix+'ground-evidence/approval.json',pin=parentManifest.files.find((p:any)=>p.url===url);let candidate:string,approvalSha256:string;
+ if(pin){const b=readFileSync(path.join(publicRoot,url));assert.equal(groundHash(b),pin.sha256,'Changed saved ground evidence');assert.equal(b.length,pin.bytes,'Changed ground evidence size');candidate=path.resolve(JSON.parse(b.toString()).savedCandidate);approvalSha256=pin.sha256;}
+ else{
+  // Pruned packages retain each variant's exact, pinned GROUND.json. Its source/hash
+  // identifies the current saved candidate, including later ground revisions.
+  const references=[];
+  for(const id of retainedVariantIds??Object.keys(parentManifest.variants)){
+   const evidence=parentManifest.variants[id]?.evidence?.['GROUND.json'];if(!evidence)throw Error('Retained ground reference missing '+id);
+   const p=parentManifest.files.find((p:any)=>p.url===evidence),b=readFileSync(path.join(publicRoot,evidence));assert(p&&p.bytes===b.length&&p.sha256===groundHash(b),'Changed retained ground reference');
+   const record=JSON.parse(b.toString());assert(typeof record.source==='string'&&typeof record.approvalSha256==='string','Invalid retained ground reference');references.push({candidate:path.resolve(record.source),approvalSha256:record.approvalSha256});
+  }
+  assert(references.length,'Retained ground references missing');for(const reference of references)assert.deepEqual(reference,references[0],'Conflicting retained ground candidates');({candidate,approvalSha256}=references[0]);
+ }
+ assert.equal(groundHash(readFileSync(path.join(candidate,'approval.json'))),approvalSha256,'Saved ground candidate missing or changed; restore it before publication');return applySavedGround(stage,candidate,retainedVariantIds);
 }

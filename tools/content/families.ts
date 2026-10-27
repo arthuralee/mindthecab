@@ -10,6 +10,7 @@ import {repairSavedFAnnouncements} from './repair-f-announcements';
 import {repairSavedPiccadillyAnnouncements} from './repair-piccadilly-announcements';
 import {repairSavedCabBrightness} from './repair-brightness';
 import {repairSavedC341Brightness} from '../c341-remaster/brightness';
+import {pruneRetiredFOwner} from './fServiceSelection';
 const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const read=(root:string,url:string)=>readFileSync(path.join(root,url));
@@ -91,6 +92,12 @@ export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,
      const source=`/content/${plural}/${m.id}/${name}`;
      if(existsSync(path.join(owner.root,source))&&!v.evidence[name]){const target=prefix+`variants/${item.id}/${name}`;put(target,read(owner.root,source));v.evidence[name]=target;}
     }
+    // Preserve explicit evidence identities (for example saved material bindings),
+    // so later saved-content publication can resolve their original guarded inputs.
+    for(const [name,url]of Object.entries(owner.variant.evidence??{}) as [string,string][]){
+     if(v.evidence[name])continue;if(path.posix.basename(name)!==name)throw Error('Unsafe variant evidence name '+name);
+     const asset=copy(url),target=prefix+`variants/${item.id}/${name}`;put(target,output.get(asset)!);v.evidence[name]=target;
+    }
     if(item.presentation?.previewImage){const preview=item.presentation.previewImage;if(pins.has(preview))item.presentation.previewImage=copy(preview);else if(existsSync(path.join(owner.root,preview))){const b=read(owner.root,preview);item.presentation.previewImage=put(prefix+'assets/'+hash(b)+path.posix.extname(preview),b);}else delete item.presentation.previewImage;}
     variants[item.id]=v;sources.push(...(m.sources??[]));item.manifestUrl=prefix+'manifest.json';
    }
@@ -114,6 +121,7 @@ export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,
  repairSavedPiccadillyAnnouncements(destinationRoot);
  repairSavedCabBrightness(destinationRoot);
  repairSavedC341Brightness(destinationRoot);
+ pruneRetiredFOwner(destinationRoot,catalog);
  const measure=(root:string)=>{let files=0,bytes=0;const visit=(dir:string)=>{for(const e of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())visit(p);else{files++;bytes+=statSync(p).size;}}};visit(path.join(root,'content'));return{files,bytes};};
  stats.before=measure(sourceRoot);stats.after=measure(destinationRoot);return stats;
 }
@@ -153,6 +161,7 @@ export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalo
   repairSavedPiccadillyAnnouncements(stage);
   repairSavedCabBrightness(stage);
   repairSavedC341Brightness(stage);
+  pruneRetiredFOwner(stage,next);
   const measure=(dir:string):{files:number;bytes:number}=>readdirSync(dir,{withFileTypes:true}).reduce((total,e)=>{const p=path.join(dir,e.name),item=e.isDirectory()?measure(p):{files:1,bytes:statSync(p).size};return{files:total.files+item.files,bytes:total.bytes+item.bytes};},{files:0,bytes:0});stats.after=measure(path.join(stage,'content'));
  }
  const verification=verifyCanonicalContent(stage);

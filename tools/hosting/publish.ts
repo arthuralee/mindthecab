@@ -11,6 +11,7 @@ import {publishPrepared, type UploadFile} from './publishCore';
 import {createR2Client, S3Remote} from './s3Remote';
 import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 import {applyLibraryMetadata} from '../content/libraryMetadata';
+import {applyFServiceSelection,pruneRetiredFOwner} from '../content/fServiceSelection';
 
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -62,7 +63,7 @@ function validatePreviews(items: LibraryItem[], stagedRoot: string) {
     if (bytes.length !== pin.bytes || hash(bytes) !== pin.sha256) throw Error(`Catalog preview digest mismatch: ${url}`);
   }
 }
-function stage(publicRoot: string, source: ContentLibrary, selected: ReturnType<typeof selection>) {
+export function stage(publicRoot: string, source: ContentLibrary, selected: ReturnType<typeof selection>) {
   const root = mkdtempSync(path.join(tmpdir(), 'mtr-hosting-stage-'));
   mkdirSync(path.join(root, 'content'), {recursive: true});
   for (const url of selected.families) {
@@ -70,8 +71,15 @@ function stage(publicRoot: string, source: ContentLibrary, selected: ReturnType<
     cpSync(path.join(publicRoot, folder), path.join(root, folder), {recursive: true, errorOnExist: true, force: false});
   }
   const stagedCatalog: ContentLibrary = {...source, routes: selected.routes, trains: selected.trains, launches: selected.launches,
-    defaultLaunchId: selected.launches.some(item => item.id === source.defaultLaunchId) ? source.defaultLaunchId : selected.launches[0].id};
+    defaultLaunchId: selected.launches.some(item => item.id === source.defaultLaunchId) ? source.defaultLaunchId : selected.launches[0]?.id??''};
   writeFileSync(path.join(root, 'content/catalog.json'), json(stagedCatalog));
+  // Compare the complete source copy before pruning intentionally changes the stage.
+  const sourceManifestHashes = new Map(selected.families.map(url=>[url,hash(readFileSync(path.join(publicRoot,url)))]));
+  for (const url of selected.families) {
+    const folder=path.dirname(url.slice(1));
+    for(const file of filesIn(path.join(root,folder)))if(hash(readFileSync(file))!==hash(readFileSync(path.join(publicRoot,path.relative(root,file)))))throw Error('Saved package changed while staging: '+file);
+  }
+  const pruning=pruneRetiredFOwner(root,source);
   const result = verifyCanonicalContent(root);
   validatePreviews(selected.routes, root);
   // Detect a concurrent author replacing any saved package or catalog while staging.
@@ -79,16 +87,17 @@ function stage(publicRoot: string, source: ContentLibrary, selected: ReturnType<
     const folder = path.dirname(url.slice(1));
     for (const staged of filesIn(path.join(root, folder))) {
       const sourceFile = path.join(publicRoot, path.relative(root, staged));
-      const copy = readFileSync(staged), live = readFileSync(sourceFile);
-      if (copy.length !== live.length || hash(copy) !== hash(live)) throw Error(`Saved package changed while staging: ${sourceFile}`);
+      const isPrunedMetadata=pruning&&url==='/content/routes/nyc-f-remastered/manifest.json'&&['manifest.json','IMPORT-REPORT.json','IMPORT-REPORT.md','REMASTER.md'].includes(path.basename(staged))&&path.dirname(staged)===path.join(root,folder);
+      if (!isPrunedMetadata){const copy=readFileSync(staged),live=readFileSync(sourceFile);if(copy.length!==live.length||hash(copy)!==hash(live))throw Error(`Saved package changed while staging: ${sourceFile}`);}
     }
   }
-  return {root, stagedCatalog, result};
+  for(const[url,digest]of sourceManifestHashes)if(hash(readFileSync(path.join(publicRoot,url)))!==digest)throw Error('Saved manifest changed while staging: '+url);
+  return {root, stagedCatalog, result, sourceManifestHashes, pruning};
 }
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const sourceBytes = readFileSync(path.join(options.publicRoot, 'content/catalog.json'));
-  const source = applyLibraryMetadata(JSON.parse(sourceBytes.toString()) as ContentLibrary);
+  const source = applyLibraryMetadata(applyFServiceSelection(JSON.parse(sourceBytes.toString()) as ContentLibrary));
   const selected = selection(source, options.selected, options.all);
   const staged = stage(options.publicRoot, source, selected);
   if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed while staging.');
@@ -126,7 +135,7 @@ async function main() {
     if (before.bytes) writeFileSync(path.join(staged.root, 'remote-catalog-before.json'), before.bytes);
     const old = before.bytes ? JSON.parse(Buffer.from(before.bytes).toString()) as ContentLibrary : null;
     if (old && old.schemaVersion !== 1) throw Error('Remote catalog schema is unsupported.');
-    const target = mergeCatalog(old, selected, source, options.all);
+    const target = applyFServiceSelection(mergeCatalog(old, selected, source, options.all));
     const changed = selected.families.map(url => {
       const [, , kind, family] = url.split('/');
       const owner = JSON.parse(readFileSync(path.join(staged.root, url), 'utf8'));
@@ -140,8 +149,8 @@ async function main() {
     writeFileSync(path.join(staged.root, 'catalog-next.json'), next);
     await publishPrepared(remote, before, upload, next, async () => {
       if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed during upload; catalog not updated.');
-      for (const url of selected.families) if (hash(readFileSync(path.join(options.publicRoot, url))) !== hash(readFileSync(path.join(staged.root, url)))) throw Error(`Saved manifest changed during upload: ${url}`);
-    }, options.concurrency);
+      for (const [url,digest] of staged.sourceManifestHashes) if (hash(readFileSync(path.join(options.publicRoot, url))) !== digest) throw Error(`Saved manifest changed during upload: ${url}`);
+    }, options.concurrency,(verified,total)=>{if(verified%500===0||verified===total)console.log(JSON.stringify({verifiedObjects:verified,totalObjects:total}));});
     writeFileSync(path.join(staged.root, 'publish-log.json'), json({publishedAt: new Date().toISOString(), previousCatalogEtag: before.etag, previousCatalogSha256: before.bytes ? hash(before.bytes) : null, catalogSha256: hash(next), verification: staged.result, versions, uploadedFiles: upload.length}));
     console.log(JSON.stringify({published: true, stagedAt: staged.root, catalogSha256: hash(next), versions, uploadedFiles: upload.length}, null, 2));
   } finally { client.destroy(); }

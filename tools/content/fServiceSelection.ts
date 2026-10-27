@@ -1,4 +1,7 @@
 import type {ContentLibrary} from '../../src/content/library';
+import {existsSync,readFileSync} from 'node:fs';
+import path from 'node:path';
+import {pruneFamilyOwner} from './pruneFamily';
 
 /** Explicitly retired offerings; new or unfamiliar source services are never guessed away. */
 export const F_SERVICE_SELECTION = {
@@ -29,7 +32,7 @@ const retiredIds = new Set([
 ]);
 const retainedIds = new Set(F_SERVICE_SELECTION.retainedSourceIds.map(id => id+'-remastered'));
 export function isRetiredFRoute(id: string): boolean { return retiredIds.has(id); }
-/** Selection policy only: saved package bytes remain available to source-bound authoring. */
+/** Published catalog policy; retired saved inputs remain privately available to authoring. */
 export function applyFServiceSelection(input: ContentLibrary): ContentLibrary {
  // Legacy source-only fixtures/imports remain intact until a retained full service is playable.
  if (!input.launches.some(launch => retainedIds.has(launch.routeId) && input.routes.some(route => route.id === launch.routeId && route.availability !== 'unsupported'))) return input;
@@ -38,4 +41,14 @@ export function applyFServiceSelection(input: ContentLibrary): ContentLibrary {
  const launches = input.launches.filter(launch => !isRetiredFRoute(launch.routeId));
  const fallback = launches.find(launch => launch.routeId === F_SERVICE_SELECTION.preferredRouteId) ?? launches[0];
  return {...input, routes, launches, defaultLaunchId: launches.some(launch => launch.id === input.defaultLaunchId) ? input.defaultLaunchId : fallback?.id ?? ''};
+}
+/** Publication boundary: never ship retired records or their unreachable files. */
+export function pruneRetiredFOwner(root:string,catalog:ContentLibrary) {
+ const file=path.join(root,'content/routes/nyc-f-remastered/manifest.json');if(!existsSync(file))return;
+ const ids=F_SERVICE_SELECTION.retainedSourceIds.map(id=>id+'-remastered');
+ const offered=catalog.routes.filter(route=>route.familyId==='nyc-f-remastered').map(route=>route.id).sort();
+ if(JSON.stringify(offered)!==JSON.stringify(ids.slice().sort()))throw Error('F publication requires exactly the 12 retained catalog variants');
+ const manifest=JSON.parse(readFileSync(file,'utf8'));
+ for(const id of Object.keys(manifest.variants))if(!retainedIds.has(id)&&!isRetiredFRoute(id))throw Error('Unreviewed F package variant '+id);
+ return pruneFamilyOwner(root,'routes','nyc-f-remastered',ids,catalog);
 }
