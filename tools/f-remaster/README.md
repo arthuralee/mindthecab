@@ -12,10 +12,10 @@ node --import tsx tools/f-remaster/verify.ts reference-content/remaster/candidat
 
 Authoring without `--all` selects one representative full service. Generated raw images, rejected outputs, actual prompts and source-study selection remain private. Code-authored tile, steel and rail surfaces are new material artwork; exact station names, mosaics, advertisements and operational signs are retained. Generated steel was rejected for framing/UV drift. Generated concrete/timber and a generic urban sky are saved images; resizing and timber orientation prepare bounded delivery sizes. The skyline replaces the existing mountain compatibility backdrop and is not a surveyed NYC panorama. Black/tunnel background events are retained.
 
-The current full candidate is `reference-content/remaster/candidates/f-faithful-v5/`. It derives from saved v2 through `recover.ts`, which resolves explicit stale source paths, applies native zero-scale fallback to Lexington art, preserves baked source brightness, and authors the uncovered 24050–24075 m through-track block from supplied track pieces. Recovery consumes saved IR poses without changing operating geometry. Future deliberate authoring must apply this recovery stage; publishing consumes the already saved recovery mappings. Publishing copies its exact pinned saved outputs and source-bound mappings; it does not run authoring or generation:
+The current full candidate is `reference-content/remaster/candidates/f-faithful-v6/`. It derives from saved v2 through `recover.ts`, which resolves explicit stale source paths, applies native zero-scale fallback to Lexington art, preserves baked source brightness, and authors the uncovered 24050–24075 m through-track block from supplied track pieces. Recovery consumes saved IR poses without changing operating geometry. Future deliberate authoring must apply this recovery stage; publishing consumes the already saved recovery mappings. Publishing copies its exact pinned saved outputs and source-bound mappings; it does not run authoring or generation:
 
 ```sh
-node --import tsx tools/f-remaster/publish.ts stage reference-content/remaster/candidates/f-faithful-v5 reference-content/f-faithful-publication/fresh-review
+node --import tsx tools/f-remaster/publish.ts stage reference-content/remaster/candidates/f-faithful-v6 reference-content/f-faithful-publication/fresh-review
 ```
 
 Use the verifier API with a supplied root; the general `tools/content/verify.ts` CLI currently verifies its default `public` root. For a private stage:

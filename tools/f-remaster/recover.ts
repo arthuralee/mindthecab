@@ -67,7 +67,7 @@ function convert(file:string,derivation=''):string {
   // A supplied 25 m switch leaves one null-rail block uncovered. Keep source gauge/bed;
   // omit third-rail equipment and sit 1 mm below source switch skins at the joins.
   for(const mesh of meshes){mesh.faces=mesh.faces.filter(face=>face.indices.every(i=>mesh.vertices[i].position[1]<=.005));for(const vertex of mesh.vertices)vertex.position[1]-=.001;}
-  notes.push('Authored 24050–24075 m through-track continuations, derived from supplied same-gauge track bed/running rails; existing switch geometry and source physical alignment retained.');
+  notes.push('Authored through-track continuations for uncovered 25 m blocks at 24050, 40525 and 44100 m, derived from supplied same-gauge track bed/running rails; existing switch geometry and source physical alignment retained.');
  }
  const image=(material:MeshMaterial)=>{
   if(!material.texture)return undefined;const textureFile=resolve(path.dirname(file),material.texture);
@@ -93,9 +93,10 @@ for(const v of mapping.variants){
  for(const p of ir.normalized.placements){
   if(ids.has(p.id)||ir.assetBindings[p.assetId])continue;
   const definition=ir.normalized.objectDefinitions[p.assetId];if(!definition||definition.lateralTransform||definition.mirrorX)continue;
-  if(p.positionMeters===24050&&p.kind==='rail'&&/-rail[023]-rail-0-offset/.test(p.id)){
+  const throughTracks:Record<number,string>={24050:'023',40525:'0123',44100:'0'},throughRail=/-rail(\d+)-rail-0-offset/.exec(p.id)?.[1];
+  if(p.kind==='rail'&&throughRail&&throughTracks[p.positionMeters]?.includes(throughRail)){
    const file=resolve(objectRoot,'LefShut1/DarkBallast3RR.b3d');if(!file)throw Error('Missing source continuity foundation');
-   placements.push({...p,assetId:convert(file,'primary-switch-continuity')});counts['authored-through-continuity:24050-24075']=(counts['authored-through-continuity:24050-24075']??0)+1;continue;
+   const key=`authored-through-continuity:${p.positionMeters}-${p.positionMeters+25}`;placements.push({...p,assetId:convert(file,'primary-switch-continuity')});counts[key]=(counts[key]??0)+1;continue;
   }
   const key=definition.path.replace(/\\/g,'/').toLowerCase(),target=aliases[key];if(!target)continue;
   const file=resolve(objectRoot,target);if(!file)throw Error('Missing pinned recovery target '+target);
@@ -103,7 +104,7 @@ for(const v of mapping.variants){
  }
  variants.push({sourceVariantId:v.id,irPath:irFile,irSha256:sha(b),sourceSha256:ir.sourceSha256,placements,counts});
 }
-mapping.recovery={schemaVersion:1,scope:'Supplied art path and malformed zero-scale recovery plus authored 24050–24075 m through-track continuity; saved source poses; operating data unchanged',aliases,assets:[...assets.values()],variants,evidence,sourceTone:{restored,calibrated},nativeScaleReference:{path:'reference-content/OpenBVE/source/Plugins/Object.CsvB3d/Plugin.NewParser.cs',sha256:sha(readFileSync('reference-content/OpenBVE/source/Plugins/Object.CsvB3d/Plugin.NewParser.cs')),rule:'Scale / ScaleAll: native parser logs each zero and substitutes 1 for that component.'}};
+mapping.recovery={schemaVersion:1,scope:'Supplied art path and malformed zero-scale recovery plus authored through-track continuity at 24050, 40525 and 44100 m; saved source poses; operating data unchanged',aliases,assets:[...assets.values()],variants,evidence,sourceTone:{restored,calibrated},nativeScaleReference:{path:'reference-content/OpenBVE/source/Plugins/Object.CsvB3d/Plugin.NewParser.cs',sha256:sha(readFileSync('reference-content/OpenBVE/source/Plugins/Object.CsvB3d/Plugin.NewParser.cs')),rule:'Scale / ScaleAll: native parser logs each zero and substitutes 1 for that component.'}};
 writeFileSync(path.join(out,'mappings.json'),json(mapping));
 approval.mappingsSha256=sha(read(out,'mappings.json'));approval.outputs=[...pins.values()];approval.tools={...approval.tools,recovery:sha(readFileSync('tools/f-remaster/recover.ts')),policy:sha(readFileSync('tools/f-remaster/recovery.ts'))};approval.parentCandidate={path:input,approvalSha256:sha(read(input,'approval.json'))};approval.exportedCandidate={status:'awaiting-runtime-and-user-review',approvalGrantedByExport:false,scope:'Track/platform feedback repairs across all supplied F variants; preserve source baked shading'};approval.recovery={assets:assets.size,placements:variants.reduce((n,v)=>n+v.placements.length,0),sourceTone:{restored:restored.length,calibrated:calibrated.length}};
 writeFileSync(path.join(out,'approval.json'),json(approval));console.log(JSON.stringify({out,...approval.recovery,variants:variants.length,evidence}));
