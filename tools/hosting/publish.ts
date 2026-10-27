@@ -20,17 +20,21 @@ function filesIn(root: string): string[] {
   visit(root); return result.sort();
 }
 function parseArgs(args: string[]) {
-  const selected: string[] = []; let all = false, dryRun = false, publicRoot = path.resolve('public');
+  const selected: string[] = []; let all = false, dryRun = false, concurrency = 4, publicRoot = path.resolve('public');
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
     if (arg === '--all') all = true;
     else if (arg === '--dry-run') dryRun = true;
     else if (arg === '--launch' && args[index + 1]) selected.push(args[++index]);
     else if (arg === '--public-root' && args[index + 1]) publicRoot = path.resolve(args[++index]);
+    else if (arg === '--concurrency' && args[index + 1]) {
+      concurrency = Number(args[++index]);
+      if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 16) throw Error('Upload concurrency must be an integer from 1 to 16.');
+    }
     else throw Error(`Unknown or incomplete option: ${arg}`);
   }
   if (all === !!selected.length) throw Error('Choose --all or one or more --launch IDs.');
-  return {selected, all, dryRun, publicRoot};
+  return {selected, all, dryRun, publicRoot, concurrency};
 }
 function selection(catalog: ContentLibrary, ids: string[], all: boolean) {
   const launches = all ? catalog.launches : ids.map(id => resolveLibraryLaunch(catalog, id));
@@ -136,7 +140,7 @@ async function main() {
     await publishPrepared(remote, before, upload, next, async () => {
       if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed during upload; catalog not updated.');
       for (const url of selected.families) if (hash(readFileSync(path.join(options.publicRoot, url))) !== hash(readFileSync(path.join(staged.root, url)))) throw Error(`Saved manifest changed during upload: ${url}`);
-    });
+    }, options.concurrency);
     writeFileSync(path.join(staged.root, 'publish-log.json'), json({publishedAt: new Date().toISOString(), previousCatalogEtag: before.etag, previousCatalogSha256: before.bytes ? hash(before.bytes) : null, catalogSha256: hash(next), verification: staged.result, versions, uploadedFiles: upload.length}));
     console.log(JSON.stringify({published: true, stagedAt: staged.root, catalogSha256: hash(next), versions, uploadedFiles: upload.length}, null, 2));
   } finally { client.destroy(); }
