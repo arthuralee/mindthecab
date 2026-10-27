@@ -1,14 +1,58 @@
 /** Check every saved benchmark candidate through the game's browser decoding API. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, firefox, webkit } from '@playwright/test';
 
-const [reportFile, outputFile, ...requested] = process.argv.slice(2);
+/** Optional installed Safari coverage; requires its existing Remote Automation setting. */
+async function launchSafari() {
+  const reservation = createServer();
+  await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve));
+  const port = reservation.address().port;
+  await new Promise(resolve => reservation.close(resolve));
+  const driver = spawn('/usr/bin/safaridriver', ['--port', String(port)], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let logs = '', session;
+  driver.stderr.on('data', bytes => { logs += String(bytes); });
+  driver.on('error', error => { logs += String(error); });
+  const request = async (method, resource, value) => {
+    const response = await fetch(`http://127.0.0.1:${port}${resource}`, { method,
+      ...(value === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) }) });
+    const result = (await response.json()).value;
+    if (!response.ok || result?.error) throw Error(result?.message ?? JSON.stringify(result));
+    return result;
+  };
+  try {
+    let ready = false;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      try { await request('GET', '/status'); ready = true; break; } catch { await new Promise(resolve => setTimeout(resolve, 100)); }
+    }
+    if (!ready) throw Error(`Safari driver unavailable: ${logs}`);
+    session = await request('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } });
+    const prefix = `/session/${session.sessionId}`;
+    const page = {
+      goto: url => request('POST', prefix + '/url', { url }),
+      evaluate: async (fn, argument) => {
+        const result = await request('POST', prefix + '/execute/async', {
+          script: `const done = arguments[arguments.length - 1]; Promise.resolve((${fn.toString()})(arguments[0])).then(value => done({ok:true,value}), error => done({ok:false,error:String(error)}));`,
+          args: [argument ?? null],
+        });
+        if (!result.ok) throw Error(result.error);
+        return result.value;
+      },
+    };
+    return { version: () => session.capabilities.browserVersion, newPage: async () => page,
+      close: async () => { try { await request('DELETE', prefix); } finally { driver.kill(); } } };
+  } catch (error) { driver.kill(); throw error; }
+}
+
+const [reportFile, outputFile, ...options] = process.argv.slice(2);
+const variant = options.find(option => option.startsWith('--variant='))?.split('=')[1];
+const requested = options.filter(option => !option.startsWith('--variant='));
 if (!reportFile || !outputFile || process.argv.includes('--help')) {
-  console.log('Usage: node tests/browser/check-audio-decode.mjs <benchmark-report.json> <new-result.json> [chrome firefox webkit]');
+  console.log('Usage: node tests/browser/check-audio-decode.mjs <benchmark-report.json> <new-result.json> [chrome firefox webkit safari] [--variant=96]');
   process.exit(process.argv.includes('--help') ? 0 : 1);
 }
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -16,12 +60,18 @@ const report = JSON.parse(await readFile(reportFile, 'utf8'));
 assert.deepEqual(report.failures, [], 'Use a completed, unchanged-input benchmark');
 const candidates = [];
 for (const row of report.files) {
-  const root = path.resolve(row.candidate ? path.dirname(reportFile) : report.input);
-  const file = path.resolve(root, row.candidate ?? row.file);
+  const encoded = row.levels?.[variant ?? String(Math.max(...report.levels))];
+  if (variant) assert.ok(encoded, `Missing candidate variant ${variant}`);
+  if (variant && !encoded.candidate) assert.equal(variant, String(Math.max(...report.levels)),
+    'Lower FLAC levels were measured but not retained; select the highest saved candidate');
+  const candidate = encoded?.candidate ?? row.candidate;
+  const root = path.resolve(candidate ? path.dirname(reportFile) : report.input);
+  const file = path.resolve(root, candidate ?? row.file);
   assert.ok(file.startsWith(root + path.sep), 'Candidate escapes benchmark input/output');
   const bytes = await readFile(file);
-  assert.equal(sha(bytes), row.candidateSha256 ?? row.sourceSha256, `Changed audio: ${file}`);
-  candidates.push({ row, bytes });
+  assert.equal(sha(bytes), encoded?.candidateSha256 ?? row.candidateSha256 ?? row.sourceSha256, `Changed audio: ${file}`);
+  candidates.push({ row: { ...row, sampleRateHz: encoded?.sampleRateHz ?? row.sampleRateHz,
+    frames: encoded?.frames ?? row.frames }, bytes, mime: encoded?.mime ?? row.outputMime ?? 'audio/flac' });
 }
 // Reserve a fresh output before starting browsers; failed runs still save diagnostics.
 await mkdir(path.dirname(path.resolve(outputFile)), { recursive: true });
@@ -35,7 +85,7 @@ const server = createServer((request, response) => {
   const match = /^\/audio\/(\d+)$/.exec(request.url ?? '');
   const item = match && candidates[Number(match[1])];
   if (!item) { response.writeHead(404); response.end(); return; }
-  response.writeHead(200, { 'Content-Type': 'audio/flac', 'Content-Length': item.bytes.length, 'Cache-Control': 'no-store' });
+  response.writeHead(200, { 'Content-Type': item.mime, 'Content-Length': item.bytes.length, 'Cache-Control': 'no-store' });
   response.end(item.bytes);
 });
 try {
@@ -45,6 +95,7 @@ try {
   });
 } catch (error) {
   await writeFile(outputFile, JSON.stringify({ benchmarkReport: path.resolve(reportFile),
+    variant: variant ?? String(Math.max(...report.levels)),
     error: String(error), browsers: [] }, null, 2) + '\n');
   throw error;
 }
@@ -53,7 +104,7 @@ const results = [];
 const names = requested.length ? requested : ['chrome', 'firefox', 'webkit'];
 try {
   for (const name of names) {
-    const type = { chrome: chromium, firefox, webkit }[name];
+    const type = { chrome: chromium, firefox, webkit, safari: { launch: launchSafari } }[name];
     assert.ok(type, `Unknown browser ${name}`);
     let browser;
     try {
@@ -103,7 +154,7 @@ try {
   await new Promise(resolve => server.close(resolve));
   await writeFile(outputFile, JSON.stringify({ benchmarkReport: path.resolve(reportFile),
     benchmarkReportSha256: sha(await readFile(reportFile)),
-    method: 'Actual browser decodeAudioData on complete native FLAC fetched as audio/flac; native and 48 kHz contexts. Validate frame count, channels, duration within one resampled frame, finite samples. WebKit is a Playwright engine test, not a real Safari/iOS device test. No playback/listening or package activation.',
+    method: 'Actual browser decodeAudioData on complete saved candidates with their MIME type; encoded native and 48 kHz contexts. Validate frame count, channels, duration within one resampled frame, finite samples. WebKit is a Playwright engine test, not a real Safari/iOS device test. No playback/listening or package activation.',
     browsers: results }, null, 2) + '\n');
 }
 assert.equal(results.length, names.length);

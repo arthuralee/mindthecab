@@ -44,12 +44,12 @@ Playwright WebKit is engine coverage, **not a real Safari/iOS-device test**. Rea
 ## Reproduction and evidence
 
 ```sh
-python3 tools/audio/benchmark-flac.py public --output <new-evidence-directory> --jobs 4 --avoid-clipping --target-bits 16
+python3 tools/audio/benchmark_audio.py public --output <new-evidence-directory> --jobs 4 --avoid-clipping --target-bits 16
 PLAYWRIGHT_BROWSERS_PATH=/private/tmp/mtr-flac-browsers node tests/browser/check-audio-decode.mjs <new-evidence-directory>/report.json <new-result.json> chrome firefox webkit
 python3 -B tests/test_flac_benchmark.py
 ```
 
-The offline tool requires `ffmpeg`, `ffprobe`, reference `flac` and Python `numpy`. It writes a new evidence directory containing the highest-level candidates and per-file JSON results. Intermediate raw PCM and lower-level encodes use automatically removed temporary directories. It verifies source package pins, source/candidate PCM roundtrips, unchanged audio bytes/inventory and package/catalog snapshots. A concurrent catalog edit correctly failed one exploratory run; the final runs passed against unchanged inputs. No generated binaries are committed.
+The offline tool (originally `benchmark-flac.py`, now `benchmark_audio.py` with Opus support) requires `ffmpeg`, `ffprobe`, reference `flac` and Python `numpy`. It writes a new evidence directory containing the highest-level candidates and per-file JSON results. Intermediate raw PCM and lower-level encodes use automatically removed temporary directories. It verifies source package pins, source/candidate PCM roundtrips, unchanged audio bytes/inventory and package/catalog snapshots. A concurrent catalog edit correctly failed one exploratory run; the final runs passed against unchanged inputs. No generated binaries are committed.
 
 Private evidence under `reference-content/evidence/`:
 

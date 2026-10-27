@@ -17,8 +17,8 @@ SERVICE_ID=island-line-full-remastered-a246-remastered node tests/browser/audio-
 # Measure any saved capture; ffmpeg is required. --loop <saved.wav> may be repeated.
 python3 tools/audio/analyze-captures.py reference-content/evidence/my-audio/service.webm --output reference-content/evidence/my-audio/metrics.json
 
-# Decode every candidate from an offline FLAC benchmark in installed test browsers.
-node tests/browser/check-audio-decode.mjs <benchmark-report.json> <new-result.json> chrome firefox webkit
+# Decode saved FLAC/Opus candidates. --variant selects an Opus bitrate.
+node tests/browser/check-audio-decode.mjs <benchmark-report.json> <new-result.json> chrome firefox webkit [--variant=96]
 ```
 
 `capture-route.mjs` accepts a service ID, comma-separated distances and an optional new evidence directory. It checks the exact rendered distance, completed loading and fresh frames before saving screenshots and a JSON report. `HEADLESS=1` is available for mechanical checks; viewport defaults to 1440×900 and can be set with `VIEWPORT_WIDTH`/`VIEWPORT_HEIGHT`. Run twice at identical positions/frame sizes against separately served source/candidate stages for before/after evidence. Retired source services require their deliberately restored private stage.
@@ -27,7 +27,7 @@ node tests/browser/check-audio-decode.mjs <benchmark-report.json> <new-result.js
 
 The analyzer accepts one or more capture paths, optional repeated `--loop` paths and a required new `--output` report. It checks finite samples, full-scale counts, RMS, stereo silence and optional loop endpoint jumps. `--cues <json>` supplies a JSON array of `{ "label": "departure", "sourceStartSeconds": 10, "durationSeconds": 5 }` to export review WAV excerpts. No route IDs, train owners or fixed milestone cue timings are assumed. Metrics do not establish perceptual quality.
 
-`check-audio-decode.mjs` verifies the benchmark's saved FLAC hashes, starts its own temporary localhost-only server, and tests actual `decodeAudioData` at each recording's native rate and 48 kHz. It checks native frame counts, channels, finite samples and resampled duration. It uses installed Chrome (`BROWSER_EXECUTABLE` overrides); Firefox/WebKit use Playwright installations, optionally located with `PLAYWRIGHT_BROWSERS_PATH`. Its output must be new, missing browsers/errors fail the command, and its server/browser processes close after testing. Playwright WebKit is engine coverage, not a real Safari/iOS-device test. Decoding is separate from playback, listening and package loading. See the [FLAC benchmark](../../docs/reports/flac-audio-benchmark.md) and [offline command](../../tools/README.md).
+`check-audio-decode.mjs` verifies saved candidate hashes, serves each format's MIME type on its own temporary localhost-only server, and tests actual `decodeAudioData` at the encoded native rate and 48 kHz. `--variant=96` selects that bitrate; otherwise it checks the highest saved level. It checks native frame counts, channels, finite samples and resampled duration. It uses installed Chrome (`BROWSER_EXECUTABLE` overrides); Firefox/WebKit use Playwright installations, optionally located with `PLAYWRIGHT_BROWSERS_PATH`. Optional `safari` uses installed `/usr/bin/safaridriver` through WebDriver and requires Safari's existing Allow Remote Automation setting; it never changes that setting. Its output must be new, missing browsers/errors fail the command, and its server/browser/driver processes close after testing. Playwright WebKit is engine coverage, not a real Safari/iOS-device test. Decoding is separate from playback, listening and package loading. See the [FLAC benchmark](../../docs/reports/flac-audio-benchmark.md), [Opus comparison](../../docs/reports/opus-audio-comparison.md) and [offline command](../../tools/README.md).
 
 ## Retained regression coverage
 

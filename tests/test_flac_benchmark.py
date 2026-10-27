@@ -1,6 +1,7 @@
 """Integration coverage for the offline FLAC benchmark (ffmpeg/flac/numpy required)."""
 import hashlib
 import json
+import math
 from pathlib import Path
 import struct
 import subprocess
@@ -9,7 +10,7 @@ import unittest
 import wave
 
 
-TOOL = Path(__file__).resolve().parents[1] / 'tools/audio/benchmark-flac.py'
+TOOL = Path(__file__).resolve().parents[1] / 'tools/audio/benchmark_audio.py'
 
 
 class FlacBenchmarkTests(unittest.TestCase):
@@ -91,6 +92,43 @@ class FlacBenchmarkTests(unittest.TestCase):
             report = json.loads((output / 'report.json').read_text())
             self.assertEqual(len(report['failures']), 1)
             self.assertEqual(report['failures'][0]['file'], 'invalid.wav')
+
+    def test_opus_rates_short_silence_and_matched_listening_samples(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'input'
+            root.mkdir()
+            with wave.open(str(root / 'silence.wav'), 'wb') as output:
+                output.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                output.writeframes(b'\0\0')
+            with wave.open(str(root / 'tone.wav'), 'wb') as output:
+                output.setparams((2, 2, 11024, 0, 'NONE', 'not compressed'))
+                output.writeframes(b''.join(struct.pack('<hh', round(12000 * math.sin(i / 7)),
+                                                       round(8000 * math.cos(i / 9))) for i in range(11024)))
+            evidence = Path(temporary) / 'opus'
+            subprocess.run(['python3', str(TOOL), str(root), '--codec', 'opus', '--bitrates', '96,128',
+                            '--output', str(evidence)], check=True, capture_output=True)
+            report = json.loads((evidence / 'report.json').read_text())
+            self.assertEqual(report['failures'], [])
+            self.assertEqual(report['lossyFiles'], 2)
+            self.assertEqual(report['quantizedFiles'], 0)
+            for row in report['files']:
+                for variant in ('96', '128'):
+                    encoded = row['levels'][variant]
+                    self.assertTrue(encoded['verifiedDecode'])
+                    self.assertEqual(encoded['sampleRateHz'], 48000)
+                    self.assertLessEqual(encoded['durationError48kFrames'], 1)
+                    self.assertTrue((evidence / encoded['candidate']).is_file())
+            plan = Path(temporary) / 'plan.json'
+            plan.write_text(json.dumps([{'file': 'tone.wav', 'label': 'Stereo tone', 'repeat': 2, 'playbackRate': 1.5}]))
+            samples = Path(temporary) / 'samples'
+            creator = TOOL.parent / 'create-listening-samples.py'
+            subprocess.run(['python3', '-B', str(creator), str(evidence / 'report.json'), str(plan),
+                            '--output', str(samples)], check=True, capture_output=True)
+            review = json.loads((samples / 'samples.json').read_text())
+            self.assertEqual(set(review['montages']), {'original', '96', '128'})
+            self.assertEqual(len(set(row['bytes'] for row in review['montages'].values())), 1)
+            self.assertAlmostEqual(review['durationSeconds'], 4 / 3, places=3)
+            self.assertEqual(review['clips'][0]['sharedReviewGain'], 1)
 
 
 if __name__ == '__main__':

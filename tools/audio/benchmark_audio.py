@@ -1,4 +1,4 @@
-"""Benchmark a directory's audio as native FLAC without changing input packages.
+"""Benchmark saved audio as native FLAC or Ogg Opus without changing packages.
 
 Requires ffmpeg, ffprobe, flac and numpy. By default integer PCM keeps its bit depth;
 floating-point/MP3 audio is explicitly rounded to signed 24-bit PCM (or 16-bit
@@ -21,12 +21,12 @@ import time
 import numpy as np
 
 
-EXTENSIONS = {'.wav', '.flac', '.mp3', '.ogg'}
+EXTENSIONS = {'.wav', '.flac', '.mp3', '.ogg', '.opus'}
 
 
-def run(args):
+def run(args, input_bytes=None):
     return subprocess.run(args, check=True, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, timeout=180).stdout
+                          stderr=subprocess.PIPE, input=input_bytes, timeout=180).stdout
 
 
 def digest(data):
@@ -47,7 +47,7 @@ def quantize(samples, bits):
     return raw, values.astype(np.float64) / scale, clipped
 
 
-def summary(rows, level):
+def summary(rows, level, codec='flac'):
     before = sum(row['sourceBytes'] for row in rows)
     after = sum(row['levels'][str(level)]['bytes'] for row in rows)
     changed = [row for row in rows if not row.get('retainedExistingFlac')]
@@ -56,12 +56,52 @@ def summary(rows, level):
             'larger': sum(row['levels'][str(level)]['bytes'] > row['sourceBytes'] for row in changed),
             'equal': sum(row['levels'][str(level)]['bytes'] == row['sourceBytes'] for row in changed),
             'existingFlacRetained': len(rows) - len(changed), 'sourceBytes': before,
-            'flacBytes': after, 'savedBytes': before - after,
+            codec + 'Bytes': after, 'outputBytes': after, 'savedBytes': before - after,
             'savedPercent': (before - after) * 100 / before if before else 0,
             'encodeSecondsSum': sum(row['levels'][str(level)]['encodeSeconds'] for row in rows)}
 
 
-def benchmark(file, root, output, levels, referenced, avoid_clipping=False, float_bits=24, target_bits=None):
+def encode_opus(row, samples, output, bitrates):
+    channels, rate = row['channels'], row['sampleRateHz']
+    encoding_samples, encoding_rate = samples, rate
+    if row['frames'] < 64 and not np.count_nonzero(samples):
+        # swresample can emit no frames for single-frame placeholders. Exact
+        # silence needs no interpolation; map its duration directly to 48 kHz.
+        encoding_samples = np.zeros(max(1, round(row['durationSeconds'] * 48000)) * channels)
+        encoding_rate = 48000
+        row['conversion'] = {'kind': 'short-silence-resample', 'sourceFrames': row['frames'],
+                             'outputFrames': len(encoding_samples) // channels}
+    with tempfile.TemporaryDirectory(prefix='mtr-opus-benchmark-') as temporary:
+        raw_path = Path(temporary) / 'source.f32'
+        raw_path.write_bytes(encoding_samples.astype('<f4').tobytes())
+        for bitrate in bitrates:
+            destination = output / 'candidates' / str(bitrate) / (row['file'] + '.opus')
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            start = time.perf_counter()
+            run(['ffmpeg', '-v', 'error', '-nostdin', '-f', 'f32le', '-ar', str(encoding_rate),
+                 '-ac', str(channels), '-i', str(raw_path), '-map_metadata', '-1',
+                 '-ar', '48000', '-c:a', 'libopus', '-application', 'audio',
+                 '-b:a', f'{bitrate}k', '-vbr', 'on', '-compression_level', '10',
+                 '-frame_duration', '20', '-f', 'ogg', str(destination)])
+            seconds = time.perf_counter() - start
+            decoded = np.frombuffer(run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(destination),
+                                         '-c:a', 'pcm_f32le', '-f', 'f32le', '-']), dtype='<f4')
+            frames = len(decoded) // channels
+            error_frames = abs(frames - row['durationSeconds'] * 48000)
+            if len(decoded) % channels or not len(decoded) or not np.isfinite(decoded).all() or error_frames > 1.01:
+                raise ValueError(f'Opus {bitrate} failed duration/channel/finite-sample checks')
+            row['levels'][str(bitrate)] = {
+                'bytes': destination.stat().st_size, 'encodeSeconds': seconds,
+                'candidate': str(destination.relative_to(output)),
+                'candidateSha256': digest(destination.read_bytes()), 'mime': 'audio/ogg',
+                'sampleRateHz': 48000, 'frames': frames, 'durationError48kFrames': error_frames,
+                'decodedPeak': float(np.max(np.abs(decoded))), 'verifiedDecode': True}
+        best = row['levels'][str(max(bitrates))]
+        row.update({'candidate': best['candidate'], 'candidateSha256': best['candidateSha256'],
+                    'outputMime': 'audio/ogg', 'sampleExact': False, 'lossy': True})
+
+
+def benchmark(file, root, output, levels, referenced, avoid_clipping=False, float_bits=24, target_bits=None, codec_mode='flac'):
     original = file.read_bytes()
     source_hash = digest(original)
     probe = json.loads(run(['ffprobe', '-v', 'error', '-select_streams', 'a:0',
@@ -83,7 +123,9 @@ def benchmark(file, root, output, levels, referenced, avoid_clipping=False, floa
            'durationSeconds': len(samples) / channels / rate,
            'referenced': None if referenced is None else relative in referenced, 'levels': {}}
     source_bits = int(probe.get('bits_per_raw_sample') or probe.get('bits_per_sample') or 0)
-    if codec == 'flac' and (target_bits is None or source_bits == target_bits):
+    if codec_mode == 'opus':
+        encode_opus(row, samples, output, levels)
+    elif codec == 'flac' and (target_bits is None or source_bits == target_bits):
         row.update({'sampleExact': True, 'retainedExistingFlac': True,
                     'flacBitsPerSample': source_bits})
         for level in levels:
@@ -153,6 +195,8 @@ def main():
     parser.add_argument('input', type=Path)
     parser.add_argument('--output', type=Path, required=True, help='New evidence directory')
     parser.add_argument('--levels', default='5,8')
+    parser.add_argument('--codec', choices=('flac', 'opus'), default='flac')
+    parser.add_argument('--bitrates', default='96,128', help='Opus VBR targets in kbps')
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--avoid-clipping', action='store_true',
                         help='Benchmark explicit peak attenuation for over-full-scale float/MP3')
@@ -162,14 +206,18 @@ def main():
                         help='Explicitly normalize ALL output to this precision, including existing FLAC')
     args = parser.parse_args()
     root, output = args.input.resolve(), args.output.resolve()
-    levels = sorted(set(map(int, args.levels.split(','))))
-    if not root.is_dir() or not levels or any(level < 0 or level > 8 for level in levels):
-        parser.error('Input must be a directory and levels must be 0–8')
+    levels = sorted(set(map(int, (args.levels if args.codec == 'flac' else args.bitrates).split(','))))
+    low, high = (0, 8) if args.codec == 'flac' else (6, 510)
+    if not root.is_dir() or not levels or any(level < low or level > high for level in levels):
+        parser.error('Use a directory, FLAC levels 0–8 or Opus bitrates 6–510 kbps')
+    if args.codec == 'opus' and (args.target_bits or args.avoid_clipping or args.float_bits != 24):
+        parser.error('PCM quantization/headroom options apply only to FLAC; Opus uses unmodified float PCM')
     if not 1 <= args.jobs <= 16 or output == root or root in output.parents:
         parser.error('Use 1–16 jobs and an output directory outside the input tree')
     if output.exists():
         parser.error('Choose a new output directory; prior evidence is never overwritten')
-    for tool in ('flac', 'ffmpeg', 'ffprobe'):
+    needed_tools = ('flac', 'ffmpeg', 'ffprobe') if args.codec == 'flac' else ('ffmpeg', 'ffprobe')
+    for tool in needed_tools:
         if not shutil.which(tool):
             parser.error(f'Missing {tool}')
     files = sorted(file for file in root.rglob('*') if file.is_file() and file.suffix.lower() in EXTENSIONS)
@@ -205,7 +253,7 @@ def main():
     rows, failures = [], []
     with ThreadPoolExecutor(max_workers=args.jobs) as executor:
         tasks = {executor.submit(benchmark, file, root, output, levels, referenced,
-                                 args.avoid_clipping, args.float_bits, args.target_bits): file for file in files}
+                                 args.avoid_clipping, args.float_bits, args.target_bits, args.codec): file for file in files}
         for number, future in enumerate(as_completed(tasks), 1):
             file = tasks[future]
             try:
@@ -226,16 +274,17 @@ def main():
         failures.append({'error': 'Audio inventory changed during benchmark'})
     formats = sorted(set(row['sourceFormat'] for row in rows))
     report = {'schemaVersion': 1, 'input': str(root), 'wallSeconds': time.perf_counter() - started,
-              'jobs': args.jobs, 'levels': levels, 'avoidClipping': args.avoid_clipping,
+              'jobs': args.jobs, 'codec': args.codec, 'levels': levels, 'avoidClipping': args.avoid_clipping,
               'floatBits': args.float_bits, 'targetBits': args.target_bits,
-              'tools': {name: run([name, '-version'] if name != 'flac' else [name, '--version']).decode().splitlines()[0] for name in ('flac', 'ffmpeg', 'ffprobe')},
-              'method': 'Native FLAC, no padding/seektable/tags. Original sample rate/channels/frame count. Default keeps integer precision and existing FLAC; floating decoded audio rounded to floatBits. Explicit targetBits normalizes ALL output precision, retaining existing FLAC only when its precision matches. Quantization is without dither, with explicit error/clipping metrics. Optional avoidClipping lowers only unrepresentable peaks to the integer range and records gain. Encode times include flac --verify, exclude decode and I/O preparation; concurrent run, not a decoder/browser benchmark.',
-              'summary': {str(level): {'all': summary(rows, level),
-                  'referenced': summary([row for row in rows if row['referenced']], level) if referenced is not None else None,
-                  'byFormat': {fmt: summary([row for row in rows if row['sourceFormat'] == fmt], level) for fmt in formats}}
+              'tools': {name: run([name, '-version'] if name != 'flac' else [name, '--version']).decode().splitlines()[0] for name in needed_tools},
+              'method': ('Ogg Opus, libopus audio mode, unconstrained VBR targets, complexity 10, 20 ms frames, 48 kHz output, source channels retained. Full source decoded to float, no gain/normalization/filtering before codec resampling. All bitrate candidates retained. Decoded duration/channels/finite samples checked; lossy, no sample-exact or perceptual quality claim.' if args.codec == 'opus' else 'Native FLAC, no padding/seektable/tags. Original sample rate/channels/frame count. Default keeps integer precision and existing FLAC; floating decoded audio rounded to floatBits. Explicit targetBits normalizes ALL output precision, retaining existing FLAC only when its precision matches. Quantization is without dither, with explicit error/clipping metrics. Optional avoidClipping lowers only unrepresentable peaks to the integer range and records gain. Encode times include flac --verify, exclude decode and I/O preparation; concurrent run, not a decoder/browser benchmark.'),
+              'summary': {str(level): {'all': summary(rows, level, args.codec),
+                  'referenced': summary([row for row in rows if row['referenced']], level, args.codec) if referenced is not None else None,
+                  'byFormat': {fmt: summary([row for row in rows if row['sourceFormat'] == fmt], level, args.codec) for fmt in formats}}
                   for level in levels},
               'sampleExactFiles': sum(row['sampleExact'] for row in rows),
-              'quantizedFiles': sum(not row['sampleExact'] for row in rows),
+              'quantizedFiles': sum(not row['sampleExact'] and not row.get('lossy') for row in rows),
+              'lossyFiles': sum(row.get('lossy', False) for row in rows),
               'failures': failures, 'files': sorted(rows, key=lambda row: row['file'])}
     (output / 'report.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
     print(json.dumps({key: report[key] for key in ('wallSeconds', 'summary', 'sampleExactFiles', 'quantizedFiles', 'failures')}, indent=2))
