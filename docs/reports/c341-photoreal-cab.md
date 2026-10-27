@@ -1,5 +1,7 @@
 # C341 photoreal cab — 26 October 2026
 
+**Later retirement:** Arthur requested the remastered C341 as the sole player offering after the viewpoint correction. The original is now privately archived, and its stable Nankang service link selects the remaster. This supersedes original-availability statements below, which describe the authoring checkpoint. See [C341 retirement](c341-retirement.md).
+
 The C341 now has a separately selectable **[Remastered] TRT C341 · Photoreal cab** in the standard library. The original train remains available. The new view lowers the console, fills the game width and exposes the live route through a broad transparent windshield. No runtime code, route scenery, train handling or source recordings changed in this work area.
 
 **Current viewpoint after alignment feedback:** −0.45 / 2.50 / −2.50 m. Arthur reported the rails too far right through the cab on 26 October; the remastered eye moves 40 cm right using `presentation.cameraEye`, retaining a slight left seating position. This supersedes the initial −0.85 m lateral position described below. Pitch, lens, panel projection, source cockpit data, artwork, instruments, audio and all route data/brightness remain unchanged. The saved publisher retains the correction. Visual tuning awaits user driving review.
