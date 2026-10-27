@@ -4,6 +4,7 @@ Recorded 25 October 2026 after the representative route visual audit. This captu
 
 ## User preferences to retain
 
+- Arthur retained both F Line announcement versions on 26 October 2026 and requested plain player-facing labels: SMEE → “Manual announcements”, NTT → “Automatic announcements”. Preserve source paths, variant identities, recordings and train pairings; these are display labels for the existing versions.
 - Continue implementation in the main agent; delegation is optional only when requested. Commit each completed, verified work area separately. Do not commit source, converted or generated asset binaries.
 - Milestones end with a runnable demo, a progress report and user testing/feedback before continuing to the next milestone. A successful automated check is not user acceptance of the visuals or sound.
 - Aim for visible improvements from the normal cab camera. A modest first pass replacing conspicuously low-resolution textures can be enough; avoid exhaustive asset-by-asset remastering before demonstrating useful progress. Original artwork remains the source of truth; photos guide improved detail rather than replacing route identity. Sound is an important part of the simulation and needs listening review as well as mechanical checks.

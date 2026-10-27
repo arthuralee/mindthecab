@@ -11,7 +11,7 @@ export function isShortenedTestRoute(route: LibraryItem): boolean {
 export function libraryRouteLabel(route:LibraryItem):string{
  if(!route.id.startsWith('route-'))return displayName(route.title.split(' · ')[0]);
  const parts=route.sourcePath.replace(/\\/g,'/').split('/');
- const qualifiers=parts.slice(0,-1).flatMap(part=>/^(?:NTT|SMEE)$/i.test(part)?[part]:[...part.matchAll(/\((\d{4})\)/g)].map(match=>match[1]));
+ const qualifiers=parts.slice(0,-1).flatMap(part=>/^NTT$/i.test(part)?['Automatic announcements']:/^SMEE$/i.test(part)?['Manual announcements']:[...part.matchAll(/\((\d{4})\)/g)].map(match=>match[1]));
  if(!qualifiers.length)return displayName(route.title);
  const variant=displayName(parts.at(-1)!);
  return `${variant} · ${qualifiers.join(' · ')}`;

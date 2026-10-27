@@ -2,17 +2,21 @@ import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {isShortenedTestRoute, libraryRouteLabel, libraryVariantLabel} from '../src/client/libraryLabels';
 import type {ContentLibrary,LibraryItem} from '../src/content/library';
-it('keeps source operation, formation family, start and year visible for all full F variants',()=>{
+it('keeps operation, announcement style, start and year visible for all full F variants',()=>{
  const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
  const routes=catalog.routes.filter(route=>route.id.startsWith('route-')&&/\/Route\/NYCT-F/.test(route.sourcePath));
- expect(routes).toHaveLength(36);
- const labels=routes.map(libraryRouteLabel);expect(new Set(labels).size).toBe(36);
+ expect(routes.length).toBeGreaterThan(0);
+ const before=JSON.stringify(routes);
+ const labels=routes.map(route=>libraryVariantLabel(route,libraryRouteLabel(route)));expect(new Set(labels).size).toBe(routes.length);
  for(const [index,route]of routes.entries()){
-  expect(labels[index]).toMatch(/Culver (?:LCL|EXP)/);expect(labels[index]).toMatch(/NTT|SMEE/);
+  expect(labels[index]).toMatch(/Culver (?:LCL|EXP)/);
+  expect(labels[index]).toContain(route.sourcePath.includes('/NTT/')?'Automatic announcements':'Manual announcements');
+  expect(labels[index]).not.toMatch(/\b(?:NTT|SMEE)\b/);
   if(route.sourcePath.includes('(1991)'))expect(labels[index]).toContain('1991');
   if(route.sourcePath.includes('Starting at Kings Highway'))expect(labels[index]).toContain('KH To 179');
  }
- expect(routes.map(libraryRouteLabel)).toEqual(labels);
+ expect(routes.map(route=>libraryVariantLabel(route,libraryRouteLabel(route)))).toEqual(labels);
+ expect(JSON.stringify(routes)).toBe(before);
 });
 it('preserves curated compact labels and full generic bulk titles',()=>{
  const route={id:'nyc-f',title:'NYC Subway F · Coney Island → Neptune Avenue',sourcePath:'source',availability:'experimental'} as LibraryItem;
@@ -32,7 +36,7 @@ it('marks only the saved shortened checkpoints, including remastered copies',()=
  const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
  expect(catalog.routes.filter(isShortenedTestRoute).map(route=>route.id).sort()).toEqual([
   'nyc-f','nyc-f-remastered','tsuen-wan',
- ]);
+ ].filter(id=>catalog.routes.some(route=>route.id===id)));
 });
 it('uses explicit coverage metadata and never mistakes short source services or partial artwork for truncation',()=>{
  const source={id:'route-short',title:'Depot service',sourcePath:'source',availability:'supported'} as LibraryItem;

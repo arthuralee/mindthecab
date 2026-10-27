@@ -8,7 +8,7 @@ try{
  const routes=catalog.routes.filter(route=>route.id.startsWith('route-')&&route.sourcePath.includes('/Route/NYCT-F'));
  assert.equal(routes.length,36);const labels=[];
  for(const route of routes){const launch=catalog.launches.find(item=>item.routeId===route.id);labels.push(await page.locator(`[data-launch="${launch.id}"] .library-card-label strong`).textContent());}
- assert.equal(new Set(labels).size,36);assert.ok(labels.every(label=>/NTT|SMEE/.test(label)));
+ assert.equal(new Set(labels).size,36);assert.ok(labels.every(label=>/(?:Manual|Automatic) announcements/.test(label)));
  const full=catalog.launches.find(launch=>routes.some(route=>route.id===launch.routeId)&&launch.stops.length>30);
  await page.locator(`[data-launch="${full.id}"]`).click();
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
