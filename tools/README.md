@@ -6,6 +6,9 @@ Run commands from the repository root. Start with the [content workflow](../docs
 
 | Task | Command or module |
 | --- | --- |
+| Serve the tiny isolated development library | `npm run dev:fixture`; see [cloud development](../docs/cloud-development.md) |
+| Prepare dependencies and verify cloud development | `bash tools/cloud/setup.sh` |
+| Rebuild the saved development fixture into a fresh root | `node --import tsx tools/fixtures/build.ts <source-directory> <new-public-root>` |
 | Extract downloads, preserving source identities | `python3 tools/extract-bve-library.py --help` |
 | Audit source route syntax | `python3 tools/audit-bve-routes.py <source-library> --output <new-report.json>` |
 | Convert, publish and verify saved imports | `npm run bulk:convert`, `bulk:publish`, `bulk:verify`; see [bulk guidance](bulk/README.md) |
@@ -25,7 +28,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Render matched original/codec listening samples | `python3 -B tools/audio/create-listening-samples.py <benchmark-report.json> <plan.json> --output <new-directory>` |
 | Compare native simulation trajectories | [reference probes](reference/) |
 
-The preview serves `/content/` files from the selected stage, falling through to the installed library for files absent from a partial overlay. A complete stage must contain its own catalog. It listens only on localhost, disables HMR, and does not build, activate or approve content. Stop the server you started after review.
+The preview serves `/content/` files from the selected stage, falling through to the installed library for files absent from a partial overlay. A complete stage must contain its own catalog. It listens only on localhost, disables HMR, and does not build, activate or approve content. `--isolated` requires a complete catalog, uses only the selected public root, and returns 404 for absent content without live-library fallback. Port `0` chooses an available port starting at 4192. Stop the server you started after review.
 
 The train benchmark uses normal simulation commands on level track for every power/service-brake notch and emergency braking. It retains source delays, jerk and handling. Trials stop at their time bound and report unreachable targets; the output is a diagnostic, not validation against a real train. Input files remain unchanged and an existing output report is never overwritten.
 

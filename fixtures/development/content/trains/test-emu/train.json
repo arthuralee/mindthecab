@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "sourceFormat": "OPENBVE",
+  "definition": {
+    "schemaVersion": 1,
+    "id": "test-emu",
+    "name": "Test EMU",
+    "massKg": 60000,
+    "maxPowerNotch": 3,
+    "maxBrakeNotch": 3,
+    "maxTractionForceN": 60000,
+    "maxBrakeForceN": 66666.66666666667,
+    "rollingResistanceN": 1470.9975,
+    "dragCoefficient": 1.1,
+    "maxSpeedMps": 33.333333333333336
+  },
+  "accelerationCurves": [
+    {
+      "initialAccelerationMps2": 0.5,
+      "stageOneAccelerationMps2": 0.5,
+      "stageOneSpeedMps": 11.11111111111111,
+      "stageTwoSpeedMps": 16.666666666666668,
+      "exponent": 2
+    },
+    {
+      "initialAccelerationMps2": 0.75,
+      "stageOneAccelerationMps2": 0.75,
+      "stageOneSpeedMps": 11.11111111111111,
+      "stageTwoSpeedMps": 16.666666666666668,
+      "exponent": 2
+    },
+    {
+      "initialAccelerationMps2": 1,
+      "stageOneAccelerationMps2": 1,
+      "stageOneSpeedMps": 11.11111111111111,
+      "stageTwoSpeedMps": 16.666666666666668,
+      "exponent": 2
+    }
+  ],
+  "powerNotchReduceSteps": 3,
+  "cockpit": {
+    "xMeters": 0,
+    "yMeters": 2.5,
+    "zMeters": 0
+  },
+  "serviceDecelerationMps2": 1.1111111111111112,
+  "staticFriction": 0.3,
+  "rollingCoefficient": 0.0025,
+  "aerodynamicCoefficient": 1.1,
+  "delays": {
+    "powerUp": 0.1,
+    "powerDown": 0.1,
+    "brakeUp": 0.2,
+    "brakeDown": 0.1,
+    "motorBrakeUp": 0.2,
+    "motorBrakeDown": 0.1
+  },
+  "jerk": {
+    "powerUp": 1,
+    "powerDown": 1,
+    "brakeUp": 3,
+    "brakeDown": 3
+  },
+  "brake": {
+    "type": 1,
+    "control": 0,
+    "controlSpeedMps": 0,
+    "servicePressurePa": 320000,
+    "emergencyPressurePa": 350000,
+    "reservoirMinimumPa": 700000,
+    "reservoirMaximumPa": 780000,
+    "cylinderUpPaPerSecond": 300000,
+    "cylinderDownPaPerSecond": 300000
+  },
+  "car": {
+    "sourceFrontCarIsMotorCar": false,
+    "frontCarIsMotorCar": true,
+    "motorMassKg": 30000,
+    "motorCars": 2,
+    "trailerMassKg": 0,
+    "trailerCars": 0,
+    "lengthMeters": 18,
+    "couplerGapMeters": 0.3,
+    "axleOffsetMeters": 7.2,
+    "widthMeters": 2.6,
+    "heightMeters": 3.6,
+    "exposedAreaM2": 6.0840000000000005,
+    "unexposedAreaM2": 1.872
+  },
+  "devices": {
+    "atsSn": true,
+    "atsP": false,
+    "atc": false,
+    "emergencyVigilance": false,
+    "constantSpeed": false,
+    "holdBrake": false,
+    "readhesion": 0,
+    "raw": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "motorTables": {
+    "p1": [
+      {
+        "sampleIndex": 0,
+        "pitch": 1,
+        "gain": 0.8599476570625982
+      }
+    ],
+    "p2": [
+      {
+        "sampleIndex": 0,
+        "pitch": 1,
+        "gain": 0.6957894209284352
+      }
+    ],
+    "b1": [
+      {
+        "sampleIndex": 0,
+        "pitch": 0.8,
+        "gain": 0.6957894209284352
+      }
+    ],
+    "b2": [
+      {
+        "sampleIndex": 0,
+        "pitch": 0.8,
+        "gain": 0.6287167148414677
+      }
+    ]
+  },
+  "sounds": {
+    "motor0": "motor.wav",
+    "run0": "rolling.wav",
+    "doorOpen": "door.wav",
+    "doorClose": "door.wav",
+    "horn": "horn.wav",
+    "horn0": "horn.wav",
+    "brake": "door.wav",
+    "air": "door.wav",
+    "airZero": "door.wav",
+    "airHigh": "door.wav"
+  },
+  "diagnostics": [
+    "Browser compatibility mode: native plugins, animated cab, external ATS and source panel logic are not executed.",
+    "Train.dat acceleration, delays, brake, car mass and motor tables imported; 120km/h simulation boundary is authored."
+  ]
+}

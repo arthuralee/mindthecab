@@ -1,0 +1,30 @@
+{
+  "id": "harbour-test",
+  "title": "Harbour Test Railway",
+  "city": "Fictional railway",
+  "trainId": "test-emu",
+  "trainTitle": "Test EMU",
+  "blockMeters": 25,
+  "segments": [
+    {"lengthMeters":250,"radiusMeters":0,"gradient":0},
+    {"lengthMeters":300,"radiusMeters":600,"gradient":0},
+    {"lengthMeters":200,"radiusMeters":0,"gradient":0.01},
+    {"lengthMeters":200,"radiusMeters":0,"gradient":-0.01},
+    {"lengthMeters":250,"radiusMeters":0,"gradient":0}
+  ],
+  "speedMps": 16.67,
+  "stops": [
+    {"id":"harbour","name":"Harbour","positionMeters":40,"arrivalSeconds":0,"departureSeconds":2,"dwellSeconds":2,"doorSide":"left","sourceLine":0},
+    {"id":"park","name":"Park","positionMeters":600,"arrivalSeconds":80,"departureSeconds":82,"dwellSeconds":2,"doorSide":"left","sourceLine":0},
+    {"id":"gardens","name":"Hill Gardens","positionMeters":1100,"arrivalSeconds":160,"departureSeconds":162,"dwellSeconds":2,"doorSide":"left","sourceLine":0}
+  ],
+  "tunnel": {"startMeters":750,"endMeters":950},
+  "window": {"behindMeters":100,"aheadMeters":300,"visibleBehindMeters":50,"visibleAheadMeters":200,"concurrency":2},
+  "colors": {"ground":[0.28,0.40,0.28,1],"ballast":[0.34,0.36,0.36,1],"rail":[0.68,0.72,0.74,1],"platform":[0.62,0.65,0.64,1],"edge":[0.95,0.74,0.20,1],"tunnel":[0.18,0.21,0.24,1],"cab":[0.10,0.16,0.19,1]},
+  "tones": [
+    {"id":"motor","frequencyHz":120,"seconds":0.25,"gain":0.10},
+    {"id":"rolling","frequencyHz":60,"seconds":0.25,"gain":0.08},
+    {"id":"door","frequencyHz":660,"seconds":0.20,"gain":0.13},
+    {"id":"horn","frequencyHz":440,"seconds":0.30,"gain":0.18}
+  ]
+}

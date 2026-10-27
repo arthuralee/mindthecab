@@ -1,0 +1,82 @@
+/** Fast normal-player verification against any complete saved development library. */
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {performance} from 'node:perf_hooks';
+import {launchChromium} from './chromium.mjs';
+import {startContentPreview} from '../../tools/content/preview.ts';
+import {verifyCanonicalContent} from '../../tools/content/verify.ts';
+const [directory,evidence]=process.argv.slice(2);
+if(!directory)throw Error('Usage: node --import tsx tests/browser/content-service.mjs <saved-public-root> [new-evidence-directory]');
+const started=performance.now(),integrity=verifyCanonicalContent(directory);
+const evidenceRoot=path.resolve(evidence??'test-results/content-service');
+await mkdir(path.dirname(evidenceRoot),{recursive:true});
+const out=evidence?(await mkdir(evidenceRoot),evidenceRoot):await mkdtemp(evidenceRoot+'-');
+const read=async url=>JSON.parse(await readFile(path.join(directory,url),'utf8'));
+const catalog=await read('/content/catalog.json'),launch=catalog.launches.find(l=>l.id===catalog.defaultLaunchId);
+const owner=await read(launch.routeManifestUrl),variant=owner.schemaVersion===2?owner.variants[launch.routeId]:owner;
+const service=await read(variant.serviceUrl),stops=service.serviceStops;
+const trainOwner=await read(launch.trainManifestUrl),trainVariant=trainOwner.schemaVersion===2?trainOwner.variants[launch.trainId]:trainOwner;
+const train=await read(trainVariant.trainUrl),cab=await read(trainVariant.cabDeliveryManifestUrl);
+assert.ok(stops.length>=3,'Use a multi-stop fixture');
+let server,browser;
+const errors=[],failedRequests=[],httpErrors=[],externalRequests=[],screenshots=[];
+try{
+ server=await startContentPreview(directory,0,{isolated:true});
+ const base=server.resolvedUrls.local[0];
+ browser=await launchChromium();
+ const context=await browser.newContext({viewport:{width:1280,height:800}});
+ // Reject network dependencies: this library must run entirely from the checkout.
+ await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===new URL(base).origin)return route.continue();externalRequests.push(url.href);return route.abort();});
+ const page=await context.newPage();page.setDefaultTimeout(30000);
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('requestfailed',r=>failedRequests.push({url:r.url(),error:r.failure()}));
+ page.on('response',r=>{if(r.status()>=400)httpErrors.push({url:r.url(),status:r.status()});});
+ const snapshot=()=>page.evaluate(()=>window.mindthecabDebug.snapshot());
+ const report=()=>page.evaluate(()=>window.mindthecabDebug.report());
+ const ready=()=>page.waitForFunction(()=>{const r=window.mindthecabDebug?.report();return r?.firstFrameSinceNavigationMs!==null&&r?.world.delivery.ready&&r.world.delivery.pending.length===0;});
+ const capture=async name=>{await page.screenshot({path:path.join(out,name+'.png')});screenshots.push(name+'.png');};
+ // A missing resource must be an actual 404, never the live library or Vite's HTML fallback.
+ const missing=await context.request.get(base+'content/not-in-this-library.json');assert.equal(missing.status(),404);
+ await page.goto(base);await page.locator('#library-train').waitFor();
+ assert.equal(await page.locator('#library-train').inputValue(),launch.id);
+ await capture('library');
+ await page.locator('#library-start').click();
+ const dialog=page.locator('dialog');await dialog.getByRole('heading',{name:'Start',exact:true}).waitFor();await ready();
+ const initial=await report();assert.equal(initial.cabKind,'saved-dimensional');assert.equal(initial.snapshot.paused,true);
+ await dialog.getByRole('button',{name:'Play',exact:true}).click();await dialog.waitFor({state:'hidden'});
+ await page.keyboard.press('d');assert.equal((await snapshot()).powerNotch,0,'Open doors interlock traction');
+ await page.waitForFunction(()=>{const s=window.mindthecabDebug.snapshot();return s.dwellSeconds>=s.nextStop.dwellSeconds;});
+ await page.keyboard.press('o');await page.keyboard.press('c');await page.keyboard.press('d');
+ await page.waitForFunction(()=>window.mindthecabDebug.snapshot().speedMps>.3);
+ await page.keyboard.press('h');
+ await page.waitForFunction(horn=>window.mindthecabDebug.report().audio.playCounts[horn]>0,train.sounds.horn0);
+ const moving=await report();assert.ok(moving.snapshot.positionMeters>initial.snapshot.positionMeters);
+ assert.ok(moving.audio.buffers>0);assert.equal(moving.audio.context,'running');
+ for(const control of cab.cab.controls.filter(c=>c.kind==='rotation')){
+  const value=r=>r.cab.instruments.find(i=>i.node===control.node).value;
+  assert.notEqual(value(moving),value(initial),`Saved instrument responds: ${control.node}`);
+ }
+ await capture('driving');
+ await page.keyboard.press('Space');const held=await snapshot();await page.waitForTimeout(150);assert.equal((await snapshot()).tick,held.tick);
+ // Station navigation exercises far-window loading and terminal dwell through ordinary UI.
+ await dialog.getByRole('button',{name:'Stations',exact:true}).click();
+ await dialog.getByRole('button',{name:`Jump to ${stops.at(-1).name}`,exact:true}).click();await dialog.waitFor({state:'hidden'});
+ await ready();assert.equal((await snapshot()).positionMeters,stops.at(-1).positionMeters);
+ await page.waitForFunction(()=>window.mindthecabDebug.snapshot().phase==='completed');
+ const terminal=await report();await capture('terminal');
+ // Ordinary inspector renders the tunnel and reloads the starting scenery window.
+ const zone=service.scenery.lighting.zones[0],at=(zone.startMeters+zone.endMeters)/2;
+ const inspect=new URL(base);inspect.search=new URLSearchParams({service:launch.id,inspect:'route',at:String(at),cab:'1',hud:'1'}).toString();
+ await page.goto(inspect.href);
+ await page.waitForFunction(distance=>{const r=window.mindthecabDebug?.report();return r?.routeScanner?.renderedMeters===distance&&r.routeScanner.ready&&r.world.delivery.pending.length===0;},at);
+ await page.waitForFunction(()=>window.mindthecabDebug.report().allFrameCount>3);
+ const tunnel=await report();assert.equal(tunnel.world.lighting.zone,zone.name);assert.deepEqual(tunnel.world.delivery.failures,{});
+ assert.ok(!tunnel.world.delivery.resident.some(id=>initial.world.delivery.resident.includes(id)),'Old placement window unloaded');
+ await capture('tunnel');
+ for(const r of [initial,moving,terminal,tunnel]){assert.deepEqual(r.errors,[]);assert.deepEqual(r.audio.errors,[]);assert.deepEqual(r.world.delivery.failures,{});}
+ assert.deepEqual(errors,[]);assert.deepEqual(failedRequests,[]);assert.deepEqual(httpErrors,[]);assert.deepEqual(externalRequests,[]);
+ const result={seconds:(performance.now()-started)/1000,integrity,browser:browser.version(),initial,moving,terminal,tunnel,screenshots,errors,failedRequests,httpErrors,externalRequests,method:'Normal catalog/player: loading, doors, traction, horn, responsive saved cab, pause, terminal station jump and dwell, tunnel inspector and scenery eviction. Full driving is verified separately by the fixed-step unit test; screenshots and audio decoding are not visual/listening acceptance.'};
+ await writeFile(path.join(out,'report.json'),JSON.stringify(result,null,2)+'\n');
+ console.log(JSON.stringify({result:'PASS',seconds:result.seconds,contentBytes:integrity.bytes,evidence:out}));
+}finally{try{await browser?.close();}finally{await server?.close();}}

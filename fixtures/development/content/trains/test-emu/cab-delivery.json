@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 3,
+  "id": "test-emu",
+  "buildId": "fixture-31ad098735bfab37a7ba",
+  "resources": {
+    "cab": {
+      "url": "/content/trains/test-emu/cab.gltf",
+      "bytes": 6652,
+      "sha256": "82ac7c1714a23b57c3dbdeb6c410c84b64c810769ccd361d09ba1ea44b3a7789",
+      "id": "cab",
+      "kind": "gltf",
+      "dependencies": [
+        "cube"
+      ]
+    },
+    "cube": {
+      "url": "/content/trains/test-emu/cube.bin",
+      "bytes": 1296,
+      "sha256": "97e94f4bbf249c80dfd4932996f383d95eddf28d13407a4be7e2e5d12e8fe459",
+      "id": "cube",
+      "kind": "buffer",
+      "dependencies": []
+    }
+  },
+  "cab": {
+    "resourceId": "cab",
+    "bindings": {},
+    "controls": [
+      {
+        "kind": "rotation",
+        "node": "speed-needle",
+        "subject": {
+          "kind": "speed",
+          "unit": "km/h"
+        },
+        "axis": "z",
+        "minimum": 0,
+        "maximum": 100,
+        "initialRadians": -1.6,
+        "finalRadians": 1.6,
+        "clamp": true
+      },
+      {
+        "kind": "rotation",
+        "node": "brake-needle",
+        "subject": {
+          "kind": "pressure",
+          "circuit": "brake-cylinder"
+        },
+        "axis": "z",
+        "minimum": 0,
+        "maximum": 400,
+        "initialRadians": -1.6,
+        "finalRadians": 1.6,
+        "clamp": true
+      },
+      {
+        "kind": "visibility",
+        "node": "door-lamp",
+        "subject": {
+          "kind": "doors",
+          "state": "closed"
+        },
+        "equals": 1
+      }
+    ],
+    "maxBrakeNotch": 3
+  },
+  "provenance": {
+    "sourceBuildId": "fixture-31ad098735bfab37a7ba",
+    "tool": "tools/fixtures/build.ts",
+    "approvedStudy": "Authored functional test fixture; no real-world fidelity claim.",
+    "sourceHashes": {
+      "plan.json": "4d746bbb3be99f1443a936a4beedc3f3db30771f486c0331de9cb278e9a54ae4",
+      "train.dat": "742dd1720143fc1e96e879bd1a41c0a56160ece697fef34c4b2128a932759234",
+      "tools/fixtures/build.ts": "59ae767dc5c50b40298d757ac2fedb74c0b12d8a1549b7fb75325e71361764a4",
+      "tools/remaster/meshPrimitives.ts": "b1b806fa6b2a6f9d7223f1fb27d7636b929918cc996128617a087ef8a8c09788",
+      "src/import/gltf.ts": "a8c506a811d757de790406f38ede7dea17e84f1edbf1155221a5143977d30ce1",
+      "src/import/track.ts": "32aa4584030c8a7679665f042c2175d5fc29f01909e72c1444c98112626805e5",
+      "src/import/train.ts": "886ec84c5be7f10a1de404f91848d6cb03076b6341577ae0d34000a8194da045"
+    }
+  }
+}

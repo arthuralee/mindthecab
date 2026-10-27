@@ -16,12 +16,24 @@ The M2 Island/A246 checkpoint remains at `?demo=imported`; the M1 synthetic demo
 
 The old `?demo=imported` and `?look=remastered` checkpoint links now select the canonical original Island/A246 and separate Island remaster packages. Legacy procedural art-study assets and appearance toggles are archived and unavailable from the active public content tree; the dated [study handoff](docs/reports/art-study-handoff.md) and [M3 report](docs/reports/milestone-3-handoff.md) preserve their evidence. `?look=study` resolves to the playable original rather than regenerating the historical study.
 
-The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. The [tool index](tools/README.md) lists shared conversion/remaster commands and saved package publishers. The full Island publisher consumes its saved candidate; legacy three-stop build/migration commands retain archived package compatibility. Ordinary packaging never regenerates accepted artwork. Neither source nor generated content is committed.
+The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. The [tool index](tools/README.md) lists shared conversion/remaster commands and saved package publishers. The full Island publisher consumes its saved candidate; legacy three-stop build/migration commands retain archived package compatibility. Ordinary packaging never regenerates accepted artwork. Imported source and generated content remain uncommitted; the small repository-owned development fixture is the explicit exception.
 
 
 The application uses `mindthecab` for code and storage identifiers. Existing player settings migrate automatically on the same browser origin. Historical reports retain the paths and provenance of their recorded builds.
 
 The approved remastered MTR A246 is the sole A246 player offering. Its original package is privately archived; existing Island Line and Tsuen Wan service links now select the remastered train while retaining their routes and timetables.
+
+## Fast development and cloud checkout
+
+A fresh clone includes a tiny fictional train/route pair that uses the normal library and player. It needs no private BVE files or hosting access:
+
+```sh
+npm ci
+npx playwright install --with-deps --only-shell chromium
+npm run dev:fixture
+```
+
+Run `npm run test:fixture` for package integrity, deterministic three-stop driving and a bounded browser check with screenshots. See [cloud development](docs/cloud-development.md) for environment setup, evidence, content boundaries and fixture maintenance. Full imported content remains optional and ignored.
 
 ## Run the demo
 

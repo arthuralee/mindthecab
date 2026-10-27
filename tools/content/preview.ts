@@ -22,22 +22,30 @@ export function previewFile(root: string, requestUrl: string): string | undefine
   return file;
 }
 
-export async function startContentPreview(directory: string, port = 4192) {
+export async function startContentPreview(directory: string, port = 4192, options: { isolated?: boolean } = {}) {
   const root = realpathSync(directory);
   if (!existsSync(path.join(root, 'content'))) throw Error('Pass a saved public root containing content/');
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Invalid preview port');
+  if (options.isolated && !existsSync(path.join(root, 'content/catalog.json'))) throw Error('Isolated previews require a complete content catalog');
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('Invalid preview port');
   const server = await createServer({
     configFile: path.resolve('vite.config.ts'),
+    ...(options.isolated ? { publicDir: root } : {}),
     plugins: [{ name: 'saved-content-overlay', configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const file = previewFile(root, request.url ?? '/');
-        if (!file) return next();
+        if (!file) {
+          if (options.isolated && request.url?.split('?')[0].startsWith('/content/')) {
+            response.statusCode = 404;
+            return response.end('Content is absent from the isolated library');
+          }
+          return next();
+        }
         response.setHeader('Content-Type', mime[path.extname(file)] ?? 'application/octet-stream');
         response.setHeader('Cache-Control', 'no-store');
         response.end(readFileSync(file));
       });
     } }],
-    server: { host: '127.0.0.1', port, strictPort: true, hmr: false,
+    server: { host: '127.0.0.1', port: port || 4192, strictPort: port !== 0, hmr: false,
       watch: { ignored: ['**/reference-content/**', '**/public/content/**'] } },
   });
   await server.listen();
@@ -45,12 +53,14 @@ export async function startContentPreview(directory: string, port = 4192) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const [directory, port = '4192'] = process.argv.slice(2);
+  const [directory, port = '4192', mode] = process.argv.slice(2);
   if (!directory || directory === '--help') {
-    console.log('Usage: node --import tsx tools/content/preview.ts <saved-public-root> [port]');
+    console.log('Usage: node --import tsx tools/content/preview.ts <saved-public-root> [port] [--isolated]');
     if (!directory) process.exitCode = 1;
   } else {
-    await startContentPreview(directory, Number(port));
-    console.log(JSON.stringify({ pid: process.pid, overlay: path.resolve(directory), url: `http://127.0.0.1:${port}/` }));
+    if (mode && mode !== '--isolated') throw Error('Unknown preview mode');
+    const server = await startContentPreview(directory, Number(port), { isolated: mode === '--isolated' });
+    console.log(JSON.stringify({ pid: process.pid, overlay: path.resolve(directory), isolated: mode === '--isolated', url: server.resolvedUrls?.local[0] }));
+    for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void server.close().then(() => process.exit()); });
   }
 }

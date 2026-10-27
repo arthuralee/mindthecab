@@ -1,0 +1,413 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "mindthecab-m2-b3d-1"
+  },
+  "extensionsUsed": [
+    "KHR_materials_unlit"
+  ],
+  "extensionsRequired": [
+    "KHR_materials_unlit"
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "console",
+      "mesh": 0,
+      "translation": [
+        0,
+        -0.55,
+        1.2
+      ],
+      "scale": [
+        2.7,
+        0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "pillar",
+      "mesh": 1,
+      "translation": [
+        0.8,
+        0,
+        1.3
+      ],
+      "scale": [
+        0.1,
+        1.9,
+        0.1
+      ]
+    },
+    {
+      "name": "pillar",
+      "mesh": 2,
+      "translation": [
+        -0.8,
+        0,
+        1.3
+      ],
+      "scale": [
+        0.1,
+        1.9,
+        0.1
+      ]
+    },
+    {
+      "name": "dial",
+      "mesh": 3,
+      "translation": [
+        0.4,
+        -0.24,
+        1.05
+      ],
+      "scale": [
+        0.25,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "dial",
+      "mesh": 4,
+      "translation": [
+        0,
+        -0.24,
+        1.05
+      ],
+      "scale": [
+        0.25,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "dial",
+      "mesh": 5,
+      "translation": [
+        -0.4,
+        -0.24,
+        1.05
+      ],
+      "scale": [
+        0.25,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "speed-needle",
+      "mesh": 6,
+      "translation": [
+        0.4,
+        -0.24,
+        1.02
+      ],
+      "scale": [
+        0.018,
+        0.14,
+        0.02
+      ]
+    },
+    {
+      "name": "brake-needle",
+      "mesh": 7,
+      "translation": [
+        0,
+        -0.24,
+        1.02
+      ],
+      "scale": [
+        0.018,
+        0.14,
+        0.02
+      ]
+    },
+    {
+      "name": "door-lamp",
+      "mesh": 8,
+      "translation": [
+        -0.4,
+        -0.24,
+        1.02
+      ],
+      "scale": [
+        0.12,
+        0.08,
+        0.02
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 3
+        }
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "cube.bin",
+      "byteLength": 1296
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 432,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 432,
+      "byteLength": 432,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 864,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1152,
+      "byteLength": 144,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 36,
+      "type": "VEC3",
+      "min": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 36,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 36,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    }
+  ],
+  "materials": [
+    {
+      "name": "console-material",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.1,
+          0.16,
+          0.19,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_unlit": {}
+      }
+    },
+    {
+      "name": "dial-material",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.03,
+          0.04,
+          0.05,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_unlit": {}
+      }
+    },
+    {
+      "name": "speed-needle-material",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.95,
+          0.74,
+          0.2,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_unlit": {}
+      }
+    },
+    {
+      "name": "door-lamp-material",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.2,
+          0.85,
+          0.4,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_unlit": {}
+      }
+    }
+  ]
+}

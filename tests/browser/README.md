@@ -2,6 +2,18 @@
 
 Use a running development server (`npm run dev`) and an installed Chrome executable. Set `BASE_URL` to the server; `BROWSER_EXECUTABLE` overrides the default macOS Google Chrome path. Every script launches an isolated context. Visual captures should use a visible foreground renderer; audio capture is separate from performance measurement.
 
+## Fast checkout verification
+
+`npm run test:fixture` runs the small saved-library integrity/reproducibility and complete fixed-step driving tests, then starts an isolated server and checks the normal browser player. It saves screenshots and a JSON report in a fresh ignored `test-results/` directory and closes its server/browser. Install only the pinned headless shell with `npx playwright install --with-deps --only-shell chromium`. This path uses [chromium.mjs](chromium.mjs), which defaults to Playwright's bundled browser on Linux/macOS and accepts `BROWSER_EXECUTABLE` as an override.
+
+The reusable browser command accepts a complete saved public root (with a three-stop service, saved cab and lighting zone) and optional **new** evidence directory:
+
+```sh
+node --import tsx tests/browser/content-service.mjs fixtures/development
+```
+
+It checks library selection, startup, traction/door interlock, movement, horn, cab response, pause, terminal station navigation/dwell, tunnel rendering and eviction of earlier placements. It rejects external network dependencies and resource/runtime/audio errors. Full-route fixed-step driving and bounded browser UI checks are distinct evidence; screenshots do not establish visual/listening approval. See [cloud development](../../docs/cloud-development.md).
+
 ## Reusable review tools
 
 ```sh

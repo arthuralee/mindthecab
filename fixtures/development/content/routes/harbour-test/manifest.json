@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "buildId": "fixture-31ad098735bfab37a7ba",
+  "sources": [
+    {
+      "path": "plan.json",
+      "sha256": "4d746bbb3be99f1443a936a4beedc3f3db30771f486c0331de9cb278e9a54ae4"
+    },
+    {
+      "path": "train.dat",
+      "sha256": "742dd1720143fc1e96e879bd1a41c0a56160ece697fef34c4b2128a932759234"
+    },
+    {
+      "path": "tools/fixtures/build.ts",
+      "sha256": "59ae767dc5c50b40298d757ac2fedb74c0b12d8a1549b7fb75325e71361764a4"
+    },
+    {
+      "path": "tools/remaster/meshPrimitives.ts",
+      "sha256": "b1b806fa6b2a6f9d7223f1fb27d7636b929918cc996128617a087ef8a8c09788"
+    },
+    {
+      "path": "src/import/gltf.ts",
+      "sha256": "a8c506a811d757de790406f38ede7dea17e84f1edbf1155221a5143977d30ce1"
+    },
+    {
+      "path": "src/import/track.ts",
+      "sha256": "32aa4584030c8a7679665f042c2175d5fc29f01909e72c1444c98112626805e5"
+    },
+    {
+      "path": "src/import/train.ts",
+      "sha256": "886ec84c5be7f10a1de404f91848d6cb03076b6341577ae0d34000a8194da045"
+    }
+  ],
+  "referenceCommit": "repository-owned-development-fixture",
+  "edition": "original",
+  "id": "harbour-test",
+  "baseFamilyId": "harbour-test",
+  "title": "Harbour Test Railway",
+  "kind": "route",
+  "files": [
+    {
+      "url": "/content/routes/harbour-test/cube.bin",
+      "bytes": 1296,
+      "sha256": "97e94f4bbf249c80dfd4932996f383d95eddf28d13407a4be7e2e5d12e8fe459"
+    },
+    {
+      "url": "/content/routes/harbour-test/track.gltf",
+      "bytes": 9694,
+      "sha256": "9350b43bd36a0c4433f2c6207765354e801d33366b84c341d29af98490302c27"
+    },
+    {
+      "url": "/content/routes/harbour-test/platform.gltf",
+      "bytes": 4991,
+      "sha256": "ee2b2c341401694f212eeba55c1472789a60dbcda8e6e8bd44bec1b1c3392a5c"
+    },
+    {
+      "url": "/content/routes/harbour-test/tunnel.gltf",
+      "bytes": 3780,
+      "sha256": "53d06a4b20735041b3f4a69a9e9e51de9c36f9ff55b9e624fa3468fa39582df9"
+    },
+    {
+      "url": "/content/routes/harbour-test/service.json",
+      "bytes": 42181,
+      "sha256": "76b1fa0df3693f38221d844017a946faba204c3d33b1335812c5754b093bf268"
+    }
+  ],
+  "variants": {
+    "harbour-test": {
+      "id": "harbour-test",
+      "title": "Harbour Test Railway",
+      "serviceUrl": "/content/routes/harbour-test/service.json"
+    }
+  }
+}

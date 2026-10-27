@@ -1,0 +1,1891 @@
+{
+  "schemaVersion": 2,
+  "id": "harbour-test",
+  "title": "Harbour Test Railway",
+  "route": {
+    "schemaVersion": 1,
+    "id": "harbour-test",
+    "name": "Harbour Test Railway",
+    "speedLimitMps": 16.67,
+    "segments": [
+      {
+        "id": "segment-0",
+        "lengthMeters": 250,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      },
+      {
+        "id": "segment-1",
+        "lengthMeters": 300,
+        "curvaturePerMeter": 0.0016666666666666668,
+        "gradient": 0
+      },
+      {
+        "id": "segment-2",
+        "lengthMeters": 200,
+        "curvaturePerMeter": 0,
+        "gradient": 0.01
+      },
+      {
+        "id": "segment-3",
+        "lengthMeters": 200,
+        "curvaturePerMeter": 0,
+        "gradient": -0.01
+      },
+      {
+        "id": "segment-4",
+        "lengthMeters": 250,
+        "curvaturePerMeter": 0,
+        "gradient": 0
+      }
+    ],
+    "stations": [
+      {
+        "id": "harbour",
+        "name": "Harbour",
+        "stopPositionMeters": 40,
+        "platformSide": "left",
+        "dwellSeconds": 2
+      },
+      {
+        "id": "park",
+        "name": "Park",
+        "stopPositionMeters": 600,
+        "platformSide": "left",
+        "dwellSeconds": 2
+      },
+      {
+        "id": "gardens",
+        "name": "Hill Gardens",
+        "stopPositionMeters": 1100,
+        "platformSide": "left",
+        "dwellSeconds": 2
+      }
+    ]
+  },
+  "scenario": {
+    "schemaVersion": 1,
+    "id": "harbour-test",
+    "routeId": "harbour-test",
+    "trainId": "",
+    "startPositionMeters": 40,
+    "destinationStationId": "gardens"
+  },
+  "serviceStops": [
+    {
+      "id": "harbour",
+      "name": "Harbour",
+      "positionMeters": 40,
+      "arrivalSeconds": 0,
+      "departureSeconds": 2,
+      "dwellSeconds": 2,
+      "doorSide": "left",
+      "sourceLine": 0
+    },
+    {
+      "id": "park",
+      "name": "Park",
+      "positionMeters": 600,
+      "arrivalSeconds": 80,
+      "departureSeconds": 82,
+      "dwellSeconds": 2,
+      "doorSide": "left",
+      "sourceLine": 0
+    },
+    {
+      "id": "gardens",
+      "name": "Hill Gardens",
+      "positionMeters": 1100,
+      "arrivalSeconds": 160,
+      "departureSeconds": 162,
+      "dwellSeconds": 2,
+      "doorSide": "left",
+      "sourceLine": 0
+    }
+  ],
+  "geometry": [
+    {
+      "startMeters": 0,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 25,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 25
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 50,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 50
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 75,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 75
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 100,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 100
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 125,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 125
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 150,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 150
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 175,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 175
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 200,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 200
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 225,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 225
+      },
+      "headingRadians": 0,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 250,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 250
+      },
+      "headingRadians": 0.020833333333333332,
+      "entryHeadingRadians": 0,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 275,
+      "lengthMeters": 25,
+      "position": {
+        "x": 0.5207579856490958,
+        "y": 0,
+        "z": 274.99276683161145
+      },
+      "headingRadians": 0.0625,
+      "entryHeadingRadians": 0.041666666666666664,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 300,
+      "lengthMeters": 25,
+      "position": {
+        "x": 2.0821279796643255,
+        "y": 0,
+        "z": 299.94214972018614
+      },
+      "headingRadians": 0.10416666666666666,
+      "entryHeadingRadians": 0.08333333333333333,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 325,
+      "lengthMeters": 25,
+      "position": {
+        "x": 4.681399662402568,
+        "y": 0,
+        "z": 324.8048400311366
+      },
+      "headingRadians": 0.14583333333333334,
+      "entryHeadingRadians": 0.125,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 350,
+      "lengthMeters": 25,
+      "position": {
+        "x": 8.314061062244965,
+        "y": 0,
+        "z": 349.53767961604905
+      },
+      "headingRadians": 0.1875,
+      "entryHeadingRadians": 0.16666666666666666,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 375,
+      "lengthMeters": 25,
+      "position": {
+        "x": 12.97380638774776,
+        "y": 0,
+        "z": 374.09773572918465
+      },
+      "headingRadians": 0.22916666666666666,
+      "entryHeadingRadians": 0.20833333333333331,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 400,
+      "lengthMeters": 25,
+      "position": {
+        "x": 18.65254697361313,
+        "y": 0,
+        "z": 398.44237555271377
+      },
+      "headingRadians": 0.2708333333333333,
+      "entryHeadingRadians": 0.24999999999999997,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 425,
+      "lengthMeters": 25,
+      "position": {
+        "x": 25.340425321479344,
+        "y": 0,
+        "z": 422.5293402013169
+      },
+      "headingRadians": 0.31249999999999994,
+      "entryHeadingRadians": 0.29166666666666663,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 450,
+      "lengthMeters": 25,
+      "position": {
+        "x": 33.0258322111574,
+        "y": 0,
+        "z": 446.3168180776914
+      },
+      "headingRadians": 0.35416666666666663,
+      "entryHeadingRadians": 0.3333333333333333,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 475,
+      "lengthMeters": 25,
+      "position": {
+        "x": 41.69542685261142,
+        "y": 0,
+        "z": 469.76351745162856
+      },
+      "headingRadians": 0.3958333333333333,
+      "entryHeadingRadians": 0.375,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 500,
+      "lengthMeters": 25,
+      "position": {
+        "x": 51.334160043701814,
+        "y": 0,
+        "z": 492.8287381366749
+      },
+      "headingRadians": 0.4375,
+      "entryHeadingRadians": 0.4166666666666667,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 525,
+      "lengthMeters": 25,
+      "position": {
+        "x": 61.92530029349258,
+        "y": 0,
+        "z": 515.4724421399553
+      },
+      "headingRadians": 0.4791666666666667,
+      "entryHeadingRadians": 0.45833333333333337,
+      "radiusMeters": 600,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 550,
+      "lengthMeters": 25,
+      "position": {
+        "x": 73.45046286577636,
+        "y": 0,
+        "z": 537.6553231625219
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 575,
+      "lengthMeters": 25,
+      "position": {
+        "x": 85.43550209390058,
+        "y": 0.24998750093742192,
+        "z": 559.5937903138454
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 600,
+      "lengthMeters": 25,
+      "position": {
+        "x": 97.4205413220248,
+        "y": 0.49997500187484384,
+        "z": 581.5322574651689
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 625,
+      "lengthMeters": 25,
+      "position": {
+        "x": 109.40558055014903,
+        "y": 0.7499625028122657,
+        "z": 603.4707246164924
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 650,
+      "lengthMeters": 25,
+      "position": {
+        "x": 121.39061977827325,
+        "y": 0.9999500037496877,
+        "z": 625.4091917678159
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 675,
+      "lengthMeters": 25,
+      "position": {
+        "x": 133.37565900639746,
+        "y": 1.2499375046871095,
+        "z": 647.3476589191393
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 700,
+      "lengthMeters": 25,
+      "position": {
+        "x": 145.36069823452166,
+        "y": 1.4999250056245315,
+        "z": 669.2861260704628
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 725,
+      "lengthMeters": 25,
+      "position": {
+        "x": 157.34573746264587,
+        "y": 1.7499125065619534,
+        "z": 691.2245932217863
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 750,
+      "lengthMeters": 25,
+      "position": {
+        "x": 169.33077669077008,
+        "y": 1.9999000074993754,
+        "z": 713.1630603731098
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": -0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 775,
+      "lengthMeters": 25,
+      "position": {
+        "x": 181.3158159188943,
+        "y": 1.7499125065619534,
+        "z": 735.1015275244333
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": -0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 800,
+      "lengthMeters": 25,
+      "position": {
+        "x": 193.3008551470185,
+        "y": 1.4999250056245315,
+        "z": 757.0399946757568
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": -0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 825,
+      "lengthMeters": 25,
+      "position": {
+        "x": 205.2858943751427,
+        "y": 1.2499375046871095,
+        "z": 778.9784618270803
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": -0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 850,
+      "lengthMeters": 25,
+      "position": {
+        "x": 217.2709336032669,
+        "y": 0.9999500037496876,
+        "z": 800.9169289784038
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": -0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 875,
+      "lengthMeters": 25,
+      "position": {
+        "x": 229.25597283139112,
+        "y": 0.7499625028122656,
+        "z": 822.8553961297273
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": -0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 900,
+      "lengthMeters": 25,
+      "position": {
+        "x": 241.24101205951533,
+        "y": 0.49997500187484367,
+        "z": 844.7938632810508
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": -0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 925,
+      "lengthMeters": 25,
+      "position": {
+        "x": 253.22605128763954,
+        "y": 0.24998750093742175,
+        "z": 866.7323304323743
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": -0.01,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 950,
+      "lengthMeters": 25,
+      "position": {
+        "x": 265.2110905157638,
+        "y": -1.6653345369377348e-16,
+        "z": 888.6707975836978
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 975,
+      "lengthMeters": 25,
+      "position": {
+        "x": 277.19672898086884,
+        "y": -1.6653345369377348e-16,
+        "z": 910.6103616309571
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 1000,
+      "lengthMeters": 25,
+      "position": {
+        "x": 289.1823674459739,
+        "y": -1.6653345369377348e-16,
+        "z": 932.5499256782164
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 1025,
+      "lengthMeters": 25,
+      "position": {
+        "x": 301.168005911079,
+        "y": -1.6653345369377348e-16,
+        "z": 954.4894897254757
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 1050,
+      "lengthMeters": 25,
+      "position": {
+        "x": 313.15364437618405,
+        "y": -1.6653345369377348e-16,
+        "z": 976.429053772735
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 1075,
+      "lengthMeters": 25,
+      "position": {
+        "x": 325.1392828412891,
+        "y": -1.6653345369377348e-16,
+        "z": 998.3686178199943
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 1100,
+      "lengthMeters": 25,
+      "position": {
+        "x": 337.1249213063942,
+        "y": -1.6653345369377348e-16,
+        "z": 1020.3081818672536
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 1125,
+      "lengthMeters": 25,
+      "position": {
+        "x": 349.11055977149925,
+        "y": -1.6653345369377348e-16,
+        "z": 1042.247745914513
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 1150,
+      "lengthMeters": 25,
+      "position": {
+        "x": 361.0961982366043,
+        "y": -1.6653345369377348e-16,
+        "z": 1064.1873099617724
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    },
+    {
+      "startMeters": 1175,
+      "lengthMeters": 25,
+      "position": {
+        "x": 373.0818367017094,
+        "y": -1.6653345369377348e-16,
+        "z": 1086.1268740090318
+      },
+      "headingRadians": 0.5,
+      "entryHeadingRadians": 0.5,
+      "radiusMeters": 0,
+      "gradient": 0,
+      "heightMeters": 0
+    }
+  ],
+  "placements": [
+    {
+      "id": "track-0",
+      "assetId": "track",
+      "positionMeters": 0,
+      "endMeters": 25,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-25",
+      "assetId": "track",
+      "positionMeters": 25,
+      "endMeters": 50,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 25
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-50",
+      "assetId": "track",
+      "positionMeters": 50,
+      "endMeters": 75,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 50
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-75",
+      "assetId": "track",
+      "positionMeters": 75,
+      "endMeters": 100,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 75
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-100",
+      "assetId": "track",
+      "positionMeters": 100,
+      "endMeters": 125,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 100
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-125",
+      "assetId": "track",
+      "positionMeters": 125,
+      "endMeters": 150,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 125
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-150",
+      "assetId": "track",
+      "positionMeters": 150,
+      "endMeters": 175,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 150
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-175",
+      "assetId": "track",
+      "positionMeters": 175,
+      "endMeters": 200,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 175
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-200",
+      "assetId": "track",
+      "positionMeters": 200,
+      "endMeters": 225,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 200
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-225",
+      "assetId": "track",
+      "positionMeters": 225,
+      "endMeters": 250,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 225
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-250",
+      "assetId": "track",
+      "positionMeters": 250,
+      "endMeters": 275,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 250
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-275",
+      "assetId": "track",
+      "positionMeters": 275,
+      "endMeters": 300,
+      "position": {
+        "x": 0.5207579856490958,
+        "y": 0,
+        "z": 274.99276683161145
+      },
+      "yawRadians": 0.041666666666666664,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-300",
+      "assetId": "track",
+      "positionMeters": 300,
+      "endMeters": 325,
+      "position": {
+        "x": 2.0821279796643255,
+        "y": 0,
+        "z": 299.94214972018614
+      },
+      "yawRadians": 0.08333333333333333,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-325",
+      "assetId": "track",
+      "positionMeters": 325,
+      "endMeters": 350,
+      "position": {
+        "x": 4.681399662402568,
+        "y": 0,
+        "z": 324.8048400311366
+      },
+      "yawRadians": 0.125,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-350",
+      "assetId": "track",
+      "positionMeters": 350,
+      "endMeters": 375,
+      "position": {
+        "x": 8.314061062244965,
+        "y": 0,
+        "z": 349.53767961604905
+      },
+      "yawRadians": 0.16666666666666666,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-375",
+      "assetId": "track",
+      "positionMeters": 375,
+      "endMeters": 400,
+      "position": {
+        "x": 12.97380638774776,
+        "y": 0,
+        "z": 374.09773572918465
+      },
+      "yawRadians": 0.20833333333333331,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-400",
+      "assetId": "track",
+      "positionMeters": 400,
+      "endMeters": 425,
+      "position": {
+        "x": 18.65254697361313,
+        "y": 0,
+        "z": 398.44237555271377
+      },
+      "yawRadians": 0.24999999999999997,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-425",
+      "assetId": "track",
+      "positionMeters": 425,
+      "endMeters": 450,
+      "position": {
+        "x": 25.340425321479344,
+        "y": 0,
+        "z": 422.5293402013169
+      },
+      "yawRadians": 0.29166666666666663,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-450",
+      "assetId": "track",
+      "positionMeters": 450,
+      "endMeters": 475,
+      "position": {
+        "x": 33.0258322111574,
+        "y": 0,
+        "z": 446.3168180776914
+      },
+      "yawRadians": 0.3333333333333333,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-475",
+      "assetId": "track",
+      "positionMeters": 475,
+      "endMeters": 500,
+      "position": {
+        "x": 41.69542685261142,
+        "y": 0,
+        "z": 469.76351745162856
+      },
+      "yawRadians": 0.375,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-500",
+      "assetId": "track",
+      "positionMeters": 500,
+      "endMeters": 525,
+      "position": {
+        "x": 51.334160043701814,
+        "y": 0,
+        "z": 492.8287381366749
+      },
+      "yawRadians": 0.4166666666666667,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-525",
+      "assetId": "track",
+      "positionMeters": 525,
+      "endMeters": 550,
+      "position": {
+        "x": 61.92530029349258,
+        "y": 0,
+        "z": 515.4724421399553
+      },
+      "yawRadians": 0.45833333333333337,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-550",
+      "assetId": "track",
+      "positionMeters": 550,
+      "endMeters": 575,
+      "position": {
+        "x": 73.45046286577636,
+        "y": 0,
+        "z": 537.6553231625219
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-575",
+      "assetId": "track",
+      "positionMeters": 575,
+      "endMeters": 600,
+      "position": {
+        "x": 85.43550209390058,
+        "y": 0.24998750093742192,
+        "z": 559.5937903138454
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-600",
+      "assetId": "track",
+      "positionMeters": 600,
+      "endMeters": 625,
+      "position": {
+        "x": 97.4205413220248,
+        "y": 0.49997500187484384,
+        "z": 581.5322574651689
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-625",
+      "assetId": "track",
+      "positionMeters": 625,
+      "endMeters": 650,
+      "position": {
+        "x": 109.40558055014903,
+        "y": 0.7499625028122657,
+        "z": 603.4707246164924
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-650",
+      "assetId": "track",
+      "positionMeters": 650,
+      "endMeters": 675,
+      "position": {
+        "x": 121.39061977827325,
+        "y": 0.9999500037496877,
+        "z": 625.4091917678159
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-675",
+      "assetId": "track",
+      "positionMeters": 675,
+      "endMeters": 700,
+      "position": {
+        "x": 133.37565900639746,
+        "y": 1.2499375046871095,
+        "z": 647.3476589191393
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-700",
+      "assetId": "track",
+      "positionMeters": 700,
+      "endMeters": 725,
+      "position": {
+        "x": 145.36069823452166,
+        "y": 1.4999250056245315,
+        "z": 669.2861260704628
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-725",
+      "assetId": "track",
+      "positionMeters": 725,
+      "endMeters": 750,
+      "position": {
+        "x": 157.34573746264587,
+        "y": 1.7499125065619534,
+        "z": 691.2245932217863
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-750",
+      "assetId": "track",
+      "positionMeters": 750,
+      "endMeters": 775,
+      "position": {
+        "x": 169.33077669077008,
+        "y": 1.9999000074993754,
+        "z": 713.1630603731098
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "tunnel-750",
+      "assetId": "tunnel",
+      "positionMeters": 750,
+      "endMeters": 775,
+      "position": {
+        "x": 169.33077669077008,
+        "y": 1.9999000074993754,
+        "z": 713.1630603731098
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-775",
+      "assetId": "track",
+      "positionMeters": 775,
+      "endMeters": 800,
+      "position": {
+        "x": 181.3158159188943,
+        "y": 1.7499125065619534,
+        "z": 735.1015275244333
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "tunnel-775",
+      "assetId": "tunnel",
+      "positionMeters": 775,
+      "endMeters": 800,
+      "position": {
+        "x": 181.3158159188943,
+        "y": 1.7499125065619534,
+        "z": 735.1015275244333
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-800",
+      "assetId": "track",
+      "positionMeters": 800,
+      "endMeters": 825,
+      "position": {
+        "x": 193.3008551470185,
+        "y": 1.4999250056245315,
+        "z": 757.0399946757568
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "tunnel-800",
+      "assetId": "tunnel",
+      "positionMeters": 800,
+      "endMeters": 825,
+      "position": {
+        "x": 193.3008551470185,
+        "y": 1.4999250056245315,
+        "z": 757.0399946757568
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-825",
+      "assetId": "track",
+      "positionMeters": 825,
+      "endMeters": 850,
+      "position": {
+        "x": 205.2858943751427,
+        "y": 1.2499375046871095,
+        "z": 778.9784618270803
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "tunnel-825",
+      "assetId": "tunnel",
+      "positionMeters": 825,
+      "endMeters": 850,
+      "position": {
+        "x": 205.2858943751427,
+        "y": 1.2499375046871095,
+        "z": 778.9784618270803
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-850",
+      "assetId": "track",
+      "positionMeters": 850,
+      "endMeters": 875,
+      "position": {
+        "x": 217.2709336032669,
+        "y": 0.9999500037496876,
+        "z": 800.9169289784038
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "tunnel-850",
+      "assetId": "tunnel",
+      "positionMeters": 850,
+      "endMeters": 875,
+      "position": {
+        "x": 217.2709336032669,
+        "y": 0.9999500037496876,
+        "z": 800.9169289784038
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-875",
+      "assetId": "track",
+      "positionMeters": 875,
+      "endMeters": 900,
+      "position": {
+        "x": 229.25597283139112,
+        "y": 0.7499625028122656,
+        "z": 822.8553961297273
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "tunnel-875",
+      "assetId": "tunnel",
+      "positionMeters": 875,
+      "endMeters": 900,
+      "position": {
+        "x": 229.25597283139112,
+        "y": 0.7499625028122656,
+        "z": 822.8553961297273
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-900",
+      "assetId": "track",
+      "positionMeters": 900,
+      "endMeters": 925,
+      "position": {
+        "x": 241.24101205951533,
+        "y": 0.49997500187484367,
+        "z": 844.7938632810508
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "tunnel-900",
+      "assetId": "tunnel",
+      "positionMeters": 900,
+      "endMeters": 925,
+      "position": {
+        "x": 241.24101205951533,
+        "y": 0.49997500187484367,
+        "z": 844.7938632810508
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-925",
+      "assetId": "track",
+      "positionMeters": 925,
+      "endMeters": 950,
+      "position": {
+        "x": 253.22605128763954,
+        "y": 0.24998750093742175,
+        "z": 866.7323304323743
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "tunnel-925",
+      "assetId": "tunnel",
+      "positionMeters": 925,
+      "endMeters": 950,
+      "position": {
+        "x": 253.22605128763954,
+        "y": 0.24998750093742175,
+        "z": 866.7323304323743
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-950",
+      "assetId": "track",
+      "positionMeters": 950,
+      "endMeters": 975,
+      "position": {
+        "x": 265.2110905157638,
+        "y": -1.6653345369377348e-16,
+        "z": 888.6707975836978
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-975",
+      "assetId": "track",
+      "positionMeters": 975,
+      "endMeters": 1000,
+      "position": {
+        "x": 277.19672898086884,
+        "y": -1.6653345369377348e-16,
+        "z": 910.6103616309571
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-1000",
+      "assetId": "track",
+      "positionMeters": 1000,
+      "endMeters": 1025,
+      "position": {
+        "x": 289.1823674459739,
+        "y": -1.6653345369377348e-16,
+        "z": 932.5499256782164
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-1025",
+      "assetId": "track",
+      "positionMeters": 1025,
+      "endMeters": 1050,
+      "position": {
+        "x": 301.168005911079,
+        "y": -1.6653345369377348e-16,
+        "z": 954.4894897254757
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-1050",
+      "assetId": "track",
+      "positionMeters": 1050,
+      "endMeters": 1075,
+      "position": {
+        "x": 313.15364437618405,
+        "y": -1.6653345369377348e-16,
+        "z": 976.429053772735
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-1075",
+      "assetId": "track",
+      "positionMeters": 1075,
+      "endMeters": 1100,
+      "position": {
+        "x": 325.1392828412891,
+        "y": -1.6653345369377348e-16,
+        "z": 998.3686178199943
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-1100",
+      "assetId": "track",
+      "positionMeters": 1100,
+      "endMeters": 1125,
+      "position": {
+        "x": 337.1249213063942,
+        "y": -1.6653345369377348e-16,
+        "z": 1020.3081818672536
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-1125",
+      "assetId": "track",
+      "positionMeters": 1125,
+      "endMeters": 1150,
+      "position": {
+        "x": 349.11055977149925,
+        "y": -1.6653345369377348e-16,
+        "z": 1042.247745914513
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-1150",
+      "assetId": "track",
+      "positionMeters": 1150,
+      "endMeters": 1175,
+      "position": {
+        "x": 361.0961982366043,
+        "y": -1.6653345369377348e-16,
+        "z": 1064.1873099617724
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "track-1175",
+      "assetId": "track",
+      "positionMeters": 1175,
+      "endMeters": 1200,
+      "position": {
+        "x": 373.0818367017094,
+        "y": -1.6653345369377348e-16,
+        "z": 1086.1268740090318
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "platform-harbour",
+      "assetId": "platform",
+      "positionMeters": 40,
+      "endMeters": 65,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 40
+      },
+      "yawRadians": 0,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "platform-park",
+      "assetId": "platform",
+      "positionMeters": 600,
+      "endMeters": 625,
+      "position": {
+        "x": 97.4205413220248,
+        "y": 0.49997500187484384,
+        "z": 581.5322574651689
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": -0.009999666686665238,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    },
+    {
+      "id": "platform-gardens",
+      "assetId": "platform",
+      "positionMeters": 1100,
+      "endMeters": 1125,
+      "position": {
+        "x": 337.1249213063942,
+        "y": -1.6653345369377348e-16,
+        "z": 1020.3081818672536
+      },
+      "yawRadians": 0.5,
+      "pitchRadians": 0,
+      "rollRadians": 0,
+      "kind": "free",
+      "sourceLine": 0
+    }
+  ],
+  "assets": {
+    "track": {
+      "id": "track",
+      "url": "/content/routes/harbour-test/track.gltf",
+      "kind": "mesh",
+      "sourcePath": "authored/track",
+      "sourceSha256": "9350b43bd36a0c4433f2c6207765354e801d33366b84c341d29af98490302c27",
+      "bytes": 9694,
+      "dependencies": [
+        "/content/routes/harbour-test/cube.bin"
+      ]
+    },
+    "platform": {
+      "id": "platform",
+      "url": "/content/routes/harbour-test/platform.gltf",
+      "kind": "mesh",
+      "sourcePath": "authored/platform",
+      "sourceSha256": "ee2b2c341401694f212eeba55c1472789a60dbcda8e6e8bd44bec1b1c3392a5c",
+      "bytes": 4991,
+      "dependencies": [
+        "/content/routes/harbour-test/cube.bin"
+      ]
+    },
+    "tunnel": {
+      "id": "tunnel",
+      "url": "/content/routes/harbour-test/tunnel.gltf",
+      "kind": "mesh",
+      "sourcePath": "authored/tunnel",
+      "sourceSha256": "53d06a4b20735041b3f4a69a9e9e51de9c36f9ff55b9e624fa3468fa39582df9",
+      "bytes": 3780,
+      "dependencies": [
+        "/content/routes/harbour-test/cube.bin"
+      ]
+    }
+  },
+  "announcements": [],
+  "markers": [],
+  "routeSignals": [
+    {
+      "id": "exit-harbour",
+      "positionMeters": 55,
+      "clearAspect": 4,
+      "departureStopId": "harbour"
+    },
+    {
+      "id": "exit-park",
+      "positionMeters": 615,
+      "clearAspect": 4,
+      "departureStopId": "park"
+    }
+  ],
+  "speedLimitEvents": [
+    {
+      "positionMeters": 0,
+      "speedMps": 16.67
+    }
+  ],
+  "sceneryWindow": {
+    "behindMeters": 100,
+    "aheadMeters": 300,
+    "visibleBehindMeters": 50,
+    "visibleAheadMeters": 200,
+    "concurrency": 2
+  },
+  "brightnessEvents": [
+    {
+      "positionMeters": 0,
+      "value": 1,
+      "sourceLine": 0
+    },
+    {
+      "positionMeters": 735,
+      "value": 1,
+      "sourceLine": 0
+    },
+    {
+      "positionMeters": 760,
+      "value": 0.3,
+      "sourceLine": 0
+    },
+    {
+      "positionMeters": 940,
+      "value": 0.3,
+      "sourceLine": 0
+    },
+    {
+      "positionMeters": 965,
+      "value": 1,
+      "sourceLine": 0
+    }
+  ],
+  "scenery": {
+    "clearColor": [
+      0.6,
+      0.74,
+      0.83
+    ],
+    "farClipMeters": 250,
+    "fog": {
+      "density": 0.002,
+      "color": [
+        0.6,
+        0.74,
+        0.83
+      ]
+    },
+    "lighting": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "diffuse": [
+        1,
+        1,
+        1
+      ],
+      "ground": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "default": {
+        "ambient": 1,
+        "pointIntensity": 0,
+        "pointColor": [
+          1,
+          1,
+          1
+        ],
+        "lateralMeters": 0
+      },
+      "zones": [
+        {
+          "ambient": 0.3,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            1,
+            1
+          ],
+          "lateralMeters": 0,
+          "id": "tunnel",
+          "name": "Tunnel",
+          "startMeters": 750,
+          "endMeters": 950
+        }
+      ],
+      "rig": {
+        "offsetsMeters": [],
+        "heightMeters": 4,
+        "rangeMeters": 20,
+        "startMeters": 0,
+        "endMeters": 1200
+      }
+    }
+  },
+  "report": {
+    "importerVersion": "authored-development-fixture-1",
+    "sourceSha256": "31ad098735bfab37a7bac8168d3a1f846620dc45ae387ddccdae303aa72f145c",
+    "sourceEncoding": "utf8",
+    "diagnostics": [],
+    "supportedCommands": [],
+    "overrides": []
+  }
+}

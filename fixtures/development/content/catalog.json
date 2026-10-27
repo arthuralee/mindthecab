@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "defaultLaunchId": "harbour-test-test-emu",
+  "routes": [
+    {
+      "id": "harbour-test",
+      "familyId": "harbour-test",
+      "familyTitle": "Harbour Test Railway",
+      "title": "Harbour Test Railway",
+      "manifestUrl": "/content/routes/harbour-test/manifest.json",
+      "availability": "supported",
+      "sourcePath": "authored/plan.json",
+      "presentation": {
+        "city": "Fictional railway",
+        "shortenedForTesting": false,
+        "theme": "blue"
+      }
+    }
+  ],
+  "trains": [
+    {
+      "id": "test-emu",
+      "familyId": "test-emu",
+      "familyTitle": "Test EMU",
+      "title": "Test EMU",
+      "manifestUrl": "/content/trains/test-emu/manifest.json",
+      "availability": "supported",
+      "sourcePath": "authored/train.dat"
+    }
+  ],
+  "launches": [
+    {
+      "id": "harbour-test-test-emu",
+      "title": "Harbour Test Railway · Test EMU",
+      "routeId": "harbour-test",
+      "routeFamilyId": "harbour-test",
+      "trainId": "test-emu",
+      "trainFamilyId": "test-emu",
+      "manifestUrl": "/content/routes/harbour-test/manifest.json",
+      "routeManifestUrl": "/content/routes/harbour-test/manifest.json",
+      "trainManifestUrl": "/content/trains/test-emu/manifest.json",
+      "stops": [
+        "Harbour",
+        "Park",
+        "Hill Gardens"
+      ],
+      "distanceMeters": 1060,
+      "durationSeconds": 162,
+      "description": "Small, fictional development railway. Procedural scenery and synthesized test sounds."
+    }
+  ]
+}
