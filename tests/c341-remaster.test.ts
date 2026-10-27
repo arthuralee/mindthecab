@@ -6,7 +6,7 @@ import {encodePng} from '../src/import/image';
 import {cabSubjectValue} from '../src/client/normalizedCab';
 import {sourcePanelCamera} from '../src/client/cabLayout';
 import {dialFace} from '../tools/c341-remaster/art';
-import {SOURCE_ID,FAMILY,VARIANT,sha,artworkVisibility,buildC341Overlay,verifyC341Overlay,activateC341Overlay,type PhotoCandidate} from '../tools/c341-remaster/publish';
+import {SOURCE_ID,FAMILY,VARIANT,C341_DRIVER_X_METERS,sha,artworkVisibility,buildC341Overlay,verifyC341Overlay,activateC341Overlay,type PhotoCandidate} from '../tools/c341-remaster/publish';
 function fixture(){
  const temp=mkdtempSync(path.join(os.tmpdir(),'c341-remaster-')),root=path.join(temp,'public'),directory=path.join(temp,'candidate'),prefix=`/content/trains/${SOURCE_ID}/`;
  for(const dir of ['content/routes','content/trains'])mkdirSync(path.join(root,dir),{recursive:true});mkdirSync(directory);
@@ -36,6 +36,7 @@ it('preserves source handling and audio, typed calibrations and every exact comp
  const f=fixture();try{
  const built=buildC341Overlay(f.root,f.directory,path.join(f.temp,'stages')),v=built.manifest.variants[VARIANT],read=(url:string)=>JSON.parse(readFileSync(path.join(built.overlay,url),'utf8'));
  const train=read(v.trainUrl);train.definition.id=SOURCE_ID;train.definition.name=f.train.definition.name;expect(train).toEqual(f.train);
+ expect(v.presentation.cameraEye).toEqual({...f.train.cockpit,xMeters:C341_DRIVER_X_METERS});expect(C341_DRIVER_X_METERS-f.train.cockpit.xMeters).toBeCloseTo(.4);
  expect(readFileSync(path.join(built.overlay,v.assets.sound.url))).toEqual(f.audio);expect(v.assets.sound.url).toMatch(new RegExp(`/content/trains/${FAMILY}/`));
  expect(built.catalog.launches).toEqual(f.catalog.launches);expect(built.catalog.routes).toEqual(f.catalog.routes);expect(built.report.inheritedLaunches).toHaveLength(2);expect(built.catalog.trains.find(t=>t.id===VARIANT)?.remasterOfTrainIds).toEqual([SOURCE_ID]);
  const cab=read(v.panelUrl).cab,needle=cab.elements.find((e:any)=>e.id==='speed-needle');expect(needle).toMatchObject({maximum:87,minimum:0,subject:{kind:'speed',unit:'km/h'}});expect(needle.initialRadians).toBeCloseTo(-125*Math.PI/180);expect(needle.finalRadians).toBeCloseTo(125*Math.PI/180);
