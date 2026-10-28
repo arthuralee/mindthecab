@@ -28,6 +28,7 @@ Run commands from the repository root with Node 22 (22.15.0 verified). Use **npm
 - Make a separate Git commit for each completed, verified work area. Keep each commit focused and describe its concrete outcome.
 - Milestone 1's existing implementation checkpoint is acceptable; apply work-area commits to future implementation and feedback fixes.
 - For creative route, cab, material or sound remastering, read `skills/remaster-route/SKILL.md`. Its bare paths are relative to the repository root. Remastering is content-only; runtime changes require separate explicit authorization under `docs/content-workflow.md#remastered-content`.
+- For building an original route or train from scratch, read `skills/author-route/SKILL.md`; it covers reference research, early driving review, photographic assets and recorded sound through the existing content system.
 - Follow `docs/content-workflow.md` for import/playable-package/library and separate remaster publication contracts. Newly unsupported features require impact, can-run and core implementation cost evidence plus the user’s support-versus-limitation decision; do not silently degrade.
 
 # Tool reuse and script cleanup
