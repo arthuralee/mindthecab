@@ -13,6 +13,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Audit source route syntax | `python3 tools/audit-bve-routes.py <source-library> --output <new-report.json>` |
 | Convert, publish and verify saved imports | `npm run bulk:convert`, `bulk:publish`, `bulk:verify`; see [bulk guidance](bulk/README.md) |
 | Check source dependencies before remastering | `npm run bulk:check-dependencies -- --route <source-route-id>` |
+| Stage/activate a saved sibling route family | `node --import tsx tools/remaster/route-sibling.ts stage <saved-candidate> <fresh-work-root> [public-root]`; after review, `activate <work-root>`; source/output hashes, operations and nonvisual bytes are guarded |
 | Check full-service semantics and driving | `npm run bulk:verify-services` |
 | Verify the installed library | `npm run verify:library` |
 | Preview any saved complete stage or partial owner overlay | `node --import tsx tools/content/preview.ts <saved-public-root> [port]` |

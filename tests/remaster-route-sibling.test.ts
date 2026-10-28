@@ -1,0 +1,50 @@
+import {it,expect} from 'vitest';
+import {mkdtempSync,cpSync,readFileSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {sha256} from '../tools/content/saved-inputs';
+import {stageRouteSibling,activateRouteSibling} from '../tools/remaster/route-sibling';
+const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
+function setup(){
+ const work=mkdtempSync(path.join(tmpdir(),'route-sibling-')),live=path.join(work,'live'),candidate=path.join(work,'candidate');
+ cpSync(path.resolve('fixtures/development'),live,{recursive:true});
+ const sourceFile=path.join(live,'content/routes/harbour-test/manifest.json'),sourceBytes=readFileSync(sourceFile),m=JSON.parse(sourceBytes.toString()),prefix='/content/routes/harbour-test-remastered/';
+ const rewrite=(v:any):any=>typeof v==='string'?v.replace('/content/routes/harbour-test/',prefix):Array.isArray(v)?v.map(rewrite):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,a])=>[k,rewrite(a)])):v;
+ const outputs:any[]=[];
+ function put(url:string,b:Buffer){const f=path.join(candidate,'public',url);mkdirSync(path.dirname(f),{recursive:true});writeFileSync(f,b);outputs.push({url,bytes:b.length,sha256:sha256(b)});}
+ for(const pin of m.files){const bytes=readFileSync(path.join(live,pin.url)),url=pin.url.replace('/content/routes/harbour-test/',prefix);let b=bytes;if(/\.(json|gltf)$/.test(url)){const value=rewrite(JSON.parse(bytes.toString()));if(pin.url===m.variants['harbour-test'].serviceUrl){value.id='harbour-test-remastered';value.route.id=value.id;value.scenario.id=value.id;value.scenario.routeId=value.id;}b=json(value);}put(url,b);}
+ const target=rewrite(m),old=target.variants['harbour-test'];target.id='harbour-test-remastered';target.edition='remastered';old.id='harbour-test-remastered';target.variants={'harbour-test-remastered':old};target.files=[...outputs];const bytes=json(target);put(prefix+'manifest.json',bytes);
+ writeFileSync(path.join(candidate,'candidate.json'),json({sourceFamily:'harbour-test',targetFamily:'harbour-test-remastered',sourceManifestSha256:sha256(sourceBytes),manifestSha256:sha256(bytes),coverage:[{sourceId:'harbour-test',id:'harbour-test-remastered'}],outputs}));
+ return{work,live,candidate,sourceFile};
+}
+it('publishes only the saved sibling and preserves source, train, launch and default',()=>{
+ const s=setup();try{
+  const before=readFileSync(s.sourceFile),catalog=JSON.parse(readFileSync(path.join(s.live,'content/catalog.json'),'utf8')),stage=path.join(s.work,'stage');
+  stageRouteSibling(s.candidate,stage,s.live);activateRouteSibling(stage);
+  const after=JSON.parse(readFileSync(path.join(s.live,'content/catalog.json'),'utf8'));
+  expect(readFileSync(s.sourceFile)).toEqual(before);expect(after.trains).toEqual(catalog.trains);expect(after.defaultLaunchId).toBe(catalog.defaultLaunchId);expect(after.launches[0]).toEqual(catalog.launches[0]);expect(after.launches[1].trainId).toBe(catalog.launches[0].trainId);expect(after.routes).toHaveLength(2);
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});
+it('rejects changed source inputs and a catalog changed during review',()=>{
+ const s=setup();try{
+  const stage=path.join(s.work,'stage');stageRouteSibling(s.candidate,stage,s.live);
+  const catalog=path.join(s.live,'content/catalog.json'),before=readFileSync(catalog);writeFileSync(catalog,Buffer.concat([before,Buffer.from('\n')]));
+  expect(()=>activateRouteSibling(stage)).toThrow('Live catalog changed');expect(readFileSync(catalog)).toEqual(Buffer.concat([before,Buffer.from('\n')]));
+  writeFileSync(s.sourceFile,Buffer.concat([readFileSync(s.sourceFile),Buffer.from('\n')]));expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'second-stage'),s.live)).toThrow('Original changed');
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});
+it('rejects a modified saved output before it can enter the library',()=>{
+ const s=setup();try{
+  const record=JSON.parse(readFileSync(path.join(s.candidate,'candidate.json'),'utf8')),pin=record.outputs[0];writeFileSync(path.join(s.candidate,'public',pin.url),'changed');
+  expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'stage'),s.live)).toThrow('Content hash mismatch');
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});
+it('rejects operational drift even when a candidate has valid hashes',()=>{
+ const s=setup();try{
+  const recordFile=path.join(s.candidate,'candidate.json'),record=JSON.parse(readFileSync(recordFile,'utf8')),manifestPin=record.outputs.find((p:any)=>p.url.endsWith('/manifest.json')),manifestFile=path.join(s.candidate,'public',manifestPin.url),manifest=JSON.parse(readFileSync(manifestFile,'utf8')),serviceUrl=manifest.variants['harbour-test-remastered'].serviceUrl,file=path.join(s.candidate,'public',serviceUrl),service=JSON.parse(readFileSync(file,'utf8'));
+  service.serviceStops[0].positionMeters+=5;const b=json(service);writeFileSync(file,b);
+  for(const pins of [record.outputs,manifest.files])Object.assign(pins.find((p:any)=>p.url===serviceUrl),{bytes:b.length,sha256:sha256(b)});
+  const m=json(manifest);writeFileSync(manifestFile,m);Object.assign(manifestPin,{bytes:m.length,sha256:sha256(m)});record.manifestSha256=sha256(m);writeFileSync(recordFile,json(record));
+  expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'stage'),s.live)).toThrow('Changed source service field serviceStops');
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});

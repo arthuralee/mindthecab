@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "family": "piccadilly-line",
+  "targetFamily": "piccadilly-line-remastered",
+  "textures": [
+    {
+      "sourceUrl": "/content/routes/piccadilly-line/assets/b51d31b077bc9af2a90c886b00b37f3822b2744d0bc01e6adb39c4c15eb99de0.png",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/tw_bridge2.bmp",
+      "recipe": "brick",
+      "uvMeters": [
+        1.92,
+        0.6
+      ],
+      "sourceSha256": "b51d31b077bc9af2a90c886b00b37f3822b2744d0bc01e6adb39c4c15eb99de0"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line/assets/a0497160e8b2f1ce0954d277d6549576dff3e5c58647b5928f97e00668ed9f95.png",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Tunnels/tunwall.bmp",
+      "recipe": "iron",
+      "sourceSha256": "a0497160e8b2f1ce0954d277d6549576dff3e5c58647b5928f97e00668ed9f95"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line/assets/d30f7a244670fb3fa4e40e8123311df150cbe303f7f9b6c145cd7a2bf7cd3fd9.png",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Tunnels/tunwall2.bmp",
+      "recipe": "iron",
+      "sourceSha256": "d30f7a244670fb3fa4e40e8123311df150cbe303f7f9b6c145cd7a2bf7cd3fd9"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line/assets/5d926fbb5c4e80c9a0987746ad8f47ce66f50057fe72fe581d382246c9cedd56.png",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/ballast.bmp",
+      "recipe": "ballast",
+      "uvMeters": [
+        1.5,
+        1.5
+      ],
+      "sourceSha256": "5d926fbb5c4e80c9a0987746ad8f47ce66f50057fe72fe581d382246c9cedd56"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line/assets/7267e5e71f93f81abf0a7b98a2245052182ce090719025337ab4b01bc36d48b8.png",
+      "sourcePath": "Routes/Piccadilly Line/Object/lul_rails/schotter3.bmp",
+      "recipe": "ballast",
+      "uvMeters": [
+        1.5,
+        1.5
+      ],
+      "sourceSha256": "7267e5e71f93f81abf0a7b98a2245052182ce090719025337ab4b01bc36d48b8"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line/assets/fbc8845af0616fec54d5d1cae68fd7a74d01e5f78a6a5be4611c56d280265d37.png",
+      "sourceSha256": "fbc8845af0616fec54d5d1cae68fd7a74d01e5f78a6a5be4611c56d280265d37",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Backdrop_Suburbs_1_Sunny.bmp",
+      "recipe": "sky"
+    }
+  ],
+  "quadRepairSourcePrefix": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/"
+}
