@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {confirmCatalogWrite, publishPrepared, type UploadFile, type PublisherRemote} from '../tools/hosting/publishCore';
+import {createHash} from 'node:crypto';
+import {assertCatalogSnapshot,confirmCatalogWrite, publishPrepared, type UploadFile, type PublisherRemote} from '../tools/hosting/publishCore';
 
 const bytes = (value: string) => new TextEncoder().encode(value);
 const files: UploadFile[] = [{key: 'content/packages/routes/island/v1/manifest.json', path: '/tmp/manifest', sha256: 'good', size: 8, contentType: 'application/json'}];
@@ -14,6 +15,13 @@ function fixture() {
   return {remote, events, stored, get catalog() {return new TextDecoder().decode(catalog);}, conflict() {etag = 'other';}};
 }
 describe('hosted publisher ordering', () => {
+  it('requires the reviewed remote catalog before starting a snapshot-bound publication', async () => {
+    const f=fixture(),before=await f.remote.readCatalog(),digest=createHash('sha256').update(before.bytes!).digest('hex');
+    expect(()=>assertCatalogSnapshot(before,digest)).not.toThrow();
+    expect(()=>assertCatalogSnapshot({...before,bytes:bytes('changed')},digest)).toThrow('Remote catalog changed');
+    expect(()=>assertCatalogSnapshot({bytes:null,etag:null},digest)).toThrow('Remote catalog changed');
+    expect(()=>assertCatalogSnapshot(before)).not.toThrow();expect(f.events).toEqual([]);
+  });
   it('verifies uploaded bytes before updating the catalog', async () => {
     const f = fixture();
     await publishPrepared(f.remote, await f.remote.readCatalog(), files, bytes('new'));

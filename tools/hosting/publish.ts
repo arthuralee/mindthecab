@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import type {ContentLibrary, LibraryLaunch, LibraryItem} from '../../src/content/library';
 import {resolveLibraryLaunch} from '../../src/content/library';
 import {verifyCanonicalContent} from '../content/verify';
-import {publishPrepared, type UploadFile} from './publishCore';
+import {assertCatalogSnapshot,publishPrepared, type UploadFile} from './publishCore';
 import {createR2Client, S3Remote} from './s3Remote';
 import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 import {applyLibraryMetadata} from '../content/libraryMetadata';
@@ -24,7 +24,7 @@ function filesIn(root: string): string[] {
   visit(root); return result.sort();
 }
 function parseArgs(args: string[]) {
-  const selected: string[] = []; let all = false, dryRun = false, concurrency = 4, publicRoot = path.resolve('public'), audioCache=path.resolve('reference-content/audio-delivery/cache');
+  const selected: string[] = []; let all = false, dryRun = false, concurrency = 4, publicRoot = path.resolve('public'), audioCache=path.resolve('reference-content/audio-delivery/cache'),expectedCatalogSha256:string|undefined;
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
     if (arg === '--all') all = true;
@@ -32,6 +32,7 @@ function parseArgs(args: string[]) {
     else if (arg === '--launch' && args[index + 1]) selected.push(args[++index]);
     else if (arg === '--public-root' && args[index + 1]) publicRoot = path.resolve(args[++index]);
     else if (arg === '--audio-cache' && args[index + 1]) audioCache = path.resolve(args[++index]);
+    else if (arg === '--expected-catalog-sha256' && /^[a-f0-9]{64}$/.test(args[index + 1]??'')) expectedCatalogSha256=args[++index];
     else if (arg === '--concurrency' && args[index + 1]) {
       concurrency = Number(args[++index]);
       if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 16) throw Error('Upload concurrency must be an integer from 1 to 16.');
@@ -39,7 +40,7 @@ function parseArgs(args: string[]) {
     else throw Error(`Unknown or incomplete option: ${arg}`);
   }
   if (all === !!selected.length) throw Error('Choose --all or one or more --launch IDs.');
-  return {selected, all, dryRun, publicRoot, concurrency,audioCache};
+  return {selected, all, dryRun, publicRoot, concurrency,audioCache,expectedCatalogSha256};
 }
 function selection(catalog: ContentLibrary, ids: string[], all: boolean) {
   const launches = all ? catalog.launches : ids.map(id => resolveLibraryLaunch(catalog, id));
@@ -143,6 +144,7 @@ async function main() {
   try {
     const remote = new S3Remote(client, bucket);
     const before = await remote.readCatalog();
+    assertCatalogSnapshot(before,options.expectedCatalogSha256);
     if (before.bytes) writeFileSync(path.join(staged.root, 'remote-catalog-before.json'), before.bytes);
     const old = before.bytes ? JSON.parse(Buffer.from(before.bytes).toString()) as ContentLibrary : null;
     if (old && old.schemaVersion !== 1) throw Error('Remote catalog schema is unsupported.');

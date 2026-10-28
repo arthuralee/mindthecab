@@ -1,5 +1,9 @@
+import {createHash} from 'node:crypto';
 export interface UploadFile { key: string; path: string; sha256: string; size: number; contentType: string; encoding?: string }
 export interface RemoteCatalog { bytes: Uint8Array | null; etag: string | null }
+export function assertCatalogSnapshot(catalog:RemoteCatalog,expectedSha256?:string){
+  if(expectedSha256&&(!catalog.bytes||createHash('sha256').update(catalog.bytes).digest('hex')!==expectedSha256))throw Error('Remote catalog changed since publication review; no objects uploaded.');
+}
 export interface PublisherRemote {
   readCatalog(): Promise<RemoteCatalog>;
   putImmutable(file: UploadFile): Promise<void>;

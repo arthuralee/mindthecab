@@ -45,6 +45,8 @@ The catalog is the sole activation pointer. A running game keeps the package ver
 
 For large content families, `--concurrency 16` increases parallel upload/readback workers; the default remains 4 and the supported range is 1–16. Every object still passes SHA-256 and byte-count verification before the conditional catalog switch. An interrupted upload can be rerun with the same selected packages; verified immutable objects are reused.
 
+When publishing from a reviewed remote snapshot in a shared workspace, pass `--expected-catalog-sha256 <64-character SHA-256>`. The uploader checks the current catalog bytes against that digest before uploading any objects. A mismatch requires reconciling the publication against the newer catalog; the existing ETag condition separately protects changes during upload.
+
 ```sh
 npm run build:hosted
 npx wrangler deploy --config wrangler.preview.jsonc
