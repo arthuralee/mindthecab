@@ -1,6 +1,7 @@
-import {GetObjectCommand, PutObjectCommand, S3Client, type S3ClientConfig} from '@aws-sdk/client-s3';
+import {GetObjectCommand, PutObjectCommand, S3Client, type GetObjectCommandOutput, type S3ClientConfig} from '@aws-sdk/client-s3';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
 import {confirmCatalogWrite, type PublisherRemote, type RemoteCatalog, type UploadFile} from './publishCore';
 
 export function createR2Client(endpoint: string, credentials: S3ClientConfig['credentials']) {
@@ -30,9 +31,21 @@ export class S3Remote implements PublisherRemote {
     }
   }
 
+  private async readObject<T>(key:string,consume:(object:GetObjectCommandOutput)=>Promise<T>):Promise<T|null>{
+    for(let attempt=0;;attempt++){
+      const object=await this.get(key);if(!object)return null;
+      try{return await consume(object);}
+      catch(error){
+        // SDK request retries end at response headers; restart interrupted bodies too.
+        const failure=error as {code?:string;name?:string};
+        if(attempt>=2||!(['ECONNRESET','ETIMEDOUT','ERR_STREAM_PREMATURE_CLOSE'].includes(failure.code??'')||failure.name==='AbortError'))throw error;
+        await delay(250*2**attempt);
+      }
+    }
+  }
+
   async readFile(key: string) {
-    const object = await this.get(key);
-    if (!object) return null;
+    return this.readObject(key,async object=>{
     if (!object.Body) throw Error(`Missing response body: ${key}`);
     const digest = createHash('sha256');
     let size = 0;
@@ -45,15 +58,16 @@ export class S3Remote implements PublisherRemote {
       }
     } finally { reader.releaseLock(); }
     return {sha256: digest.digest('hex'), size};
+    });
   }
 
   async readCatalog(): Promise<RemoteCatalog> {
-    const object = await this.get('content/catalog.json');
-    if (!object) return {bytes: null, etag: null};
+    return await this.readObject('content/catalog.json',async object=>{
     if (!object.Body) throw Error('Missing catalog response body.');
     const bytes = await object.Body.transformToByteArray();
     if (!object.ETag) throw Error('Remote catalog has no ETag for a conditional update.');
     return {bytes, etag: object.ETag};
+    })??{bytes:null,etag:null};
   }
 
   async putImmutable(file: UploadFile) {

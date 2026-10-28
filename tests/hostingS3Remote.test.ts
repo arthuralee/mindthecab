@@ -7,7 +7,7 @@ import {Readable} from 'node:stream';
 import {createR2Client, S3Remote} from '../tools/hosting/s3Remote';
 import {publishPrepared, type UploadFile} from '../tools/hosting/publishCore';
 
-type Reply = {status?: number; bytes?: Uint8Array | string; headers?: Record<string, string>};
+type Reply = {status?: number; bytes?: Uint8Array | string; headers?: Record<string, string>; streamError?:boolean};
 type Sent = {method: string; path: string; headers: Record<string, string>; body?: Uint8Array};
 const missing: Reply = {status: 404, bytes: '<Error><Code>NoSuchKey</Code></Error>'};
 const conflict: Reply = {status: 412, bytes: '<Error><Code>PreconditionFailed</Code></Error>'};
@@ -23,7 +23,8 @@ function fixture(replies: Reply[]) {
     sent.push(request as Sent);
     const reply = replies.shift();
     if (!reply) throw Error('Unexpected SDK request');
-    return {response: {statusCode: reply.status ?? 200, headers: reply.headers ?? {}, body: Readable.from([Buffer.from(reply.bytes ?? '')])}};
+    const body=reply.streamError?Readable.from((async function*(){yield Buffer.from(reply.bytes??'partial');throw Object.assign(Error('aborted'),{code:'ECONNRESET'});})()):Readable.from([Buffer.from(reply.bytes ?? '')]);
+    return {response: {statusCode: reply.status ?? 200, headers: reply.headers ?? {}, body}};
   });
   return {remote: new S3Remote(client, 'private-preview'), client, sent};
 }
@@ -37,6 +38,16 @@ function upload(bytes = Buffer.from([11, 22, 33, 44])): UploadFile {
 }
 
 describe('R2 AWS SDK transport', () => {
+  it('restarts interrupted response bodies with a fresh digest and retries catalog reads',async()=>{
+    const f=fixture([{bytes:'partial',streamError:true},{bytes:'complete'},{bytes:'partial',streamError:true},{bytes:'catalog',headers:{etag:'"new"'}}]);
+    expect(await f.remote.readFile('asset')).toEqual({sha256:createHash('sha256').update('complete').digest('hex'),size:8});
+    expect(await f.remote.readCatalog()).toEqual({bytes:new TextEncoder().encode('catalog'),etag:'"new"'});
+    expect(f.sent.map(request=>request.method)).toEqual(['GET','GET','GET','GET']);
+  });
+  it('stops after three interrupted body attempts',async()=>{
+    const f=fixture(Array.from({length:3},()=>({streamError:true})));
+    await expect(f.remote.readFile('asset')).rejects.toMatchObject({code:'ECONNRESET'});expect(f.sent).toHaveLength(3);
+  });
   it('verifies raw encoded bytes and writes the catalog last with conditional headers', async () => {
     const file = upload(), raw = Buffer.from([11, 22, 33, 44]);
     const f = fixture([
