@@ -20,7 +20,8 @@ import { createSavedCab } from './savedCab';
 import { mountPlayerExperience, readPlayerSettings } from './playerExperience';
 import { mountRouteScanner } from './routeScanner';
 const app = document.querySelector<HTMLDivElement>('#app')!;
-app.innerHTML = '<main class="loading"><p role="status">Loading...</p></main>';
+app.innerHTML = '<main class="imported" aria-busy="true"><div id="session-loading" role="status">Loading...</div></main>';
+const sessionRoot = app.querySelector<HTMLElement>('main')!;
 function byReferenceViews(service: ImportedService) {
     return '<option value="live">Live cab</option>' + service.serviceStops.map(stop => `<option value="${stop.positionMeters}">${displayName(stop.name)} · ${stop.positionMeters}m</option>`).join('');
 }
@@ -42,13 +43,13 @@ async function boot() {
     let cabVisible = true;
     const first = service.serviceStops[0], lastStop = service.serviceStops.at(-1)!;
     const initialLimitMps=service.speedLimitEvents?.filter(event=>event.positionMeters<=service.scenario.startPositionMeters).at(-1)?.speedMps??service.route.speedLimitMps;
-    app.innerHTML = `<main class="imported" aria-busy="true"><div id="session-loading" role="status">Loading...</div><section class="viewport" aria-label="${escapeHtml(serviceName)} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${escapeHtml(genericCab ? 'Generic instruments' : trainName)} cab with live speed, brake pressure and door indications"></canvas></section>
+    sessionRoot.insertAdjacentHTML('beforeend', `<section class="viewport" aria-label="${escapeHtml(serviceName)} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${escapeHtml(genericCab ? 'Generic instruments' : trainName)} cab with live speed, brake pressure and door indications"></canvas></section>
 
   <section class="objective" aria-label="Service objective"><div class="objective-title">${escapeHtml(routeName)} · ${escapeHtml(trainName)}</div><div class="route"><span>${displayName(first.name)}</span><div><b id="progress"></b></div><span>${displayName(lastStop.name)}</span></div><p id="status" role="status">Loading…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
   <nav class="utility" aria-label="Session controls"><button id="compatibility">Comparison</button><button id="cab-toggle">Cab on</button><button id="mute">Sound on</button><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
   <div id="route-markers" aria-label="Original route marker cards">${service.markers.map(marker => `<img data-marker="${marker.id}" src="${contentUrl(service.assets[marker.assetId].url)}" alt="Source route marker" hidden>`).join('')}</div><section class="instruments" aria-label="Driving instruments"><div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b id="limit">${Math.round(initialLimitMps*3.6)}</b><small>LIMIT</small></div></div><div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B${train.definition.maxBrakeNotch}</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div></div></section>
   ${stoppingPanel}<section class="controls" aria-label="Controls"><div class="handle"><label>ACCELERATION<b id="power-handle">P0</b></label><div><button data-action="powerDown" aria-label="Decrease power"><span>−</span> <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power"><span>+</span> <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKING<b id="brake-handle">B${train.definition.maxBrakeNotch}</b></label><div><button data-action="brakeDown" aria-label="Release brake"><span>−</span> <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake"><span>+</span> <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view">${byReferenceViews(service)}</select></label><button id="open-route-scanner">Route scanner ↗</button><button id="assist">Run assisted service</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored package operations and source diagnostics.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="${contentUrl(manifest.serviceUrl)}" target="_blank">Normalized source and diagnostics</a> · <a href="?demo=synthetic">M1 synthetic demo</a></p></div></details></section>
-  <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close</button><h2>Service details</h2><p></p><ul></ul></aside><div id="overlay"><div class="intro"><h1>${serviceName}</h1><p id="intro-text">Board at ${displayName(first.name)}, then continue to ${displayName(lastStop.name)} · ${service.serviceStops.length} stops. Keep doors open for dwell, then close and depart. Early departure is allowed.</p><button id="start" disabled>Loading…</button></div></div></main>`;
+  <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close</button><h2>Service details</h2><p></p><ul></ul></aside><div id="overlay"><div class="intro"><h1>${serviceName}</h1><p id="intro-text">Board at ${displayName(first.name)}, then continue to ${displayName(lastStop.name)} · ${service.serviceStops.length} stops. Keep doors open for dwell, then close and depart. Early departure is allowed.</p><button id="start" disabled>Loading…</button></div></div>`);
     if (selected) {
         document.querySelector('#overlay h1')!.textContent = serviceName;
         document.querySelector('#compatibility-report p')!.textContent = launch.description;
@@ -430,7 +431,7 @@ async function boot() {
     });
     renderUi();
     byId('session-loading').remove();
-    document.querySelector('main')!.removeAttribute('aria-busy');
+    sessionRoot.removeAttribute('aria-busy');
     world.engine.runRenderLoop(() => {
         const now = performance.now(), delta = (now - last) / 1000;
         if(profileSample){

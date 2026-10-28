@@ -112,7 +112,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
   .intro { margin-bottom: 0; }
 }
 .loading { display: grid; place-items: center; background: #000; }
-.loading>p, #session-loading { margin: 0; color: #fff; font-size: 18px; font-weight: 400; }
+#session-loading { margin: 0; color: #fff; font-size: 18px; font-weight: 400; }
 .imported[aria-busy="true"] { background: #000; }
 .imported[aria-busy="true"]>:not(#session-loading) { visibility: hidden; }
 #session-loading { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; background: #000; }

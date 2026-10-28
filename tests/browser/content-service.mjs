@@ -23,6 +23,8 @@ const audioUrls=new Set(audioAssets.map(asset=>asset.url));
 const audioRequests=[];
 let releaseAudio;
 const audioReady=new Promise(resolve=>{releaseAudio=resolve;});
+let releaseMetadata;
+const metadataReady=new Promise(resolve=>{releaseMetadata=resolve;});
 assert.ok(stops.length>=3,'Use a multi-stop fixture');
 let server,browser;
 const errors=[],failedRequests=[],httpErrors=[],externalRequests=[],screenshots=[];
@@ -35,6 +37,7 @@ try{
  await context.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.origin!==new URL(base).origin){externalRequests.push(url.href);return route.abort();}
+  if(url.pathname===variant.serviceUrl)await metadataReady;
   if(audioUrls.has(url.pathname)){audioRequests.push(url.pathname);await audioReady;}
   return route.continue();
  });
@@ -51,13 +54,28 @@ try{
  await page.goto(base);await page.locator('#library-train').waitFor();
  assert.equal(await page.locator('#library-train').inputValue(),launch.id);
  await capture('library');
- const firstAudio=page.waitForRequest(request=>audioUrls.has(new URL(request.url()).pathname));
- await page.locator('#library-start').click();await firstAudio;
+ const firstMetadata=page.waitForRequest(request=>new URL(request.url()).pathname===variant.serviceUrl);
+ await page.locator('#library-start').click();await firstMetadata;
  await page.locator('#session-loading').waitFor();
+ const loadingScreen=await page.locator('#session-loading').elementHandle();
+ const sessionRoot=await page.locator('main').elementHandle();
+ await capture('loading-metadata');
+ const firstAudio=page.waitForRequest(request=>audioUrls.has(new URL(request.url()).pathname));
+ releaseMetadata();await firstAudio;
+ await page.locator('#session-loading').waitFor();
+ assert.equal(await loadingScreen.evaluate(node=>node===document.querySelector('#session-loading')),true,'One loading screen survives metadata and asset preparation');
+ assert.equal(await sessionRoot.evaluate(node=>node===document.querySelector('main')),true,'Session mounts into the existing loading host');
+ const loadingPresentation=await loadingScreen.evaluate(node=>{
+  const rect=node.getBoundingClientRect(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+  return {onTop:document.elementFromPoint(x,y)===node,stack:document.elementsFromPoint(x,y).map(element=>({tag:element.tagName,id:element.id,className:element.className}))};
+ });
+ assert.equal(loadingPresentation.onTop,true,`Loading message stays above resource initialization: ${JSON.stringify(loadingPresentation.stack)}`);
  assert.equal(await page.locator('main').getAttribute('aria-busy'),'true');
  assert.equal(await page.locator('dialog[open]').count(),0,'Start stays hidden until audio is prepared');
  await capture('loading');releaseAudio();
  const dialog=page.locator('dialog');await dialog.getByRole('heading',{name:'Start',exact:true}).waitFor();await ready();
+ assert.equal(await loadingScreen.evaluate(node=>node.isConnected),false,'Loading screen is removed only when the session is ready');
+ assert.equal(await sessionRoot.evaluate(node=>node===document.querySelector('main')&&!node.hasAttribute('aria-busy')),true);
  const initial=await report();assert.equal(initial.cabKind,'saved-dimensional');assert.equal(initial.snapshot.paused,true);
  assert.equal(initial.audio.buffers,audioAssets.length,'All sound is decoded during black-screen loading');
  assert.equal(initial.audio.enabled,false);assert.deepEqual(initial.audio.playCounts,{});
@@ -99,4 +117,4 @@ try{
  const result={seconds:(performance.now()-started)/1000,integrity,browser:browser.version(),initial,moving,terminal,tunnel,screenshots,errors,failedRequests,httpErrors,externalRequests,method:'Normal catalog/player: loading, doors, traction, horn, responsive saved cab, pause, terminal station jump and dwell, tunnel inspector and scenery eviction. Full driving is verified separately by the fixed-step unit test; screenshots and audio decoding are not visual/listening acceptance.'};
  await writeFile(path.join(out,'report.json'),JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify({result:'PASS',seconds:result.seconds,contentBytes:integrity.bytes,evidence:out}));
-}finally{releaseAudio();try{await browser?.close();}finally{await server?.close();}}
+}finally{releaseMetadata();releaseAudio();try{await browser?.close();}finally{await server?.close();}}
