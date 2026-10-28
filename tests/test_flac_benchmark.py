@@ -130,6 +130,34 @@ class FlacBenchmarkTests(unittest.TestCase):
             self.assertAlmostEqual(review['durationSeconds'], 4 / 3, places=3)
             self.assertEqual(review['clips'][0]['sharedReviewGain'], 1)
 
+    def test_saved_flac_delivery_cache_is_source_bound_and_refuses_corruption(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'source.wav'
+            with wave.open(str(source), 'wb') as output:
+                output.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                output.writeframes(struct.pack('<4h', -1000, 0, 1000, 0))
+            batch = root / 'batch.json'
+            original = source.read_bytes()
+            batch.write_text(json.dumps([{'file': str(source), 'sha256': hashlib.sha256(original).hexdigest(), 'bytes': len(original)}]))
+            worker = TOOL.parent / 'prepare_flac.py'
+            command = ['python3', '-B', str(worker), str(batch), str(root / 'cache')]
+            subprocess.run(command + [str(root / 'first.json')], check=True, capture_output=True)
+            first = json.loads((root / 'first.json').read_text())[0]
+            self.assertEqual(first['profile'], 'flac16-v1')
+            self.assertEqual(first['clippedSamples'], 0)
+            self.assertTrue(first['sampleExact'])
+            encoded = Path(first['file'])
+            before = encoded.stat().st_mtime_ns
+            subprocess.run(command + [str(root / 'second.json')], check=True, capture_output=True)
+            self.assertEqual(first, json.loads((root / 'second.json').read_text())[0])
+            self.assertEqual(encoded.stat().st_mtime_ns, before)
+            self.assertEqual(source.read_bytes(), original)
+            encoded.write_bytes(b'corrupted')
+            result = subprocess.run(command + [str(root / 'damaged.json')], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b'Changed saved FLAC cache entry', result.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

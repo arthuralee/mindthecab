@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {buildDevelopmentFixture} from '../tools/fixtures/build';
 import {verifyCanonicalContent} from '../tools/content/verify';
+import {assertFlacDelivery} from '../tools/content/flac-delivery';
 import {createService} from '../src/core/service';
 import {serviceDrivingCommands} from '../src/core/serviceReplay';
 import type {ImportedService} from '../src/content/imported';
@@ -20,6 +21,7 @@ it('keeps a complete, tiny saved library reproducible from repository-owned inpu
   expect(inventory(out)).toEqual(saved);
   for(const file of saved)expect(readFileSync(path.join(out,file)).equals(readFileSync(path.join(root,file))),file).toBe(true);
   const result=verifyCanonicalContent(root);
+  assertFlacDelivery(root);
   expect(result).toMatchObject({launches:1,packages:2,variants:2});
   expect(saved.reduce((sum,file)=>sum+statSync(path.join(root,file)).size,0)).toBeLessThan(128*1024);
   expect(()=>buildDevelopmentFixture('fixtures/development-source',out)).toThrow();

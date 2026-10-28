@@ -4,6 +4,8 @@ export interface PackageBase {
   schemaVersion: 1; id: string; buildId: string;
   files: ContentManifest['files']; sources: ContentManifest['sources']; referenceCommit: string;
   presentation?: ContentManifest['presentation'];
+  /** Offline transport transform; recording IDs/source provenance stay unchanged. */
+  audioDelivery?: {profile:'flac16-v1';reportUrl:string};
 }
 export interface RoutePackage extends PackageBase {
   kind: 'route'; serviceUrl: string; deliveryManifestUrl?: string;

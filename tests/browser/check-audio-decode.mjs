@@ -57,6 +57,20 @@ if (!reportFile || !outputFile || process.argv.includes('--help')) {
 }
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const report = JSON.parse(await readFile(reportFile, 'utf8'));
+// Delivery builds expose final package files rather than benchmark candidates.
+if(report.profile==='flac16-v1'&&Array.isArray(report.owners)){
+  const root=path.resolve(path.dirname(reportFile)),files=[];
+  for(const owner of report.owners){
+    const manifest=JSON.parse(await readFile(path.join(root,owner.manifestUrl),'utf8'));
+    for(const pin of manifest.files){
+      if(!pin.url.endsWith('.flac'))continue;
+      const bytes=await readFile(path.join(root,pin.url)),packed=bytes.readBigUInt64BE(18);
+      files.push({file:pin.url.slice(1),sourceSha256:pin.sha256,sourceBytes:pin.bytes,
+        sampleRateHz:Number(packed>>44n),channels:Number((packed>>41n)&7n)+1,frames:Number(packed&0xfffffffffn)});
+    }
+  }
+  Object.assign(report,{input:root,levels:[8],failures:[],files});
+}
 assert.deepEqual(report.failures, [], 'Use a completed, unchanged-input benchmark');
 const candidates = [];
 for (const row of report.files) {

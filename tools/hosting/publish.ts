@@ -14,6 +14,7 @@ import {applyLibraryMetadata} from '../content/libraryMetadata';
 import {applyFServiceSelection,pruneRetiredFOwner} from '../content/fServiceSelection';
 import {assertAppliedAnnouncementCorrections} from '../content/author-announcement-corrections';
 import {contentTypeForPath as contentType} from '../../src/content/mediaTypes';
+import {assertFlacPublicationReviewed,buildFlacDelivery} from '../content/flac-delivery';
 
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -23,13 +24,14 @@ function filesIn(root: string): string[] {
   visit(root); return result.sort();
 }
 function parseArgs(args: string[]) {
-  const selected: string[] = []; let all = false, dryRun = false, concurrency = 4, publicRoot = path.resolve('public');
+  const selected: string[] = []; let all = false, dryRun = false, concurrency = 4, publicRoot = path.resolve('public'), audioCache=path.resolve('reference-content/audio-delivery/cache');
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
     if (arg === '--all') all = true;
     else if (arg === '--dry-run') dryRun = true;
     else if (arg === '--launch' && args[index + 1]) selected.push(args[++index]);
     else if (arg === '--public-root' && args[index + 1]) publicRoot = path.resolve(args[++index]);
+    else if (arg === '--audio-cache' && args[index + 1]) audioCache = path.resolve(args[++index]);
     else if (arg === '--concurrency' && args[index + 1]) {
       concurrency = Number(args[++index]);
       if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 16) throw Error('Upload concurrency must be an integer from 1 to 16.');
@@ -37,7 +39,7 @@ function parseArgs(args: string[]) {
     else throw Error(`Unknown or incomplete option: ${arg}`);
   }
   if (all === !!selected.length) throw Error('Choose --all or one or more --launch IDs.');
-  return {selected, all, dryRun, publicRoot, concurrency};
+  return {selected, all, dryRun, publicRoot, concurrency,audioCache};
 }
 function selection(catalog: ContentLibrary, ids: string[], all: boolean) {
   const launches = all ? catalog.launches : ids.map(id => resolveLibraryLaunch(catalog, id));
@@ -95,12 +97,19 @@ export function stage(publicRoot: string, source: ContentLibrary, selected: Retu
   for(const[url,digest]of sourceManifestHashes)if(hash(readFileSync(path.join(publicRoot,url)))!==digest)throw Error('Saved manifest changed while staging: '+url);
   return {root, stagedCatalog, result, sourceManifestHashes, pruning};
 }
+/** Final transport build after source reconciliation, repairs and retirement pruning. */
+export function prepareHostedDelivery(staged:ReturnType<typeof stage>,cacheRoot:string,options:Parameters<typeof buildFlacDelivery>[3]={}){
+  const parent=mkdtempSync(path.join(tmpdir(),'mtr-hosting-flac-')),root=path.join(parent,'public');
+  const audioDelivery=buildFlacDelivery(staged.root,root,cacheRoot,options);
+  return {...staged,root,result:audioDelivery.verification,audioDelivery};
+}
 async function main() {
   const options = parseArgs(process.argv.slice(2));
+  if(!options.dryRun)assertFlacPublicationReviewed(path.resolve('content/audio-delivery-review.json'));
   const sourceBytes = readFileSync(path.join(options.publicRoot, 'content/catalog.json'));
   const source = applyLibraryMetadata(applyFServiceSelection(JSON.parse(sourceBytes.toString()) as ContentLibrary));
   const selected = selection(source, options.selected, options.all);
-  const staged = stage(options.publicRoot, source, selected);
+  const staged = prepareHostedDelivery(stage(options.publicRoot, source, selected),options.audioCache);
   assertAppliedAnnouncementCorrections(staged.root,path.resolve('content/f-automatic-announcement-corrections.json'));
   if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed while staging.');
   const versions: NonNullable<ContentLibrary['packageVersions']> = {routes: {}, trains: {}};
@@ -126,7 +135,7 @@ async function main() {
       }
     }
   }
-  if (options.dryRun) {console.log(JSON.stringify({dryRun: true, stagedAt: staged.root, verification: staged.result, launches: selected.launches.map(item => item.id), versions, uploadFiles: upload.length, uploadBytes: upload.reduce((n, file) => n + file.size, 0)}, null, 2)); return;}
+  if (options.dryRun) {console.log(JSON.stringify({dryRun: true, stagedAt: staged.root, verification: staged.result,audioDelivery:staged.audioDelivery, launches: selected.launches.map(item => item.id), versions, uploadFiles: upload.length, uploadBytes: upload.reduce((n, file) => n + file.size, 0)}, null, 2)); return;}
   const endpoint = process.env.R2_ENDPOINT, bucket = process.env.R2_BUCKET;
   if (!endpoint || !/^https:\/\/[a-z0-9-]+\.r2\.cloudflarestorage\.com$/.test(endpoint) || !bucket || !/^[a-z0-9][a-z0-9-]*$/.test(bucket)) throw Error('Set R2_ENDPOINT and R2_BUCKET for the private bucket.');
   if (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) throw Error('Set R2 S3 credentials in AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.');

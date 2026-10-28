@@ -34,6 +34,9 @@ python3 tools/audio/analyze-captures.py reference-content/evidence/my-audio/serv
 
 # Decode saved FLAC/Opus candidates. --variant selects an Opus bitrate.
 node tests/browser/check-audio-decode.mjs <benchmark-report.json> <new-result.json> chrome firefox webkit [--variant=96]
+
+# Verify the actual final packages from a FLAC delivery build.
+node tests/browser/check-audio-decode.mjs <delivery-root>/audio-delivery-build.json <new-result.json> chrome firefox webkit
 ```
 
 `capture-route.mjs` accepts a service ID, comma-separated distances and an optional new evidence directory. It checks the exact rendered distance, completed loading and fresh frames before saving screenshots and a JSON report. `HEADLESS=1` is available for mechanical checks; viewport defaults to 1440×900 and can be set with `VIEWPORT_WIDTH`/`VIEWPORT_HEIGHT`. Run twice at identical positions/frame sizes against separately served source/candidate stages for before/after evidence. Retired source services require their deliberately restored private stage.
