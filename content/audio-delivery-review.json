@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
   "profile": "flac16-v1",
-  "status": "awaiting-local-user-review",
-  "userEvidence": null
+  "status": "accepted",
+  "userEvidence": "Arthur confirmed after the local FLAC preview: \"this is good to go. everything works\" (27 October 2026).",
+  "reviewedDeliveryRoot": "reference-content/audio-delivery/local-review-2026-10-27",
+  "reviewedBuildSha256": "1eba108e6fba5d2eb2af7414e5d5ecdc871278d92ebd83fc8545b8e5af238387"
 }
