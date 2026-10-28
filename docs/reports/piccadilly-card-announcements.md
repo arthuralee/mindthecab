@@ -1,6 +1,6 @@
 # Piccadilly card announcement integration
 
-28 October 2026. The three existing Piccadilly services, in both original and remastered editions, now have a saved content-only announcement layer from the [Rail Announcements Piccadilly card](https://github.com/Rail-Announcements/tfl-piccadilly-line/tree/7cb51d0e5170fcafc8e37a0e1bb01a505757dc9b). Arthur subsequently accepted publication of this candidate and explicitly requested uploading Piccadilly. Recording reuse terms remain unverified; his decision is recorded without treating free public access as independent permission. The implementation and local verification below predate that release instruction; production evidence is recorded separately.
+28 October 2026. The three existing Piccadilly services, in both original and remastered editions, now have a saved content-only announcement layer from the [Rail Announcements Piccadilly card](https://github.com/Rail-Announcements/tfl-piccadilly-line/tree/7cb51d0e5170fcafc8e37a0e1bb01a505757dc9b). Arthur subsequently accepted publication of this candidate and explicitly requested uploading Piccadilly. Recording reuse terms remain unverified; his decision is recorded without treating free public access as independent permission. The implementation and local verification below predate that release instruction; see the [verified production publication](piccadilly-production-publication.md).
 
 ## Calls and placement
 
