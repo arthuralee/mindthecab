@@ -35,6 +35,7 @@ export function pruneFamilyOwner(root:string,kind:'routes'|'trains',family:strin
   if(typeof value==='string'){if(value.startsWith('/content/'))visit(value);else if(key==='uri'&&!value.startsWith('data:')){if(/^[a-z]+:/i.test(value))throw Error('External pruning URI '+value);visit(path.posix.resolve(path.posix.dirname(base),value));}}
   else if(Array.isArray(value))value.forEach(item=>walk(item,base));else if(value&&typeof value==='object')for(const[k,item]of Object.entries(value))if(!['sources','provenance'].includes(k))walk(item,base,k);
  };
+ walk(manifest.audioDelivery,file);
  for(const [id,variant]of Object.entries(variants)){walk(variant,file);for(const url of pins.keys())if(url.startsWith(prefix+`variants/${id}/`))visit(url);}
  for(const item of catalog[kind].filter(item=>item.familyId===family))if(item.presentation?.previewImage)visit(item.presentation.previewImage);
  for(const url of changed.keys())visit(url);

@@ -8,6 +8,7 @@ import {pruneFamilyOwner} from '../tools/content/pruneFamily';
 import {F_SERVICE_SELECTION,pruneRetiredFOwner} from '../tools/content/fServiceSelection';
 import {stage} from '../tools/hosting/publish';
 import {aggregateFamilyContent} from '../tools/content/families';
+import {verifyCanonicalContent} from '../tools/content/verify';
 const roots:string[]=[];
 afterEach(()=>{for(const root of roots.splice(0))rmSync(root,{recursive:true,force:true});});
 function fixture(family='example',ids=['kept','retired']){
@@ -33,6 +34,19 @@ it('fails before mutation for changed pins, cross-owner dependencies and missing
  expect(()=>pruneFamilyOwner(f.root,'routes','example',['kept'],f.catalog)).toThrow('Changed/unpinned');expect(readFileSync(f.file)).toEqual(before);expect(existsSync(path.join(f.root,f.prefix,'variants/retired'))).toBe(true);
  expect(()=>pruneFamilyOwner(f.root,'routes','example',['missing'],f.catalog)).toThrow('Missing retained');
  const g=fixture();g.variants.kept.deliveryManifestUrl='/content/routes/other/file.json';g.save();expect(()=>pruneFamilyOwner(g.root,'routes','example',['kept'],g.catalog)).toThrow('Cross-owner');
+});
+it('preserves an owner audio delivery report and rejects a missing report pin',()=>{
+ const f=fixture(),reportUrl=f.put('AUDIO-DELIVERY.json',JSON.stringify({profile:'flac16-v1',provenance:{source:'/content/private/master.wav'}}));f.save();
+ const manifest={...JSON.parse(readFileSync(f.file,'utf8')),audioDelivery:{profile:'flac16-v1',reportUrl}};writeFileSync(f.file,JSON.stringify(manifest));
+ const report=readFileSync(path.join(f.root,reportUrl)),catalog={...f.catalog,routes:f.catalog.routes.slice(0,1)};
+ writeFileSync(path.join(f.root,'content/catalog.json'),JSON.stringify(catalog));
+ pruneFamilyOwner(f.root,'routes','example',['kept'],catalog);
+ const pruned=JSON.parse(readFileSync(f.file,'utf8'));
+ expect(pruned.audioDelivery).toEqual(manifest.audioDelivery);expect(readFileSync(path.join(f.root,reportUrl))).toEqual(report);
+ expect(pruned.files.some((pin:any)=>pin.url===reportUrl)).toBe(true);expect(()=>verifyCanonicalContent(f.root)).not.toThrow();
+ pruned.files=pruned.files.filter((pin:any)=>pin.url!==reportUrl);writeFileSync(f.file,JSON.stringify(pruned));
+ expect(()=>verifyCanonicalContent(f.root)).toThrow('External or unpinned package dependency '+reportUrl);
+ expect(()=>pruneFamilyOwner(f.root,'routes','example',['kept'],catalog)).toThrow('Changed/unpinned pruning input '+reportUrl);
 });
 it('prunes an old full F package again at upload staging without mutating its source or restoring retired choices',()=>{
  const ids=F_SERVICE_SELECTION.retainedSourceIds.map(id=>id+'-remastered'),retired=F_SERVICE_SELECTION.retiredSourceIds[0]+'-remastered',f=fixture('nyc-f-remastered',[...ids,retired]);
