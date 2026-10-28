@@ -112,7 +112,27 @@ try{
   assert.notEqual(value(moving),value(initial),`Saved instrument responds: ${control.node}`);
  }
  await capture('driving');
- await page.keyboard.press('Space');const held=await snapshot();await page.waitForTimeout(150);assert.equal((await snapshot()).tick,held.tick);
+ // Pause an actual one-shot through the ordinary controls and outwait the clip.
+ await page.keyboard.press('h');
+ await page.waitForFunction(({horn,count})=>window.mindthecabDebug.report().audio.playCounts[horn]>count,{horn:train.sounds.horn0,count:moving.audio.playCounts[train.sounds.horn0]});
+ const beforePause=(await report()).audio;
+ await page.keyboard.press('Space');
+ await page.waitForFunction(()=>window.mindthecabDebug.report().audio.context==='suspended');
+ const paused=await report();assert.ok(paused.audio.oneShots>0,'Pause retains the playing horn');
+ assert.equal(paused.audio.oneShots,beforePause.oneShots);
+ await page.waitForTimeout(600);
+ const afterPauseWait=await report();
+ assert.equal(afterPauseWait.snapshot.tick,paused.snapshot.tick);
+ assert.equal(afterPauseWait.audio.contextTimeSeconds,paused.audio.contextTimeSeconds,'Paused audio cannot advance inaudibly');
+ assert.equal(afterPauseWait.audio.oneShots,paused.audio.oneShots);
+ assert.deepEqual(afterPauseWait.audio.playCounts,paused.audio.playCounts);
+ await dialog.getByRole('button',{name:'Resume',exact:true}).click();await dialog.waitFor({state:'hidden'});
+ await page.waitForFunction(time=>window.mindthecabDebug.report().audio.contextTimeSeconds>time+.4,paused.audio.contextTimeSeconds);
+ const resumed=await report();
+ assert.equal(resumed.audio.context,'running');assert.equal(resumed.audio.oneShots,0,'Resumed one-shots reach their natural end');
+ assert.equal(resumed.audio.playCounts[train.sounds.horn0],beforePause.playCounts[train.sounds.horn0],'Resume continues the horn without replaying it');
+ assert.equal(audioRequests.length,preparedRequests,'Resume reuses decoded sound');
+ await page.keyboard.press('Space');
  // Station navigation exercises far-window loading and terminal dwell through ordinary UI.
  await dialog.getByRole('button',{name:'Stations',exact:true}).click();
  await dialog.getByRole('button',{name:`Jump to ${stops.at(-1).name}`,exact:true}).click();await dialog.waitFor({state:'hidden'});
@@ -129,9 +149,9 @@ try{
  assert.equal(tunnel.audio.buffers,0,'Scenery inspection does not prepare unused audio');
  assert.ok(!tunnel.world.delivery.resident.some(id=>initial.world.delivery.resident.includes(id)),'Old placement window unloaded');
  await capture('tunnel');
- for(const r of [initial,moving,terminal,tunnel]){assert.deepEqual(r.errors,[]);assert.deepEqual(r.audio.errors,[]);assert.deepEqual(r.world.delivery.failures,{});}
+ for(const r of [initial,moving,paused,afterPauseWait,resumed,terminal,tunnel]){assert.deepEqual(r.errors,[]);assert.deepEqual(r.audio.errors,[]);assert.deepEqual(r.world.delivery.failures,{});}
  assert.deepEqual(errors,[]);assert.deepEqual(failedRequests,[]);assert.deepEqual(httpErrors,[]);assert.deepEqual(externalRequests,[]);
- const result={seconds:(performance.now()-started)/1000,integrity,browser:browser.version(),initial,moving,terminal,tunnel,screenshots,errors,failedRequests,httpErrors,externalRequests,method:'Normal catalog/player: loading, doors, traction, horn, responsive saved cab, pause, terminal station jump and dwell, tunnel inspector and scenery eviction. Full driving is verified separately by the fixed-step unit test; screenshots and audio decoding are not visual/listening acceptance.'};
+ const result={seconds:(performance.now()-started)/1000,integrity,browser:browser.version(),initial,moving,paused,afterPauseWait,resumed,terminal,tunnel,screenshots,errors,failedRequests,httpErrors,externalRequests,method:'Normal catalog/player: loading, doors, traction, horn, responsive saved cab, pause/resume preserving an in-flight sound and frozen audio clock, terminal station jump and dwell, tunnel inspector and scenery eviction. Full driving is verified separately by the fixed-step unit test; screenshots and audio decoding are not visual/listening acceptance.'};
  await writeFile(path.join(out,'report.json'),JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify({result:'PASS',seconds:result.seconds,contentBytes:integrity.bytes,evidence:out}));
 }finally{releaseMetadata();releaseAudio();releaseCab();try{await browser?.close();}finally{await server?.close();}}

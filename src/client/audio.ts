@@ -165,8 +165,8 @@ export class TrainAudio {
         if (!ctx) return;
         this.transport = this.transport.then(async () => {
             if (ctx !== this.context || ctx.state === 'closed') return;
-            if (this.deliveryHeld) await ctx.suspend();
-            else if (this.enabled) await ctx.resume();
+            if (this.deliveryHeld || !this.enabled) await ctx.suspend();
+            else await ctx.resume();
         }).catch(error => { this.errors.push(`Audio transport: ${error}`); });
     }
     setMasterVolume(value: number) { this.masterVolume = Math.max(0, Math.min(1, value)); this.applyMaster(); }
@@ -201,7 +201,13 @@ export class TrainAudio {
             catch { }
         this.shots.clear();
     }
-    pause() { this.enabled = false; this.applyMaster(); this.stopAll(); }
+    pause() {
+        if (!this.enabled) return;
+        this.enabled = false;
+        // Freeze existing voices at their current sample; reset owns disposal.
+        this.syncTransport();
+        this.applyMaster();
+    }
     resume() { this.enabled = true; this.syncTransport(); this.applyMaster(); }
     reset() { this.deliveryHeld = false; this.syncTransport(); this.stopAll(); this.ledger.reset(); this.playCounts = {}; this.playLog = []; }
     private asset(name: string): string { return this.names.get(name.toLowerCase()) ?? name; }

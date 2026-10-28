@@ -12,7 +12,7 @@ The reusable browser command accepts a complete saved public root (with a three-
 node --import tsx tests/browser/content-service.mjs fixtures/development
 ```
 
-It checks library selection, startup, traction/door interlock, movement, horn, cab response, pause, terminal station navigation/dwell, tunnel rendering and eviction of earlier placements. It rejects external network dependencies and resource/runtime/audio errors. Full-route fixed-step driving and bounded browser UI checks are distinct evidence; screenshots do not establish visual/listening approval. See [cloud development](../../docs/cloud-development.md).
+It checks library selection, startup, traction/door interlock, movement, horn, cab response, pause/resume with an in-flight sound (frozen audio clock, preserved voice, natural completion without replay), terminal station navigation/dwell, tunnel rendering and eviction of earlier placements. It rejects external network dependencies and resource/runtime/audio errors. Full-route fixed-step driving and bounded browser UI checks are distinct evidence; screenshots do not establish visual/listening approval. See [cloud development](../../docs/cloud-development.md).
 
 ## Reusable review tools
 

@@ -104,7 +104,7 @@ describe('WebAudio lifecycle', () => {
         await audio.start();
         expect(audio.resources().context).toBe('running');
     });
-    it('keeps a route ambient loop world-fixed, applies approach/recession pitch, and cleans up on pause/reset',async()=>{
+    it('keeps a route ambient loop world-fixed, preserves it on pause, and cleans up on reset',async()=>{
         vi.stubGlobal('AudioContext',Context);vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})));
         const selected={...service,geometry:[{startMeters:0,lengthMeters:1000,position:{x:0,y:0,z:0},headingRadians:0,entryHeadingRadians:0,radiusMeters:0,gradient:0,heightMeters:0}],ambientSounds:[{id:'crowd',assetId:'Loop.wav',positionMeters:500,xMeters:4,yMeters:0,radiusMeters:15,sourceLine:4}]} as unknown as ImportedService;
         const audio=new TrainAudio({...train,cockpit:{xMeters:0,yMeters:2,zMeters:0}},selected);await audio.start();
@@ -112,7 +112,8 @@ describe('WebAudio lifecycle', () => {
         expect(voices).toHaveLength(1);expect(voices[0]).toMatchObject({id:'crowd',assetId:'Loop.wav',x:4,y:-2,z:-100});expect(voices[0].playbackRate).toBeGreaterThan(1);
         audio.update(state,[]);expect(audio.resources().spatialVoices).toHaveLength(1);
         audio.setEnvironment(600);audio.update({...state,speedMps:20},[]);voices=audio.resources().spatialVoices;expect(voices[0].z).toBe(100);expect(voices[0].playbackRate).toBeLessThan(1);
-        audio.pause();expect(audio.resources().spatialVoices).toEqual([]);audio.resume();audio.update(state,[]);expect(audio.resources().spatialVoices).toHaveLength(1);audio.reset();expect(audio.resources().spatialVoices).toEqual([]);
+        const beforePause=audio.resources().spatialVoices;
+        audio.pause();expect(audio.resources().spatialVoices).toEqual(beforePause);audio.resume();audio.update(state,[]);expect(audio.resources().spatialVoices).toHaveLength(1);audio.reset();expect(audio.resources().spatialVoices).toEqual([]);
     });
     it('uses canonical motor asset IDs from normalized source sound.cfg roles', async () => {
         vi.stubGlobal('AudioContext', Context);
@@ -204,9 +205,53 @@ describe('WebAudio lifecycle', () => {
         expect(audio.resources().buffers).toBe(before.buffers);
         expect(fetch).toHaveBeenCalledTimes(10);
     });
-    it('stops and disconnects fading loops and one-shots at pause, and avoids stale events on resume', async () => { let context: Context; vi.stubGlobal('AudioContext', class extends Context {
-        constructor() { super(); context = this; }
-    }); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }))); const audio = new TrainAudio(train, service); await Promise.all([audio.start(), audio.start()]); expect(fetch).toHaveBeenCalledTimes(10); audio.update(state, [{ id: '1:0', type: 'doorsOpened' }]); audio.update({ ...state, speedMps: 10 }, [{ id: '1:0', type: 'doorsOpened' }]); expect(audio.resources().activeAndFadingLoops).toBeGreaterThan(audio.resources().loopVoices); audio.pause(); expect(audio.resources().activeAndFadingLoops).toBe(0); expect(audio.resources().oneShots).toBe(0); expect(context!.sources.every(source => source.stops.includes(0) && source.disconnected)).toBe(true); audio.resume(); audio.update(state, [{ id: '1:0', type: 'doorsOpened' }]); expect(audio.resources().oneShots).toBe(0); audio.reset(); expect(audio.resources().loopVoices).toBe(0); });
+    it('freezes active announcements, effects and loops on pause, resumes once, and disposes them on reset', async () => {
+        let context!: Context;
+        vi.stubGlobal('AudioContext', class extends Context {
+            constructor() { super(); context = this; }
+        });
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const audio = new TrainAudio(train, service);
+        await Promise.all([audio.start(), audio.start()]);
+        const events = [{ id: '1:door', type: 'doorsOpened' }, { id: '1:call', type: 'announcement', assetId: 'Leave.wav' }];
+        audio.update(state, events);
+        audio.update({ ...state, speedMps: 10 }, events);
+        const before = audio.resources(), sources = [...context.sources];
+        expect(before.activeAndFadingLoops).toBeGreaterThan(before.loopVoices);
+        expect(before.oneShots).toBe(2);
+        audio.update({ ...state, paused: true }, []);
+        audio.pause(); // Repeated paused frames must preserve the same sources too.
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(audio.resources()).toMatchObject({ context: 'suspended', enabled: false, oneShots: 2, activeAndFadingLoops: before.activeAndFadingLoops });
+        expect(sources.some(source => source.disconnected || source.stops.includes(0))).toBe(false);
+        await audio.start(); // Normal player resumes through start(), reusing its decoded buffers.
+        audio.update({ ...state, speedMps: 10 }, events);
+        expect(audio.resources()).toMatchObject({ context: 'running', oneShots: 2, playCounts: before.playCounts });
+        expect(context.sources).toEqual(sources);
+        expect(fetch).toHaveBeenCalledTimes(10);
+        audio.pause(); audio.reset();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(audio.resources()).toMatchObject({ context: 'suspended', loopVoices: 0, activeAndFadingLoops: 0, oneShots: 0, playCounts: {} });
+        expect(sources.every(source => source.stops.includes(0) && source.disconnected)).toBe(true);
+    });
+    it('stays suspended until both game pause and delivery hold are released in either order', async () => {
+        vi.stubGlobal('AudioContext', Context);
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const audio = new TrainAudio(train, service); await audio.start();
+        for (const releasePauseFirst of [false, true]) {
+            audio.pause(); audio.setDeliveryHeld(true);
+            await new Promise(resolve => setTimeout(resolve, 0));
+            if (releasePauseFirst) audio.resume(); else audio.setDeliveryHeld(false);
+            await new Promise(resolve => setTimeout(resolve, 0));
+            expect(audio.resources().context).toBe('suspended');
+            if (releasePauseFirst) audio.setDeliveryHeld(false); else audio.resume();
+            await new Promise(resolve => setTimeout(resolve, 0));
+            expect(audio.resources().context).toBe('running');
+        }
+        audio.pause(); audio.resume(); audio.pause();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(audio.resources().context).toBe('suspended');
+    });
     it('serializes rapidly toggled delivery holds and clears suspension on reset', async () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
