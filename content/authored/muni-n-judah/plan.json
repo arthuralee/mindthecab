@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "sf-n-judah-sunset",
+  "title": "N Judah · Duboce to Cole Valley",
+  "trainId": "sf-siemens-lrv4",
+  "trainTitle": "Siemens LRV4 · Two-car train",
+  "city": "San Francisco",
+  "blockMeters": 5,
+  "waypoints": [
+    [-122.4288,37.7695],[-122.4294,37.7695],[-122.4299,37.7694],
+    [-122.4303,37.7694],[-122.4314,37.7693],[-122.4316,37.7693],
+    [-122.4325,37.7693],[-122.4330,37.7692],[-122.4332,37.7693],
+    [-122.4334,37.7693],[-122.4336,37.7693],[-122.4346,37.7693],
+    [-122.4487,37.7664],[-122.4489,37.7664],[-122.4490,37.7663],
+    [-122.4494,37.7660],[-122.4495,37.7659],[-122.4498,37.7658],
+    [-122.4500,37.7658],[-122.4514,37.7656],[-122.4526,37.7655],
+    [-122.4528,37.7654],[-122.4540,37.7653]
+  ],
+  "tunnel": {"entrance":[-122.4346,37.7693],"exit":[-122.4487,37.7664],"grade":0.03},
+  "stops": [
+    {"id":"duboce-church","name":"Duboce & Church","coordinates":[-122.4294,37.7695],"dwellSeconds":8,"doorSide":"right","sourceStopCode":"14447"},
+    {"id":"duboce-noe","name":"Duboce Park / East Portal","coordinates":[-122.4336,37.7694],"dwellSeconds":12,"doorSide":"right","sourceStopCode":"17252"},
+    {"id":"carl-cole","name":"Carl & Cole","coordinates":[-122.4498,37.7659],"dwellSeconds":12,"doorSide":"right","sourceStopCode":"13909"},
+    {"id":"carl-stanyan","name":"Carl & Stanyan","coordinates":[-122.4526,37.7655],"dwellSeconds":8,"doorSide":"right","sourceStopCode":"13914"}
+  ],
+  "train": {"unitLengthMeters":22.86,"unitMassKg":34473,"units":2,"widthMeters":2.65,"maximumSpeedMps":22.2222222222,"maximumAccelerationMps2":1.0,"serviceDecelerationMps2":1.15},
+  "review": {"status":"early-drivable-awaiting-user-review","audio":"Deferred: no authentic recordings are bound. This version is intentionally silent.","handling":"Authored early-drive approximation. Pneumatic pressure state is the shared simulation abstraction, not an LRV4 subsystem reproduction.","operations":"Single westbound drive; static traffic. No road conflict simulation, ATC, deadman or route switching in this milestone. Speed restrictions and timetable are authored for this preview, not verified Muni operating instructions.","geography":"Published SFMTA route shape rounded to four decimals, smoothed offline at corners. Portal chainages inferred from that shape; streets, buildings, landscape and approach grades are recognizable blockout approximations, not surveyed replicas."}
+}

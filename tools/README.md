@@ -9,6 +9,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Serve the tiny isolated development library | `npm run dev:fixture`; see [cloud development](../docs/cloud-development.md) |
 | Prepare dependencies and verify cloud development | `bash tools/cloud/setup.sh` |
 | Rebuild the saved development fixture into a fresh root | `node --import tsx tools/fixtures/build.ts <source-directory> <new-public-root>` |
+| Author an original N Judah/Siemens preview into a fresh isolated library | `node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory]`; see [original route authoring](muni-n-judah/README.md) |
 | Extract downloads, preserving source identities | `python3 tools/extract-bve-library.py --help` |
 | Audit source route syntax | `python3 tools/audit-bve-routes.py <source-library> --output <new-report.json>` |
 | Convert, publish and verify saved imports | `npm run bulk:convert`, `bulk:publish`, `bulk:verify`; see [bulk guidance](bulk/README.md) |

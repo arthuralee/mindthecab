@@ -1,0 +1,38 @@
+# Original N Judah authoring
+
+This is original offline content authoring, not a BVE conversion or a remaster. The first milestone is an isolated four-stop westbound drive, Duboce & Church → Duboce Park/East Portal → Carl & Cole → Carl & Stanyan, with a two-car Siemens LRV4 handling approximation. The review candidate uses photographic-style cab and facade artwork; a dimensional blockout remains available for source-only tests. It uses the normal catalog, package loader, track physics and renderer. It changes no application code and never activates or uploads a library.
+
+Run from the repository root with Node 22 and the prepared npm dependencies:
+
+```sh
+node --import tsx tools/muni-n-judah/build.ts content/authored/muni-n-judah reference-content/muni-n-judah/early-v1
+node --import tsx tools/muni-n-judah/build.ts content/authored/muni-n-judah reference-content/muni-n-judah/new-photo-candidate reference-content/muni-n-judah/materials-v2
+node --import tsx tools/content/preview.ts reference-content/muni-n-judah/early-photo-v3 4196 --isolated
+npx vitest run tests/authored-muni.test.ts
+```
+
+The output argument must be a **new directory**. Revisions use fresh saved stages; never overwrite a reviewed stage. The explicit source directory contains `plan.json` and `references.json`. The package pins both and the authoring tool graph; it records its exact extent, source references, assumptions and pending review in `AUTHORING.json`, `AUTHORING.md` and `REFERENCES.json`. Saved stage assets are authoritative for a particular review. Regeneration makes a new candidate, not acceptance of a changed one.
+
+The optional third argument supplies saved imagegen material files. `materials.json` pins their exact hashes and complete built-in prompts. Missing, changed, duplicate or escaped files fail rather than regenerating or substituting art. Omitting the directory deliberately authors a separate flat-material blockout for code/CI checks. Current private inputs are `reference-content/muni-n-judah/materials-v2/{asphalt,siding,concrete,cab,facades}.png`; the first three surfaces are retained from v1. They are generated photographic-style artwork, not photographs/scans of the actual location. Actual output dimensions are recorded independently of requested dimensions. The complete saved textured stage runs without authoring inputs or external requests.
+
+The cab follows the R46/1973/C341 photo-cab pattern: saved RGBA artwork with real window alpha, standard normalized cab primitives, and width-fit/bottom alignment. `cab-layout.json` positions exact MPH digit strips and door-status layers in the generated console's display. `photoCab.ts` reuses the established C341 digit/lamp artwork helpers, verifies the windshield is transparent, and replaces the dimensional cab entirely in the photographic candidate. The physical controller, switches and wiper in this artwork are static. The main display is readable simulator information, not a full Siemens display-software reproduction. The photograph-style console is informed by SFCTA's LRV4 photographs, not a measured reconstruction of a particular unit.
+
+`facades.png` is one rectified three-house texture sheet. Offline UV mappings select individual thirds and project them across shallow bay facets on three-dimensional building shells. These generic Cole Valley-style houses improve material/detail recognition but are not exact surveyed addresses. Road traffic and trees remain deliberately basic in this early review. The current saved review package is `reference-content/muni-n-judah/early-photo-v3/`; earlier blockout stages remain private evidence.
+
+`tools/authored/alignment.ts` projects geographic anchors, adds quadratic corner fillets and integrates uniform shared track blocks. `tools/authored/geometry.ts` batches offline material groups and retains named cab instrument nodes. These helpers can support future original routes; the Muni-specific scene recipes and identity metadata stay here and in the authored plan.
+
+The route shape is transcribed from SFMTA's published GeoJSON. Four published stop coordinates anchor stopping positions. Rounded route geometry, inferred portal boundaries, approach grades, streetscape/building forms and cab layout are early visual approximations. The tunnel has an approximately 3% westbound climb. Timetable, speed restrictions and acceleration/braking are authored preview parameters, not verified operating instructions. The shared brake pressure model is a gameplay abstraction rather than a claimed LRV4 hydraulic/electrical subsystem model. This milestone includes no ATC, deadman, junction routing or road conflict simulation. Traffic is static, as requested.
+
+Audio is explicitly deferred under the user's instruction: there are **zero audio assets or sound bindings**. Do not add test tones, Breda recordings or synthesized speech and call them authentic Siemens/Muni audio. `references.json` records research leads for a subsequent recording/listening pass. Reference photographs/PDFs are not redistributed as textures; all current geometry and lettering are authored.
+
+## Review and evidence
+
+Use the existing route capture tool with a running isolated preview:
+
+```sh
+BASE_URL=http://127.0.0.1:4196 node tools/ui/capture-route.mjs sf-n-judah-sunset-sf-siemens-lrv4 55,425,650,1650,1850,2170 reference-content/muni-n-judah/new-review
+```
+
+Use the in-app browser for this user's visual review. The existing capture command above remains available for reproducible tooling checks. Use exact chainages from `AUTHORING.json` for later candidates. Capture ordinary launch as well as inspector views; an inspector capture alone does not prove driving. Full driving is tested separately with ordinary controls through the fixed-step simulator. Inspect screenshots for rails, portals, sightlines and cab framing. User visual/listening acceptance remains separate. Stop the preview server after reviewing unless the user requests retaining it for their drive; restart the documented command when needed.
+
+Generated meshes, research downloads, package stages and screenshots remain ignored under `reference-content/` or `test-results/`; do not commit them. Commit only authored source inputs, reusable tooling, tests and durable reports. Publishing to the local full library or hosting requires the usual reconciliation workflow and is separate from this early isolated review.

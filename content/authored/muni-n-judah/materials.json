@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "tool": "Built-in image_gen.imagegen",
+  "status": "Saved photographic material candidates; user visual acceptance pending",
+  "generatedOn": "2026-10-27",
+  "textures": [
+    {
+      "id": "asphalt",
+      "file": "asphalt.png",
+      "sha256": "b31e811573fa3d6fd45fb34902821fa0981e836627f64863daed753078e79158",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless base-color surface texture for a real-time San Francisco street-running light rail simulator. Primary request: a flat orthographic photographic material scan of worn charcoal-grey urban asphalt, fine exposed aggregate, subtle old repair variation and faint hairline cracks. Entire square is only asphalt. Neutral diffuse overcast lighting, no directional shadows, no baked highlights, no perspective, no street markings, no rails, no objects, no text or borders. Restrained medium-dark grey, not nearly black. Tile seamlessly at all four edges. Material scale: approximately 4 meters square. Output a square 1024px texture. This will be applied to authored 3D street geometry, not used as a scene illustration."
+    },
+    {
+      "id": "siding",
+      "file": "siding.png",
+      "sha256": "e7d7e4f03f9556e3587e519b386da3fc57f39667fa7ebc74b7b38c4d04f4651a",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless photographic base-color material for the exterior walls of San Francisco Victorian row houses in a railway simulator. Generate a square straight-on orthographic scan of lightly weathered pale warm ivory painted horizontal narrow wooden clapboard siding, fine real paint grain and modest grime at overlapping board lips. Approximately 4 meters of wall across with about 36 narrow courses vertically. Soft uniform overcast illumination, no directional shadows. ONLY siding, no windows, doors, trim, decorations, text, roof or objects. Absolutely flat elevation and seamless on all four edges. Natural restrained photographic realism, not a drawing or stylized render. Square 1024px. This texture will be tinted subtly and mapped to dimensionally authored houses with separate bay windows."
+    },
+    {
+      "id": "concrete",
+      "file": "concrete.png",
+      "sha256": "7be61be0d23188a2bf8da74dd8493e1d8d70222dead1182077c8bd74af11ed1d",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless base-color surface texture for a real-time San Francisco Sunset Tunnel and sidewalk material. Generate a square orthographic photographic scan of aged warm-grey concrete, fine aggregate, subtle water stains, small pores, faint irregular hairline cracks, believable 1920s concrete surface maintained in modern times. Medium grey diffuse value with low contrast, not dark. ONLY concrete, no masonry courses, signs, rails, dramatic damage, text, people, objects or perspective. Uniform diffuse lighting without directional shadows or highlights. Seamless at every edge. Material scale approximately 3 meters square. Square 1024px texture to be applied on actual curved tunnel geometry."
+    },
+    {
+      "id": "cab",
+      "file": "cab.png",
+      "sha256": "85e862d73dbaa0b55f3c4821b4ac709bf3320202e9e0b5ca3479d38d2009a2ea",
+      "reference": "SFCTA February 2020 packet PDF page 97, Exhibits 19/20; reference for equipment, not exact measured geometry.",
+      "prompt": "Transform the two cab photographs on the supplied reference document page into a new full-width photorealistic driver-eye cab panel asset for a San Francisco Muni Siemens LRV4 simulator. The document page is REFERENCE FOR EQUIPMENT ONLY: discard all page layout, captions, white margins and paragraphs. Reconstruct the modern Siemens cab from its actual grey wraparound console, left-hand grey T master controller, dark central console display to the left of a red emergency mushroom, and a smaller grey keypad/radio panel to the right. This is a modern tram cab, NO steering wheel, NO analog pressure or speed gauges, NO subway-style old black desk. Natural worn molded grey plastic, rubber window seals, real screws, believable photographic grain, softly lit overcast daylight. Camera centered at the seated operator's eye, looking straight forward with very slight downward tilt; symmetrical broad windshield and slim grey pillars at far sides. Console occupies only the LOWER 28 percent of the image. The UPPER 72 percent must be a genuinely transparent windshield opening, with alpha=0, so a live 3D world will be visible through it. No scenery, no opaque glass, no reflection or white fill in that opening. Main windshield extends almost full width. Keep all equipment below the window sill. Main rectangular screen is dark inactive navy with room for a later live digital-speed overlay, no baked speed numbers. Subtle authentic buttons and small labels, no large invented titles. No hands or people. Output a wide high-resolution 1536x1024 RGBA PNG, transparent background. Photographic cab art to layer over a game, not a rendered scene or an illustrated concept."
+    },
+    {
+      "id": "facades",
+      "file": "facades.png",
+      "sha256": "46166d10df2cb124d226388df8bbad97b14b2533ae1b76c484382a992ed47f64",
+      "prompt": "Use case: photorealistic-natural. Asset type: photo-based building facade texture sheet for a San Francisco Muni driving simulator, to be applied to authored 3D buildings. Create ONE wide rectified photographic streetscape elevation consisting of exactly THREE adjoining narrow San Francisco Victorian/Edwardian row-house fronts, each taking exactly one third of the total image width. Three stories tall, early twentieth century Cole Valley architecture: ornate cornices, realistic projecting bay windows, painted wood siding, detailed sash windows reflecting an overcast sky, recessed front doors, small stone stoops. Left building dusty sage green, middle warm ivory, right muted terracotta/taupe. All three align to the SAME ground line along the bottom and SAME cornice height near the top, individual full facades fill their thirds, no gaps. Perfectly straight-on perspective-corrected elevation suitable for texture mapping, no wide-angle distortion, no view of building sides. Photographic fine detail and realistic restrained material wear, no illustrated or game-render appearance. Soft cloudy daytime with modest physically plausible self-shadowing in window recesses. NO sky, street foreground, cars, people, poles, trees, signs, readable text, borders or presentation labels. The image must consist only of the three building fronts, cropped flush to adjoining edges. Landscape 1536x1024 or similar aspect. This is one texture atlas, not a concept-art city scene."
+    }
+  ]
+}

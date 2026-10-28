@@ -1,0 +1,23 @@
+{
+  "researchedOn": "2026-10-27",
+  "sources": [
+    {"url":"https://www.sfmta.com/routes/n-judah","use":"Current westbound stop order and route extent."},
+    {"url":"https://sfmta.gtfs.media/gtfs/api/v2/feeds/sfmta/agencies/SFMTA/routes/N/geojson","use":"Published route shape. Selected Duboce/Carl coordinates transcribed into plan.json; endpoints extended slightly for scenery beyond service stops."},
+    {"url":"https://sfmta.gtfs.media/gtfs/api/v2/feeds/sfmta/stops/14447","use":"Duboce/Church coordinates and stop identity."},
+    {"url":"https://sfmta.gtfs.media/gtfs/api/v2/feeds/sfmta/stops/17252","use":"Duboce/Noe coordinates and stop identity."},
+    {"url":"https://sfmta.gtfs.media/gtfs/api/v2/feeds/sfmta/stops/13909","use":"Carl/Cole coordinates and stop identity."},
+    {"url":"https://sfmta.gtfs.media/gtfs/api/v2/feeds/sfmta/stops/13914","use":"Carl/Stanyan coordinates and stop identity."},
+    {"url":"https://www.mobility.siemens.com/us/en/portfolio/rolling-stock/light-rail-vehicles.html","use":"Muni LRV4 dimensions, centerline driver, wraparound console, maximum speed, overhead electrical supply."},
+    {"url":"https://usermanual.wiki/m/0e904a4a4c6687bf8e45827255b4ad247cae3bcb77eb32983673993b9bd4f7b6.pdf","use":"Mirror of Siemens 2017 S200 SF manufacturer sheet: 22.86m length, 2.65m width, 34473kg empty unit mass; cross-check of manufacturer web dimensions."},
+    {"url":"https://www.sfcta.org/sites/default/files/2020-02/SFCTA_CAC_Packet_2020-02-26%20revised.pdf","use":"PDF page 97, Exhibits 19/20: left-hand T controller, grey console, dark display panels, red emergency button. Reference only; no photographs redistributed."},
+    {"url":"https://www.sfhistory.org/pdf/Argonaut-2019-Vol-30-No-2.pdf","use":"Historical tunnel dimensions and approximately 3 percent westbound climb. Not proof of current operating restrictions."},
+    {"url":"https://commons.wikimedia.org/wiki/File:N_Judah_train_exiting_Sunset_Tunnel_west_portal_January_2026.jpg","use":"Modern west portal, twin tracks, retaining walls, overhead wire and Siemens train visual reference only."},
+    {"url":"https://www.sfmta.com/blog/weekend-doyle-drive-shutdown-sunday-streets-more","use":"West portal architecture reference photograph."},
+    {"url":"https://ktransit.com/transit/NAmerica/uscalifornia/sanfrancisco/muni/metro/sfo_muni_lr-njudah.htm","use":"Photographer's East Portal shelter, rails and tunnel-approach images; reference only."}
+  ],
+  "audioResearch": {
+    "status":"No clean, verified Siemens recording extracted or shipped. User explicitly permits deferring audio.",
+    "leads":["https://hoodline.com/2018/6/new-lrvs-running-in-2-car-trains-on-n-judah-line/","https://www.reddit.com/r/sanfrancisco/comments/1c77okt"],
+    "next":"Find original Siemens ride recordings and review traction, rolling, bell, door and announcement excerpts separately. Confirm vehicle type and clip reuse before binding; do not substitute Breda recordings or present synthesized tones as authentic."
+  }
+}
