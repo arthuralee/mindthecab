@@ -20,13 +20,24 @@ import { createSavedCab } from './savedCab';
 import { mountPlayerExperience, readPlayerSettings } from './playerExperience';
 import { mountRouteScanner } from './routeScanner';
 const app = document.querySelector<HTMLDivElement>('#app')!;
-app.innerHTML = '<main class="imported" aria-busy="true"><div id="session-loading" role="status">Loading...</div></main>';
+app.innerHTML = `<main class="imported" data-loading="true"><div id="session-loading"><div class="loading-content">
+    <p class="loading-title" role="status">Loading…</p><progress id="loading-progress" max="100" value="0" aria-label="Approximate loading progress"></progress>
+</div></div></main>`;
 const sessionRoot = app.querySelector<HTMLElement>('main')!;
+const loadingBar = sessionRoot.querySelector<HTMLProgressElement>('#loading-progress')!;
+// Approximate completed work, not elapsed time. Parallel completions add independently.
+const loadingWeights = { service: 15, scenery: 40, sound: 25, cab: 15, ready: 5 };
+const completedLoadingWork = new Set<keyof typeof loadingWeights>();
+function finishLoadingWork(work: keyof typeof loadingWeights) {
+    completedLoadingWork.add(work);
+    loadingBar.value = [...completedLoadingWork].reduce((sum, key) => sum + loadingWeights[key], 0);
+}
 function byReferenceViews(service: ImportedService) {
     return '<option value="live">Live cab</option>' + service.serviceStops.map(stop => `<option value="${stop.positionMeters}">${displayName(stop.name)} · ${stop.positionMeters}m</option>`).join('');
 }
 async function boot() {
     const session = await loadSessionContent();
+    finishLoadingWork('service');
     if(session.deliveryManifest)throw new Error('This historical delivery requires offline migration to standard route assets.');
     let { service, train, panel } = session;
     const { manifest, launch } = session;
@@ -43,7 +54,7 @@ async function boot() {
     let cabVisible = true;
     const first = service.serviceStops[0], lastStop = service.serviceStops.at(-1)!;
     const initialLimitMps=service.speedLimitEvents?.filter(event=>event.positionMeters<=service.scenario.startPositionMeters).at(-1)?.speedMps??service.route.speedLimitMps;
-    sessionRoot.insertAdjacentHTML('beforeend', `<section class="viewport" aria-label="${escapeHtml(serviceName)} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${escapeHtml(genericCab ? 'Generic instruments' : trainName)} cab with live speed, brake pressure and door indications"></canvas></section>
+    sessionRoot.insertAdjacentHTML('beforeend', `<section class="viewport" aria-busy="true" aria-label="${escapeHtml(serviceName)} forward view"><canvas id="world"></canvas><canvas id="cab" aria-label="${escapeHtml(genericCab ? 'Generic instruments' : trainName)} cab with live speed, brake pressure and door indications"></canvas></section>
 
   <section class="objective" aria-label="Service objective"><div class="objective-title">${escapeHtml(routeName)} · ${escapeHtml(trainName)}</div><div class="route"><span>${displayName(first.name)}</span><div><b id="progress"></b></div><span>${displayName(lastStop.name)}</span></div><p id="status" role="status">Loading…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
   <nav class="utility" aria-label="Session controls"><button id="compatibility">Comparison</button><button id="cab-toggle">Cab on</button><button id="mute">Sound on</button><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
@@ -110,14 +121,15 @@ async function boot() {
     const movingFrames = new FrameSeries();
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
     const [world] = await Promise.all([
-        createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined, runtimePerformance),
-        scanning ? Promise.resolve() : audio.prepare(),
+        createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined, runtimePerformance).then(world => { finishLoadingWork('scenery'); return world; }),
+        (scanning ? Promise.resolve() : audio.prepare()).then(() => finishLoadingWork('sound')),
     ]);
     if (!hasSavedCab && panel.animatedCab && !genericCab) world.camera.fov = Math.PI / 3;
     const savedCab = session.cabDeliveryManifest ? await createSavedCab(world.scene, world.camera, session.cabDeliveryManifest, train.definition.maxBrakeNotch,service.brightnessEvents,service.scenery?.lighting) : null;
     const sourceCab = !savedCab && !genericCab && panel.animatedCab ? await createSourceCab(world.scene, world.camera, service, panel.animatedCab, train.cockpit, train.car.lengthMeters, cameraPitchRadians) : null;
     const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, trainName)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch,train.definition.maxPowerNotch);
     let cab = savedCab || sourceCab ? null : await makeCab();
+    finishLoadingWork('cab');
     await world.scene.whenReadyAsync();
     function updateCabBeforeSceneRender(distance:number) {
         savedCab?.render(sim.state,distance);
@@ -430,8 +442,10 @@ async function boot() {
         stations: service.serviceStops.map(stop => ({id:stop.id, name:stop.name})), jumpToStation,
     });
     renderUi();
+    finishLoadingWork('ready');
     byId('session-loading').remove();
-    sessionRoot.removeAttribute('aria-busy');
+    sessionRoot.querySelector('.viewport')!.removeAttribute('aria-busy');
+    sessionRoot.removeAttribute('data-loading');
     world.engine.runRenderLoop(() => {
         const now = performance.now(), delta = (now - last) / 1000;
         if(profileSample){

@@ -25,6 +25,9 @@ let releaseAudio;
 const audioReady=new Promise(resolve=>{releaseAudio=resolve;});
 let releaseMetadata;
 const metadataReady=new Promise(resolve=>{releaseMetadata=resolve;});
+let releaseCab;
+const cabReady=new Promise(resolve=>{releaseCab=resolve;});
+const cabResourceUrl=cab.resources[cab.cab.resourceId].url;
 assert.ok(stops.length>=3,'Use a multi-stop fixture');
 let server,browser;
 const errors=[],failedRequests=[],httpErrors=[],externalRequests=[],screenshots=[];
@@ -38,6 +41,7 @@ try{
   const url=new URL(route.request().url());
   if(url.origin!==new URL(base).origin){externalRequests.push(url.href);return route.abort();}
   if(url.pathname===variant.serviceUrl)await metadataReady;
+  if(url.pathname===cabResourceUrl)await cabReady;
   if(audioUrls.has(url.pathname)){audioRequests.push(url.pathname);await audioReady;}
   return route.continue();
  });
@@ -59,6 +63,9 @@ try{
  await page.locator('#session-loading').waitFor();
  const loadingScreen=await page.locator('#session-loading').elementHandle();
  const sessionRoot=await page.locator('main').elementHandle();
+ const loadingBar=await page.getByRole('progressbar',{name:'Approximate loading progress'}).elementHandle();
+ assert.equal(await loadingBar.evaluate(node=>node.value),0,'Progress waits for completed work');
+ assert.equal(await loadingBar.evaluate(node=>node.closest('[aria-busy="true"]')),null,'Loading progress is outside the busy scene subtree');
  await capture('loading-metadata');
  const firstAudio=page.waitForRequest(request=>audioUrls.has(new URL(request.url()).pathname));
  releaseMetadata();await firstAudio;
@@ -67,15 +74,25 @@ try{
  assert.equal(await sessionRoot.evaluate(node=>node===document.querySelector('main')),true,'Session mounts into the existing loading host');
  const loadingPresentation=await loadingScreen.evaluate(node=>{
   const rect=node.getBoundingClientRect(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
-  return {onTop:document.elementFromPoint(x,y)===node,stack:document.elementsFromPoint(x,y).map(element=>({tag:element.tagName,id:element.id,className:element.className}))};
+  return {onTop:node.contains(document.elementFromPoint(x,y)),stack:document.elementsFromPoint(x,y).map(element=>({tag:element.tagName,id:element.id,className:element.className}))};
  });
  assert.equal(loadingPresentation.onTop,true,`Loading message stays above resource initialization: ${JSON.stringify(loadingPresentation.stack)}`);
- assert.equal(await page.locator('main').getAttribute('aria-busy'),'true');
+ assert.equal(await page.locator('main').getAttribute('data-loading'),'true');
+ assert.equal(await page.locator('.viewport').getAttribute('aria-busy'),'true');
  assert.equal(await page.locator('dialog[open]').count(),0,'Start stays hidden until audio is prepared');
- await capture('loading');releaseAudio();
+ const assetProgress=await loadingBar.evaluate(node=>node.value);
+ assert.ok(assetProgress>=15&&assetProgress<=55,'Progress stays incomplete while sound is held');
+ await capture('loading');
+ const firstCab=page.waitForRequest(request=>new URL(request.url()).pathname===cabResourceUrl);
+ releaseAudio();await firstCab;
+ assert.equal(await loadingBar.evaluate(node=>node.value),80,'Both parallel tasks contribute before cab preparation');
+ assert.equal(await loadingScreen.evaluate(node=>node===document.querySelector('#session-loading')),true);
+ await capture('loading-cab');releaseCab();
  const dialog=page.locator('dialog');await dialog.getByRole('heading',{name:'Start',exact:true}).waitFor();await ready();
  assert.equal(await loadingScreen.evaluate(node=>node.isConnected),false,'Loading screen is removed only when the session is ready');
- assert.equal(await sessionRoot.evaluate(node=>node===document.querySelector('main')&&!node.hasAttribute('aria-busy')),true);
+ assert.equal(await loadingBar.evaluate(node=>node.value),100,'Only full readiness completes the bar');
+ assert.equal(await sessionRoot.evaluate(node=>node===document.querySelector('main')&&!node.hasAttribute('data-loading')),true);
+ assert.equal(await page.locator('.viewport').getAttribute('aria-busy'),null);
  const initial=await report();assert.equal(initial.cabKind,'saved-dimensional');assert.equal(initial.snapshot.paused,true);
  assert.equal(initial.audio.buffers,audioAssets.length,'All sound is decoded during black-screen loading');
  assert.equal(initial.audio.enabled,false);assert.deepEqual(initial.audio.playCounts,{});
@@ -117,4 +134,4 @@ try{
  const result={seconds:(performance.now()-started)/1000,integrity,browser:browser.version(),initial,moving,terminal,tunnel,screenshots,errors,failedRequests,httpErrors,externalRequests,method:'Normal catalog/player: loading, doors, traction, horn, responsive saved cab, pause, terminal station jump and dwell, tunnel inspector and scenery eviction. Full driving is verified separately by the fixed-step unit test; screenshots and audio decoding are not visual/listening acceptance.'};
  await writeFile(path.join(out,'report.json'),JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify({result:'PASS',seconds:result.seconds,contentBytes:integrity.bytes,evidence:out}));
-}finally{releaseMetadata();releaseAudio();try{await browser?.close();}finally{await server?.close();}}
+}finally{releaseMetadata();releaseAudio();releaseCab();try{await browser?.close();}finally{await server?.close();}}
