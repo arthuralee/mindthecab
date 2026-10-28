@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {browserAudioDurationSeconds} from '../../src/import/audio';
 const sha=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
 const json=(value:unknown)=>JSON.stringify(value,null,2)+'\n';
-export const savedFAnnouncements='reference-content/f-announcement-repair/saved-v2';
+export const savedFAnnouncements='reference-content/f-announcement-repair/saved-v3';
 
 /** Apply saved source-bound recordings to a private family tree; never reimport scenery. */
 export function repairSavedFAnnouncements(stagedRoot:string,candidateRoot=path.resolve(savedFAnnouncements)) {
@@ -35,13 +35,13 @@ export function repairSavedFAnnouncements(stagedRoot:string,candidateRoot=path.r
     let bytes=loaded.get(resource.file);
     if(!bytes){if(!/^audio\/[a-f0-9]{64}\.(wav|flac|mp3)$/.test(resource.file))throw Error('Unsafe F recovery resource');bytes=readFileSync(path.join(candidateRoot,resource.file));if(sha(bytes)!==resource.sha256||bytes.length!==resource.bytes||Math.abs(browserAudioDurationSeconds(bytes)-resource.duration)>1e-8)throw Error('Changed F recovery audio '+resource.file);loaded.set(resource.file,bytes);}
     const url=prefix+'assets/'+path.posix.basename(resource.file);if(oldPins.has(url))verified(url);else put(url,bytes);
-    service.assets[cue.resourceId]={id:cue.resourceId,kind:'audio',url,sourcePath:resource.sourcePath,sourceSha256:resource.sourceSha256,bytes:resource.bytes,dependencies:[]};
+    service.assets[cue.resourceId]={id:cue.resourceId,kind:'audio',url,sha256:resource.sha256,sourcePath:resource.sourcePath,sourceSha256:resource.sourceSha256,bytes:resource.bytes,dependencies:[]};
     if(!manifest.sources.some((s:any)=>s.path===resource.sourcePath&&s.sha256===resource.sourceSha256))manifest.sources.push({path:resource.sourcePath,sha256:resource.sourceSha256});
     repairs.push({...cue,...(existing?{previousAssetId:existing}:{}),sourcePath:resource.sourcePath,sourceSha256:resource.sourceSha256,outputSha256:resource.sha256,durationSeconds:resource.duration});return cue.resourceId;
    };
    const previous=new Map<string,any>();for(const cue of service.announcements){if(previous.has(cue.id))throw Error('Duplicate F announcement '+cue.id);previous.set(cue.id,cue);}
    if([...previous.keys()].some(id=>!saved.announcements.some((cue:any)=>cue.id===id)))throw Error('Unexpected F announcement; source review required');
-   service.announcements=saved.announcements.map((cue:any)=>{const existing=previous.get(cue.id);if(existing&&(existing.positionMeters!==cue.positionMeters||existing.sourceLine!==cue.sourceLine))throw Error('Changed F announcement anchor '+cue.id);const assetId=bind(cue,existing?.assetId);return existing??{id:cue.id,positionMeters:cue.positionMeters,sourceLine:cue.sourceLine,assetId};});
+   service.announcements=saved.announcements.map((cue:any)=>{const existing=previous.get(cue.id);if(existing&&(existing.positionMeters!==cue.positionMeters||existing.sourceLine!==cue.sourceLine))throw Error('Changed F announcement anchor '+cue.id);const assetId=bind(cue,existing?.assetId);return existing?{...existing,assetId}:{id:cue.id,positionMeters:cue.positionMeters,sourceLine:cue.sourceLine,assetId};});
    for(const cue of saved.stationSounds){const stop=service.serviceStops.find((s:any)=>s.id===cue.stopId);if(!stop)throw Error('Missing F station cue anchor');if(cue.arrival)stop.arrivalAssetId=bind(cue.arrival,stop.arrivalAssetId);if(cue.departure){const previous=stop.departureAssetId;stop.departureAssetId=bind(cue.departure,previous);if(previous!==stop.departureAssetId)stop.departureSoundDurationSeconds=candidate.resources[cue.departure.resourceId].duration;}}
    const after={announcements:service.announcements.length,stationCues:service.serviceStops.reduce((n:number,s:any)=>n+Number(!!s.arrivalAssetId)+Number(!!s.departureAssetId),0)};
    let launchBindings=0;

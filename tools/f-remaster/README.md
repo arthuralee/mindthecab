@@ -28,6 +28,8 @@ Review the candidate through an isolated Vite preview using that public root. `p
 
 Generic family aggregation preserves existing remastered variant IDs, pinned saved assets and explicit per-variant evidence. `pruneRetiredFOwner` removes retired records and unreachable files after assembly, after saved ground application and again at hosting staging. Source hash changes stop this publisher rather than silently rebasing art. A future deliberate source reimport must preserve these saved sibling identities and review conflicts. Full sources/candidates and the old 37-record package remain private; do not restore them as public owners.
 
+Saved F publication reapplies the current guarded announcement candidate after ground assembly and before pruning. The current input is `reference-content/f-announcement-repair/saved-v3/`, with 150 explicit Automatic Local corrections authored in `content/f-automatic-announcement-corrections.json`. Preserve it alongside the saved art/ground inputs. Missing or changed correction inputs stop publication; hosting rejects older owners that would restore the erroneous Automatic Local bindings. This is an audio-binding correction using original recordings, not a runtime behavior or sound-generation step. Manual cases documented by the audit remain a separate unresolved content task.
+
 Focused verification:
 
 ```sh

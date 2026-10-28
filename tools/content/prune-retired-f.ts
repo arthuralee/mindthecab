@@ -28,8 +28,12 @@ export function activateFPackagePruning(workRoot:string){
  assert.equal(sha(readFileSync(path.join(publicRoot,'content/catalog.json'))),record.catalogSha256,'Catalog changed; restage');assert.deepEqual(snapshot(publicRoot),record.owners,'Owners changed; restage');
  const verification=verifyCanonicalContent(stage),manifest=readFileSync(path.join(stage,owner,'manifest.json'));
  assert.equal(sha(manifest),record.pruning.manifestSha256,'Pruned stage changed');
- const displaced=path.join(workRoot,'displaced-owner');renameSync(path.join(publicRoot,owner),displaced);
- try{renameSync(path.join(stage,owner),path.join(publicRoot,owner));}catch(error){renameSync(displaced,path.join(publicRoot,owner));throw error;}
+ const catalogFile=path.join(publicRoot,'content/catalog.json'),oldCatalog=readFileSync(catalogFile),nextCatalog=readFileSync(path.join(stage,'content/catalog.json'));
+ assert.equal(sha(nextCatalog),record.nextCatalogSha256??record.catalogSha256,'Staged catalog changed');
+ assert.deepEqual(snapshot(publicRoot),record.owners,'Owners changed during verification');assert.equal(sha(readFileSync(catalogFile)),record.catalogSha256,'Catalog changed during verification');
+ const displaced=path.join(workRoot,'displaced-owner');renameSync(path.join(publicRoot,owner),displaced);let installed=false;
+ try{renameSync(path.join(stage,owner),path.join(publicRoot,owner));installed=true;if(!oldCatalog.equals(nextCatalog)){const temporary=catalogFile+'.f-content.tmp';writeFileSync(temporary,nextCatalog);renameSync(temporary,catalogFile);}}
+ catch(error){if(installed)rmSync(path.join(publicRoot,owner),{recursive:true});renameSync(displaced,path.join(publicRoot,owner));writeFileSync(catalogFile,oldCatalog);throw error;}
  // Exact old owner already saved under original-public; discard only this duplicate.
  rmSync(displaced,{recursive:true});const result={...record,verification,activated:true};writeFileSync(path.join(workRoot,'activation.json'),json(result));return result;
 }

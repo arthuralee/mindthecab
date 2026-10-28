@@ -21,20 +21,18 @@ export function createFAnnouncementResolver(soundRoot:string) {
   const exact=find(key);if(exact)return {relative:exact,reason:'exact source recording'};
   const stem=key.replace(/\.[^.]+$/,''),sameStem=files.filter(file=>file.replace(/\.[^.]+$/,'').toLowerCase()===stem);
   if(sameStem.length>1)throw Error(`Ambiguous F audio extension repair: ${requested}`);
-  if(sameStem.length===1)return {relative:sameStem[0],reason:'same directory and filename stem; corrected audio extension'};
+  if(sameStem.length===1)throw Error(`Unreviewed audio extension substitution: ${requested}; use an explicit source-pinned correction`);
   if(key.startsWith('culvers/f6/')){
    const [,name,role]=/^culvers\/f6\/(.+)_(arr1?|dep)\.[^.]+$/.exec(key)??[];
    const station=f6Aliases[name]??(name==='delancey'&&role==='arr1'?'Delancey':undefined);
-   if(station){const target=find(`CulverS/F6/${station}_${role==='arr1'?'arr':role}.wav`);if(target)return {relative:target,reason:'explicit same-set station filename correction'};}
-   // These four departure roles are absent in F6. The matching source F5 cue
-   // keeps its station/role; the recorded substitution may have a different voice.
-   if(['75_dep','sutphin_dep','169_dep','last_dep'].includes(path.posix.basename(stem))){const target=find(stem.replace('/f6/','/f5/')+'.flac');if(target)return {relative:target,reason:'missing F6 departure recording; matching station/role from supplied F5 set'};}
+   if(station&&key.endsWith('.wav')){const target=find(`CulverS/F6/${station}_${role==='arr1'?'arr':role}.wav`);if(target)return {relative:target,reason:'explicit same-set station filename correction'};}
+   // Missing manual roles require an explicit decision, never a different set.
+   if(['75_dep','sutphin_dep','169_dep','last_dep'].includes(path.posix.basename(stem)))throw Error(`Missing same-set departure recording: ${requested}; an explicit content decision is required`);
   }
   if(key.startsWith('culvers/f8/')){
    const target=find(key.replace('/f8/','/f5/'));
-   // F8 shares 82 byte-identical supplied files with F5, with its distinct
-   // existing route-specific clips left intact. Recover only absent base clips.
-   if(target)return {relative:target,reason:'missing F8 base recording; supplied sibling F5 set (82 shared byte-identical files)'};
+   // Similar sibling sets do not authorize an unreviewed replacement.
+   if(target)throw Error(`Unreviewed cross-set audio substitution: ${requested}; use an explicit source-pinned correction`);
   }
  };
 }

@@ -12,6 +12,7 @@ import {createR2Client, S3Remote} from './s3Remote';
 import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 import {applyLibraryMetadata} from '../content/libraryMetadata';
 import {applyFServiceSelection,pruneRetiredFOwner} from '../content/fServiceSelection';
+import {assertAppliedAnnouncementCorrections} from '../content/author-announcement-corrections';
 
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -100,6 +101,7 @@ async function main() {
   const source = applyLibraryMetadata(applyFServiceSelection(JSON.parse(sourceBytes.toString()) as ContentLibrary));
   const selected = selection(source, options.selected, options.all);
   const staged = stage(options.publicRoot, source, selected);
+  assertAppliedAnnouncementCorrections(staged.root,path.resolve('content/f-automatic-announcement-corrections.json'));
   if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed while staging.');
   const versions: NonNullable<ContentLibrary['packageVersions']> = {routes: {}, trains: {}};
   const upload: UploadFile[] = [];

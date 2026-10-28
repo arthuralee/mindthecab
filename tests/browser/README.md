@@ -23,6 +23,9 @@ BASE_URL=http://127.0.0.1:5173 node tools/ui/capture-route.mjs island-line-full-
 # Capture actual audio for one service through its first arrival.
 SERVICE_ID=island-line-full-remastered-a246-remastered node tests/browser/capture-service-audio.mjs
 
+# Capture explicit station/approach calls through the normal loader and audio player.
+BASE_URL=http://127.0.0.1:4192 EVIDENCE_DIR=<fresh-directory> node tests/browser/capture-service-audio.mjs --cues <cue-plan.json>
+
 # Check that delivery hold/resume preserves in-flight announcements.
 SERVICE_ID=island-line-full-remastered-a246-remastered node tests/browser/audio-delivery-hold.mjs
 
@@ -36,6 +39,8 @@ node tests/browser/check-audio-decode.mjs <benchmark-report.json> <new-result.js
 `capture-route.mjs` accepts a service ID, comma-separated distances and an optional new evidence directory. It checks the exact rendered distance, completed loading and fresh frames before saving screenshots and a JSON report. `HEADLESS=1` is available for mechanical checks; viewport defaults to 1440×900 and can be set with `VIEWPORT_WIDTH`/`VIEWPORT_HEIGHT`. Run twice at identical positions/frame sizes against separately served source/candidate stages for before/after evidence. Retired source services require their deliberately restored private stage.
 
 `capture-service-audio.mjs` accepts `SERVICE_ID`, optional `COMPARE_SERVICE_ID`, `EVIDENCE_DIR` and `MAX_TICKS` (default 15000). Two-service comparison requires identical tick-addressed simulation/command hashes. Both are captured in the same run; no earlier recording is silently reused. It records actual TrainAudio in real time until 22 seconds after first arrival, or the tick bound; a missing arrival fails the check. A single capture makes no comparison claim. The scripts use the existing source recordings and never author replacements. Choose a fresh evidence directory for each run.
+
+Optional `--cues <plan.json>` instead takes an explicit JSON array of `{serviceId,role,cueId?|stopId?,sourceSha256,deliverySha256,durationSeconds}`. Roles are `approach`, `arrival`, `departure`; durations are bounded to 60 seconds. It loads each normal session including launch overrides, verifies the selected asset's source identity and actual fetched bytes, sends the corresponding event to the ordinary `TrainAudio`, checks exactly one play, and records the full call. It is targeted playback evidence, not a simulation-trigger/whole-route driving test or human listening acceptance. This mode does not use `MAX_TICKS` or compare different services' replay hashes. Both modes close their browser; stop a separately started preview server after review.
 
 The analyzer accepts one or more capture paths, optional repeated `--loop` paths and a required new `--output` report. It checks finite samples, full-scale counts, RMS, stereo silence and optional loop endpoint jumps. `--cues <json>` supplies a JSON array of `{ "label": "departure", "sourceStartSeconds": 10, "durationSeconds": 5 }` to export review WAV excerpts. No route IDs, train owners or fixed milestone cue timings are assumed. Metrics do not establish perceptual quality.
 

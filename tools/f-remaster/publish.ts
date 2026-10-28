@@ -8,6 +8,7 @@ import {verifyCanonicalContent} from '../content/verify';
 import {applyLibraryMetadata} from '../content/libraryMetadata';
 import {applyFServiceSelection,F_SERVICE_SELECTION,isRetiredFRoute,pruneRetiredFOwner} from '../content/fServiceSelection';
 import {retainSavedGround} from './ground';
+import {repairSavedFAnnouncements} from '../content/repair-f-announcements';
 const sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const family='nyc-f-remastered',prefix=`/content/routes/${family}/`;
@@ -108,6 +109,7 @@ export function stageFRemaster(candidate:string,workRoot:string,publicRoot=path.
  manifest.files=[...pins.values()].sort((a,b)=>a.url.localeCompare(b.url));manifest.buildId=sha(json({variants:manifest.variants,files:manifest.files})).slice(0,24);
  writeFileSync(path.join(stage,prefix,'manifest.json'),json(manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(applyLibraryMetadata(applyFServiceSelection(catalog))));
  const ground=retainSavedGround(stage,parentManifest,publicRoot,F_SERVICE_SELECTION.retainedSourceIds.map(id=>id+'-remastered'));
+ repairSavedFAnnouncements(stage);
  const pruning=pruneRetiredFOwner(stage,JSON.parse(readFileSync(path.join(stage,'content/catalog.json'),'utf8')));
  const record={schemaVersion:1,candidate:path.resolve(candidate),publicRoot,stage,catalogSha256:sha(catalogBytes),sourceManifestSha256:liveSourceManifestBytes?sha(liveSourceManifestBytes):null,targetManifestSha256:sha(targetManifestBytes),summaries,ground,pruning,buildId:pruning?.buildId??ground?.buildId??manifest.buildId};
  mkdirSync(workRoot,{recursive:true});writeFileSync(path.join(workRoot,'staging.json'),json(record));

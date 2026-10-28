@@ -1,5 +1,7 @@
 # Retained F announcement forensics
 
+Subsequent update: the 150 Automatic Local findings were corrected and published in the [Automatic F repair](f-automatic-announcement-repair.md). The 28 Manual findings remain separate. The following records the pre-repair audit state.
+
 27 October 2026. Arthur requested auditing station/route calls, initially suggested FLAC versus WAV as a clue, then explicitly requested independent forensics and prioritizing mistakes introduced by our import/repair/consolidation. This is an audit. No content, operating data, catalog, application or production package was changed.
 
 ## Finding: our repair chose the wrong recording family
