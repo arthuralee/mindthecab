@@ -3,12 +3,8 @@ import { createServer } from 'vite';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import {contentTypeForPath} from '../../src/content/mediaTypes';
 
-const mime: Record<string, string> = {
-  '.json': 'application/json', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.wav': 'audio/wav',
-  '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.md': 'text/plain; charset=utf-8',
-};
 
 /** Partial overlays fall through to live content; a complete stage supplies its own catalog. */
 export function previewFile(root: string, requestUrl: string): string | undefined {
@@ -40,7 +36,7 @@ export async function startContentPreview(directory: string, port = 4192, option
           }
           return next();
         }
-        response.setHeader('Content-Type', mime[path.extname(file)] ?? 'application/octet-stream');
+        response.setHeader('Content-Type', contentTypeForPath(file));
         response.setHeader('Cache-Control', 'no-store');
         response.end(readFileSync(file));
       });

@@ -26,6 +26,16 @@ function fixture() {
   return {request, reads, heads, files};
 }
 describe('hosted content Worker', () => {
+  it('serves FLAC with native audio metadata for full, HEAD and range requests', async () => {
+    const {request, files} = fixture(), key='content/packages/trains/example/v1/sample.flac';
+    files.set(key,new Uint8Array([102,76,97,67,0,1,2,3]));
+    for(const init of [undefined,{method:'HEAD'},{headers:{Range:'bytes=0-3'}}]){
+      const result=await request('/'+key,init);
+      expect(result.headers.get('Content-Type')).toBe('audio/flac');
+      expect(result.headers.get('Content-Encoding')).toBeNull();
+      expect(result.status).toBe(init?.headers?206:200);
+    }
+  });
   it('keeps catalog uncached and returns true content errors', async () => {
     const {request, reads} = fixture();
     expect((await request('/content/catalog.json')).headers.get('Cache-Control')).toBe('no-store');

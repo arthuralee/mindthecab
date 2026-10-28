@@ -5,7 +5,7 @@ interface Env { CONTENT_BUCKET: R2Bucket; ASSETS: {fetch(request: Request): Prom
 
 const packagePath = /^\/content\/packages\/(routes|trains)\/([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9-]*)\/(.+)$/;
 const safeTail = (tail: string) => tail.split('/').every(part => part && part !== '.' && part !== '..' && /^[a-zA-Z0-9_.-]+$/.test(part));
-const mime = (key: string) => key.endsWith('.json') || key.endsWith('.gltf') ? 'application/json; charset=utf-8' : key.endsWith('.png') ? 'image/png' : key.endsWith('.jpg') || key.endsWith('.jpeg') ? 'image/jpeg' : key.endsWith('.webp') ? 'image/webp' : key.endsWith('.ogg') ? 'audio/ogg' : key.endsWith('.wav') ? 'audio/wav' : key.endsWith('.bin') ? 'application/octet-stream' : 'application/octet-stream';
+import {contentTypeForPath as mime} from '../content/mediaTypes';
 function accessAllowed(_request: Request): boolean { return true; } // Entitlement check belongs here, before cache lookup.
 function responseHeaders(object: R2Object, key: string, encoding?: string): Headers {
   const headers = new Headers({

@@ -18,7 +18,7 @@ interface Plan {
  id:string; title:string; city:string; trainId:string; trainTitle:string; blockMeters:number; speedMps:number;
  segments:{lengthMeters:number;radiusMeters:number;gradient:number}[]; stops:ImportedStop[];
  tunnel:{startMeters:number;endMeters:number}; window:SceneryWindowSettings;
- colors:Record<string,Color>; tones:{id:string;frequencyHz:number;seconds:number;gain:number}[];
+ colors:Record<string,Color>; tones:{id:string;frequencyHz:number;seconds:number;gain:number;file:string;sha256:string}[];
 }
 type Cuboid={name:string;at:[number,number,number];size:[number,number,number];color:Color};
 const sha=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
@@ -28,13 +28,18 @@ export function buildDevelopmentFixture(sourceDirectory:string, outputDirectory:
  const source=path.resolve(sourceDirectory), output=path.resolve(outputDirectory);
  const planBytes=readFileSync(path.join(source,'plan.json')), trainBytes=readFileSync(path.join(source,'train.dat'));
  const p:Plan=JSON.parse(planBytes.toString());
+ const audioInputs=new Map(p.tones.map(tone=>{
+  if(!/^audio\/[a-z0-9-]+\.flac$/.test(tone.file))throw Error('Invalid saved fixture audio path');
+  const bytes=readFileSync(path.join(source,tone.file));if(sha(bytes)!==tone.sha256)throw Error('Changed saved fixture audio '+tone.file);
+  return[tone.id,bytes] as const;
+ }));
  for(const id of [p.id,p.trainId])if(!/^[a-z0-9][a-z0-9-]*$/.test(id))throw Error('Invalid fixture owner identity');
  if(p.segments.some(s=>!Number.isInteger(s.lengthMeters/p.blockMeters)))throw Error('Segments must contain whole track blocks');
  // Refuse an existing destination, including public/; author into a new stage, then deliberately review/copy it.
  mkdirSync(output);
  const tooling=['tools/fixtures/build.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/track.ts','src/import/train.ts'];
  const repository=fileURLToPath(new URL('../../',import.meta.url));
- const sources=[{path:'plan.json',sha256:sha(planBytes)},{path:'train.dat',sha256:sha(trainBytes)},...tooling.map(file=>({path:file,sha256:sha(readFileSync(path.join(repository,file)))}))];
+ const sources=[{path:'plan.json',sha256:sha(planBytes)},{path:'train.dat',sha256:sha(trainBytes)},...p.tones.map(tone=>({path:tone.file,sha256:tone.sha256})),...tooling.map(file=>({path:file,sha256:sha(readFileSync(path.join(repository,file)))}))];
  const inputHash=sha(json(sources));
  const buildId=`fixture-${inputHash.slice(0,20)}`;
  const routeRoot=`/content/routes/${p.id}`, trainRoot=`/content/trains/${p.trainId}`;
@@ -103,7 +108,9 @@ export function buildDevelopmentFixture(sourceDirectory:string, outputDirectory:
   const rate=8000,n=Math.round(rate*tone.seconds),wav=Buffer.alloc(44+n*2);
   wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(rate,24);wav.writeUInt32LE(rate*2,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(n*2,40);
   for(let i=0;i<n;i++){const envelope=tone.id==='motor'||tone.id==='rolling'?1:Math.min(1,i/80,(n-1-i)/80);wav.writeInt16LE(Math.round(32767*tone.gain*envelope*Math.sin(2*Math.PI*tone.frequencyHz*i/rate)),44+i*2);}
-  const pin=put(trainRoot,tone.id+'.wav',wav);assets[tone.id]={id:tone.id,kind:'audio',url:pin.url,bytes:pin.bytes,sourcePath:`authored/${tone.id}.wav`,sourceSha256:pin.sha256,dependencies:[]};
+  const flac=audioInputs.get(tone.id)!,packed=flac.readBigUInt64BE(18);
+  if(flac.toString('ascii',0,4)!=='fLaC'||Number(packed>>44n)!==rate||Number((packed>>41n)&7n)!==0||Number((packed>>36n)&31n)+1!==16||Number(packed&0xfffffffffn)!==n||!flac.subarray(26,42).equals(createHash('md5').update(wav.subarray(44)).digest()))throw Error('Saved FLAC differs from authored tone; regenerate it before rebuilding');
+  const pin=put(trainRoot,tone.id+'.flac',flac);assets[tone.id]={id:tone.id,kind:'audio',url:pin.url,bytes:pin.bytes,sourcePath:`authored/${tone.id}.wav`,sourceSha256:sha(wav),dependencies:[]};
  }
  put(trainRoot,'train.json',json(train));put(trainRoot,'panel.json',json({schemaVersion:1,elements:[]}));
  const cab=cuboids(trainRoot,'cab',[

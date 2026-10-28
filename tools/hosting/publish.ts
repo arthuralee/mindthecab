@@ -13,10 +13,10 @@ import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 import {applyLibraryMetadata} from '../content/libraryMetadata';
 import {applyFServiceSelection,pruneRetiredFOwner} from '../content/fServiceSelection';
 import {assertAppliedAnnouncementCorrections} from '../content/author-announcement-corrections';
+import {contentTypeForPath as contentType} from '../../src/content/mediaTypes';
 
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
-const contentType = (file: string) => /\.(json|gltf)$/.test(file) ? 'application/json' : /\.svg$/.test(file) ? 'image/svg+xml' : /\.png$/.test(file) ? 'image/png' : /\.jpe?g$/.test(file) ? 'image/jpeg' : /\.webp$/.test(file) ? 'image/webp' : /\.ogg$/.test(file) ? 'audio/ogg' : /\.wav$/.test(file) ? 'audio/wav' : 'application/octet-stream';
 function filesIn(root: string): string[] {
   const result: string[] = [];
   const visit = (dir: string) => {for (const name of readdirSync(dir)) { const file = path.join(dir, name), info = lstatSync(file); if (info.isSymbolicLink()) throw Error(`Symlink in package: ${file}`); if (info.isDirectory()) visit(file); else if (info.isFile()) result.push(file); else throw Error(`Unsupported package entry: ${file}`); }};

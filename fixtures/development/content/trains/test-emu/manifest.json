@@ -1,18 +1,34 @@
 {
   "schemaVersion": 2,
-  "buildId": "fixture-31ad098735bfab37a7ba",
+  "buildId": "fixture-209cf07d44511485722c",
   "sources": [
     {
       "path": "plan.json",
-      "sha256": "4d746bbb3be99f1443a936a4beedc3f3db30771f486c0331de9cb278e9a54ae4"
+      "sha256": "65b7403e471740b31a9973a5efcc936f6d9096f4d7d737ffec43ce8ec3b1338d"
     },
     {
       "path": "train.dat",
       "sha256": "742dd1720143fc1e96e879bd1a41c0a56160ece697fef34c4b2128a932759234"
     },
     {
+      "path": "audio/motor.flac",
+      "sha256": "06f505750f2376cbbddad0d4576f5d2d93821c17eeb2667972b6499c0a8d9d07"
+    },
+    {
+      "path": "audio/rolling.flac",
+      "sha256": "1b893473c86f591a5f33726877bba476226b0e97730902e3bb069ac0f528afd8"
+    },
+    {
+      "path": "audio/door.flac",
+      "sha256": "7b2a3700310a20def5193e728af834b63a7c6ed87a05b890d9f474773c5c640b"
+    },
+    {
+      "path": "audio/horn.flac",
+      "sha256": "a9078c65e36af615775c5993ee26a5678c3389f36b679fa641c7e5b690ac68e5"
+    },
+    {
       "path": "tools/fixtures/build.ts",
-      "sha256": "59ae767dc5c50b40298d757ac2fedb74c0b12d8a1549b7fb75325e71361764a4"
+      "sha256": "f39dbde255b431b37ab5d1be059d26bbeacd694c002e59836bdffb9ccd3daa7b"
     },
     {
       "path": "tools/remaster/meshPrimitives.ts",
@@ -44,24 +60,24 @@
       "sha256": "97e94f4bbf249c80dfd4932996f383d95eddf28d13407a4be7e2e5d12e8fe459"
     },
     {
-      "url": "/content/trains/test-emu/motor.wav",
-      "bytes": 4044,
-      "sha256": "062e1677d673bc4f7240a896bc2abe1f462a97daf7383f73524152f30554d6b8"
+      "url": "/content/trains/test-emu/motor.flac",
+      "bytes": 645,
+      "sha256": "06f505750f2376cbbddad0d4576f5d2d93821c17eeb2667972b6499c0a8d9d07"
     },
     {
-      "url": "/content/trains/test-emu/rolling.wav",
-      "bytes": 4044,
-      "sha256": "69ae0363e51fc9545aef53d8510391e1c2ab4255b6ce8d68011f663a7f264bec"
+      "url": "/content/trains/test-emu/rolling.flac",
+      "bytes": 706,
+      "sha256": "1b893473c86f591a5f33726877bba476226b0e97730902e3bb069ac0f528afd8"
     },
     {
-      "url": "/content/trains/test-emu/door.wav",
-      "bytes": 3244,
-      "sha256": "74df9aa787cdc791cbc609ca99f975dcab9b55641e1bba9cbb17c15d0967a24b"
+      "url": "/content/trains/test-emu/door.flac",
+      "bytes": 704,
+      "sha256": "7b2a3700310a20def5193e728af834b63a7c6ed87a05b890d9f474773c5c640b"
     },
     {
-      "url": "/content/trains/test-emu/horn.wav",
-      "bytes": 4844,
-      "sha256": "5f5b5e844491bf9efc0de888e5bea048badc7bac1bf737c9beccc3a94d7ec40c"
+      "url": "/content/trains/test-emu/horn.flac",
+      "bytes": 1066,
+      "sha256": "a9078c65e36af615775c5993ee26a5678c3389f36b679fa641c7e5b690ac68e5"
     },
     {
       "url": "/content/trains/test-emu/train.json",
@@ -80,8 +96,8 @@
     },
     {
       "url": "/content/trains/test-emu/cab-delivery.json",
-      "bytes": 2453,
-      "sha256": "579b588b2da3c6275475cb6ca49267213d7993c02142208c10fbbb958577d448"
+      "bytes": 2829,
+      "sha256": "e7cf0c1f41d43f3ea124a078cf9cc1e17ce537ea864314bb4bf8d047e829134c"
     }
   ],
   "variants": {
@@ -94,8 +110,8 @@
         "motor": {
           "id": "motor",
           "kind": "audio",
-          "url": "/content/trains/test-emu/motor.wav",
-          "bytes": 4044,
+          "url": "/content/trains/test-emu/motor.flac",
+          "bytes": 645,
           "sourcePath": "authored/motor.wav",
           "sourceSha256": "062e1677d673bc4f7240a896bc2abe1f462a97daf7383f73524152f30554d6b8",
           "dependencies": []
@@ -103,8 +119,8 @@
         "rolling": {
           "id": "rolling",
           "kind": "audio",
-          "url": "/content/trains/test-emu/rolling.wav",
-          "bytes": 4044,
+          "url": "/content/trains/test-emu/rolling.flac",
+          "bytes": 706,
           "sourcePath": "authored/rolling.wav",
           "sourceSha256": "69ae0363e51fc9545aef53d8510391e1c2ab4255b6ce8d68011f663a7f264bec",
           "dependencies": []
@@ -112,8 +128,8 @@
         "door": {
           "id": "door",
           "kind": "audio",
-          "url": "/content/trains/test-emu/door.wav",
-          "bytes": 3244,
+          "url": "/content/trains/test-emu/door.flac",
+          "bytes": 704,
           "sourcePath": "authored/door.wav",
           "sourceSha256": "74df9aa787cdc791cbc609ca99f975dcab9b55641e1bba9cbb17c15d0967a24b",
           "dependencies": []
@@ -121,8 +137,8 @@
         "horn": {
           "id": "horn",
           "kind": "audio",
-          "url": "/content/trains/test-emu/horn.wav",
-          "bytes": 4844,
+          "url": "/content/trains/test-emu/horn.flac",
+          "bytes": 1066,
           "sourcePath": "authored/horn.wav",
           "sourceSha256": "5f5b5e844491bf9efc0de888e5bea048badc7bac1bf737c9beccc3a94d7ec40c",
           "dependencies": []

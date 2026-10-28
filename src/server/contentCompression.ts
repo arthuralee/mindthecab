@@ -3,6 +3,7 @@ import { resolve, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 import type { Connect } from 'vite';
+import {contentTypeForPath} from '../content/mediaTypes';
 const compress = promisify(gzip);
 export function acceptsGzip(header: string | undefined): boolean {
     const entries = (header ?? '').toLowerCase().split(',').map(value => {
@@ -49,7 +50,7 @@ export function compressedContent(root: string): Connect.NextHandleFunction {
         }
         void entry.promise.then(bytes => {
             response.setHeader('Content-Encoding', 'gzip');
-            response.setHeader('Content-Type', pathname.endsWith('.gltf') ? 'model/gltf+json' : pathname.endsWith('.json') ? 'application/json' : pathname.endsWith('.wav') ? 'audio/wav' : 'application/octet-stream');
+            response.setHeader('Content-Type', contentTypeForPath(pathname));
             response.setHeader('Content-Length', bytes.length);
             response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
             response.statusCode = 200;

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "id": "test-emu",
-  "buildId": "fixture-31ad098735bfab37a7ba",
+  "buildId": "fixture-209cf07d44511485722c",
   "resources": {
     "cab": {
       "url": "/content/trains/test-emu/cab.gltf",
@@ -67,13 +67,17 @@
     "maxBrakeNotch": 3
   },
   "provenance": {
-    "sourceBuildId": "fixture-31ad098735bfab37a7ba",
+    "sourceBuildId": "fixture-209cf07d44511485722c",
     "tool": "tools/fixtures/build.ts",
     "approvedStudy": "Authored functional test fixture; no real-world fidelity claim.",
     "sourceHashes": {
-      "plan.json": "4d746bbb3be99f1443a936a4beedc3f3db30771f486c0331de9cb278e9a54ae4",
+      "plan.json": "65b7403e471740b31a9973a5efcc936f6d9096f4d7d737ffec43ce8ec3b1338d",
       "train.dat": "742dd1720143fc1e96e879bd1a41c0a56160ece697fef34c4b2128a932759234",
-      "tools/fixtures/build.ts": "59ae767dc5c50b40298d757ac2fedb74c0b12d8a1549b7fb75325e71361764a4",
+      "audio/motor.flac": "06f505750f2376cbbddad0d4576f5d2d93821c17eeb2667972b6499c0a8d9d07",
+      "audio/rolling.flac": "1b893473c86f591a5f33726877bba476226b0e97730902e3bb069ac0f528afd8",
+      "audio/door.flac": "7b2a3700310a20def5193e728af834b63a7c6ed87a05b890d9f474773c5c640b",
+      "audio/horn.flac": "a9078c65e36af615775c5993ee26a5678c3389f36b679fa641c7e5b690ac68e5",
+      "tools/fixtures/build.ts": "f39dbde255b431b37ab5d1be059d26bbeacd694c002e59836bdffb9ccd3daa7b",
       "tools/remaster/meshPrimitives.ts": "b1b806fa6b2a6f9d7223f1fb27d7636b929918cc996128617a087ef8a8c09788",
       "src/import/gltf.ts": "a8c506a811d757de790406f38ede7dea17e84f1edbf1155221a5143977d30ce1",
       "src/import/track.ts": "32aa4584030c8a7679665f042c2175d5fc29f01909e72c1444c98112626805e5",

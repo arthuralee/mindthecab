@@ -1,18 +1,34 @@
 {
   "schemaVersion": 2,
-  "buildId": "fixture-31ad098735bfab37a7ba",
+  "buildId": "fixture-209cf07d44511485722c",
   "sources": [
     {
       "path": "plan.json",
-      "sha256": "4d746bbb3be99f1443a936a4beedc3f3db30771f486c0331de9cb278e9a54ae4"
+      "sha256": "65b7403e471740b31a9973a5efcc936f6d9096f4d7d737ffec43ce8ec3b1338d"
     },
     {
       "path": "train.dat",
       "sha256": "742dd1720143fc1e96e879bd1a41c0a56160ece697fef34c4b2128a932759234"
     },
     {
+      "path": "audio/motor.flac",
+      "sha256": "06f505750f2376cbbddad0d4576f5d2d93821c17eeb2667972b6499c0a8d9d07"
+    },
+    {
+      "path": "audio/rolling.flac",
+      "sha256": "1b893473c86f591a5f33726877bba476226b0e97730902e3bb069ac0f528afd8"
+    },
+    {
+      "path": "audio/door.flac",
+      "sha256": "7b2a3700310a20def5193e728af834b63a7c6ed87a05b890d9f474773c5c640b"
+    },
+    {
+      "path": "audio/horn.flac",
+      "sha256": "a9078c65e36af615775c5993ee26a5678c3389f36b679fa641c7e5b690ac68e5"
+    },
+    {
       "path": "tools/fixtures/build.ts",
-      "sha256": "59ae767dc5c50b40298d757ac2fedb74c0b12d8a1549b7fb75325e71361764a4"
+      "sha256": "f39dbde255b431b37ab5d1be059d26bbeacd694c002e59836bdffb9ccd3daa7b"
     },
     {
       "path": "tools/remaster/meshPrimitives.ts",
@@ -61,7 +77,7 @@
     {
       "url": "/content/routes/harbour-test/service.json",
       "bytes": 42181,
-      "sha256": "76b1fa0df3693f38221d844017a946faba204c3d33b1335812c5754b093bf268"
+      "sha256": "4c83293bca5d49b6555ebfd056e5dc3c63824297e9e78da0a7883e9663915416"
     }
   ],
   "variants": {
