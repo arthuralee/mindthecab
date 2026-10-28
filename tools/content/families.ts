@@ -8,6 +8,7 @@ import {applyApprovedTrainRetirements,approvedTrainRetirements} from './trainRet
 import {applyApprovedRouteRetirements,pruneRetiredIslandOwner,pruneRetiredTsuenWanOwner,islandRetirementActive,ISLAND_ROUTE_RETIREMENT} from './routeRetirements';
 import {repairSavedFAnnouncements} from './repair-f-announcements';
 import {repairSavedPiccadillyAnnouncements} from './repair-piccadilly-announcements';
+import {applySavedPiccadillyCard} from './piccadilly-card-announcements';
 import {repairSavedCabBrightness} from './repair-brightness';
 import {repairSavedC341Brightness} from '../c341-remaster/brightness';
 import {pruneRetiredFOwner} from './fServiceSelection';
@@ -119,6 +120,7 @@ export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,
  pruneRetiredTsuenWanOwner(destinationRoot,catalog);
  repairSavedFAnnouncements(destinationRoot);
  repairSavedPiccadillyAnnouncements(destinationRoot);
+ applySavedPiccadillyCard(destinationRoot);
  repairSavedCabBrightness(destinationRoot);
  repairSavedC341Brightness(destinationRoot);
  pruneRetiredFOwner(destinationRoot,catalog);
@@ -159,6 +161,7 @@ export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalo
   writeFileSync(path.join(stage,'content/catalog.json'),json(applyLibraryMetadata(next)));
   repairSavedFAnnouncements(stage);
   repairSavedPiccadillyAnnouncements(stage);
+  applySavedPiccadillyCard(stage);
   repairSavedCabBrightness(stage);
   repairSavedC341Brightness(stage);
   pruneRetiredFOwner(stage,next);

@@ -67,10 +67,19 @@ async function capturePlannedCues(page,serviceId,selections){return page.evaluat
   const cue=selection.role==='approach'?service.announcements.find(c=>c.id===selection.cueId):service.serviceStops.find(s=>s.id===selection.stopId),assetId=selection.role==='approach'?cue?.assetId:cue?.[selection.role+'AssetId'],asset=service.assets[assetId];
   if(!asset||asset.sourceSha256!==selection.sourceSha256||asset.sha256!==selection.deliverySha256)throw Error('Runtime announcement source differs from reviewed selection');
   const response=await fetch(contentUrl(asset.url));if(!response.ok)throw Error('Announcement response failed');const body=await response.arrayBuffer(),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',body))).map(v=>v.toString(16).padStart(2,'0')).join('');if(digest!==selection.deliverySha256)throw Error('Delivered announcement bytes differ from the reviewed recording');
+  const decoded=await new OfflineAudioContext(1,1,48000).decodeAudioData(body.slice(0));
+  if(Math.abs(decoded.duration-selection.durationSeconds)>.001)throw Error('Planned capture duration differs from the complete recording');
   const before=audio.resources().playCounts[assetId]??0;audio.setEnvironment(cue.positionMeters);audio.update(state,[{id:'review-'+index,type:selection.role==='approach'?'announcement':selection.role+'Cue',assetId}]);
   if(audio.resources().playCounts[assetId]!==before+1)throw Error('Selected announcement did not play once');
-  cues.push({role:selection.role,cueId:selection.cueId,stopId:selection.stopId,assetId,sourcePath:asset.sourcePath,sourceSha256:asset.sourceSha256,deliverySha256:asset.sha256,contextTimeSeconds:audio.resources().contextTimeSeconds});
-  await new Promise(resolve=>setTimeout(resolve,(selection.durationSeconds+.15)*1000));
+  const contextTimeSeconds=audio.resources().contextTimeSeconds,deadline=performance.now()+(selection.durationSeconds+15)*1000;
+  // Startup/resume and a busy renderer can leave the audio clock behind wall time.
+  // Keep the complete call, rather than ending a recording with its voice still live.
+  while(audio.resources().contextTimeSeconds<contextTimeSeconds+decoded.duration+.15){
+   if(performance.now()>deadline)throw Error('Audio clock did not complete the selected call');
+   await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  if(audio.resources().oneShots!==0)throw Error('Selected announcement did not finish naturally');
+  cues.push({role:selection.role,cueId:selection.cueId,stopId:selection.stopId,assetId,sourcePath:asset.sourcePath,sourceSha256:asset.sourceSha256,deliverySha256:asset.sha256,contextTimeSeconds,endedAtContextSeconds:audio.resources().contextTimeSeconds,durationSeconds:decoded.duration,naturallyCompleted:true});
  }
  const blob=await audio.stopCapture(),resources=audio.resources();audio.pause();const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(const b of bytes)binary+=String.fromCharCode(b);
  return{base64:btoa(binary),serviceId,cues,resources,buildId:manifest.buildId,userAgent:navigator.userAgent};

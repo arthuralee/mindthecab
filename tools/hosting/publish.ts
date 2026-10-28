@@ -13,6 +13,7 @@ import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 import {applyLibraryMetadata} from '../content/libraryMetadata';
 import {applyFServiceSelection,pruneRetiredFOwner} from '../content/fServiceSelection';
 import {assertAppliedAnnouncementCorrections} from '../content/author-announcement-corrections';
+import {assertPiccadillyCardPublication} from '../content/piccadilly-card-announcements';
 import {contentTypeForPath as contentType} from '../../src/content/mediaTypes';
 import {assertFlacPublicationReviewed} from '../content/flac-delivery';
 import {buildPlayableDelivery} from '../content/playable-delivery';
@@ -111,7 +112,9 @@ async function main() {
   const sourceBytes = readFileSync(path.join(options.publicRoot, 'content/catalog.json'));
   const source = applyLibraryMetadata(applyFServiceSelection(JSON.parse(sourceBytes.toString()) as ContentLibrary));
   const selected = selection(source, options.selected, options.all);
-  const staged = prepareHostedDelivery(stage(options.publicRoot, source, selected),options.audioCache);
+  const masters = stage(options.publicRoot, source, selected);
+  if(!options.dryRun)assertPiccadillyCardPublication(masters.root);
+  const staged = prepareHostedDelivery(masters,options.audioCache);
   assertAppliedAnnouncementCorrections(staged.root,path.resolve('content/f-automatic-announcement-corrections.json'));
   if (hash(readFileSync(path.join(options.publicRoot, 'content/catalog.json'))) !== hash(sourceBytes)) throw Error('Saved catalog changed while staging.');
   const versions: NonNullable<ContentLibrary['packageVersions']> = {routes: {}, trains: {}};

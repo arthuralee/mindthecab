@@ -1,0 +1,34 @@
+/** Explicit offline registration of the saved Piccadilly PCC announcement layer. */
+import {existsSync, readFileSync} from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {applyAnnouncementLayer} from './announcement-layer';
+
+export const piccadillyCardPlan = path.resolve('content/piccadilly-card-announcements.json');
+export const savedPiccadillyCard = path.resolve('reference-content/piccadilly-card-announcements/saved-v1');
+const families = ['piccadilly-line', 'piccadilly-line-remastered'];
+export function hasPiccadillyCardLayer(root: string, family: string) {
+  const file = path.join(root, 'content/routes', family, 'manifest.json');
+  return existsSync(file) && Object.values(JSON.parse(readFileSync(file, 'utf8')).variants).some((v: any) => v.evidence?.['ANNOUNCEMENTS.json']);
+}
+export function applySavedPiccadillyCard(root: string) {
+  if (!families.some(id => existsSync(path.join(root, 'content/routes', id, 'manifest.json')))) return [];
+  return applyAnnouncementLayer(root, savedPiccadillyCard, {expectedPlanFile: piccadillyCardPlan});
+}
+export function assertSavedPiccadillyCard(root: string, family: string) {
+  return applyAnnouncementLayer(root, savedPiccadillyCard, {expectedPlanFile: piccadillyCardPlan, onlyFamily: family, checkOnly: true});
+}
+/** Local candidate acceptance and recording reuse terms are separate from package integrity. */
+export function assertPiccadillyCardPublication(root: string, reviewFile = path.resolve('content/piccadilly-card-review.json')) {
+  for (const family of families) {
+    if (!hasPiccadillyCardLayer(root, family)) continue;
+    assertSavedPiccadillyCard(root, family);
+    const review = JSON.parse(readFileSync(reviewFile, 'utf8'));
+    const manifest = JSON.parse(readFileSync(path.join(root, 'content/routes', family, 'manifest.json'), 'utf8'));
+    for (const variant of Object.values(manifest.variants) as any[]) {
+      const evidence = JSON.parse(readFileSync(path.join(root, variant.evidence['ANNOUNCEMENTS.json']), 'utf8'));
+      assert(review.candidateSha256 === evidence.candidateSha256 && review.listeningStatus === 'accepted' && review.recordingReuseStatus === 'resolved' && review.userEvidence && review.recordingReuseEvidence,
+        'Piccadilly card audio is a local listening candidate; public upload requires accepted listening and resolved recording reuse terms for this exact candidate.');
+    }
+  }
+}

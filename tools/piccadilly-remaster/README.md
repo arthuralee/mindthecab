@@ -1,5 +1,7 @@
 # Piccadilly material and station-wall pass
 
+The later [card announcement layer](../content/announcement-layers.md) intentionally changes route audio in both editions. Its exact saved candidate is separate from the visual candidates below. Current owners contain that audio layer; these older visual snapshots retain their original source/parent guards and need an explicit rebase before another visual activation. Do not loosen those guards or use an older visual snapshot to erase newer announcements. Generic family reaggregation preserves and verifies the card layer.
+
 Content-only offline authoring for the saved three-variant Piccadilly family. The explicit source image URLs/hashes and recipes are in `material-plan.json`. It does not alter the application, source library, train, operations or recordings.
 
 The saved candidate is `reference-content/remaster/candidates/piccadilly-material-v5/`. The saved generated sky and exact built-in ImageGen prompt are in `reference-content/remaster/candidates/piccadilly-sky-v1/{london-sky.png,generation.json}`. Saved output files are authoritative. The sky is a general London suburban atmosphere, not a surveyed panorama. Packaging never generates missing images.

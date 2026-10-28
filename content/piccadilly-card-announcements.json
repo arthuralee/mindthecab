@@ -1,0 +1,4965 @@
+{
+  "schemaVersion": 1,
+  "id": "piccadilly-card-v1",
+  "sourceUrl": "https://github.com/Rail-Announcements/tfl-piccadilly-line/tree/7cb51d0e5170fcafc8e37a0e1bb01a505757dc9b",
+  "sourceCommit": "7cb51d0e5170fcafc8e37a0e1bb01a505757dc9b",
+  "reviewStatus": "awaiting-user-listening",
+  "limitations": [
+    "Local preview only: upstream decoder has LGPL notices, but no explicit recording reuse license was found; public distribution requires clarification.",
+    "Uses the historical interchange wording on this card, including National and International Rail at Kings Cross; no modern lines are invented.",
+    "Complete upstream announcement WAVs are joined with 250 ms silence; no independently decoded fragments, generated speech, gain change or time stretching.",
+    "Departure warnings use existing timetable/dwell cues, which are not an exact hardware door-close trigger.",
+    "Disruption, emergency, closed-station and unrelated Heathrow or western-branch messages are deliberately unbound.",
+    "Source environmental and cab radio recordings are retained; source radio4 is moved from the Manor House arrival slot to 82500 m.",
+    "Source PA calls replaced by this layer remain archived and in the package assets as provenance."
+  ],
+  "sources": {
+    "0001": {
+      "file": "extracted/announcements/0001_Please_stand_clear_of_the_doors.wav",
+      "sha256": "d924fcc98df37e5df27d5750c3b908dfd48b5355171409f5afce072fcfb5e5e1",
+      "gitBlobSha1": "da49aef8946a6fe19fffcdb15b386bd2ea3ae551",
+      "text": "Please stand clear of the doors"
+    },
+    "0006": {
+      "file": "extracted/announcements/0006_Please_remember_to_keep_all_your_personal_belongings_with_you_at_all_t.wav",
+      "sha256": "e49591c8bc7ecb331d3a3d043ac1551bee3aa64daeabc608241a6b6f21077084",
+      "gitBlobSha1": "67a68c6922cedf80425612829928786b27e3b7bc",
+      "text": "Please remember to keep all your personal belongings with you at all times"
+    },
+    "007F": {
+      "file": "extracted/announcements/007F_This_is_Barons_Court.wav",
+      "sha256": "a352db47e86f6575369b69673f44641ef06740b028e18b601539dbac4f1d4c42",
+      "gitBlobSha1": "b3f120844982a9017e7dbe67a299bd083ae1d6ff",
+      "text": "This is Barons Court"
+    },
+    "02C1": {
+      "file": "extracted/announcements/02C1_Piccadilly_Line_to_Arnos_Grove.wav",
+      "sha256": "8fabfacef694bde946d3d94fdde44e5997637dc8c1ae47ab0592ed20bcc381a3",
+      "gitBlobSha1": "35536ff1e08de5261d3874f7ddcf757b71594198",
+      "text": "Piccadilly Line to Arnos Grove"
+    },
+    "0198": {
+      "file": "extracted/announcements/0198_Interchange_08.wav",
+      "sha256": "f3de82e6f6b8790d13cd7db450f8032b60707878e26f75c20fab92f130359361",
+      "gitBlobSha1": "05eb5365871524b151e8284e0599e399879ba799",
+      "text": "Interchange 08"
+    },
+    "007E": {
+      "file": "extracted/announcements/007E_This_is_Earls_Court.wav",
+      "sha256": "9e860506ca9bddda72ee07b04dc8e025de9c08770daea7e32259c026c50ac594",
+      "gitBlobSha1": "ab4c6684631903cca8a55cd32761753b385a2be0",
+      "text": "This is Earl's Court"
+    },
+    "00E2": {
+      "file": "extracted/announcements/00E2_The_next_station_is_Earls_Court.wav",
+      "sha256": "ead07d7f0f8540369486ca14d51e0b2aeed802cd009d45d7e0be56e51dcc7b1c",
+      "gitBlobSha1": "cbed6d9cdc163cd710d3dc11934337c369128567",
+      "text": "The next station is Earl's Court"
+    },
+    "01CA": {
+      "file": "extracted/announcements/01CA_Interchange_58.wav",
+      "sha256": "46ea3fbb598ee2ce3dd3dd442bf9aefdb765ca2cc639b44fa68237fdedc1a05a",
+      "gitBlobSha1": "0e29b1111a4a84b9c6e65950a27ed2ea95802d82",
+      "text": "Interchange 58"
+    },
+    "007D": {
+      "file": "extracted/announcements/007D_This_is_Gloucester_Road.wav",
+      "sha256": "fd3514d6b72f83f16ca759d1be02a87215b0e98759f614f426fec22d12bd0acb",
+      "gitBlobSha1": "daacac4080ce1e0960e4e32324e878db8233c0c2",
+      "text": "This is Gloucester Road"
+    },
+    "0196": {
+      "file": "extracted/announcements/0196_Interchange_06.wav",
+      "sha256": "07423f9245920a2578fa254a3cda43e195534d057852a189ebc990bb150f3f75",
+      "gitBlobSha1": "215a92e59b5370d75a4f2912500054b44a1bd67f",
+      "text": "Interchange 06"
+    },
+    "00E1": {
+      "file": "extracted/announcements/00E1_The_next_station_is_Gloucester_Road.wav",
+      "sha256": "2bcd290b5d0badf7f1cf58d5d1bcbb4123542d1e274571184f1679c9264d6a42",
+      "gitBlobSha1": "b4fcfe8be46e481e4a034933668deb4bb567eeb4",
+      "text": "The next station is Gloucester Road"
+    },
+    "01C8": {
+      "file": "extracted/announcements/01C8_Interchange_56.wav",
+      "sha256": "0e1163928ecca72b5e61d6e2a8862ec8e17f468c7f9dd760ac47c83a4fe9a254",
+      "gitBlobSha1": "05a32ccd41255da26fa65c4f091c8ff6e12e7ce6",
+      "text": "Interchange 56"
+    },
+    "007C": {
+      "file": "extracted/announcements/007C_This_is_South_Kensington.wav",
+      "sha256": "6bbb46a6904c0d9a5c4ca6f6814a9d674642725bf054ecdf1f24928180d18aab",
+      "gitBlobSha1": "d9135607f0688c1e4b354e905fb6a9e4e509e01f",
+      "text": "This is South Kensington"
+    },
+    "00E0": {
+      "file": "extracted/announcements/00E0_The_next_station_is_South_Kensington.wav",
+      "sha256": "ca376af3ffff29610825033dacddeb8e664432a1bda722669c5ecd1867888de8",
+      "gitBlobSha1": "e1f51d29ca7c1bf0d8abc570d98a2eae8e34687c",
+      "text": "The next station is South Kensington"
+    },
+    "007B": {
+      "file": "extracted/announcements/007B_This_is_Knightsbridge.wav",
+      "sha256": "0874bc8ff749dc80212c63c90e5ec9b74ba28da90612eca9bdedc8c2d966980d",
+      "gitBlobSha1": "688b3837fe71f248f3b82bc83086d1b6c3769b68",
+      "text": "This is Knightsbridge"
+    },
+    "0004": {
+      "file": "extracted/announcements/0004_Please_mind_the_gap_between_the_train_and_the_platform.wav",
+      "sha256": "9e4a25751e8d8fc647abc9cfb8b7cf3ffb8e1ffb425287db22d8c27e426808ad",
+      "gitBlobSha1": "baa6577580e20a14cde7e928b36b060cf0342935",
+      "text": "Please mind the gap between the train and the platform"
+    },
+    "00DF": {
+      "file": "extracted/announcements/00DF_The_next_station_is_Knightsbridge.wav",
+      "sha256": "2a831faf2d6363f30d27480d5a401a827cb748761cce3da3685e66df1f6e2067",
+      "gitBlobSha1": "7542b1814ecf78096751836c6daa553e9766420e",
+      "text": "The next station is Knightsbridge"
+    },
+    "007A": {
+      "file": "extracted/announcements/007A_This_is_Hyde_Park_Corner.wav",
+      "sha256": "b9ef0d0fc92d7b7bc86ce82ecb96ac9b8e4c1abcace12b7a67cb6bebc7a5bb0d",
+      "gitBlobSha1": "7b881f29d090219dedac0ec8f1c0f320993ea37c",
+      "text": "This is Hyde Park Corner"
+    },
+    "00DE": {
+      "file": "extracted/announcements/00DE_The_next_station_is_Hyde_Park_Corner.wav",
+      "sha256": "a17b471491aa1629969b0a78e035c40015b7a889f13a5ff6ee911e15e06c0b59",
+      "gitBlobSha1": "6cbd7fe7c6f3523dd0055f2b482708327dd31fb6",
+      "text": "The next station is Hyde Park Corner"
+    },
+    "0079": {
+      "file": "extracted/announcements/0079_This_is_Green_Park.wav",
+      "sha256": "efdeef59d584cec5f5fdffc85fe341a80857ce99b79ad3169cab018baa963b61",
+      "gitBlobSha1": "acbbe5b3d6156a7ed6f69e9232633038ec80c686",
+      "text": "This is Green Park"
+    },
+    "0195": {
+      "file": "extracted/announcements/0195_Interchange_05.wav",
+      "sha256": "ffe5acfcf3f065b9711f81b799715ec539dbf10715167bcb8b1d220e8028523e",
+      "gitBlobSha1": "e96d7bcdb4539dd1217e72c0dbf824669376e4eb",
+      "text": "Interchange 05"
+    },
+    "00DD": {
+      "file": "extracted/announcements/00DD_The_next_station_is_Green_Park.wav",
+      "sha256": "2826d08d91d3cbb270f1d3db24cd9a94ce0acecc4a7cec05e3ebc63a53d75539",
+      "gitBlobSha1": "762b74ff6e1288dcc51531a9bf7c7af4eb2f31b6",
+      "text": "The next station is Green Park"
+    },
+    "01C7": {
+      "file": "extracted/announcements/01C7_Interchange_55.wav",
+      "sha256": "2a058ee3263faac06e2c25b2e26c7d2134bf8be1db951d808c977125dc1583ef",
+      "gitBlobSha1": "9ba1b4fb7f54d3f53cf7b15318a442a774f08ad9",
+      "text": "Interchange 55"
+    },
+    "0078": {
+      "file": "extracted/announcements/0078_This_is_Piccadilly_Circus.wav",
+      "sha256": "4a475cbbf84415486d02a70b264e4e035e5b2b82287b6760cdc9d0f073fbe832",
+      "gitBlobSha1": "66b90981f1db20e3565be88e3508ae02b267436d",
+      "text": "This is Piccadilly Circus"
+    },
+    "0194": {
+      "file": "extracted/announcements/0194_Interchange_04.wav",
+      "sha256": "8033dd593c64c3b7f495bba45b993c4a60ed4375d86c72e0ec1e1b27012f53ad",
+      "gitBlobSha1": "f020be5783754e1efdb24d57eef3935cabe57ca1",
+      "text": "Interchange 04"
+    },
+    "00DC": {
+      "file": "extracted/announcements/00DC_The_next_station_is_Piccadilly_Circus.wav",
+      "sha256": "70d8695aa411c78be9cfce57b0288f8cebff74d08b654954c1fadf4f8244e2ee",
+      "gitBlobSha1": "d9bbdfe25f68a6104c2df1c4c8fbad283bfd5b5f",
+      "text": "The next station is Piccadilly Circus"
+    },
+    "01C6": {
+      "file": "extracted/announcements/01C6_Interchange_54.wav",
+      "sha256": "a4ca873a57b118fe902e105ea18fa519156b25de0c3b27ce03ecb4f3d610cf6b",
+      "gitBlobSha1": "f451b17dbc300829778c14577a74ff6f5441ca3c",
+      "text": "Interchange 54"
+    },
+    "0077": {
+      "file": "extracted/announcements/0077_This_is_Leicester_Square.wav",
+      "sha256": "7bffdf501ea56cb1128dcdeca8d5bcff122e0d2eed0d7ae36e2e03a4c47d7858",
+      "gitBlobSha1": "bd5c7186774a88877337803a142daac93394bc2f",
+      "text": "This is Leicester Square"
+    },
+    "0193": {
+      "file": "extracted/announcements/0193_Interchange_03.wav",
+      "sha256": "3dcab191bbac0c4f12fe5ed4b60f2538f219ebeaa00bbc3cb67bfd6aaa108069",
+      "gitBlobSha1": "6d8cbe56d3db63890c2a6f4515801c6148c67ce3",
+      "text": "Interchange 03"
+    },
+    "00DB": {
+      "file": "extracted/announcements/00DB_The_next_station_is_Leicester_Square.wav",
+      "sha256": "64416ab09bf2a5b93442107f284e6f5fdc3c4ff2f62cf84f7e7c7671fdc05e99",
+      "gitBlobSha1": "0042eb7bc2db9496d31050b10d19d2299bb8f0f5",
+      "text": "The next station is Leicester Square"
+    },
+    "01C5": {
+      "file": "extracted/announcements/01C5_Interchange_53.wav",
+      "sha256": "475c514ec072a2e15fd43cd0bb87fab5432c2c921381ddc35e8a968daada7e12",
+      "gitBlobSha1": "e0f864f8dae261f650195e40d9c61dba7fbc992c",
+      "text": "Interchange 53"
+    },
+    "0076": {
+      "file": "extracted/announcements/0076_This_is_Covent_Garden.wav",
+      "sha256": "e9885d48902297a5c0fe0237763413dbf17cf6003b8e1887a51fdfad67e94269",
+      "gitBlobSha1": "02e7e8f6d05d1826ca6753fe3ea184c716affb05",
+      "text": "This is Covent Garden"
+    },
+    "00DA": {
+      "file": "extracted/announcements/00DA_The_next_station_is_Covent_Garden.wav",
+      "sha256": "7c0e6176d79519438044a88f91816984cdb701da4baee0c0b27cf10e4f08794c",
+      "gitBlobSha1": "4ebc23f36d0229a59b63b47f5ccc6be1b3774b7c",
+      "text": "The next station is Covent Garden"
+    },
+    "0075": {
+      "file": "extracted/announcements/0075_This_is_Holborn.wav",
+      "sha256": "19d23338104d8fb2dd62957ed4c21345bf4617fd07efe07ce32f5e5f80a57a7a",
+      "gitBlobSha1": "a6b32a8d5b199dbc409d3329e5a2a159d3269eb5",
+      "text": "This is Holborn"
+    },
+    "0192": {
+      "file": "extracted/announcements/0192_Interchange_02.wav",
+      "sha256": "a083911cfc490173e1ef79f831ecf91472076eb6ccc75ef432e686437b643afa",
+      "gitBlobSha1": "f072d66e991bd0b7a86e9ab815db5abf3f6c7c9e",
+      "text": "Interchange 02"
+    },
+    "00D9": {
+      "file": "extracted/announcements/00D9_The_next_station_is_Holborn.wav",
+      "sha256": "c3e1ed8504ca1d5ccdd3cb9a012dd7165df3808402d71f738cfd280cb55fe66b",
+      "gitBlobSha1": "efba63865062890424659be892fe1355088d9a2b",
+      "text": "The next station is Holborn"
+    },
+    "01C4": {
+      "file": "extracted/announcements/01C4_Interchange_52.wav",
+      "sha256": "7a42f30f67c0334cb6cfe4046737b247d22b1ccd3a5277074c321c4ad5fce47a",
+      "gitBlobSha1": "b1a377c7574aee483f92a11a7dbe24b88534f067",
+      "text": "Interchange 52"
+    },
+    "0074": {
+      "file": "extracted/announcements/0074_This_is_Russell_Square.wav",
+      "sha256": "ce094a5c30a860339c20b25e77546e5a98ce239fa367881e958e7944715fc8e8",
+      "gitBlobSha1": "06c96fc685b8c0d475a0f761a9de80b87211c111",
+      "text": "This is Russell Square"
+    },
+    "00D8": {
+      "file": "extracted/announcements/00D8_The_next_station_is_Russell_Square.wav",
+      "sha256": "2c8daee7ebf52a14a8fff734abd846803c63af576adfcfb7e775cfd984659e6f",
+      "gitBlobSha1": "7f48b36ca3bb110c9a4815bbca9d39a76621d66e",
+      "text": "The next station is Russell Square"
+    },
+    "0073": {
+      "file": "extracted/announcements/0073_This_is_Kings_Cross_St_Pancras.wav",
+      "sha256": "7698b904ec969cc9d36288ce4731a193076a93debf90e318827c62221085de5b",
+      "gitBlobSha1": "90dc37b0fc12850e695f661100bfb6275b4aa69f",
+      "text": "This is King's Cross, St. Pancras"
+    },
+    "0191": {
+      "file": "extracted/announcements/0191_Interchange_01.wav",
+      "sha256": "7a543d5f91d47391163ad1956ef9b730e2ef08e07e5841e851ddd416268fbdf2",
+      "gitBlobSha1": "dedf77ea962b962b1c8325b761813bcb9e37c030",
+      "text": "Interchange 01"
+    },
+    "00D7": {
+      "file": "extracted/announcements/00D7_The_next_station_is_Kings_Cross_St_Pancras.wav",
+      "sha256": "8709525a3aae3e6e889aa00d84510099a1b7e1d4bade29b19de6e8936a51d83f",
+      "gitBlobSha1": "a7bf384f1baedd42c1a589ceb64362c0b58d1b35",
+      "text": "The next station is King's Cross, St. Pancras"
+    },
+    "01C3": {
+      "file": "extracted/announcements/01C3_Interchange_51.wav",
+      "sha256": "a5e51a3a9da7867631b8cddcd1c72de026e66905679d87cc1c4f24249f145b22",
+      "gitBlobSha1": "c5c510351daf8250338d830e3201456542a9a68c",
+      "text": "Interchange 51"
+    },
+    "0072": {
+      "file": "extracted/announcements/0072_This_is_Caledonian_Road.wav",
+      "sha256": "3eb452f2307f4f5f8d94bc1e5fbcb5f4646b562648c29370aa7c4cd9a7d2edc8",
+      "gitBlobSha1": "2e488d48305a547afa6ef8c418dc4c25a2db8d26",
+      "text": "This is Caledonian Road"
+    },
+    "00D6": {
+      "file": "extracted/announcements/00D6_The_next_station_is_Caledonian_Road.wav",
+      "sha256": "1f2a6cd1a51dc2b792b46f3f6048ab3717a54dc8ddf3c7e76e39d2d2d8e46432",
+      "gitBlobSha1": "f84874f62d3f8ac4bee790bab264dfa7a850ae8a",
+      "text": "The next station is Caledonian Road"
+    },
+    "0071": {
+      "file": "extracted/announcements/0071_This_is_Holloway_Road.wav",
+      "sha256": "e313f93b0843e5e1b506040a10334bea09a461fd5aea5d341a0bc389dae4d845",
+      "gitBlobSha1": "11a81828fca81a629816bff9c4d949590a75bc21",
+      "text": "This is Holloway Road"
+    },
+    "00D5": {
+      "file": "extracted/announcements/00D5_The_next_station_is_Holloway_Road.wav",
+      "sha256": "d1686270e80a401f26ec2170492c5271c796f14f404ec5fa7d853565f15ac4c1",
+      "gitBlobSha1": "fef8778eadebfb39a4a97dc75e312cc4018035d4",
+      "text": "The next station is Holloway Road"
+    },
+    "0070": {
+      "file": "extracted/announcements/0070_This_is_Arsenal.wav",
+      "sha256": "03e8d38fa13e8385c3f050eed84d574d36e8870e8c61f36e421f1e99695beb5b",
+      "gitBlobSha1": "48c2cbb769cbe4a64e8a8983f35c27c1207848c5",
+      "text": "This is Arsenal"
+    },
+    "00D4": {
+      "file": "extracted/announcements/00D4_The_next_station_is_Arsenal.wav",
+      "sha256": "9c4ba87d54349947c7a206bb6d70fcaa590d8125cdc76b1986e72d79f453594d",
+      "gitBlobSha1": "e63b0de62a32368c575f41b99ef4c3ee6351f401",
+      "text": "The next station is Arsenal"
+    },
+    "006F": {
+      "file": "extracted/announcements/006F_This_is_Finsbury_Park.wav",
+      "sha256": "1fd55016dbaf6db93352c5ba975973bf7f2b94e2d4672bea0a63fdb3d93e089f",
+      "gitBlobSha1": "c16bb7e9d7a84c775d5eca84473198d4ac905e39",
+      "text": "This is Finsbury Park"
+    },
+    "0190": {
+      "file": "extracted/announcements/0190_Interchange_00.wav",
+      "sha256": "db0c0967008bd751d5928b782512a534154ebaa71507080cde5beb568cff726b",
+      "gitBlobSha1": "391ae8125117e0443eabb49dee3e29d78df9d93b",
+      "text": "Interchange 00"
+    },
+    "00D3": {
+      "file": "extracted/announcements/00D3_The_next_station_is_Finsbury_Park.wav",
+      "sha256": "33125f917bb276af1c04586935d576da17c6aeb03231706b6b87a85ceb1021e6",
+      "gitBlobSha1": "62e2d4986dfe6b3fdcdfc4b3281778d1c8624b83",
+      "text": "The next station is Finsbury Park"
+    },
+    "01C2": {
+      "file": "extracted/announcements/01C2_Interchange_50.wav",
+      "sha256": "4447f5216753dc1a355fec5f6b4dba30302c1795840ad28be5162d15bb2e1802",
+      "gitBlobSha1": "badd38fc5edbe4378605cdeedcec1f029f17620c",
+      "text": "Interchange 50"
+    },
+    "006E": {
+      "file": "extracted/announcements/006E_This_is_Manor_House.wav",
+      "sha256": "8d0665d4db659fbe101371dd4465eb3e1fca9c4da57262dde155e5e9eb8da48a",
+      "gitBlobSha1": "c5f9600a049cda2b6379f107c6d5775bfa80f4c4",
+      "text": "This is Manor House"
+    },
+    "00D2": {
+      "file": "extracted/announcements/00D2_The_next_station_is_Manor_House.wav",
+      "sha256": "5acc40cdecfd3705f13808d8bd6d47fa3bafcb860a6732ca3b23a7b60f63ed8d",
+      "gitBlobSha1": "abd5489af3e8a79e2a5375b54919fb938d6154c5",
+      "text": "The next station is Manor House"
+    },
+    "006D": {
+      "file": "extracted/announcements/006D_This_is_Turnpike_Lane.wav",
+      "sha256": "e405b682be3a24c03f9eca32d05f37c6eb58ff38b6061bea904f4e1b63d6e226",
+      "gitBlobSha1": "3721e7a30a2e630465d5fea5bc6554411098af06",
+      "text": "This is Turnpike Lane"
+    },
+    "00D1": {
+      "file": "extracted/announcements/00D1_The_next_station_is_Turnpike_Lane.wav",
+      "sha256": "a86de5bf748c3632ef647f6db42816342c4cd0d1fdb7e129fb783edc5ac958f9",
+      "gitBlobSha1": "a53ecc120971008cf02ecd4d4dfca4b19eeaeb41",
+      "text": "The next station is Turnpike Lane"
+    },
+    "006C": {
+      "file": "extracted/announcements/006C_This_is_Wood_Green.wav",
+      "sha256": "dda27cfe41a6362396a4a18d391ce0dd0f06998c1ce362b823ae101f3d7fd749",
+      "gitBlobSha1": "5eb71ac6634fb948096b7fe9816fe223961f2b7d",
+      "text": "This is Wood Green"
+    },
+    "00D0": {
+      "file": "extracted/announcements/00D0_The_next_station_is_Wood_Green.wav",
+      "sha256": "f86f602db1120592e41d34e589d59e15492de2e99a0a877ce32959ed85c64196",
+      "gitBlobSha1": "ea23a43e1f5c2d78ec47b012acf642870be6f104",
+      "text": "The next station is Wood Green"
+    },
+    "006B": {
+      "file": "extracted/announcements/006B_This_is_Bounds_Green.wav",
+      "sha256": "109727fa35be2e2755aa30bfd8598fc339a8f1f82937dcb3806359dd3ec67343",
+      "gitBlobSha1": "e2cb3b5d1c77591069e41329bf77c1c473011661",
+      "text": "This is Bounds Green "
+    },
+    "00CF": {
+      "file": "extracted/announcements/00CF_The_next_station_is_Bounds_Green.wav",
+      "sha256": "323be251c50edcdb56624440edfc2c75da87ccde442b5e514e54e27a25e41e6d",
+      "gitBlobSha1": "40dbb0022dd59a460b2cea746c50cfa9ab0aeeb0",
+      "text": "The next station is Bounds Green"
+    },
+    "0069": {
+      "file": "extracted/announcements/0069_This_is_Arnos_Grove.wav",
+      "sha256": "d14a09888cef85b450bb3f03b830565b7dda098c5bc1d31d3521f03ee610b3a4",
+      "gitBlobSha1": "960f96a75e8dda312d5d659704d4bf5ba9fc2436",
+      "text": "This is Arnos Grove"
+    },
+    "012E": {
+      "file": "extracted/announcements/012E_Train_terminates_here.wav",
+      "sha256": "6b837f716aee5b3ce8de119eead8ee55f089cd4164ab12f2fa858e4baaa8b4cd",
+      "gitBlobSha1": "89bc19d639102b9beb06ba8bd8dc67dacc73a2df",
+      "text": "Train terminates here."
+    },
+    "00CD": {
+      "file": "extracted/announcements/00CD_The_next_station_is_Arnos_Grove.wav",
+      "sha256": "91bcec5014795c768f58db61ea41f59d86d3771f97f8bf33d21f423c3781d95a",
+      "gitBlobSha1": "b9a132d86ff1122612102c5d7c0162b85159da5f",
+      "text": "The next station is Arnos Grove"
+    },
+    "012D": {
+      "file": "extracted/announcements/012D_This_train_will_terminate.wav",
+      "sha256": "a03ae084564cb971b0f2b130d5c637944959307c5081db4ff1ab81bb073087c6",
+      "gitBlobSha1": "9a1c08bfc1a6fb5280e68a61c37593c727790340",
+      "text": "This train will terminate."
+    },
+    "02C4": {
+      "file": "extracted/announcements/02C4_Piccadilly_Line_to_Wood_Green.wav",
+      "sha256": "b2b42060068f7fbe6b4b3bcf9391e42203dd4a190c2bffdffa6c0b955ab6e190",
+      "gitBlobSha1": "a926ae9592f5a9390eadd634725385403950a0b9",
+      "text": "Piccadilly Line to Wood Green"
+    }
+  },
+  "sequences": {
+    "doors": {
+      "parts": [
+        "0001"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Scheduled departure warning using the existing timetable/dwell cue."
+    },
+    "belongings": {
+      "parts": [
+        "0006"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "One general belongings reminder during the long Manor House–Turnpike Lane section."
+    },
+    "arrival-arnos-grove-baron-s-court": {
+      "parts": [
+        "007F",
+        "02C1",
+        "0198"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Baron's Court: station, destination, interchange."
+    },
+    "arrival-arnos-grove-earl-s-court": {
+      "parts": [
+        "007E",
+        "02C1",
+        "0198"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Earl's Court: station, destination, interchange."
+    },
+    "next-earl-s-court": {
+      "parts": [
+        "00E2",
+        "01CA"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Baron's Court: next passenger stop Earl's Court."
+    },
+    "arrival-arnos-grove-gloucester-road": {
+      "parts": [
+        "007D",
+        "02C1",
+        "0196"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Gloucester Road: station, destination, interchange."
+    },
+    "next-gloucester-road": {
+      "parts": [
+        "00E1",
+        "01C8"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Earl's Court: next passenger stop Gloucester Road."
+    },
+    "arrival-arnos-grove-south-kensington": {
+      "parts": [
+        "007C",
+        "02C1",
+        "0196"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "South Kensington: station, destination, interchange."
+    },
+    "next-south-kensington": {
+      "parts": [
+        "00E0",
+        "01C8"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Gloucester Road: next passenger stop South Kensington."
+    },
+    "arrival-arnos-grove-knightsbridge": {
+      "parts": [
+        "007B",
+        "02C1",
+        "0004"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Knightsbridge: station, destination, mind the gap."
+    },
+    "next-knightsbridge": {
+      "parts": [
+        "00DF"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After South Kensington: next passenger stop Knightsbridge."
+    },
+    "arrival-arnos-grove-hyde-park-corner": {
+      "parts": [
+        "007A",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Hyde Park Corner: station, destination."
+    },
+    "next-hyde-park-corner": {
+      "parts": [
+        "00DE"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Knightsbridge: next passenger stop Hyde Park Corner."
+    },
+    "arrival-arnos-grove-green-park": {
+      "parts": [
+        "0079",
+        "02C1",
+        "0195"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Green Park: station, destination, interchange."
+    },
+    "next-green-park": {
+      "parts": [
+        "00DD",
+        "01C7"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Hyde Park Corner: next passenger stop Green Park."
+    },
+    "arrival-arnos-grove-piccadilly-circus": {
+      "parts": [
+        "0078",
+        "02C1",
+        "0194",
+        "0004"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Piccadilly Circus: station, destination, interchange, mind the gap."
+    },
+    "next-piccadilly-circus": {
+      "parts": [
+        "00DC",
+        "01C6"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Green Park: next passenger stop Piccadilly Circus."
+    },
+    "arrival-arnos-grove-leicester-square": {
+      "parts": [
+        "0077",
+        "02C1",
+        "0193"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Leicester Square: station, destination, interchange."
+    },
+    "next-leicester-square": {
+      "parts": [
+        "00DB",
+        "01C5"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Piccadilly Circus: next passenger stop Leicester Square."
+    },
+    "arrival-arnos-grove-covent-garden": {
+      "parts": [
+        "0076",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Covent Garden: station, destination."
+    },
+    "next-covent-garden": {
+      "parts": [
+        "00DA"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Leicester Square: next passenger stop Covent Garden."
+    },
+    "arrival-arnos-grove-holborn": {
+      "parts": [
+        "0075",
+        "02C1",
+        "0192",
+        "0004"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Holborn: station, destination, interchange, mind the gap."
+    },
+    "next-holborn": {
+      "parts": [
+        "00D9",
+        "01C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Covent Garden: next passenger stop Holborn."
+    },
+    "arrival-arnos-grove-russell-square": {
+      "parts": [
+        "0074",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Russell Square: station, destination."
+    },
+    "next-russell-square": {
+      "parts": [
+        "00D8"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Holborn: next passenger stop Russell Square."
+    },
+    "arrival-arnos-grove-king-s-cross": {
+      "parts": [
+        "0073",
+        "02C1",
+        "0191"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "King's Cross: station, destination, interchange."
+    },
+    "next-king-s-cross": {
+      "parts": [
+        "00D7",
+        "01C3"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Russell Square: next passenger stop King's Cross."
+    },
+    "arrival-arnos-grove-caledonian-road": {
+      "parts": [
+        "0072",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Caledonian Road: station, destination."
+    },
+    "next-caledonian-road": {
+      "parts": [
+        "00D6"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After King's Cross: next passenger stop Caledonian Road."
+    },
+    "arrival-arnos-grove-holloway-road": {
+      "parts": [
+        "0071",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Holloway Road: station, destination."
+    },
+    "next-holloway-road": {
+      "parts": [
+        "00D5"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Caledonian Road: next passenger stop Holloway Road."
+    },
+    "arrival-arnos-grove-arsenal": {
+      "parts": [
+        "0070",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Arsenal: station, destination."
+    },
+    "next-arsenal": {
+      "parts": [
+        "00D4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Holloway Road: next passenger stop Arsenal."
+    },
+    "arrival-arnos-grove-finsbury-park": {
+      "parts": [
+        "006F",
+        "02C1",
+        "0190"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Finsbury Park: station, destination, interchange."
+    },
+    "next-finsbury-park": {
+      "parts": [
+        "00D3",
+        "01C2"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Arsenal: next passenger stop Finsbury Park."
+    },
+    "arrival-arnos-grove-manor-house": {
+      "parts": [
+        "006E",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Manor House: station, destination."
+    },
+    "next-manor-house": {
+      "parts": [
+        "00D2"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Finsbury Park: next passenger stop Manor House."
+    },
+    "arrival-arnos-grove-turnpike-lane": {
+      "parts": [
+        "006D",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Turnpike Lane: station, destination."
+    },
+    "next-turnpike-lane": {
+      "parts": [
+        "00D1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Manor House: next passenger stop Turnpike Lane."
+    },
+    "arrival-arnos-grove-wood-green": {
+      "parts": [
+        "006C",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Wood Green: station, destination."
+    },
+    "next-wood-green": {
+      "parts": [
+        "00D0"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Turnpike Lane: next passenger stop Wood Green."
+    },
+    "arrival-arnos-grove-bounds-green": {
+      "parts": [
+        "006B",
+        "02C1"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Bounds Green: station, destination."
+    },
+    "next-bounds-green": {
+      "parts": [
+        "00CF"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Wood Green: next passenger stop Bounds Green."
+    },
+    "arrival-arnos-grove-arnos-grove": {
+      "parts": [
+        "0069",
+        "012E"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Arnos Grove: station, all change."
+    },
+    "next-terminal-arnos-grove": {
+      "parts": [
+        "00CD",
+        "012D"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Bounds Green: next passenger stop Arnos Grove, terminus."
+    },
+    "arrival-wood-green-baron-s-court": {
+      "parts": [
+        "007F",
+        "02C4",
+        "0198"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Baron's Court: station, destination, interchange."
+    },
+    "arrival-wood-green-earl-s-court": {
+      "parts": [
+        "007E",
+        "02C4",
+        "0198"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Earl's Court: station, destination, interchange."
+    },
+    "arrival-wood-green-gloucester-road": {
+      "parts": [
+        "007D",
+        "02C4",
+        "0196"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Gloucester Road: station, destination, interchange."
+    },
+    "arrival-wood-green-south-kensington": {
+      "parts": [
+        "007C",
+        "02C4",
+        "0196"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "South Kensington: station, destination, interchange."
+    },
+    "arrival-wood-green-knightsbridge": {
+      "parts": [
+        "007B",
+        "02C4",
+        "0004"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Knightsbridge: station, destination, mind the gap."
+    },
+    "arrival-wood-green-hyde-park-corner": {
+      "parts": [
+        "007A",
+        "02C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Hyde Park Corner: station, destination."
+    },
+    "arrival-wood-green-green-park": {
+      "parts": [
+        "0079",
+        "02C4",
+        "0195"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Green Park: station, destination, interchange."
+    },
+    "arrival-wood-green-piccadilly-circus": {
+      "parts": [
+        "0078",
+        "02C4",
+        "0194",
+        "0004"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Piccadilly Circus: station, destination, interchange, mind the gap."
+    },
+    "arrival-wood-green-leicester-square": {
+      "parts": [
+        "0077",
+        "02C4",
+        "0193"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Leicester Square: station, destination, interchange."
+    },
+    "arrival-wood-green-covent-garden": {
+      "parts": [
+        "0076",
+        "02C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Covent Garden: station, destination."
+    },
+    "arrival-wood-green-holborn": {
+      "parts": [
+        "0075",
+        "02C4",
+        "0192",
+        "0004"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Holborn: station, destination, interchange, mind the gap."
+    },
+    "arrival-wood-green-russell-square": {
+      "parts": [
+        "0074",
+        "02C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Russell Square: station, destination."
+    },
+    "arrival-wood-green-king-s-cross": {
+      "parts": [
+        "0073",
+        "02C4",
+        "0191"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "King's Cross: station, destination, interchange."
+    },
+    "arrival-wood-green-caledonian-road": {
+      "parts": [
+        "0072",
+        "02C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Caledonian Road: station, destination."
+    },
+    "arrival-wood-green-holloway-road": {
+      "parts": [
+        "0071",
+        "02C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Holloway Road: station, destination."
+    },
+    "arrival-wood-green-arsenal": {
+      "parts": [
+        "0070",
+        "02C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Arsenal: station, destination."
+    },
+    "arrival-wood-green-finsbury-park": {
+      "parts": [
+        "006F",
+        "02C4",
+        "0190"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Finsbury Park: station, destination, interchange."
+    },
+    "arrival-wood-green-manor-house": {
+      "parts": [
+        "006E",
+        "02C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Manor House: station, destination."
+    },
+    "arrival-wood-green-turnpike-lane": {
+      "parts": [
+        "006D",
+        "02C4"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Turnpike Lane: station, destination."
+    },
+    "arrival-wood-green-wood-green": {
+      "parts": [
+        "006C",
+        "012E"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "Wood Green: station, all change."
+    },
+    "next-terminal-wood-green": {
+      "parts": [
+        "00D0",
+        "012D"
+      ],
+      "gapMilliseconds": 250,
+      "purpose": "After Turnpike Lane: next passenger stop Wood Green, terminus."
+    }
+  },
+  "families": [
+    {
+      "id": "piccadilly-line",
+      "variants": [
+        {
+          "id": "route-271185886551b137",
+          "sourceSha256": "078324311ec9048f313513849b5ebdcf3c3caf193520f947258324feddd6a2bd",
+          "stops": [
+            {
+              "id": "baron-s-court",
+              "name": "Baron's Court",
+              "positionMeters": 68294,
+              "arrivalSeconds": 0,
+              "departureSeconds": 20,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 363
+            },
+            {
+              "id": "earl-s-court",
+              "name": "Earl's Court",
+              "positionMeters": 69896,
+              "arrivalSeconds": 210,
+              "departureSeconds": 230,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 422
+            },
+            {
+              "id": "gloucester-road",
+              "name": "Gloucester Road",
+              "positionMeters": 70594,
+              "arrivalSeconds": 330,
+              "departureSeconds": 350,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 456
+            },
+            {
+              "id": "south-kensington",
+              "name": "South Kensington",
+              "positionMeters": 71295,
+              "arrivalSeconds": 430,
+              "departureSeconds": 450,
+              "dwellSeconds": 15,
+              "doorSide": "right",
+              "sourceLine": 490
+            },
+            {
+              "id": "knightsbridge",
+              "name": "Knightsbridge",
+              "positionMeters": 72596,
+              "arrivalSeconds": 640,
+              "departureSeconds": 660,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 525
+            },
+            {
+              "id": "hyde-park-corner",
+              "name": "Hyde Park Corner",
+              "positionMeters": 73198,
+              "arrivalSeconds": 720,
+              "departureSeconds": 740,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 545
+            },
+            {
+              "id": "green-park",
+              "name": "Green Park",
+              "positionMeters": 74298,
+              "arrivalSeconds": 860,
+              "departureSeconds": 880,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 592
+            },
+            {
+              "id": "piccadilly-circus",
+              "name": "Piccadilly Circus",
+              "positionMeters": 74797,
+              "arrivalSeconds": 970,
+              "departureSeconds": 990,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 619
+            },
+            {
+              "id": "leicester-square",
+              "name": "Leicester Square",
+              "positionMeters": 75395,
+              "arrivalSeconds": 1020,
+              "departureSeconds": 1040,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 650
+            },
+            {
+              "id": "covent-garden",
+              "name": "Covent Garden",
+              "positionMeters": 75695,
+              "arrivalSeconds": 1130,
+              "departureSeconds": 1150,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 678
+            },
+            {
+              "id": "holborn",
+              "name": "Holborn",
+              "positionMeters": 76295,
+              "arrivalSeconds": 1300,
+              "departureSeconds": 1340,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 709
+            },
+            {
+              "id": "russell-square",
+              "name": "Russell Square",
+              "positionMeters": 77100,
+              "arrivalSeconds": 1480,
+              "departureSeconds": 1500,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 750
+            },
+            {
+              "id": "king-s-cross",
+              "name": "King's Cross",
+              "positionMeters": 78100,
+              "arrivalSeconds": 1630,
+              "departureSeconds": 1660,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 786
+            },
+            {
+              "id": "caledonian-road",
+              "name": "Caledonian Road",
+              "positionMeters": 79696,
+              "arrivalSeconds": 1870,
+              "departureSeconds": 1890,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 836
+            },
+            {
+              "id": "holloway-road",
+              "name": "Holloway Road",
+              "positionMeters": 80495,
+              "arrivalSeconds": 2005,
+              "departureSeconds": 2020,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 866
+            },
+            {
+              "id": "arsenal",
+              "name": "Arsenal",
+              "positionMeters": 81196,
+              "arrivalSeconds": 2125,
+              "departureSeconds": 2140,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 892
+            },
+            {
+              "id": "finsbury-park",
+              "name": "Finsbury Park",
+              "positionMeters": 81996,
+              "arrivalSeconds": 2305,
+              "departureSeconds": 2350,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 932
+            },
+            {
+              "id": "manor-house",
+              "name": "Manor House",
+              "positionMeters": 82996,
+              "arrivalSeconds": 2440,
+              "departureSeconds": 2520,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 971
+            },
+            {
+              "id": "turnpike-lane",
+              "name": "Turnpike Lane",
+              "positionMeters": 85196,
+              "arrivalSeconds": 2720,
+              "departureSeconds": 2740,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1008
+            },
+            {
+              "id": "wood-green",
+              "name": "Wood Green",
+              "positionMeters": 86096,
+              "arrivalSeconds": 2930,
+              "departureSeconds": 2950,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1036
+            },
+            {
+              "id": "bounds-green",
+              "name": "Bounds Green",
+              "positionMeters": 87296,
+              "arrivalSeconds": 3080,
+              "departureSeconds": 3100,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1067
+            },
+            {
+              "id": "arnos-grove",
+              "name": "Arnos Grove",
+              "positionMeters": 88496,
+              "arrivalSeconds": 3320,
+              "departureSeconds": 3400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1124
+            }
+          ],
+          "baselineCues": [
+            {
+              "id": "announcement-367",
+              "positionMeters": 68294,
+              "sourceLine": 367,
+              "sourceSha256": "f693dc5f0cb07017d262ff1b9b70b76662edcaf118fa98d08507ce594c28969b"
+            },
+            {
+              "id": "announcement-413",
+              "positionMeters": 69402,
+              "sourceLine": 413,
+              "sourceSha256": "ac10cc4fea279177d1b5964df425e9eda891e715211dadc0c809daa5027c48c9"
+            },
+            {
+              "id": "announcement-428",
+              "positionMeters": 69900,
+              "sourceLine": 428,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-477",
+              "positionMeters": 70725,
+              "sourceLine": 477,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-499",
+              "positionMeters": 71325,
+              "sourceLine": 499,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-506",
+              "positionMeters": 71475,
+              "sourceLine": 506,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-510",
+              "positionMeters": 71650,
+              "sourceLine": 510,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-519",
+              "positionMeters": 72300,
+              "sourceLine": 519,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-521",
+              "positionMeters": 72450,
+              "sourceLine": 521,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-527",
+              "positionMeters": 72550,
+              "sourceLine": 527,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-549",
+              "positionMeters": 73175,
+              "sourceLine": 549,
+              "sourceSha256": "1a0e3851535bd74afc4cafd44ab115864d8d671aec8437aedcdf6a387830b2c6"
+            },
+            {
+              "id": "announcement-585",
+              "positionMeters": 74025,
+              "sourceLine": 585,
+              "sourceSha256": "45035d4e46e773bdcb7f21a3c1ca6f7a4e6ac3823ae9472fca134ce57586cd2d"
+            },
+            {
+              "id": "announcement-599",
+              "positionMeters": 74300,
+              "sourceLine": 599,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-619",
+              "positionMeters": 74700,
+              "sourceLine": 619,
+              "sourceSha256": "fb1a81758bc2483aca81fba3dcc2fce891212b8c600c5fdffcda30aa7d37bd46"
+            },
+            {
+              "id": "announcement-623",
+              "positionMeters": 74775,
+              "sourceLine": 623,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-626",
+              "positionMeters": 74800,
+              "sourceLine": 626,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-639",
+              "positionMeters": 75078,
+              "sourceLine": 639,
+              "sourceSha256": "a9c9d6ef9afd4b283f909fbf5e554bde9462786f30752753c16ba80746682383"
+            },
+            {
+              "id": "announcement-650",
+              "positionMeters": 75300,
+              "sourceLine": 650,
+              "sourceSha256": "72ed70b0bf6f1498489db96cddaaa5647768b783b1e9ed56c395c7849eb89cea"
+            },
+            {
+              "id": "announcement-661",
+              "positionMeters": 75400,
+              "sourceLine": 661,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-679",
+              "positionMeters": 75620,
+              "sourceLine": 679,
+              "sourceSha256": "fc84403e232cc5da2ce2cbfcc52832782a08313569b0a2927c13dca80e024ac6"
+            },
+            {
+              "id": "announcement-709",
+              "positionMeters": 76200,
+              "sourceLine": 709,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-718",
+              "positionMeters": 76300,
+              "sourceLine": 718,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-770",
+              "positionMeters": 77450,
+              "sourceLine": 770,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-971",
+              "positionMeters": 82900,
+              "sourceLine": 971,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-1089",
+              "positionMeters": 88025,
+              "sourceLine": 1089,
+              "sourceSha256": "dbc661aab8ecc6c800ae9a73d83a53bf9b00e7e6df835362a994a102ad2530e4"
+            },
+            {
+              "id": "announcement-1124",
+              "positionMeters": 88400,
+              "sourceLine": 1124,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            }
+          ],
+          "removeCueIds": [
+            "announcement-428",
+            "announcement-527",
+            "announcement-599",
+            "announcement-619",
+            "announcement-623",
+            "announcement-626",
+            "announcement-650",
+            "announcement-661",
+            "announcement-709",
+            "announcement-718"
+          ],
+          "stationBindings": [
+            {
+              "stopId": "baron-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-baron-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "earl-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-earl-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "gloucester-road",
+              "previousArrivalSha256": "56c78ebce8e29f56aaea29c3385dacbe5e9000faf24faf068c208b29c2f88e8b",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-gloucester-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "south-kensington",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-south-kensington",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "knightsbridge",
+              "previousArrivalSha256": "f07775fb00438fde69a450f0999a356f6088f8f29a2cbe3185260121591062a4",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-knightsbridge",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "hyde-park-corner",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-hyde-park-corner",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "green-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-green-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "piccadilly-circus",
+              "previousArrivalSha256": "4e5d154999fd17df98628fb540c3cd33017337110a12e7082a52443d8caffe06",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-piccadilly-circus",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "leicester-square",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-leicester-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "covent-garden",
+              "previousArrivalSha256": "81840a8ca2f960727fc631ea9181fac0abd4d4e0fedbd4eaa80663e1f52f98be",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-covent-garden",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holborn",
+              "previousArrivalSha256": "1360f97aff3a7d6f34a279a9bd4b95fe6817273bccafd806cdb3269fcb210d23",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-holborn",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "russell-square",
+              "previousArrivalSha256": "c2bd45d9213fbfb45a447dcffe8c83170f2332f6bd22b6239ac95f6255dd84f7",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-russell-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "king-s-cross",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-king-s-cross",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "caledonian-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-caledonian-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holloway-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-holloway-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arsenal",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-arsenal",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "finsbury-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-finsbury-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "manor-house",
+              "previousArrivalSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-manor-house",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "turnpike-lane",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-turnpike-lane",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "wood-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-wood-green",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "bounds-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-bounds-green",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arnos-grove",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-arnos-grove"
+            }
+          ],
+          "cues": [
+            {
+              "id": "piccadilly-card-next-earl-s-court",
+              "positionMeters": 68369,
+              "sourceLine": 363,
+              "sequence": "next-earl-s-court"
+            },
+            {
+              "id": "piccadilly-card-next-gloucester-road",
+              "positionMeters": 69971,
+              "sourceLine": 422,
+              "sequence": "next-gloucester-road"
+            },
+            {
+              "id": "piccadilly-card-next-south-kensington",
+              "positionMeters": 70669,
+              "sourceLine": 456,
+              "sequence": "next-south-kensington"
+            },
+            {
+              "id": "piccadilly-card-next-knightsbridge",
+              "positionMeters": 71370,
+              "sourceLine": 490,
+              "sequence": "next-knightsbridge"
+            },
+            {
+              "id": "piccadilly-card-next-hyde-park-corner",
+              "positionMeters": 72671,
+              "sourceLine": 525,
+              "sequence": "next-hyde-park-corner"
+            },
+            {
+              "id": "piccadilly-card-next-green-park",
+              "positionMeters": 73273,
+              "sourceLine": 545,
+              "sequence": "next-green-park"
+            },
+            {
+              "id": "piccadilly-card-next-piccadilly-circus",
+              "positionMeters": 74373,
+              "sourceLine": 592,
+              "sequence": "next-piccadilly-circus"
+            },
+            {
+              "id": "piccadilly-card-next-leicester-square",
+              "positionMeters": 74872,
+              "sourceLine": 619,
+              "sequence": "next-leicester-square"
+            },
+            {
+              "id": "piccadilly-card-next-covent-garden",
+              "positionMeters": 75470,
+              "sourceLine": 650,
+              "sequence": "next-covent-garden"
+            },
+            {
+              "id": "piccadilly-card-next-holborn",
+              "positionMeters": 75770,
+              "sourceLine": 678,
+              "sequence": "next-holborn"
+            },
+            {
+              "id": "piccadilly-card-next-russell-square",
+              "positionMeters": 76370,
+              "sourceLine": 709,
+              "sequence": "next-russell-square"
+            },
+            {
+              "id": "piccadilly-card-next-king-s-cross",
+              "positionMeters": 77175,
+              "sourceLine": 750,
+              "sequence": "next-king-s-cross"
+            },
+            {
+              "id": "piccadilly-card-next-caledonian-road",
+              "positionMeters": 78175,
+              "sourceLine": 786,
+              "sequence": "next-caledonian-road"
+            },
+            {
+              "id": "piccadilly-card-next-holloway-road",
+              "positionMeters": 79771,
+              "sourceLine": 836,
+              "sequence": "next-holloway-road"
+            },
+            {
+              "id": "piccadilly-card-next-arsenal",
+              "positionMeters": 80570,
+              "sourceLine": 866,
+              "sequence": "next-arsenal"
+            },
+            {
+              "id": "piccadilly-card-next-finsbury-park",
+              "positionMeters": 81271,
+              "sourceLine": 892,
+              "sequence": "next-finsbury-park"
+            },
+            {
+              "id": "piccadilly-card-next-manor-house",
+              "positionMeters": 82071,
+              "sourceLine": 932,
+              "sequence": "next-manor-house"
+            },
+            {
+              "id": "piccadilly-card-next-turnpike-lane",
+              "positionMeters": 83071,
+              "sourceLine": 971,
+              "sequence": "next-turnpike-lane"
+            },
+            {
+              "id": "piccadilly-card-next-wood-green",
+              "positionMeters": 85271,
+              "sourceLine": 1008,
+              "sequence": "next-wood-green"
+            },
+            {
+              "id": "piccadilly-card-next-bounds-green",
+              "positionMeters": 86171,
+              "sourceLine": 1036,
+              "sequence": "next-bounds-green"
+            },
+            {
+              "id": "piccadilly-card-next-arnos-grove",
+              "positionMeters": 87371,
+              "sourceLine": 1067,
+              "sequence": "next-terminal-arnos-grove"
+            },
+            {
+              "id": "piccadilly-card-belongings",
+              "positionMeters": 84000,
+              "sourceLine": 971,
+              "sequence": "belongings"
+            }
+          ],
+          "retainedCues": [
+            {
+              "id": "piccadilly-retained-radio-manor-house",
+              "positionMeters": 82500,
+              "sourceLine": 971,
+              "assetId": "audio-6311cfed4bbfd2f5a62294bd",
+              "sourceSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "reason": "Preserve the original cab radio recording previously occupying the Manor House arrival slot; move to the preceding interstation section so the passenger arrival can play alone."
+            }
+          ]
+        },
+        {
+          "id": "route-9b87780711d458fa",
+          "sourceSha256": "3e673aad446439a42fa81aa37d6c51fe69dc32c93d2fdc1ee3b8da73edc61b81",
+          "stops": [
+            {
+              "id": "baron-s-court",
+              "name": "Baron's Court",
+              "positionMeters": 68294,
+              "arrivalSeconds": 0,
+              "departureSeconds": 30,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 364
+            },
+            {
+              "id": "earl-s-court",
+              "name": "Earl's Court",
+              "positionMeters": 69896,
+              "arrivalSeconds": 260,
+              "departureSeconds": 280,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 423
+            },
+            {
+              "id": "gloucester-road",
+              "name": "Gloucester Road",
+              "positionMeters": 70594,
+              "arrivalSeconds": 380,
+              "departureSeconds": 400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 457
+            },
+            {
+              "id": "south-kensington",
+              "name": "South Kensington",
+              "positionMeters": 71295,
+              "arrivalSeconds": 480,
+              "departureSeconds": 500,
+              "dwellSeconds": 15,
+              "doorSide": "right",
+              "sourceLine": 491
+            },
+            {
+              "id": "knightsbridge",
+              "name": "Knightsbridge",
+              "positionMeters": 72596,
+              "arrivalSeconds": 690,
+              "departureSeconds": 710,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 526
+            },
+            {
+              "id": "hyde-park-corner",
+              "name": "Hyde Park Corner",
+              "positionMeters": 73198,
+              "arrivalSeconds": 770,
+              "departureSeconds": 790,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 546
+            },
+            {
+              "id": "green-park",
+              "name": "Green Park",
+              "positionMeters": 74298,
+              "arrivalSeconds": 910,
+              "departureSeconds": 930,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 593
+            },
+            {
+              "id": "piccadilly-circus",
+              "name": "Piccadilly Circus",
+              "positionMeters": 74797,
+              "arrivalSeconds": 1020,
+              "departureSeconds": 1040,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 620
+            },
+            {
+              "id": "leicester-square",
+              "name": "Leicester Square",
+              "positionMeters": 75395,
+              "arrivalSeconds": 1070,
+              "departureSeconds": 1090,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 651
+            },
+            {
+              "id": "covent-garden",
+              "name": "Covent Garden",
+              "positionMeters": 75695,
+              "arrivalSeconds": 1180,
+              "departureSeconds": 1200,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 678
+            },
+            {
+              "id": "holborn",
+              "name": "Holborn",
+              "positionMeters": 76295,
+              "arrivalSeconds": 1350,
+              "departureSeconds": 1390,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 709
+            },
+            {
+              "id": "russell-square",
+              "name": "Russell Square",
+              "positionMeters": 77100,
+              "arrivalSeconds": 1530,
+              "departureSeconds": 1550,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 749
+            },
+            {
+              "id": "king-s-cross",
+              "name": "King's Cross",
+              "positionMeters": 78100,
+              "arrivalSeconds": 1680,
+              "departureSeconds": 1710,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 785
+            },
+            {
+              "id": "caledonian-road",
+              "name": "Caledonian Road",
+              "positionMeters": 79696,
+              "arrivalSeconds": 1920,
+              "departureSeconds": 1940,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 835
+            },
+            {
+              "id": "holloway-road",
+              "name": "Holloway Road",
+              "positionMeters": 80495,
+              "arrivalSeconds": 2055,
+              "departureSeconds": 2070,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 865
+            },
+            {
+              "id": "arsenal",
+              "name": "Arsenal",
+              "positionMeters": 81196,
+              "arrivalSeconds": 2175,
+              "departureSeconds": 2190,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 891
+            },
+            {
+              "id": "finsbury-park",
+              "name": "Finsbury Park",
+              "positionMeters": 81996,
+              "arrivalSeconds": 2355,
+              "departureSeconds": 2400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 932
+            },
+            {
+              "id": "manor-house",
+              "name": "Manor House",
+              "positionMeters": 82996,
+              "arrivalSeconds": 2490,
+              "departureSeconds": 2570,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 971
+            },
+            {
+              "id": "turnpike-lane",
+              "name": "Turnpike Lane",
+              "positionMeters": 85196,
+              "arrivalSeconds": 2770,
+              "departureSeconds": 2790,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1008
+            },
+            {
+              "id": "wood-green",
+              "name": "Wood Green",
+              "positionMeters": 86096,
+              "arrivalSeconds": 2980,
+              "departureSeconds": 3000,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1036
+            },
+            {
+              "id": "bounds-green",
+              "name": "Bounds Green",
+              "positionMeters": 87296,
+              "arrivalSeconds": 3130,
+              "departureSeconds": 3150,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1067
+            },
+            {
+              "id": "arnos-grove",
+              "name": "Arnos Grove",
+              "positionMeters": 88496,
+              "arrivalSeconds": 3370,
+              "departureSeconds": 3450,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1124
+            }
+          ],
+          "baselineCues": [
+            {
+              "id": "announcement-414",
+              "positionMeters": 69402,
+              "sourceLine": 414,
+              "sourceSha256": "ac10cc4fea279177d1b5964df425e9eda891e715211dadc0c809daa5027c48c9"
+            },
+            {
+              "id": "announcement-478",
+              "positionMeters": 70725,
+              "sourceLine": 478,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-500",
+              "positionMeters": 71325,
+              "sourceLine": 500,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-507",
+              "positionMeters": 71475,
+              "sourceLine": 507,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-511",
+              "positionMeters": 71650,
+              "sourceLine": 511,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-520",
+              "positionMeters": 72300,
+              "sourceLine": 520,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-522",
+              "positionMeters": 72450,
+              "sourceLine": 522,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-528",
+              "positionMeters": 72550,
+              "sourceLine": 528,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-586",
+              "positionMeters": 74025,
+              "sourceLine": 586,
+              "sourceSha256": "45035d4e46e773bdcb7f21a3c1ca6f7a4e6ac3823ae9472fca134ce57586cd2d"
+            },
+            {
+              "id": "announcement-620",
+              "positionMeters": 74700,
+              "sourceLine": 620,
+              "sourceSha256": "fb1a81758bc2483aca81fba3dcc2fce891212b8c600c5fdffcda30aa7d37bd46"
+            },
+            {
+              "id": "announcement-624",
+              "positionMeters": 74775,
+              "sourceLine": 624,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-627",
+              "positionMeters": 74800,
+              "sourceLine": 627,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-640",
+              "positionMeters": 75078,
+              "sourceLine": 640,
+              "sourceSha256": "a9c9d6ef9afd4b283f909fbf5e554bde9462786f30752753c16ba80746682383"
+            },
+            {
+              "id": "announcement-651",
+              "positionMeters": 75300,
+              "sourceLine": 651,
+              "sourceSha256": "72ed70b0bf6f1498489db96cddaaa5647768b783b1e9ed56c395c7849eb89cea"
+            },
+            {
+              "id": "announcement-709",
+              "positionMeters": 76200,
+              "sourceLine": 709,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-769",
+              "positionMeters": 77450,
+              "sourceLine": 769,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-971",
+              "positionMeters": 82900,
+              "sourceLine": 971,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-1089",
+              "positionMeters": 88025,
+              "sourceLine": 1089,
+              "sourceSha256": "dbc661aab8ecc6c800ae9a73d83a53bf9b00e7e6df835362a994a102ad2530e4"
+            },
+            {
+              "id": "announcement-1124",
+              "positionMeters": 88400,
+              "sourceLine": 1124,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            }
+          ],
+          "removeCueIds": [
+            "announcement-528",
+            "announcement-620",
+            "announcement-624",
+            "announcement-627",
+            "announcement-651",
+            "announcement-709"
+          ],
+          "stationBindings": [
+            {
+              "stopId": "baron-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-baron-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "earl-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-earl-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "gloucester-road",
+              "previousArrivalSha256": "56c78ebce8e29f56aaea29c3385dacbe5e9000faf24faf068c208b29c2f88e8b",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-gloucester-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "south-kensington",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-south-kensington",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "knightsbridge",
+              "previousArrivalSha256": "f07775fb00438fde69a450f0999a356f6088f8f29a2cbe3185260121591062a4",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-knightsbridge",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "hyde-park-corner",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-hyde-park-corner",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "green-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-green-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "piccadilly-circus",
+              "previousArrivalSha256": "4e5d154999fd17df98628fb540c3cd33017337110a12e7082a52443d8caffe06",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-piccadilly-circus",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "leicester-square",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-leicester-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "covent-garden",
+              "previousArrivalSha256": "81840a8ca2f960727fc631ea9181fac0abd4d4e0fedbd4eaa80663e1f52f98be",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-covent-garden",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holborn",
+              "previousArrivalSha256": "1360f97aff3a7d6f34a279a9bd4b95fe6817273bccafd806cdb3269fcb210d23",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-holborn",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "russell-square",
+              "previousArrivalSha256": "c2bd45d9213fbfb45a447dcffe8c83170f2332f6bd22b6239ac95f6255dd84f7",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-russell-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "king-s-cross",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-king-s-cross",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "caledonian-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-caledonian-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holloway-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-holloway-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arsenal",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-arsenal",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "finsbury-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-finsbury-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "manor-house",
+              "previousArrivalSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-manor-house",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "turnpike-lane",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-turnpike-lane",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "wood-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-wood-green",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "bounds-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-bounds-green",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arnos-grove",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-arnos-grove"
+            }
+          ],
+          "cues": [
+            {
+              "id": "piccadilly-card-next-earl-s-court",
+              "positionMeters": 68369,
+              "sourceLine": 364,
+              "sequence": "next-earl-s-court"
+            },
+            {
+              "id": "piccadilly-card-next-gloucester-road",
+              "positionMeters": 69971,
+              "sourceLine": 423,
+              "sequence": "next-gloucester-road"
+            },
+            {
+              "id": "piccadilly-card-next-south-kensington",
+              "positionMeters": 70669,
+              "sourceLine": 457,
+              "sequence": "next-south-kensington"
+            },
+            {
+              "id": "piccadilly-card-next-knightsbridge",
+              "positionMeters": 71370,
+              "sourceLine": 491,
+              "sequence": "next-knightsbridge"
+            },
+            {
+              "id": "piccadilly-card-next-hyde-park-corner",
+              "positionMeters": 72671,
+              "sourceLine": 526,
+              "sequence": "next-hyde-park-corner"
+            },
+            {
+              "id": "piccadilly-card-next-green-park",
+              "positionMeters": 73273,
+              "sourceLine": 546,
+              "sequence": "next-green-park"
+            },
+            {
+              "id": "piccadilly-card-next-piccadilly-circus",
+              "positionMeters": 74373,
+              "sourceLine": 593,
+              "sequence": "next-piccadilly-circus"
+            },
+            {
+              "id": "piccadilly-card-next-leicester-square",
+              "positionMeters": 74872,
+              "sourceLine": 620,
+              "sequence": "next-leicester-square"
+            },
+            {
+              "id": "piccadilly-card-next-covent-garden",
+              "positionMeters": 75470,
+              "sourceLine": 651,
+              "sequence": "next-covent-garden"
+            },
+            {
+              "id": "piccadilly-card-next-holborn",
+              "positionMeters": 75770,
+              "sourceLine": 678,
+              "sequence": "next-holborn"
+            },
+            {
+              "id": "piccadilly-card-next-russell-square",
+              "positionMeters": 76370,
+              "sourceLine": 709,
+              "sequence": "next-russell-square"
+            },
+            {
+              "id": "piccadilly-card-next-king-s-cross",
+              "positionMeters": 77175,
+              "sourceLine": 749,
+              "sequence": "next-king-s-cross"
+            },
+            {
+              "id": "piccadilly-card-next-caledonian-road",
+              "positionMeters": 78175,
+              "sourceLine": 785,
+              "sequence": "next-caledonian-road"
+            },
+            {
+              "id": "piccadilly-card-next-holloway-road",
+              "positionMeters": 79771,
+              "sourceLine": 835,
+              "sequence": "next-holloway-road"
+            },
+            {
+              "id": "piccadilly-card-next-arsenal",
+              "positionMeters": 80570,
+              "sourceLine": 865,
+              "sequence": "next-arsenal"
+            },
+            {
+              "id": "piccadilly-card-next-finsbury-park",
+              "positionMeters": 81271,
+              "sourceLine": 891,
+              "sequence": "next-finsbury-park"
+            },
+            {
+              "id": "piccadilly-card-next-manor-house",
+              "positionMeters": 82071,
+              "sourceLine": 932,
+              "sequence": "next-manor-house"
+            },
+            {
+              "id": "piccadilly-card-next-turnpike-lane",
+              "positionMeters": 83071,
+              "sourceLine": 971,
+              "sequence": "next-turnpike-lane"
+            },
+            {
+              "id": "piccadilly-card-next-wood-green",
+              "positionMeters": 85271,
+              "sourceLine": 1008,
+              "sequence": "next-wood-green"
+            },
+            {
+              "id": "piccadilly-card-next-bounds-green",
+              "positionMeters": 86171,
+              "sourceLine": 1036,
+              "sequence": "next-bounds-green"
+            },
+            {
+              "id": "piccadilly-card-next-arnos-grove",
+              "positionMeters": 87371,
+              "sourceLine": 1067,
+              "sequence": "next-terminal-arnos-grove"
+            },
+            {
+              "id": "piccadilly-card-belongings",
+              "positionMeters": 84000,
+              "sourceLine": 971,
+              "sequence": "belongings"
+            }
+          ],
+          "retainedCues": [
+            {
+              "id": "piccadilly-retained-radio-manor-house",
+              "positionMeters": 82500,
+              "sourceLine": 971,
+              "assetId": "audio-6311cfed4bbfd2f5a62294bd",
+              "sourceSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "reason": "Preserve the original cab radio recording previously occupying the Manor House arrival slot; move to the preceding interstation section so the passenger arrival can play alone."
+            }
+          ]
+        },
+        {
+          "id": "route-a368af6e90c8a22e",
+          "sourceSha256": "60f9cf7f40e21808072daef3f316ecb0bea2aa224f5ad414bca084f6ae0bd1e8",
+          "stops": [
+            {
+              "id": "baron-s-court",
+              "name": "Baron's Court",
+              "positionMeters": 68294,
+              "arrivalSeconds": 0,
+              "departureSeconds": 30,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 369
+            },
+            {
+              "id": "earl-s-court",
+              "name": "Earl's Court",
+              "positionMeters": 69896,
+              "arrivalSeconds": 260,
+              "departureSeconds": 280,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 428
+            },
+            {
+              "id": "gloucester-road",
+              "name": "Gloucester Road",
+              "positionMeters": 70594,
+              "arrivalSeconds": 380,
+              "departureSeconds": 400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 462
+            },
+            {
+              "id": "south-kensington",
+              "name": "South Kensington",
+              "positionMeters": 71295,
+              "arrivalSeconds": 480,
+              "departureSeconds": 500,
+              "dwellSeconds": 15,
+              "doorSide": "right",
+              "sourceLine": 496
+            },
+            {
+              "id": "knightsbridge",
+              "name": "Knightsbridge",
+              "positionMeters": 72596,
+              "arrivalSeconds": 690,
+              "departureSeconds": 710,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 531
+            },
+            {
+              "id": "hyde-park-corner",
+              "name": "Hyde Park Corner",
+              "positionMeters": 73198,
+              "arrivalSeconds": 770,
+              "departureSeconds": 790,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 551
+            },
+            {
+              "id": "green-park",
+              "name": "Green Park",
+              "positionMeters": 74298,
+              "arrivalSeconds": 910,
+              "departureSeconds": 930,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 598
+            },
+            {
+              "id": "piccadilly-circus",
+              "name": "Piccadilly Circus",
+              "positionMeters": 74797,
+              "arrivalSeconds": 1020,
+              "departureSeconds": 1040,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 625
+            },
+            {
+              "id": "leicester-square",
+              "name": "Leicester Square",
+              "positionMeters": 75395,
+              "arrivalSeconds": 1070,
+              "departureSeconds": 1090,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 656
+            },
+            {
+              "id": "covent-garden",
+              "name": "Covent Garden",
+              "positionMeters": 75695,
+              "arrivalSeconds": 1180,
+              "departureSeconds": 1200,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 683
+            },
+            {
+              "id": "holborn",
+              "name": "Holborn",
+              "positionMeters": 76295,
+              "arrivalSeconds": 1350,
+              "departureSeconds": 1390,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 714
+            },
+            {
+              "id": "russell-square",
+              "name": "Russell Square",
+              "positionMeters": 77100,
+              "arrivalSeconds": 1530,
+              "departureSeconds": 1550,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 754
+            },
+            {
+              "id": "king-s-cross",
+              "name": "King's Cross",
+              "positionMeters": 78100,
+              "arrivalSeconds": 1680,
+              "departureSeconds": 1710,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 790
+            },
+            {
+              "id": "caledonian-road",
+              "name": "Caledonian Road",
+              "positionMeters": 79696,
+              "arrivalSeconds": 1920,
+              "departureSeconds": 1940,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 840
+            },
+            {
+              "id": "holloway-road",
+              "name": "Holloway Road",
+              "positionMeters": 80495,
+              "arrivalSeconds": 2055,
+              "departureSeconds": 2070,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 870
+            },
+            {
+              "id": "arsenal",
+              "name": "Arsenal",
+              "positionMeters": 81196,
+              "arrivalSeconds": 2175,
+              "departureSeconds": 2190,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 896
+            },
+            {
+              "id": "finsbury-park",
+              "name": "Finsbury Park",
+              "positionMeters": 81996,
+              "arrivalSeconds": 2355,
+              "departureSeconds": 2400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 937
+            },
+            {
+              "id": "manor-house",
+              "name": "Manor House",
+              "positionMeters": 82996,
+              "arrivalSeconds": 2490,
+              "departureSeconds": 2570,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 976
+            },
+            {
+              "id": "turnpike-lane",
+              "name": "Turnpike Lane",
+              "positionMeters": 85196,
+              "arrivalSeconds": 2770,
+              "departureSeconds": 2790,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1013
+            },
+            {
+              "id": "wood-green",
+              "name": "Wood Green",
+              "positionMeters": 86096,
+              "arrivalSeconds": 2980,
+              "departureSeconds": 3060,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1041
+            },
+            {
+              "id": "wood-green-siding",
+              "name": "Wood Green Siding",
+              "positionMeters": 86350,
+              "arrivalSeconds": 3150,
+              "departureSeconds": 3170,
+              "dwellSeconds": 20,
+              "doorSide": "none",
+              "sourceLine": 1055
+            }
+          ],
+          "baselineCues": [
+            {
+              "id": "announcement-372",
+              "positionMeters": 68275,
+              "sourceLine": 372,
+              "sourceSha256": "f693dc5f0cb07017d262ff1b9b70b76662edcaf118fa98d08507ce594c28969b"
+            },
+            {
+              "id": "announcement-419",
+              "positionMeters": 69402,
+              "sourceLine": 419,
+              "sourceSha256": "fc84403e232cc5da2ce2cbfcc52832782a08313569b0a2927c13dca80e024ac6"
+            },
+            {
+              "id": "announcement-434",
+              "positionMeters": 69900,
+              "sourceLine": 434,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-483",
+              "positionMeters": 70725,
+              "sourceLine": 483,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-505",
+              "positionMeters": 71325,
+              "sourceLine": 505,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-512",
+              "positionMeters": 71475,
+              "sourceLine": 512,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-516",
+              "positionMeters": 71650,
+              "sourceLine": 516,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-525",
+              "positionMeters": 72300,
+              "sourceLine": 525,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-527",
+              "positionMeters": 72450,
+              "sourceLine": 527,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-533",
+              "positionMeters": 72550,
+              "sourceLine": 533,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-591",
+              "positionMeters": 74025,
+              "sourceLine": 591,
+              "sourceSha256": "ac10cc4fea279177d1b5964df425e9eda891e715211dadc0c809daa5027c48c9"
+            },
+            {
+              "id": "announcement-605",
+              "positionMeters": 74300,
+              "sourceLine": 605,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-625",
+              "positionMeters": 74700,
+              "sourceLine": 625,
+              "sourceSha256": "fb1a81758bc2483aca81fba3dcc2fce891212b8c600c5fdffcda30aa7d37bd46"
+            },
+            {
+              "id": "announcement-629",
+              "positionMeters": 74775,
+              "sourceLine": 629,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-632",
+              "positionMeters": 74800,
+              "sourceLine": 632,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-645",
+              "positionMeters": 75078,
+              "sourceLine": 645,
+              "sourceSha256": "a9c9d6ef9afd4b283f909fbf5e554bde9462786f30752753c16ba80746682383"
+            },
+            {
+              "id": "announcement-656",
+              "positionMeters": 75300,
+              "sourceLine": 656,
+              "sourceSha256": "72ed70b0bf6f1498489db96cddaaa5647768b783b1e9ed56c395c7849eb89cea"
+            },
+            {
+              "id": "announcement-666",
+              "positionMeters": 75400,
+              "sourceLine": 666,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-714",
+              "positionMeters": 76200,
+              "sourceLine": 714,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-722",
+              "positionMeters": 76300,
+              "sourceLine": 722,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-774",
+              "positionMeters": 77450,
+              "sourceLine": 774,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-807",
+              "positionMeters": 78200,
+              "sourceLine": 807,
+              "sourceSha256": "45035d4e46e773bdcb7f21a3c1ca6f7a4e6ac3823ae9472fca134ce57586cd2d"
+            },
+            {
+              "id": "announcement-976",
+              "positionMeters": 82900,
+              "sourceLine": 976,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-1036",
+              "positionMeters": 85974,
+              "sourceLine": 1036,
+              "sourceSha256": "fc84403e232cc5da2ce2cbfcc52832782a08313569b0a2927c13dca80e024ac6"
+            },
+            {
+              "id": "announcement-1044",
+              "positionMeters": 86075,
+              "sourceLine": 1044,
+              "sourceSha256": "e41d32165ac37a256b23b41ca37ea3e7f7f1da688caba9049c7b2a621dab0611"
+            }
+          ],
+          "removeCueIds": [
+            "announcement-434",
+            "announcement-533",
+            "announcement-605",
+            "announcement-625",
+            "announcement-629",
+            "announcement-632",
+            "announcement-656",
+            "announcement-666",
+            "announcement-714",
+            "announcement-722",
+            "announcement-1044"
+          ],
+          "stationBindings": [
+            {
+              "stopId": "baron-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-baron-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "earl-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-earl-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "gloucester-road",
+              "previousArrivalSha256": "56c78ebce8e29f56aaea29c3385dacbe5e9000faf24faf068c208b29c2f88e8b",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-gloucester-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "south-kensington",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-south-kensington",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "knightsbridge",
+              "previousArrivalSha256": "f07775fb00438fde69a450f0999a356f6088f8f29a2cbe3185260121591062a4",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-knightsbridge",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "hyde-park-corner",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-hyde-park-corner",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "green-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-green-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "piccadilly-circus",
+              "previousArrivalSha256": "4e5d154999fd17df98628fb540c3cd33017337110a12e7082a52443d8caffe06",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-piccadilly-circus",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "leicester-square",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-leicester-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "covent-garden",
+              "previousArrivalSha256": "81840a8ca2f960727fc631ea9181fac0abd4d4e0fedbd4eaa80663e1f52f98be",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-covent-garden",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holborn",
+              "previousArrivalSha256": "1360f97aff3a7d6f34a279a9bd4b95fe6817273bccafd806cdb3269fcb210d23",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-holborn",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "russell-square",
+              "previousArrivalSha256": "c2bd45d9213fbfb45a447dcffe8c83170f2332f6bd22b6239ac95f6255dd84f7",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-russell-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "king-s-cross",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-king-s-cross",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "caledonian-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-caledonian-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holloway-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-holloway-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arsenal",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-arsenal",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "finsbury-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-finsbury-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "manor-house",
+              "previousArrivalSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-manor-house",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "turnpike-lane",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-turnpike-lane",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "wood-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-wood-green"
+            }
+          ],
+          "cues": [
+            {
+              "id": "piccadilly-card-next-earl-s-court",
+              "positionMeters": 68369,
+              "sourceLine": 369,
+              "sequence": "next-earl-s-court"
+            },
+            {
+              "id": "piccadilly-card-next-gloucester-road",
+              "positionMeters": 69971,
+              "sourceLine": 428,
+              "sequence": "next-gloucester-road"
+            },
+            {
+              "id": "piccadilly-card-next-south-kensington",
+              "positionMeters": 70669,
+              "sourceLine": 462,
+              "sequence": "next-south-kensington"
+            },
+            {
+              "id": "piccadilly-card-next-knightsbridge",
+              "positionMeters": 71370,
+              "sourceLine": 496,
+              "sequence": "next-knightsbridge"
+            },
+            {
+              "id": "piccadilly-card-next-hyde-park-corner",
+              "positionMeters": 72671,
+              "sourceLine": 531,
+              "sequence": "next-hyde-park-corner"
+            },
+            {
+              "id": "piccadilly-card-next-green-park",
+              "positionMeters": 73273,
+              "sourceLine": 551,
+              "sequence": "next-green-park"
+            },
+            {
+              "id": "piccadilly-card-next-piccadilly-circus",
+              "positionMeters": 74373,
+              "sourceLine": 598,
+              "sequence": "next-piccadilly-circus"
+            },
+            {
+              "id": "piccadilly-card-next-leicester-square",
+              "positionMeters": 74872,
+              "sourceLine": 625,
+              "sequence": "next-leicester-square"
+            },
+            {
+              "id": "piccadilly-card-next-covent-garden",
+              "positionMeters": 75470,
+              "sourceLine": 656,
+              "sequence": "next-covent-garden"
+            },
+            {
+              "id": "piccadilly-card-next-holborn",
+              "positionMeters": 75770,
+              "sourceLine": 683,
+              "sequence": "next-holborn"
+            },
+            {
+              "id": "piccadilly-card-next-russell-square",
+              "positionMeters": 76370,
+              "sourceLine": 714,
+              "sequence": "next-russell-square"
+            },
+            {
+              "id": "piccadilly-card-next-king-s-cross",
+              "positionMeters": 77175,
+              "sourceLine": 754,
+              "sequence": "next-king-s-cross"
+            },
+            {
+              "id": "piccadilly-card-next-caledonian-road",
+              "positionMeters": 78175,
+              "sourceLine": 790,
+              "sequence": "next-caledonian-road"
+            },
+            {
+              "id": "piccadilly-card-next-holloway-road",
+              "positionMeters": 79771,
+              "sourceLine": 840,
+              "sequence": "next-holloway-road"
+            },
+            {
+              "id": "piccadilly-card-next-arsenal",
+              "positionMeters": 80570,
+              "sourceLine": 870,
+              "sequence": "next-arsenal"
+            },
+            {
+              "id": "piccadilly-card-next-finsbury-park",
+              "positionMeters": 81271,
+              "sourceLine": 896,
+              "sequence": "next-finsbury-park"
+            },
+            {
+              "id": "piccadilly-card-next-manor-house",
+              "positionMeters": 82071,
+              "sourceLine": 937,
+              "sequence": "next-manor-house"
+            },
+            {
+              "id": "piccadilly-card-next-turnpike-lane",
+              "positionMeters": 83071,
+              "sourceLine": 976,
+              "sequence": "next-turnpike-lane"
+            },
+            {
+              "id": "piccadilly-card-next-wood-green",
+              "positionMeters": 85271,
+              "sourceLine": 1013,
+              "sequence": "next-terminal-wood-green"
+            },
+            {
+              "id": "piccadilly-card-belongings",
+              "positionMeters": 84000,
+              "sourceLine": 976,
+              "sequence": "belongings"
+            }
+          ],
+          "retainedCues": [
+            {
+              "id": "piccadilly-retained-radio-manor-house",
+              "positionMeters": 82500,
+              "sourceLine": 976,
+              "assetId": "audio-6311cfed4bbfd2f5a62294bd",
+              "sourceSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "reason": "Preserve the original cab radio recording previously occupying the Manor House arrival slot; move to the preceding interstation section so the passenger arrival can play alone."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "piccadilly-line-remastered",
+      "variants": [
+        {
+          "id": "route-271185886551b137-remastered",
+          "sourceSha256": "078324311ec9048f313513849b5ebdcf3c3caf193520f947258324feddd6a2bd",
+          "stops": [
+            {
+              "id": "baron-s-court",
+              "name": "Baron's Court",
+              "positionMeters": 68294,
+              "arrivalSeconds": 0,
+              "departureSeconds": 20,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 363
+            },
+            {
+              "id": "earl-s-court",
+              "name": "Earl's Court",
+              "positionMeters": 69896,
+              "arrivalSeconds": 210,
+              "departureSeconds": 230,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 422
+            },
+            {
+              "id": "gloucester-road",
+              "name": "Gloucester Road",
+              "positionMeters": 70594,
+              "arrivalSeconds": 330,
+              "departureSeconds": 350,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 456
+            },
+            {
+              "id": "south-kensington",
+              "name": "South Kensington",
+              "positionMeters": 71295,
+              "arrivalSeconds": 430,
+              "departureSeconds": 450,
+              "dwellSeconds": 15,
+              "doorSide": "right",
+              "sourceLine": 490
+            },
+            {
+              "id": "knightsbridge",
+              "name": "Knightsbridge",
+              "positionMeters": 72596,
+              "arrivalSeconds": 640,
+              "departureSeconds": 660,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 525
+            },
+            {
+              "id": "hyde-park-corner",
+              "name": "Hyde Park Corner",
+              "positionMeters": 73198,
+              "arrivalSeconds": 720,
+              "departureSeconds": 740,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 545
+            },
+            {
+              "id": "green-park",
+              "name": "Green Park",
+              "positionMeters": 74298,
+              "arrivalSeconds": 860,
+              "departureSeconds": 880,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 592
+            },
+            {
+              "id": "piccadilly-circus",
+              "name": "Piccadilly Circus",
+              "positionMeters": 74797,
+              "arrivalSeconds": 970,
+              "departureSeconds": 990,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 619
+            },
+            {
+              "id": "leicester-square",
+              "name": "Leicester Square",
+              "positionMeters": 75395,
+              "arrivalSeconds": 1020,
+              "departureSeconds": 1040,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 650
+            },
+            {
+              "id": "covent-garden",
+              "name": "Covent Garden",
+              "positionMeters": 75695,
+              "arrivalSeconds": 1130,
+              "departureSeconds": 1150,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 678
+            },
+            {
+              "id": "holborn",
+              "name": "Holborn",
+              "positionMeters": 76295,
+              "arrivalSeconds": 1300,
+              "departureSeconds": 1340,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 709
+            },
+            {
+              "id": "russell-square",
+              "name": "Russell Square",
+              "positionMeters": 77100,
+              "arrivalSeconds": 1480,
+              "departureSeconds": 1500,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 750
+            },
+            {
+              "id": "king-s-cross",
+              "name": "King's Cross",
+              "positionMeters": 78100,
+              "arrivalSeconds": 1630,
+              "departureSeconds": 1660,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 786
+            },
+            {
+              "id": "caledonian-road",
+              "name": "Caledonian Road",
+              "positionMeters": 79696,
+              "arrivalSeconds": 1870,
+              "departureSeconds": 1890,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 836
+            },
+            {
+              "id": "holloway-road",
+              "name": "Holloway Road",
+              "positionMeters": 80495,
+              "arrivalSeconds": 2005,
+              "departureSeconds": 2020,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 866
+            },
+            {
+              "id": "arsenal",
+              "name": "Arsenal",
+              "positionMeters": 81196,
+              "arrivalSeconds": 2125,
+              "departureSeconds": 2140,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 892
+            },
+            {
+              "id": "finsbury-park",
+              "name": "Finsbury Park",
+              "positionMeters": 81996,
+              "arrivalSeconds": 2305,
+              "departureSeconds": 2350,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 932
+            },
+            {
+              "id": "manor-house",
+              "name": "Manor House",
+              "positionMeters": 82996,
+              "arrivalSeconds": 2440,
+              "departureSeconds": 2520,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 971
+            },
+            {
+              "id": "turnpike-lane",
+              "name": "Turnpike Lane",
+              "positionMeters": 85196,
+              "arrivalSeconds": 2720,
+              "departureSeconds": 2740,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1008
+            },
+            {
+              "id": "wood-green",
+              "name": "Wood Green",
+              "positionMeters": 86096,
+              "arrivalSeconds": 2930,
+              "departureSeconds": 2950,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1036
+            },
+            {
+              "id": "bounds-green",
+              "name": "Bounds Green",
+              "positionMeters": 87296,
+              "arrivalSeconds": 3080,
+              "departureSeconds": 3100,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1067
+            },
+            {
+              "id": "arnos-grove",
+              "name": "Arnos Grove",
+              "positionMeters": 88496,
+              "arrivalSeconds": 3320,
+              "departureSeconds": 3400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1124
+            }
+          ],
+          "baselineCues": [
+            {
+              "id": "announcement-367",
+              "positionMeters": 68294,
+              "sourceLine": 367,
+              "sourceSha256": "f693dc5f0cb07017d262ff1b9b70b76662edcaf118fa98d08507ce594c28969b"
+            },
+            {
+              "id": "announcement-413",
+              "positionMeters": 69402,
+              "sourceLine": 413,
+              "sourceSha256": "ac10cc4fea279177d1b5964df425e9eda891e715211dadc0c809daa5027c48c9"
+            },
+            {
+              "id": "announcement-428",
+              "positionMeters": 69900,
+              "sourceLine": 428,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-477",
+              "positionMeters": 70725,
+              "sourceLine": 477,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-499",
+              "positionMeters": 71325,
+              "sourceLine": 499,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-506",
+              "positionMeters": 71475,
+              "sourceLine": 506,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-510",
+              "positionMeters": 71650,
+              "sourceLine": 510,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-519",
+              "positionMeters": 72300,
+              "sourceLine": 519,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-521",
+              "positionMeters": 72450,
+              "sourceLine": 521,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-527",
+              "positionMeters": 72550,
+              "sourceLine": 527,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-549",
+              "positionMeters": 73175,
+              "sourceLine": 549,
+              "sourceSha256": "1a0e3851535bd74afc4cafd44ab115864d8d671aec8437aedcdf6a387830b2c6"
+            },
+            {
+              "id": "announcement-585",
+              "positionMeters": 74025,
+              "sourceLine": 585,
+              "sourceSha256": "45035d4e46e773bdcb7f21a3c1ca6f7a4e6ac3823ae9472fca134ce57586cd2d"
+            },
+            {
+              "id": "announcement-599",
+              "positionMeters": 74300,
+              "sourceLine": 599,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-619",
+              "positionMeters": 74700,
+              "sourceLine": 619,
+              "sourceSha256": "fb1a81758bc2483aca81fba3dcc2fce891212b8c600c5fdffcda30aa7d37bd46"
+            },
+            {
+              "id": "announcement-623",
+              "positionMeters": 74775,
+              "sourceLine": 623,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-626",
+              "positionMeters": 74800,
+              "sourceLine": 626,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-639",
+              "positionMeters": 75078,
+              "sourceLine": 639,
+              "sourceSha256": "a9c9d6ef9afd4b283f909fbf5e554bde9462786f30752753c16ba80746682383"
+            },
+            {
+              "id": "announcement-650",
+              "positionMeters": 75300,
+              "sourceLine": 650,
+              "sourceSha256": "72ed70b0bf6f1498489db96cddaaa5647768b783b1e9ed56c395c7849eb89cea"
+            },
+            {
+              "id": "announcement-661",
+              "positionMeters": 75400,
+              "sourceLine": 661,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-679",
+              "positionMeters": 75620,
+              "sourceLine": 679,
+              "sourceSha256": "fc84403e232cc5da2ce2cbfcc52832782a08313569b0a2927c13dca80e024ac6"
+            },
+            {
+              "id": "announcement-709",
+              "positionMeters": 76200,
+              "sourceLine": 709,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-718",
+              "positionMeters": 76300,
+              "sourceLine": 718,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-770",
+              "positionMeters": 77450,
+              "sourceLine": 770,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-971",
+              "positionMeters": 82900,
+              "sourceLine": 971,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-1089",
+              "positionMeters": 88025,
+              "sourceLine": 1089,
+              "sourceSha256": "dbc661aab8ecc6c800ae9a73d83a53bf9b00e7e6df835362a994a102ad2530e4"
+            },
+            {
+              "id": "announcement-1124",
+              "positionMeters": 88400,
+              "sourceLine": 1124,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            }
+          ],
+          "removeCueIds": [
+            "announcement-428",
+            "announcement-527",
+            "announcement-599",
+            "announcement-619",
+            "announcement-623",
+            "announcement-626",
+            "announcement-650",
+            "announcement-661",
+            "announcement-709",
+            "announcement-718"
+          ],
+          "stationBindings": [
+            {
+              "stopId": "baron-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-baron-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "earl-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-earl-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "gloucester-road",
+              "previousArrivalSha256": "56c78ebce8e29f56aaea29c3385dacbe5e9000faf24faf068c208b29c2f88e8b",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-gloucester-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "south-kensington",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-south-kensington",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "knightsbridge",
+              "previousArrivalSha256": "f07775fb00438fde69a450f0999a356f6088f8f29a2cbe3185260121591062a4",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-knightsbridge",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "hyde-park-corner",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-hyde-park-corner",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "green-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-green-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "piccadilly-circus",
+              "previousArrivalSha256": "4e5d154999fd17df98628fb540c3cd33017337110a12e7082a52443d8caffe06",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-piccadilly-circus",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "leicester-square",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-leicester-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "covent-garden",
+              "previousArrivalSha256": "81840a8ca2f960727fc631ea9181fac0abd4d4e0fedbd4eaa80663e1f52f98be",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-covent-garden",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holborn",
+              "previousArrivalSha256": "1360f97aff3a7d6f34a279a9bd4b95fe6817273bccafd806cdb3269fcb210d23",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-holborn",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "russell-square",
+              "previousArrivalSha256": "c2bd45d9213fbfb45a447dcffe8c83170f2332f6bd22b6239ac95f6255dd84f7",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-russell-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "king-s-cross",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-king-s-cross",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "caledonian-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-caledonian-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holloway-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-holloway-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arsenal",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-arsenal",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "finsbury-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-finsbury-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "manor-house",
+              "previousArrivalSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-manor-house",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "turnpike-lane",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-turnpike-lane",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "wood-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-wood-green",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "bounds-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-bounds-green",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arnos-grove",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-arnos-grove"
+            }
+          ],
+          "cues": [
+            {
+              "id": "piccadilly-card-next-earl-s-court",
+              "positionMeters": 68369,
+              "sourceLine": 363,
+              "sequence": "next-earl-s-court"
+            },
+            {
+              "id": "piccadilly-card-next-gloucester-road",
+              "positionMeters": 69971,
+              "sourceLine": 422,
+              "sequence": "next-gloucester-road"
+            },
+            {
+              "id": "piccadilly-card-next-south-kensington",
+              "positionMeters": 70669,
+              "sourceLine": 456,
+              "sequence": "next-south-kensington"
+            },
+            {
+              "id": "piccadilly-card-next-knightsbridge",
+              "positionMeters": 71370,
+              "sourceLine": 490,
+              "sequence": "next-knightsbridge"
+            },
+            {
+              "id": "piccadilly-card-next-hyde-park-corner",
+              "positionMeters": 72671,
+              "sourceLine": 525,
+              "sequence": "next-hyde-park-corner"
+            },
+            {
+              "id": "piccadilly-card-next-green-park",
+              "positionMeters": 73273,
+              "sourceLine": 545,
+              "sequence": "next-green-park"
+            },
+            {
+              "id": "piccadilly-card-next-piccadilly-circus",
+              "positionMeters": 74373,
+              "sourceLine": 592,
+              "sequence": "next-piccadilly-circus"
+            },
+            {
+              "id": "piccadilly-card-next-leicester-square",
+              "positionMeters": 74872,
+              "sourceLine": 619,
+              "sequence": "next-leicester-square"
+            },
+            {
+              "id": "piccadilly-card-next-covent-garden",
+              "positionMeters": 75470,
+              "sourceLine": 650,
+              "sequence": "next-covent-garden"
+            },
+            {
+              "id": "piccadilly-card-next-holborn",
+              "positionMeters": 75770,
+              "sourceLine": 678,
+              "sequence": "next-holborn"
+            },
+            {
+              "id": "piccadilly-card-next-russell-square",
+              "positionMeters": 76370,
+              "sourceLine": 709,
+              "sequence": "next-russell-square"
+            },
+            {
+              "id": "piccadilly-card-next-king-s-cross",
+              "positionMeters": 77175,
+              "sourceLine": 750,
+              "sequence": "next-king-s-cross"
+            },
+            {
+              "id": "piccadilly-card-next-caledonian-road",
+              "positionMeters": 78175,
+              "sourceLine": 786,
+              "sequence": "next-caledonian-road"
+            },
+            {
+              "id": "piccadilly-card-next-holloway-road",
+              "positionMeters": 79771,
+              "sourceLine": 836,
+              "sequence": "next-holloway-road"
+            },
+            {
+              "id": "piccadilly-card-next-arsenal",
+              "positionMeters": 80570,
+              "sourceLine": 866,
+              "sequence": "next-arsenal"
+            },
+            {
+              "id": "piccadilly-card-next-finsbury-park",
+              "positionMeters": 81271,
+              "sourceLine": 892,
+              "sequence": "next-finsbury-park"
+            },
+            {
+              "id": "piccadilly-card-next-manor-house",
+              "positionMeters": 82071,
+              "sourceLine": 932,
+              "sequence": "next-manor-house"
+            },
+            {
+              "id": "piccadilly-card-next-turnpike-lane",
+              "positionMeters": 83071,
+              "sourceLine": 971,
+              "sequence": "next-turnpike-lane"
+            },
+            {
+              "id": "piccadilly-card-next-wood-green",
+              "positionMeters": 85271,
+              "sourceLine": 1008,
+              "sequence": "next-wood-green"
+            },
+            {
+              "id": "piccadilly-card-next-bounds-green",
+              "positionMeters": 86171,
+              "sourceLine": 1036,
+              "sequence": "next-bounds-green"
+            },
+            {
+              "id": "piccadilly-card-next-arnos-grove",
+              "positionMeters": 87371,
+              "sourceLine": 1067,
+              "sequence": "next-terminal-arnos-grove"
+            },
+            {
+              "id": "piccadilly-card-belongings",
+              "positionMeters": 84000,
+              "sourceLine": 971,
+              "sequence": "belongings"
+            }
+          ],
+          "retainedCues": [
+            {
+              "id": "piccadilly-retained-radio-manor-house",
+              "positionMeters": 82500,
+              "sourceLine": 971,
+              "assetId": "audio-6311cfed4bbfd2f5a62294bd",
+              "sourceSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "reason": "Preserve the original cab radio recording previously occupying the Manor House arrival slot; move to the preceding interstation section so the passenger arrival can play alone."
+            }
+          ]
+        },
+        {
+          "id": "route-9b87780711d458fa-remastered",
+          "sourceSha256": "3e673aad446439a42fa81aa37d6c51fe69dc32c93d2fdc1ee3b8da73edc61b81",
+          "stops": [
+            {
+              "id": "baron-s-court",
+              "name": "Baron's Court",
+              "positionMeters": 68294,
+              "arrivalSeconds": 0,
+              "departureSeconds": 30,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 364
+            },
+            {
+              "id": "earl-s-court",
+              "name": "Earl's Court",
+              "positionMeters": 69896,
+              "arrivalSeconds": 260,
+              "departureSeconds": 280,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 423
+            },
+            {
+              "id": "gloucester-road",
+              "name": "Gloucester Road",
+              "positionMeters": 70594,
+              "arrivalSeconds": 380,
+              "departureSeconds": 400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 457
+            },
+            {
+              "id": "south-kensington",
+              "name": "South Kensington",
+              "positionMeters": 71295,
+              "arrivalSeconds": 480,
+              "departureSeconds": 500,
+              "dwellSeconds": 15,
+              "doorSide": "right",
+              "sourceLine": 491
+            },
+            {
+              "id": "knightsbridge",
+              "name": "Knightsbridge",
+              "positionMeters": 72596,
+              "arrivalSeconds": 690,
+              "departureSeconds": 710,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 526
+            },
+            {
+              "id": "hyde-park-corner",
+              "name": "Hyde Park Corner",
+              "positionMeters": 73198,
+              "arrivalSeconds": 770,
+              "departureSeconds": 790,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 546
+            },
+            {
+              "id": "green-park",
+              "name": "Green Park",
+              "positionMeters": 74298,
+              "arrivalSeconds": 910,
+              "departureSeconds": 930,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 593
+            },
+            {
+              "id": "piccadilly-circus",
+              "name": "Piccadilly Circus",
+              "positionMeters": 74797,
+              "arrivalSeconds": 1020,
+              "departureSeconds": 1040,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 620
+            },
+            {
+              "id": "leicester-square",
+              "name": "Leicester Square",
+              "positionMeters": 75395,
+              "arrivalSeconds": 1070,
+              "departureSeconds": 1090,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 651
+            },
+            {
+              "id": "covent-garden",
+              "name": "Covent Garden",
+              "positionMeters": 75695,
+              "arrivalSeconds": 1180,
+              "departureSeconds": 1200,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 678
+            },
+            {
+              "id": "holborn",
+              "name": "Holborn",
+              "positionMeters": 76295,
+              "arrivalSeconds": 1350,
+              "departureSeconds": 1390,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 709
+            },
+            {
+              "id": "russell-square",
+              "name": "Russell Square",
+              "positionMeters": 77100,
+              "arrivalSeconds": 1530,
+              "departureSeconds": 1550,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 749
+            },
+            {
+              "id": "king-s-cross",
+              "name": "King's Cross",
+              "positionMeters": 78100,
+              "arrivalSeconds": 1680,
+              "departureSeconds": 1710,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 785
+            },
+            {
+              "id": "caledonian-road",
+              "name": "Caledonian Road",
+              "positionMeters": 79696,
+              "arrivalSeconds": 1920,
+              "departureSeconds": 1940,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 835
+            },
+            {
+              "id": "holloway-road",
+              "name": "Holloway Road",
+              "positionMeters": 80495,
+              "arrivalSeconds": 2055,
+              "departureSeconds": 2070,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 865
+            },
+            {
+              "id": "arsenal",
+              "name": "Arsenal",
+              "positionMeters": 81196,
+              "arrivalSeconds": 2175,
+              "departureSeconds": 2190,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 891
+            },
+            {
+              "id": "finsbury-park",
+              "name": "Finsbury Park",
+              "positionMeters": 81996,
+              "arrivalSeconds": 2355,
+              "departureSeconds": 2400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 932
+            },
+            {
+              "id": "manor-house",
+              "name": "Manor House",
+              "positionMeters": 82996,
+              "arrivalSeconds": 2490,
+              "departureSeconds": 2570,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 971
+            },
+            {
+              "id": "turnpike-lane",
+              "name": "Turnpike Lane",
+              "positionMeters": 85196,
+              "arrivalSeconds": 2770,
+              "departureSeconds": 2790,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1008
+            },
+            {
+              "id": "wood-green",
+              "name": "Wood Green",
+              "positionMeters": 86096,
+              "arrivalSeconds": 2980,
+              "departureSeconds": 3000,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1036
+            },
+            {
+              "id": "bounds-green",
+              "name": "Bounds Green",
+              "positionMeters": 87296,
+              "arrivalSeconds": 3130,
+              "departureSeconds": 3150,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1067
+            },
+            {
+              "id": "arnos-grove",
+              "name": "Arnos Grove",
+              "positionMeters": 88496,
+              "arrivalSeconds": 3370,
+              "departureSeconds": 3450,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1124
+            }
+          ],
+          "baselineCues": [
+            {
+              "id": "announcement-414",
+              "positionMeters": 69402,
+              "sourceLine": 414,
+              "sourceSha256": "ac10cc4fea279177d1b5964df425e9eda891e715211dadc0c809daa5027c48c9"
+            },
+            {
+              "id": "announcement-478",
+              "positionMeters": 70725,
+              "sourceLine": 478,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-500",
+              "positionMeters": 71325,
+              "sourceLine": 500,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-507",
+              "positionMeters": 71475,
+              "sourceLine": 507,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-511",
+              "positionMeters": 71650,
+              "sourceLine": 511,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-520",
+              "positionMeters": 72300,
+              "sourceLine": 520,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-522",
+              "positionMeters": 72450,
+              "sourceLine": 522,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-528",
+              "positionMeters": 72550,
+              "sourceLine": 528,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-586",
+              "positionMeters": 74025,
+              "sourceLine": 586,
+              "sourceSha256": "45035d4e46e773bdcb7f21a3c1ca6f7a4e6ac3823ae9472fca134ce57586cd2d"
+            },
+            {
+              "id": "announcement-620",
+              "positionMeters": 74700,
+              "sourceLine": 620,
+              "sourceSha256": "fb1a81758bc2483aca81fba3dcc2fce891212b8c600c5fdffcda30aa7d37bd46"
+            },
+            {
+              "id": "announcement-624",
+              "positionMeters": 74775,
+              "sourceLine": 624,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-627",
+              "positionMeters": 74800,
+              "sourceLine": 627,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-640",
+              "positionMeters": 75078,
+              "sourceLine": 640,
+              "sourceSha256": "a9c9d6ef9afd4b283f909fbf5e554bde9462786f30752753c16ba80746682383"
+            },
+            {
+              "id": "announcement-651",
+              "positionMeters": 75300,
+              "sourceLine": 651,
+              "sourceSha256": "72ed70b0bf6f1498489db96cddaaa5647768b783b1e9ed56c395c7849eb89cea"
+            },
+            {
+              "id": "announcement-709",
+              "positionMeters": 76200,
+              "sourceLine": 709,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-769",
+              "positionMeters": 77450,
+              "sourceLine": 769,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-971",
+              "positionMeters": 82900,
+              "sourceLine": 971,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-1089",
+              "positionMeters": 88025,
+              "sourceLine": 1089,
+              "sourceSha256": "dbc661aab8ecc6c800ae9a73d83a53bf9b00e7e6df835362a994a102ad2530e4"
+            },
+            {
+              "id": "announcement-1124",
+              "positionMeters": 88400,
+              "sourceLine": 1124,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            }
+          ],
+          "removeCueIds": [
+            "announcement-528",
+            "announcement-620",
+            "announcement-624",
+            "announcement-627",
+            "announcement-651",
+            "announcement-709"
+          ],
+          "stationBindings": [
+            {
+              "stopId": "baron-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-baron-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "earl-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-earl-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "gloucester-road",
+              "previousArrivalSha256": "56c78ebce8e29f56aaea29c3385dacbe5e9000faf24faf068c208b29c2f88e8b",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-gloucester-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "south-kensington",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-south-kensington",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "knightsbridge",
+              "previousArrivalSha256": "f07775fb00438fde69a450f0999a356f6088f8f29a2cbe3185260121591062a4",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-knightsbridge",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "hyde-park-corner",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-hyde-park-corner",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "green-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-green-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "piccadilly-circus",
+              "previousArrivalSha256": "4e5d154999fd17df98628fb540c3cd33017337110a12e7082a52443d8caffe06",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-piccadilly-circus",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "leicester-square",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-leicester-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "covent-garden",
+              "previousArrivalSha256": "81840a8ca2f960727fc631ea9181fac0abd4d4e0fedbd4eaa80663e1f52f98be",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-covent-garden",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holborn",
+              "previousArrivalSha256": "1360f97aff3a7d6f34a279a9bd4b95fe6817273bccafd806cdb3269fcb210d23",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-holborn",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "russell-square",
+              "previousArrivalSha256": "c2bd45d9213fbfb45a447dcffe8c83170f2332f6bd22b6239ac95f6255dd84f7",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-russell-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "king-s-cross",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-king-s-cross",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "caledonian-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-caledonian-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holloway-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-holloway-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arsenal",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-arsenal",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "finsbury-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-finsbury-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "manor-house",
+              "previousArrivalSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-manor-house",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "turnpike-lane",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-turnpike-lane",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "wood-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-wood-green",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "bounds-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-bounds-green",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arnos-grove",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-arnos-grove-arnos-grove"
+            }
+          ],
+          "cues": [
+            {
+              "id": "piccadilly-card-next-earl-s-court",
+              "positionMeters": 68369,
+              "sourceLine": 364,
+              "sequence": "next-earl-s-court"
+            },
+            {
+              "id": "piccadilly-card-next-gloucester-road",
+              "positionMeters": 69971,
+              "sourceLine": 423,
+              "sequence": "next-gloucester-road"
+            },
+            {
+              "id": "piccadilly-card-next-south-kensington",
+              "positionMeters": 70669,
+              "sourceLine": 457,
+              "sequence": "next-south-kensington"
+            },
+            {
+              "id": "piccadilly-card-next-knightsbridge",
+              "positionMeters": 71370,
+              "sourceLine": 491,
+              "sequence": "next-knightsbridge"
+            },
+            {
+              "id": "piccadilly-card-next-hyde-park-corner",
+              "positionMeters": 72671,
+              "sourceLine": 526,
+              "sequence": "next-hyde-park-corner"
+            },
+            {
+              "id": "piccadilly-card-next-green-park",
+              "positionMeters": 73273,
+              "sourceLine": 546,
+              "sequence": "next-green-park"
+            },
+            {
+              "id": "piccadilly-card-next-piccadilly-circus",
+              "positionMeters": 74373,
+              "sourceLine": 593,
+              "sequence": "next-piccadilly-circus"
+            },
+            {
+              "id": "piccadilly-card-next-leicester-square",
+              "positionMeters": 74872,
+              "sourceLine": 620,
+              "sequence": "next-leicester-square"
+            },
+            {
+              "id": "piccadilly-card-next-covent-garden",
+              "positionMeters": 75470,
+              "sourceLine": 651,
+              "sequence": "next-covent-garden"
+            },
+            {
+              "id": "piccadilly-card-next-holborn",
+              "positionMeters": 75770,
+              "sourceLine": 678,
+              "sequence": "next-holborn"
+            },
+            {
+              "id": "piccadilly-card-next-russell-square",
+              "positionMeters": 76370,
+              "sourceLine": 709,
+              "sequence": "next-russell-square"
+            },
+            {
+              "id": "piccadilly-card-next-king-s-cross",
+              "positionMeters": 77175,
+              "sourceLine": 749,
+              "sequence": "next-king-s-cross"
+            },
+            {
+              "id": "piccadilly-card-next-caledonian-road",
+              "positionMeters": 78175,
+              "sourceLine": 785,
+              "sequence": "next-caledonian-road"
+            },
+            {
+              "id": "piccadilly-card-next-holloway-road",
+              "positionMeters": 79771,
+              "sourceLine": 835,
+              "sequence": "next-holloway-road"
+            },
+            {
+              "id": "piccadilly-card-next-arsenal",
+              "positionMeters": 80570,
+              "sourceLine": 865,
+              "sequence": "next-arsenal"
+            },
+            {
+              "id": "piccadilly-card-next-finsbury-park",
+              "positionMeters": 81271,
+              "sourceLine": 891,
+              "sequence": "next-finsbury-park"
+            },
+            {
+              "id": "piccadilly-card-next-manor-house",
+              "positionMeters": 82071,
+              "sourceLine": 932,
+              "sequence": "next-manor-house"
+            },
+            {
+              "id": "piccadilly-card-next-turnpike-lane",
+              "positionMeters": 83071,
+              "sourceLine": 971,
+              "sequence": "next-turnpike-lane"
+            },
+            {
+              "id": "piccadilly-card-next-wood-green",
+              "positionMeters": 85271,
+              "sourceLine": 1008,
+              "sequence": "next-wood-green"
+            },
+            {
+              "id": "piccadilly-card-next-bounds-green",
+              "positionMeters": 86171,
+              "sourceLine": 1036,
+              "sequence": "next-bounds-green"
+            },
+            {
+              "id": "piccadilly-card-next-arnos-grove",
+              "positionMeters": 87371,
+              "sourceLine": 1067,
+              "sequence": "next-terminal-arnos-grove"
+            },
+            {
+              "id": "piccadilly-card-belongings",
+              "positionMeters": 84000,
+              "sourceLine": 971,
+              "sequence": "belongings"
+            }
+          ],
+          "retainedCues": [
+            {
+              "id": "piccadilly-retained-radio-manor-house",
+              "positionMeters": 82500,
+              "sourceLine": 971,
+              "assetId": "audio-6311cfed4bbfd2f5a62294bd",
+              "sourceSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "reason": "Preserve the original cab radio recording previously occupying the Manor House arrival slot; move to the preceding interstation section so the passenger arrival can play alone."
+            }
+          ]
+        },
+        {
+          "id": "route-a368af6e90c8a22e-remastered",
+          "sourceSha256": "60f9cf7f40e21808072daef3f316ecb0bea2aa224f5ad414bca084f6ae0bd1e8",
+          "stops": [
+            {
+              "id": "baron-s-court",
+              "name": "Baron's Court",
+              "positionMeters": 68294,
+              "arrivalSeconds": 0,
+              "departureSeconds": 30,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 369
+            },
+            {
+              "id": "earl-s-court",
+              "name": "Earl's Court",
+              "positionMeters": 69896,
+              "arrivalSeconds": 260,
+              "departureSeconds": 280,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 428
+            },
+            {
+              "id": "gloucester-road",
+              "name": "Gloucester Road",
+              "positionMeters": 70594,
+              "arrivalSeconds": 380,
+              "departureSeconds": 400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 462
+            },
+            {
+              "id": "south-kensington",
+              "name": "South Kensington",
+              "positionMeters": 71295,
+              "arrivalSeconds": 480,
+              "departureSeconds": 500,
+              "dwellSeconds": 15,
+              "doorSide": "right",
+              "sourceLine": 496
+            },
+            {
+              "id": "knightsbridge",
+              "name": "Knightsbridge",
+              "positionMeters": 72596,
+              "arrivalSeconds": 690,
+              "departureSeconds": 710,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 531
+            },
+            {
+              "id": "hyde-park-corner",
+              "name": "Hyde Park Corner",
+              "positionMeters": 73198,
+              "arrivalSeconds": 770,
+              "departureSeconds": 790,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 551
+            },
+            {
+              "id": "green-park",
+              "name": "Green Park",
+              "positionMeters": 74298,
+              "arrivalSeconds": 910,
+              "departureSeconds": 930,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 598
+            },
+            {
+              "id": "piccadilly-circus",
+              "name": "Piccadilly Circus",
+              "positionMeters": 74797,
+              "arrivalSeconds": 1020,
+              "departureSeconds": 1040,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 625
+            },
+            {
+              "id": "leicester-square",
+              "name": "Leicester Square",
+              "positionMeters": 75395,
+              "arrivalSeconds": 1070,
+              "departureSeconds": 1090,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 656
+            },
+            {
+              "id": "covent-garden",
+              "name": "Covent Garden",
+              "positionMeters": 75695,
+              "arrivalSeconds": 1180,
+              "departureSeconds": 1200,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 683
+            },
+            {
+              "id": "holborn",
+              "name": "Holborn",
+              "positionMeters": 76295,
+              "arrivalSeconds": 1350,
+              "departureSeconds": 1390,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 714
+            },
+            {
+              "id": "russell-square",
+              "name": "Russell Square",
+              "positionMeters": 77100,
+              "arrivalSeconds": 1530,
+              "departureSeconds": 1550,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 754
+            },
+            {
+              "id": "king-s-cross",
+              "name": "King's Cross",
+              "positionMeters": 78100,
+              "arrivalSeconds": 1680,
+              "departureSeconds": 1710,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 790
+            },
+            {
+              "id": "caledonian-road",
+              "name": "Caledonian Road",
+              "positionMeters": 79696,
+              "arrivalSeconds": 1920,
+              "departureSeconds": 1940,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 840
+            },
+            {
+              "id": "holloway-road",
+              "name": "Holloway Road",
+              "positionMeters": 80495,
+              "arrivalSeconds": 2055,
+              "departureSeconds": 2070,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 870
+            },
+            {
+              "id": "arsenal",
+              "name": "Arsenal",
+              "positionMeters": 81196,
+              "arrivalSeconds": 2175,
+              "departureSeconds": 2190,
+              "dwellSeconds": 10,
+              "doorSide": "right",
+              "sourceLine": 896
+            },
+            {
+              "id": "finsbury-park",
+              "name": "Finsbury Park",
+              "positionMeters": 81996,
+              "arrivalSeconds": 2355,
+              "departureSeconds": 2400,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 937
+            },
+            {
+              "id": "manor-house",
+              "name": "Manor House",
+              "positionMeters": 82996,
+              "arrivalSeconds": 2490,
+              "departureSeconds": 2570,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 976
+            },
+            {
+              "id": "turnpike-lane",
+              "name": "Turnpike Lane",
+              "positionMeters": 85196,
+              "arrivalSeconds": 2770,
+              "departureSeconds": 2790,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1013
+            },
+            {
+              "id": "wood-green",
+              "name": "Wood Green",
+              "positionMeters": 86096,
+              "arrivalSeconds": 2980,
+              "departureSeconds": 3060,
+              "dwellSeconds": 20,
+              "doorSide": "right",
+              "sourceLine": 1041
+            },
+            {
+              "id": "wood-green-siding",
+              "name": "Wood Green Siding",
+              "positionMeters": 86350,
+              "arrivalSeconds": 3150,
+              "departureSeconds": 3170,
+              "dwellSeconds": 20,
+              "doorSide": "none",
+              "sourceLine": 1055
+            }
+          ],
+          "baselineCues": [
+            {
+              "id": "announcement-372",
+              "positionMeters": 68275,
+              "sourceLine": 372,
+              "sourceSha256": "f693dc5f0cb07017d262ff1b9b70b76662edcaf118fa98d08507ce594c28969b"
+            },
+            {
+              "id": "announcement-419",
+              "positionMeters": 69402,
+              "sourceLine": 419,
+              "sourceSha256": "fc84403e232cc5da2ce2cbfcc52832782a08313569b0a2927c13dca80e024ac6"
+            },
+            {
+              "id": "announcement-434",
+              "positionMeters": 69900,
+              "sourceLine": 434,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-483",
+              "positionMeters": 70725,
+              "sourceLine": 483,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-505",
+              "positionMeters": 71325,
+              "sourceLine": 505,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-512",
+              "positionMeters": 71475,
+              "sourceLine": 512,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-516",
+              "positionMeters": 71650,
+              "sourceLine": 516,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-525",
+              "positionMeters": 72300,
+              "sourceLine": 525,
+              "sourceSha256": "6f7ca05372c840f488e94a8e3d3585ed7ee1495194045f5ef1d13e91b9539aa1"
+            },
+            {
+              "id": "announcement-527",
+              "positionMeters": 72450,
+              "sourceLine": 527,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-533",
+              "positionMeters": 72550,
+              "sourceLine": 533,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-591",
+              "positionMeters": 74025,
+              "sourceLine": 591,
+              "sourceSha256": "ac10cc4fea279177d1b5964df425e9eda891e715211dadc0c809daa5027c48c9"
+            },
+            {
+              "id": "announcement-605",
+              "positionMeters": 74300,
+              "sourceLine": 605,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-625",
+              "positionMeters": 74700,
+              "sourceLine": 625,
+              "sourceSha256": "fb1a81758bc2483aca81fba3dcc2fce891212b8c600c5fdffcda30aa7d37bd46"
+            },
+            {
+              "id": "announcement-629",
+              "positionMeters": 74775,
+              "sourceLine": 629,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-632",
+              "positionMeters": 74800,
+              "sourceLine": 632,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-645",
+              "positionMeters": 75078,
+              "sourceLine": 645,
+              "sourceSha256": "a9c9d6ef9afd4b283f909fbf5e554bde9462786f30752753c16ba80746682383"
+            },
+            {
+              "id": "announcement-656",
+              "positionMeters": 75300,
+              "sourceLine": 656,
+              "sourceSha256": "72ed70b0bf6f1498489db96cddaaa5647768b783b1e9ed56c395c7849eb89cea"
+            },
+            {
+              "id": "announcement-666",
+              "positionMeters": 75400,
+              "sourceLine": 666,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-714",
+              "positionMeters": 76200,
+              "sourceLine": 714,
+              "sourceSha256": "926856e1f8a275ae51055d2434401e8ad642113074d6bc08b2a1d727f12682cc"
+            },
+            {
+              "id": "announcement-722",
+              "positionMeters": 76300,
+              "sourceLine": 722,
+              "sourceSha256": "836d5fdf96e1fc6b6aa47ba33682847ec051f2f4467a1b2a5d26dcdadee186c1"
+            },
+            {
+              "id": "announcement-774",
+              "positionMeters": 77450,
+              "sourceLine": 774,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-807",
+              "positionMeters": 78200,
+              "sourceLine": 807,
+              "sourceSha256": "45035d4e46e773bdcb7f21a3c1ca6f7a4e6ac3823ae9472fca134ce57586cd2d"
+            },
+            {
+              "id": "announcement-976",
+              "positionMeters": 82900,
+              "sourceLine": 976,
+              "sourceSha256": "2a240438ce85e1f18600ef0020a212d291d3a77c4ab874d57faf01bf2dded0f1"
+            },
+            {
+              "id": "announcement-1036",
+              "positionMeters": 85974,
+              "sourceLine": 1036,
+              "sourceSha256": "fc84403e232cc5da2ce2cbfcc52832782a08313569b0a2927c13dca80e024ac6"
+            },
+            {
+              "id": "announcement-1044",
+              "positionMeters": 86075,
+              "sourceLine": 1044,
+              "sourceSha256": "e41d32165ac37a256b23b41ca37ea3e7f7f1da688caba9049c7b2a621dab0611"
+            }
+          ],
+          "removeCueIds": [
+            "announcement-434",
+            "announcement-533",
+            "announcement-605",
+            "announcement-625",
+            "announcement-629",
+            "announcement-632",
+            "announcement-656",
+            "announcement-666",
+            "announcement-714",
+            "announcement-722",
+            "announcement-1044"
+          ],
+          "stationBindings": [
+            {
+              "stopId": "baron-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-baron-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "earl-s-court",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-earl-s-court",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "gloucester-road",
+              "previousArrivalSha256": "56c78ebce8e29f56aaea29c3385dacbe5e9000faf24faf068c208b29c2f88e8b",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-gloucester-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "south-kensington",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-south-kensington",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "knightsbridge",
+              "previousArrivalSha256": "f07775fb00438fde69a450f0999a356f6088f8f29a2cbe3185260121591062a4",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-knightsbridge",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "hyde-park-corner",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-hyde-park-corner",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "green-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-green-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "piccadilly-circus",
+              "previousArrivalSha256": "4e5d154999fd17df98628fb540c3cd33017337110a12e7082a52443d8caffe06",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-piccadilly-circus",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "leicester-square",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-leicester-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "covent-garden",
+              "previousArrivalSha256": "81840a8ca2f960727fc631ea9181fac0abd4d4e0fedbd4eaa80663e1f52f98be",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-covent-garden",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holborn",
+              "previousArrivalSha256": "1360f97aff3a7d6f34a279a9bd4b95fe6817273bccafd806cdb3269fcb210d23",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-holborn",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "russell-square",
+              "previousArrivalSha256": "c2bd45d9213fbfb45a447dcffe8c83170f2332f6bd22b6239ac95f6255dd84f7",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-russell-square",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "king-s-cross",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-king-s-cross",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "caledonian-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-caledonian-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "holloway-road",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-holloway-road",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "arsenal",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-arsenal",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "finsbury-park",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-finsbury-park",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "manor-house",
+              "previousArrivalSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-manor-house",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "turnpike-lane",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-turnpike-lane",
+              "departureSequence": "doors"
+            },
+            {
+              "stopId": "wood-green",
+              "previousArrivalSha256": null,
+              "previousDepartureSha256": null,
+              "arrivalSequence": "arrival-wood-green-wood-green"
+            }
+          ],
+          "cues": [
+            {
+              "id": "piccadilly-card-next-earl-s-court",
+              "positionMeters": 68369,
+              "sourceLine": 369,
+              "sequence": "next-earl-s-court"
+            },
+            {
+              "id": "piccadilly-card-next-gloucester-road",
+              "positionMeters": 69971,
+              "sourceLine": 428,
+              "sequence": "next-gloucester-road"
+            },
+            {
+              "id": "piccadilly-card-next-south-kensington",
+              "positionMeters": 70669,
+              "sourceLine": 462,
+              "sequence": "next-south-kensington"
+            },
+            {
+              "id": "piccadilly-card-next-knightsbridge",
+              "positionMeters": 71370,
+              "sourceLine": 496,
+              "sequence": "next-knightsbridge"
+            },
+            {
+              "id": "piccadilly-card-next-hyde-park-corner",
+              "positionMeters": 72671,
+              "sourceLine": 531,
+              "sequence": "next-hyde-park-corner"
+            },
+            {
+              "id": "piccadilly-card-next-green-park",
+              "positionMeters": 73273,
+              "sourceLine": 551,
+              "sequence": "next-green-park"
+            },
+            {
+              "id": "piccadilly-card-next-piccadilly-circus",
+              "positionMeters": 74373,
+              "sourceLine": 598,
+              "sequence": "next-piccadilly-circus"
+            },
+            {
+              "id": "piccadilly-card-next-leicester-square",
+              "positionMeters": 74872,
+              "sourceLine": 625,
+              "sequence": "next-leicester-square"
+            },
+            {
+              "id": "piccadilly-card-next-covent-garden",
+              "positionMeters": 75470,
+              "sourceLine": 656,
+              "sequence": "next-covent-garden"
+            },
+            {
+              "id": "piccadilly-card-next-holborn",
+              "positionMeters": 75770,
+              "sourceLine": 683,
+              "sequence": "next-holborn"
+            },
+            {
+              "id": "piccadilly-card-next-russell-square",
+              "positionMeters": 76370,
+              "sourceLine": 714,
+              "sequence": "next-russell-square"
+            },
+            {
+              "id": "piccadilly-card-next-king-s-cross",
+              "positionMeters": 77175,
+              "sourceLine": 754,
+              "sequence": "next-king-s-cross"
+            },
+            {
+              "id": "piccadilly-card-next-caledonian-road",
+              "positionMeters": 78175,
+              "sourceLine": 790,
+              "sequence": "next-caledonian-road"
+            },
+            {
+              "id": "piccadilly-card-next-holloway-road",
+              "positionMeters": 79771,
+              "sourceLine": 840,
+              "sequence": "next-holloway-road"
+            },
+            {
+              "id": "piccadilly-card-next-arsenal",
+              "positionMeters": 80570,
+              "sourceLine": 870,
+              "sequence": "next-arsenal"
+            },
+            {
+              "id": "piccadilly-card-next-finsbury-park",
+              "positionMeters": 81271,
+              "sourceLine": 896,
+              "sequence": "next-finsbury-park"
+            },
+            {
+              "id": "piccadilly-card-next-manor-house",
+              "positionMeters": 82071,
+              "sourceLine": 937,
+              "sequence": "next-manor-house"
+            },
+            {
+              "id": "piccadilly-card-next-turnpike-lane",
+              "positionMeters": 83071,
+              "sourceLine": 976,
+              "sequence": "next-turnpike-lane"
+            },
+            {
+              "id": "piccadilly-card-next-wood-green",
+              "positionMeters": 85271,
+              "sourceLine": 1013,
+              "sequence": "next-terminal-wood-green"
+            },
+            {
+              "id": "piccadilly-card-belongings",
+              "positionMeters": 84000,
+              "sourceLine": 976,
+              "sequence": "belongings"
+            }
+          ],
+          "retainedCues": [
+            {
+              "id": "piccadilly-retained-radio-manor-house",
+              "positionMeters": 82500,
+              "sourceLine": 976,
+              "assetId": "audio-6311cfed4bbfd2f5a62294bd",
+              "sourceSha256": "338ef74911aed60a5d6145c2287898b9dff63cc05043fc4cb64ef05ce428c39d",
+              "reason": "Preserve the original cab radio recording previously occupying the Manor House arrival slot; move to the preceding interstation section so the passenger arrival can play alone."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
