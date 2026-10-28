@@ -17,6 +17,7 @@ export function stageRouteSibling(candidate:string,work:string,publicRoot=path.r
  const sourceBytes=readFileSync(path.join(publicRoot,sourceUrl));assert.equal(sha256(sourceBytes),record.sourceManifestSha256,'Original changed; review candidate inputs');
  const source=parse(path.join(publicRoot,sourceUrl));
  const targetFile=path.join(publicRoot,targetUrl),targetHash=existsSync(targetFile)?sha256(readFileSync(targetFile)):null;
+ if(record.parentTargetManifestSha256&&targetHash)assert([record.parentTargetManifestSha256,record.manifestSha256].includes(targetHash),'Live remaster changed; rebase saved layer before staging');
  const catalogBytes=readFileSync(path.join(publicRoot,'content/catalog.json')),catalog=JSON.parse(catalogBytes.toString());
  const stage=path.join(work,'public');mkdirSync(path.join(stage,'content/routes'),{recursive:true});
  for(const item of readdirSync(path.join(publicRoot,'content'),{withFileTypes:true}))if(!['routes','catalog.json'].includes(item.name))symlinkSync(path.join(publicRoot,'content',item.name),path.join(stage,'content',item.name));

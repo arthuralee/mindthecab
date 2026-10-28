@@ -1,0 +1,817 @@
+{
+  "schemaVersion": 1,
+  "parentCandidate": "reference-content/remaster/candidates/piccadilly-material-v5",
+  "stationCount": 20,
+  "textures": [
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/55991f3f60796a9b88a5965ae810dadb293dca6ee885f71e01ded045b41a7785.png",
+      "sourceSha256": "55991f3f60796a9b88a5965ae810dadb293dca6ee885f71e01ded045b41a7785",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/earlscourt.bmp",
+      "recipe": "wall",
+      "station": "Earl's Court",
+      "style": "classic",
+      "trim": "#9a4546",
+      "base": "#d0d1c8"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/ab3bf5766138c0ba8afac184c86c5b0c1490822fcf6b2c40624b779c937c65dc.png",
+      "sourceSha256": "ab3bf5766138c0ba8afac184c86c5b0c1490822fcf6b2c40624b779c937c65dc",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/earlscourt_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Earl's Court",
+      "style": "classic",
+      "trim": "#9a4546",
+      "base": "#d0d1c8"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/8149204f5ed00f57a1eebc5d251dc084af791bc17139d38428eed49f03e76c50.png",
+      "sourceSha256": "8149204f5ed00f57a1eebc5d251dc084af791bc17139d38428eed49f03e76c50",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/ecte_name.bmp",
+      "recipe": "nameboard",
+      "station": "Earl's Court"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/5da504b761d003e4956332c294fb277b27a9c4e81642935302ed6f187e5ce12d.png",
+      "sourceSha256": "5da504b761d003e4956332c294fb277b27a9c4e81642935302ed6f187e5ce12d",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_earlscourt.bmp",
+      "recipe": "roundel",
+      "station": "Earl's Court"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/05a5fe6ecdae19dc5e7420127bf199f5ceb9e802b08d70dac05fd62fd1aeef90.png",
+      "sourceSha256": "05a5fe6ecdae19dc5e7420127bf199f5ceb9e802b08d70dac05fd62fd1aeef90",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/gloucesterroad.bmp",
+      "recipe": "wall",
+      "station": "Gloucester Road",
+      "style": "gloucester",
+      "trim": "#526b50",
+      "base": "#cdd0c7"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/6f21cbbaaeacedb34fa35e9b9df969b48fd00c3370903f2df6cc02823ceb6f3a.png",
+      "sourceSha256": "6f21cbbaaeacedb34fa35e9b9df969b48fd00c3370903f2df6cc02823ceb6f3a",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/gloucesterroad_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Gloucester Road",
+      "style": "gloucester",
+      "trim": "#526b50",
+      "base": "#cdd0c7"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/9e6c27484afdbe49ff2bb7d194ca768a28e041f7b55cc15a015981b5ba564843.png",
+      "sourceSha256": "9e6c27484afdbe49ff2bb7d194ca768a28e041f7b55cc15a015981b5ba564843",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/grd_name.bmp",
+      "recipe": "nameboard",
+      "station": "Gloucester Road"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/64dd7d8fd4233e486d528a0fd118dbd48cb661cde9e598215bdd7864ebab50c6.png",
+      "sourceSha256": "64dd7d8fd4233e486d528a0fd118dbd48cb661cde9e598215bdd7864ebab50c6",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_GLOUCESTERROAD.bmp",
+      "recipe": "roundel",
+      "station": "Gloucester Road"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/a3e3d497eb96edece896c78ad76601fb72df941cdea078104dbac8977bab64c5.png",
+      "sourceSha256": "a3e3d497eb96edece896c78ad76601fb72df941cdea078104dbac8977bab64c5",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/SouthKen.bmp",
+      "recipe": "wall",
+      "station": "South Kensington",
+      "style": "south-ken",
+      "trim": "#6c81a4",
+      "base": "#dedec9"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/99b7407376d059f1ee90239677e89dca42749897455809ae7a766a19c90ef89d.png",
+      "sourceSha256": "99b7407376d059f1ee90239677e89dca42749897455809ae7a766a19c90ef89d",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/southken_form.bmp",
+      "recipe": "platform-wall",
+      "station": "South Kensington",
+      "style": "south-ken",
+      "trim": "#6c81a4",
+      "base": "#dedec9"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/91045538543c3f405d238ee72c790bb9e3d3afc5bd552296bdd4f5d2fd510338.png",
+      "sourceSha256": "91045538543c3f405d238ee72c790bb9e3d3afc5bd552296bdd4f5d2fd510338",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/sken_name.bmp",
+      "recipe": "nameboard",
+      "station": "South Kensington"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/42c964318fb2b5cfcd6211176e5704f27a50adaad9f88aa4fc8a94a6cabb649f.png",
+      "sourceSha256": "42c964318fb2b5cfcd6211176e5704f27a50adaad9f88aa4fc8a94a6cabb649f",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_southkensington.bmp",
+      "recipe": "roundel",
+      "station": "South Kensington"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/12ab25e8352085ad862808753fb39757edeb6b3e4b40677b5529f108c15582ec.png",
+      "sourceSha256": "12ab25e8352085ad862808753fb39757edeb6b3e4b40677b5529f108c15582ec",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/knightsbridge.bmp",
+      "recipe": "wall",
+      "station": "Knightsbridge",
+      "style": "classic",
+      "trim": "#787a4f",
+      "base": "#d4d1bb"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/8edf8a281acc7160140750f94e6a40dcf284726cfbe1604603e6a7f601589f2b.png",
+      "sourceSha256": "8edf8a281acc7160140750f94e6a40dcf284726cfbe1604603e6a7f601589f2b",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/knightsbridge_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Knightsbridge",
+      "style": "classic",
+      "trim": "#787a4f",
+      "base": "#d4d1bb"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/c2705241b517df295330996ed7dc7d0e556aa515d09e2bed49b7553237b752a7.png",
+      "sourceSha256": "c2705241b517df295330996ed7dc7d0e556aa515d09e2bed49b7553237b752a7",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/knight_name.bmp",
+      "recipe": "nameboard",
+      "station": "Knightsbridge"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/d7836c9a39d3c3f2997175e1d7868ee51696436fbaa89cabf243624dca7661f0.png",
+      "sourceSha256": "d7836c9a39d3c3f2997175e1d7868ee51696436fbaa89cabf243624dca7661f0",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_knightsbridge.bmp",
+      "recipe": "roundel",
+      "station": "Knightsbridge"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/b9a16d9252c96a8b201e939dbfbfcc58440c1870e2f63d5fc6acf45bc74a40b1.png",
+      "sourceSha256": "b9a16d9252c96a8b201e939dbfbfcc58440c1870e2f63d5fc6acf45bc74a40b1",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/hydeparkcorner.bmp",
+      "recipe": "wall",
+      "station": "Hyde Park Corner",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa",
+      "skirting": "#164b2d",
+      "sharedSourcePaths": [
+        "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/hydeparkcorner.bmp"
+      ]
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/3ace9cc8e715f325e3a0df8bbbdccff7cd9a3224486afd4af31d04c27713071e.png",
+      "sourceSha256": "3ace9cc8e715f325e3a0df8bbbdccff7cd9a3224486afd4af31d04c27713071e",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/hydeparkcorner_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Hyde Park Corner",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa",
+      "skirting": "#164b2d"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/261aadb5b8251cd15fcc89374b3207e791152cfc8cfc376c9c561d255790cb66.png",
+      "sourceSha256": "261aadb5b8251cd15fcc89374b3207e791152cfc8cfc376c9c561d255790cb66",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/hpc_name.bmp",
+      "recipe": "nameboard",
+      "station": "Hyde Park Corner"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/c627aecde93d0d46b7c2342b79ccf2019961cf5ea78d1561e4392a4054df64bf.png",
+      "sourceSha256": "c627aecde93d0d46b7c2342b79ccf2019961cf5ea78d1561e4392a4054df64bf",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_hydeparkcorner.bmp",
+      "recipe": "roundel",
+      "station": "Hyde Park Corner"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/aa18460955885aeda202f2bb0d92b47bcccc4c06b68cd4fc249081870b075417.png",
+      "sourceSha256": "aa18460955885aeda202f2bb0d92b47bcccc4c06b68cd4fc249081870b075417",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/GreenPark.bmp",
+      "recipe": "wall",
+      "station": "Green Park",
+      "style": "green-park",
+      "trim": "#677ca0",
+      "base": "#dedec9"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/f0e04a8705e24e7c11f9260045056189c4d1aacf5c9b57f932c7d265da3fb4aa.png",
+      "sourceSha256": "f0e04a8705e24e7c11f9260045056189c4d1aacf5c9b57f932c7d265da3fb4aa",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/greenpark_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Green Park",
+      "style": "green-park",
+      "trim": "#677ca0",
+      "base": "#dedec9"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/b4389f27d9914f3b9560e8fa4de8c0bb45a1bfa900589c5a55f79e4ce5f9a772.png",
+      "sourceSha256": "b4389f27d9914f3b9560e8fa4de8c0bb45a1bfa900589c5a55f79e4ce5f9a772",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/green_name.bmp",
+      "recipe": "nameboard",
+      "station": "Green Park"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/d9371c8d7cfda5ea6821e07e5df065b4a618f54d1ccbe492a9007a1627d6b4e1.png",
+      "sourceSha256": "d9371c8d7cfda5ea6821e07e5df065b4a618f54d1ccbe492a9007a1627d6b4e1",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_greenpark.bmp",
+      "recipe": "roundel",
+      "station": "Green Park"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/40a4d5d16b6432270e8e14e3f2827dbbdb2eb62014b7807f4f2f31deee08ee04.png",
+      "sourceSha256": "40a4d5d16b6432270e8e14e3f2827dbbdb2eb62014b7807f4f2f31deee08ee04",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/picccircus.bmp",
+      "recipe": "wall",
+      "station": "Piccadilly Circus",
+      "style": "circus",
+      "trim": "#4d8567",
+      "base": "#d9dac3"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/cced7b8364a79802b8c02bc5afcec59abca685bcea30492f1e5c013f760abc15.png",
+      "sourceSha256": "cced7b8364a79802b8c02bc5afcec59abca685bcea30492f1e5c013f760abc15",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/picccircus_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Piccadilly Circus",
+      "style": "circus",
+      "trim": "#4d8567",
+      "base": "#d9dac3"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/d4b917b7254814764aa4ad2f00cb5cb2864ae419796766211752c9124831f21c.png",
+      "sourceSha256": "d4b917b7254814764aa4ad2f00cb5cb2864ae419796766211752c9124831f21c",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/circus_name.bmp",
+      "recipe": "nameboard",
+      "station": "Piccadilly Circus"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/eb44c22e2a80b5e4953411d16c40dc56ed3619412c62b43829f1cb394c384fee.png",
+      "sourceSha256": "eb44c22e2a80b5e4953411d16c40dc56ed3619412c62b43829f1cb394c384fee",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_piccadillycircus.bmp",
+      "recipe": "roundel",
+      "station": "Piccadilly Circus"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/a8aa813486fbbc476b93a4f0ebc7ee334dc72ba82759026865f9d65122f77f30.png",
+      "sourceSha256": "a8aa813486fbbc476b93a4f0ebc7ee334dc72ba82759026865f9d65122f77f30",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/leicester.bmp",
+      "recipe": "wall",
+      "station": "Leicester Square",
+      "style": "leicester",
+      "trim": "#667ba1",
+      "base": "#dedec9"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/eacbd481d5cf57498ca83bb9b7d211989c54c7d74f979a3e0c32e6c35b2381f7.png",
+      "sourceSha256": "eacbd481d5cf57498ca83bb9b7d211989c54c7d74f979a3e0c32e6c35b2381f7",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/leicester_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Leicester Square",
+      "style": "leicester",
+      "trim": "#667ba1",
+      "base": "#dedec9"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/ce6d5181930efb5bced4ee702cb07d4133755179eff5131956fd586d67cf87a7.png",
+      "sourceSha256": "ce6d5181930efb5bced4ee702cb07d4133755179eff5131956fd586d67cf87a7",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/le_name.bmp",
+      "recipe": "nameboard",
+      "station": "Leicester Square"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/8f207f8f499a5c077d08367f1898b13157b369080caba2acafcc6fe453fda495.png",
+      "sourceSha256": "8f207f8f499a5c077d08367f1898b13157b369080caba2acafcc6fe453fda495",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_leicestersquare.bmp",
+      "recipe": "roundel",
+      "station": "Leicester Square"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/b50cc0126e6c3a9564112fc8f3d577a6aa4f734792ebdf0ff97bc47d70218bb2.png",
+      "sourceSha256": "b50cc0126e6c3a9564112fc8f3d577a6aa4f734792ebdf0ff97bc47d70218bb2",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/covent.bmp",
+      "recipe": "wall",
+      "station": "Covent Garden",
+      "style": "covent",
+      "trim": "#8e782e",
+      "base": "#c9c6b2"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/7cbf6d59fe5045aff44287af482ce2cb9e31b2abd63c3d1cea7bd2382fcaebf6.png",
+      "sourceSha256": "7cbf6d59fe5045aff44287af482ce2cb9e31b2abd63c3d1cea7bd2382fcaebf6",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/covent_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Covent Garden",
+      "style": "covent",
+      "trim": "#8e782e",
+      "base": "#c9c6b2"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/db458d4c347c3abd3da069bfee764aae1f1c48f2afe2ddaca99586cc0f849a6a.png",
+      "sourceSha256": "db458d4c347c3abd3da069bfee764aae1f1c48f2afe2ddaca99586cc0f849a6a",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/cov_name.bmp",
+      "recipe": "nameboard",
+      "station": "Covent Garden"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/c97f0cef5feaafce29eaef7af790118ba870e8c8414400eefcfb626173614906.png",
+      "sourceSha256": "c97f0cef5feaafce29eaef7af790118ba870e8c8414400eefcfb626173614906",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_coventgarden.bmp",
+      "recipe": "roundel",
+      "station": "Covent Garden"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/dd8c9534588f9eb3a9893060e09193695b29e87c2e0afcdfac7a2efdf90dba91.png",
+      "sourceSha256": "dd8c9534588f9eb3a9893060e09193695b29e87c2e0afcdfac7a2efdf90dba91",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/hol.bmp",
+      "recipe": "wall",
+      "station": "Holborn",
+      "style": "cobalt",
+      "trim": "#687799",
+      "base": "#dedbcd"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/0c0fe51808cc9a21526bf0bc41f7c3e119f79a6e060481ca1b0720f1054d1c54.png",
+      "sourceSha256": "0c0fe51808cc9a21526bf0bc41f7c3e119f79a6e060481ca1b0720f1054d1c54",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/hol_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Holborn",
+      "style": "cobalt",
+      "trim": "#687799",
+      "base": "#dedbcd"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/b28dfb2ba08029012ed8cb5165f7afbd5a9d10b0f1824821c60749ca15c715d8.png",
+      "sourceSha256": "b28dfb2ba08029012ed8cb5165f7afbd5a9d10b0f1824821c60749ca15c715d8",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/hol_name.bmp",
+      "recipe": "nameboard",
+      "station": "Holborn"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/56974d7a7dc0bf2009df4a42110a95e277438a1cb9e062b3dfcee7150047466c.png",
+      "sourceSha256": "56974d7a7dc0bf2009df4a42110a95e277438a1cb9e062b3dfcee7150047466c",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_holborn.bmp",
+      "recipe": "roundel",
+      "station": "Holborn"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/6cb62d7907bcb5739dcf24806871f8e47fef93f0163f15e64187c6d9a8638ac2.png",
+      "sourceSha256": "6cb62d7907bcb5739dcf24806871f8e47fef93f0163f15e64187c6d9a8638ac2",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/russell.bmp",
+      "recipe": "wall",
+      "station": "Russell Square",
+      "style": "teal",
+      "trim": "#3f827a",
+      "base": "#d5c9ad"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/3cb917ac230fdba0a363ed357451f491eaabd50ddab703934620808cac16a086.png",
+      "sourceSha256": "3cb917ac230fdba0a363ed357451f491eaabd50ddab703934620808cac16a086",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/russell_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Russell Square",
+      "style": "teal",
+      "trim": "#3f827a",
+      "base": "#d5c9ad"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/40f4a250736076184813e04d7f7620bd96e4a30f46ae81d2a511421fa091bc97.png",
+      "sourceSha256": "40f4a250736076184813e04d7f7620bd96e4a30f46ae81d2a511421fa091bc97",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/russ_name.bmp",
+      "recipe": "nameboard",
+      "station": "Russell Square"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/7b35bb34dd816b69f6fa1732436b71045660c793bb84c7276c2a3203e0d46035.png",
+      "sourceSha256": "7b35bb34dd816b69f6fa1732436b71045660c793bb84c7276c2a3203e0d46035",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_rusellsquare.bmp",
+      "recipe": "roundel",
+      "station": "Russell Square"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/7b5a443ef4bf1888d92b64633124dd77a7fd62d2351b9de5b5d68561de05dfa0.png",
+      "sourceSha256": "7b5a443ef4bf1888d92b64633124dd77a7fd62d2351b9de5b5d68561de05dfa0",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/kxsp.bmp",
+      "recipe": "wall",
+      "station": "King's Cross",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/d1d3cd3bce2836e4585080172670182e4b36e251f1516b31c2cd9bb079331d2a.png",
+      "sourceSha256": "d1d3cd3bce2836e4585080172670182e4b36e251f1516b31c2cd9bb079331d2a",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/Kxspform.bmp",
+      "recipe": "platform-wall",
+      "station": "King's Cross",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/9c3be014dcbde9a2ad62fe9f0b60118a0dd3ad7f8d083a914700f186b15b4457.png",
+      "sourceSha256": "9c3be014dcbde9a2ad62fe9f0b60118a0dd3ad7f8d083a914700f186b15b4457",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/kxsp_name.bmp",
+      "recipe": "nameboard",
+      "station": "King's Cross"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/1f5d2f5011d7f56825b9752461b77da19ac7d4cd2d179af6c8f0456b6f85d04b.png",
+      "sourceSha256": "1f5d2f5011d7f56825b9752461b77da19ac7d4cd2d179af6c8f0456b6f85d04b",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_kxsp.bmp",
+      "recipe": "roundel",
+      "station": "King's Cross"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/6a249d5f463195587f4b6a886a18fdab8479f8ebf58889b8edcb2a31e7de4f7c.png",
+      "sourceSha256": "6a249d5f463195587f4b6a886a18fdab8479f8ebf58889b8edcb2a31e7de4f7c",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/caledonian.bmp",
+      "recipe": "wall",
+      "station": "Caledonian Road",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa",
+      "skirting": "#164b2d"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/6ec2e0da0a62e45cb4d679b051a7bc9c4a6a5ef60baf7bc6196b5e5c29a1d6a5.png",
+      "sourceSha256": "6ec2e0da0a62e45cb4d679b051a7bc9c4a6a5ef60baf7bc6196b5e5c29a1d6a5",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/caledonian_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Caledonian Road",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa",
+      "skirting": "#164b2d"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/1cc08b94351ced64f5a1d1ece00826e6fe1328f74b3a7522fb75b6dd8c2fa60d.png",
+      "sourceSha256": "1cc08b94351ced64f5a1d1ece00826e6fe1328f74b3a7522fb75b6dd8c2fa60d",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/cally_name.bmp",
+      "recipe": "nameboard",
+      "station": "Caledonian Road"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/16279f81e5c575dc9fb51e0a27779a3bfdbfc27457dd861ff6eaed188e1607d1.png",
+      "sourceSha256": "16279f81e5c575dc9fb51e0a27779a3bfdbfc27457dd861ff6eaed188e1607d1",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_callyroad.bmp",
+      "recipe": "roundel",
+      "station": "Caledonian Road"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/5283fe1d3f06595b92b3a11dab9c96e69c6ed70b5779148fc07882be72ae0aef.png",
+      "sourceSha256": "5283fe1d3f06595b92b3a11dab9c96e69c6ed70b5779148fc07882be72ae0aef",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/holly.bmp",
+      "recipe": "wall",
+      "station": "Holloway Road",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/0f7d12bb440bd77fce9127e62b38727248da8c1c180041a038f1ac672e1637fb.png",
+      "sourceSha256": "0f7d12bb440bd77fce9127e62b38727248da8c1c180041a038f1ac672e1637fb",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/holly_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Holloway Road",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/b921518ece5096843aaa3d234c128a6abb48c5a3c66381cbfefc6c007e9de429.png",
+      "sourceSha256": "b921518ece5096843aaa3d234c128a6abb48c5a3c66381cbfefc6c007e9de429",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/holly_name.bmp",
+      "recipe": "nameboard",
+      "station": "Holloway Road"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/cba3959f52d53319ce880a058c51ef620ebbb9794102d3db0ad3eef9e486c6da.png",
+      "sourceSha256": "cba3959f52d53319ce880a058c51ef620ebbb9794102d3db0ad3eef9e486c6da",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_hollyroad.bmp",
+      "recipe": "roundel",
+      "station": "Holloway Road"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/2fc678807df14476825b545fe2651a58150bfdf438a3d648281559635ea48d46.png",
+      "sourceSha256": "2fc678807df14476825b545fe2651a58150bfdf438a3d648281559635ea48d46",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/arsenal.bmp",
+      "recipe": "wall",
+      "station": "Arsenal",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa",
+      "skirting": "#164b2d"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/18d258802698d900612af1a56a2fe6f541d9cecd77d8e357bbe98844b01c0330.png",
+      "sourceSha256": "18d258802698d900612af1a56a2fe6f541d9cecd77d8e357bbe98844b01c0330",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/arsenal_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Arsenal",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#d2c6aa",
+      "skirting": "#164b2d"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/95bab9d453276bd4597136f31db2eb75d37c1184f861f3089be261a5ffb79534.png",
+      "sourceSha256": "95bab9d453276bd4597136f31db2eb75d37c1184f861f3089be261a5ffb79534",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/arsenal_name.bmp",
+      "recipe": "nameboard",
+      "station": "Arsenal"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/0b8844a08e504cdf14dfc70e147cf996a272d105465828ad761535683cc3493c.png",
+      "sourceSha256": "0b8844a08e504cdf14dfc70e147cf996a272d105465828ad761535683cc3493c",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_arsenal.bmp",
+      "recipe": "roundel",
+      "station": "Arsenal"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/6e4ed6ffbefdcab2ee20fced5214ec8c6f80f097a1c659d4559fdece51bed6b0.png",
+      "sourceSha256": "6e4ed6ffbefdcab2ee20fced5214ec8c6f80f097a1c659d4559fdece51bed6b0",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/fpk.bmp",
+      "recipe": "wall",
+      "station": "Finsbury Park",
+      "style": "white",
+      "trim": "#7c8174",
+      "base": "#c8ccc6"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/12ba2950502321992aacc7d530655d761363a4c3ca580620cf926cc137ee6b87.png",
+      "sourceSha256": "12ba2950502321992aacc7d530655d761363a4c3ca580620cf926cc137ee6b87",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/fpk_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Finsbury Park",
+      "style": "white",
+      "trim": "#7c8174",
+      "base": "#c8ccc6"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/3146b591eef6d78b7d70b2b9aae4207968e6042bde52eab8cc9c2523d364780b.png",
+      "sourceSha256": "3146b591eef6d78b7d70b2b9aae4207968e6042bde52eab8cc9c2523d364780b",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/fpk_name.bmp",
+      "recipe": "nameboard",
+      "station": "Finsbury Park"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/c5a6d4e506f95868d23e8b82a489daeb3e1c32c65bddd4642375feeb8839edda.png",
+      "sourceSha256": "c5a6d4e506f95868d23e8b82a489daeb3e1c32c65bddd4642375feeb8839edda",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_fpk.bmp",
+      "recipe": "roundel",
+      "station": "Finsbury Park"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/a7b25b271f2cc0d56cb2fdb84908bcdf094b3ad24eca15ec0c6650921d0bde94.png",
+      "sourceSha256": "a7b25b271f2cc0d56cb2fdb84908bcdf094b3ad24eca15ec0c6650921d0bde94",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/manor.bmp",
+      "recipe": "wall",
+      "station": "Manor House",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#d8d8bf"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/fa27e54db2e23b9b5f68a71ac2e83bfd5de824919764ff64cf0f7cf66ccca01c.png",
+      "sourceSha256": "fa27e54db2e23b9b5f68a71ac2e83bfd5de824919764ff64cf0f7cf66ccca01c",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/manor_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Manor House",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#d8d8bf"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/7e49764355e9c215ebb08ddcd1c86568536fd5042d46bab9e4925d72d5ed12d5.png",
+      "sourceSha256": "7e49764355e9c215ebb08ddcd1c86568536fd5042d46bab9e4925d72d5ed12d5",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/manor_name.bmp",
+      "recipe": "nameboard",
+      "station": "Manor House"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/cb3dc13c73fb8ada8f59808ef92715b9741ce6e69d25c43818354775e8624d5e.png",
+      "sourceSha256": "cb3dc13c73fb8ada8f59808ef92715b9741ce6e69d25c43818354775e8624d5e",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_manorhouse.bmp",
+      "recipe": "roundel",
+      "station": "Manor House"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/dd2e823572a8e047392d737dd84b3c4c062aaf264433b9dad00cabc58e09bb9c.png",
+      "sourceSha256": "dd2e823572a8e047392d737dd84b3c4c062aaf264433b9dad00cabc58e09bb9c",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/turnpike.bmp",
+      "recipe": "wall",
+      "station": "Turnpike Lane",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#d8d8bf"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/139212e329cefd61dbbb4c54581c9e9fac25f1eba7c652bb421b4433ac2a91fd.png",
+      "sourceSha256": "139212e329cefd61dbbb4c54581c9e9fac25f1eba7c652bb421b4433ac2a91fd",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/turnpike_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Turnpike Lane",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#d8d8bf"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/2a7a771b8364a4890cdaee6f913fa302d3dc3fbd1871d9817b96fd5a6ea77011.png",
+      "sourceSha256": "2a7a771b8364a4890cdaee6f913fa302d3dc3fbd1871d9817b96fd5a6ea77011",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/turnpike_name.bmp",
+      "recipe": "nameboard",
+      "station": "Turnpike Lane"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/126a9a91a473bbca5438bf692566d516aa3ed2bae4f67e949bb713961ecf9125.png",
+      "sourceSha256": "126a9a91a473bbca5438bf692566d516aa3ed2bae4f67e949bb713961ecf9125",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_turnpikeln.bmp",
+      "recipe": "roundel",
+      "station": "Turnpike Lane"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/79fc66988c8f30d414d06ae0d52e013f6ac6530959196fd731f5cdb2402053e1.png",
+      "sourceSha256": "79fc66988c8f30d414d06ae0d52e013f6ac6530959196fd731f5cdb2402053e1",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/wood.bmp",
+      "recipe": "wall",
+      "station": "Wood Green",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#d8d8bf"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/6a084871a16eeedaf0515bf02495f6e104e0a721e29c5b3d8fc37faef4ed2daf.png",
+      "sourceSha256": "6a084871a16eeedaf0515bf02495f6e104e0a721e29c5b3d8fc37faef4ed2daf",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/wood_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Wood Green",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#d8d8bf"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/2eb8e7b5ebd78f2107d41c498fe067f510da3534ce66057965decd97db93aa6e.png",
+      "sourceSha256": "2eb8e7b5ebd78f2107d41c498fe067f510da3534ce66057965decd97db93aa6e",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/wood_name.bmp",
+      "recipe": "nameboard",
+      "station": "Wood Green"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/2e87045c76fcccd8de684c73f3896053bbf8fa49ba4a8f3969dee62a0e30642b.png",
+      "sourceSha256": "2e87045c76fcccd8de684c73f3896053bbf8fa49ba4a8f3969dee62a0e30642b",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_wood.bmp",
+      "recipe": "roundel",
+      "station": "Wood Green"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/819a299ed44d8fba74d81b2cd452529c81e8b553671085036bc0120a73ddf3ab.png",
+      "sourceSha256": "819a299ed44d8fba74d81b2cd452529c81e8b553671085036bc0120a73ddf3ab",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/bounds.bmp",
+      "recipe": "wall",
+      "station": "Bounds Green",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#d8d8bf"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/fa8f73a222f9a8727defa311ecea2fd3e8c86c7921e458be74f9c9d2fbd1e05c.png",
+      "sourceSha256": "fa8f73a222f9a8727defa311ecea2fd3e8c86c7921e458be74f9c9d2fbd1e05c",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/bounds_form.bmp",
+      "recipe": "platform-wall",
+      "station": "Bounds Green",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#d8d8bf"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/fb9c219f949d356fde1bec8fa17fdedde93fd79d432c0345be9dfb36092ca877.png",
+      "sourceSha256": "fb9c219f949d356fde1bec8fa17fdedde93fd79d432c0345be9dfb36092ca877",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/bounds_name.bmp",
+      "recipe": "nameboard",
+      "station": "Bounds Green"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/2f66c55881a4271cd2f3e53e9c8af77a99e00645354bd40d756bc40d377994d2.png",
+      "sourceSha256": "2f66c55881a4271cd2f3e53e9c8af77a99e00645354bd40d756bc40d377994d2",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Signs/si_bounds.bmp",
+      "recipe": "roundel",
+      "station": "Bounds Green"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/d615defb5cb84aa342a65cd55316a14c1c3bf49c535042eb86dd21a6e349d56f.png",
+      "sourceSha256": "d615defb5cb84aa342a65cd55316a14c1c3bf49c535042eb86dd21a6e349d56f",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/gr_form2.bmp",
+      "recipe": "platform-wall",
+      "station": "Gloucester Road",
+      "style": "gloucester",
+      "trim": "#526b50",
+      "base": "#cdd0c7"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/1955a2122b939e4a58025c6962649b8190b260025606b2985f9aa86ea0fce665.png",
+      "sourceSha256": "1955a2122b939e4a58025c6962649b8190b260025606b2985f9aa86ea0fce665",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/fpk_form2.bmp",
+      "recipe": "platform-wall",
+      "station": "Finsbury Park",
+      "style": "white",
+      "trim": "#7c8174",
+      "base": "#c8ccc6"
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/82218dd20b749f8e73b528ac43034eaa7518a465d1401875a9dd6d11e411fe59.png",
+      "sourceSha256": "82218dd20b749f8e73b528ac43034eaa7518a465d1401875a9dd6d11e411fe59",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/FormC.bmp",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "uvMode": "ground",
+      "tileMeters": 1.2
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/db9633c8d1397ad1aa180129e5f22c1b224e952984e3d6c806f30a70b0d0c8c1.png",
+      "sourceSha256": "db9633c8d1397ad1aa180129e5f22c1b224e952984e3d6c806f30a70b0d0c8c1",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/Formflags.bmp",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "uvMode": "ground",
+      "tileMeters": 1.2
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/cd3b5badd487bef95418e84a8ab7270f76012884dee314ea28a70b9a32504224.png",
+      "sourceSha256": "cd3b5badd487bef95418e84a8ab7270f76012884dee314ea28a70b9a32504224",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/Formflags2.bmp",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "uvMode": "ground",
+      "tileMeters": 1.2
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/4205bd3be18783235372b11b8026955d3d156aba27c95cc9afae1e4dfe2ba20f.png",
+      "sourceSha256": "4205bd3be18783235372b11b8026955d3d156aba27c95cc9afae1e4dfe2ba20f",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/formc_tarmac.bmp",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "uvMode": "ground",
+      "tileMeters": 1.2
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/d775f54a51fd7a41da4f98007d0759f00c889cb62bd81fa0bf019a96b6fb3672.png",
+      "sourceSha256": "d775f54a51fd7a41da4f98007d0759f00c889cb62bd81fa0bf019a96b6fb3672",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/FORMC_HOLBORN.bmp",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "uvMode": "ground",
+      "tileMeters": 1.2
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/45be7de25c5583e2a4798c94bccea3b6cdd32ff2b5e933186f06cdfbc0875a2e.png",
+      "sourceSha256": "45be7de25c5583e2a4798c94bccea3b6cdd32ff2b5e933186f06cdfbc0875a2e",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/Form.bmp",
+      "recipe": "platform-edge",
+      "station": "Shared platforms",
+      "uvMode": "edge",
+      "tileMeters": 1.2,
+      "whiteEnd": 0.25,
+      "yellowStart": 0.625,
+      "yellowEnd": 0.71875
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/65a6490d57f49783a7e341cf30072b13503c0d466978d5de21f30fc6f62f3908.png",
+      "sourceSha256": "65a6490d57f49783a7e341cf30072b13503c0d466978d5de21f30fc6f62f3908",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/Formside.bmp",
+      "recipe": "platform-side",
+      "station": "Shared platforms",
+      "sharedSourcePaths": [
+        "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/Formside.bmp",
+        "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Overground/Formside.bmp"
+      ]
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/aa6b12e01e81c34c9b9f0f7e347e86903ca062eff6d92889792cda28a6614318.png",
+      "sourceSha256": "aa6b12e01e81c34c9b9f0f7e347e86903ca062eff6d92889792cda28a6614318",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Overground/FormC.bmp",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "uvMode": "ground",
+      "tileMeters": 1.2
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/40a7ec9e9c6ae36954bdefaac0afdbef0b062cce8e7ba518c6b3e3ee92fa3534.png",
+      "sourceSha256": "40a7ec9e9c6ae36954bdefaac0afdbef0b062cce8e7ba518c6b3e3ee92fa3534",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Overground/Form.bmp",
+      "recipe": "platform-edge",
+      "station": "Shared platforms",
+      "uvMode": "edge",
+      "tileMeters": 1.2,
+      "whiteEnd": 0.1875,
+      "yellowStart": 0.5,
+      "yellowEnd": 0.6484375
+    },
+    {
+      "sourceUrl": "/content/routes/piccadilly-line-remastered/assets/327fa22d9c0ad6623e20d0b10ece6e625dac2650a73bed008ce17cc56edf987c.png",
+      "sourceSha256": "327fa22d9c0ad6623e20d0b10ece6e625dac2650a73bed008ce17cc56edf987c",
+      "sourcePath": "Routes/Piccadilly Line/Object/Piccadilly.Line/Stations/Underground/form_tarmac.bmp",
+      "recipe": "platform-edge",
+      "station": "Shared platforms",
+      "uvMode": "edge",
+      "tileMeters": 1.2,
+      "whiteEnd": 0.1015625,
+      "yellowStart": 0.4765625,
+      "yellowEnd": 0.5390625
+    }
+  ]
+}

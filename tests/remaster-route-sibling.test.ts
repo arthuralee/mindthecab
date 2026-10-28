@@ -48,3 +48,11 @@ it('rejects operational drift even when a candidate has valid hashes',()=>{
   expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'stage'),s.live)).toThrow('Changed source service field serviceStops');
  }finally{rmSync(s.work,{recursive:true,force:true});}
 });
+it('refuses to replace a layered remaster when its live parent has changed',()=>{
+ const s=setup();try{
+  const first=path.join(s.work,'first');stageRouteSibling(s.candidate,first,s.live);activateRouteSibling(first);
+  const recordFile=path.join(s.candidate,'candidate.json'),record=JSON.parse(readFileSync(recordFile,'utf8'));record.parentTargetManifestSha256=record.manifestSha256;writeFileSync(recordFile,json(record));
+  const target=path.join(s.live,'content/routes/harbour-test-remastered/manifest.json');writeFileSync(target,Buffer.concat([readFileSync(target),Buffer.from('\n')]));
+  expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'second'),s.live)).toThrow('Live remaster changed');
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});

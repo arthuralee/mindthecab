@@ -31,3 +31,24 @@ npx tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --modul
 ```
 
 Runtime and reaggregation evidence, costs and current review status are documented in `docs/reports/piccadilly-material-remaster.md`. Full generic family reaggregation was checked to retain the saved binary hashes and explicit per-variant material/approval evidence. No production upload is part of this pass.
+
+## Station artwork layer
+
+The station-texture follow-up is saved as `reference-content/remaster/candidates/piccadilly-stations-v6/`, layered over the unchanged material-v5 inputs. `station-plan.json` pins 92 source image bindings for 20 underground stations plus shared platform surfaces. New vector-authored art replaces the selected wall atlases, nameboards, roundels and paving; decorative advertisements are new generic designs. Station colour families and simplified tile motifs remain, with original art retained in the original family and saved parent. The other source props, passengers, wayfinding/interchange signs and specialised end pieces remain inherited art.
+
+```sh
+node --import tsx tools/piccadilly-remaster/stations.ts reference-content/remaster/candidates/piccadilly-material-v5 tools/piccadilly-remaster/station-plan.json <fresh-station-candidate> [verified-prior-station-candidate]
+node --import tsx tools/remaster/route-sibling.ts stage reference-content/remaster/candidates/piccadilly-stations-v6 <fresh-work-root>
+```
+
+Authoring saves actual PNG/SVG outputs, dimensions, hashes, source bindings, tool pins and per-stop coverage. The optional texture cache requires the same pinned parent and validates source hashes, actual SVG recipe hashes, saved vector hashes and PNG output pins. A changed recipe rerenders only that image. Alpha is reapplied from the full source UV envelope; it is never inferred from the new artwork or aspect-ratio cropped. Paving retile preserves geometry and the original cross-platform U/safety-stripe positions. Exactly matched opaque source cream infill is calibrated to the corresponding ceiling palette; textured, dark, coloured and transparent materials remain untouched.
+
+Packaging only copies saved outputs. It refuses a layered update if the live remaster differs from both the recorded parent and the exact saved output. A deliberate future rebase requires comparing and pinning the current parent, rather than overwriting newer art. Original services and accepted train selection remain unchanged. `STATIONS.json`, `STATION-MAPPINGS.json` and `station-approval.json` are explicit per-variant evidence, retained by generic family aggregation. The current candidate awaits user visual acceptance.
+
+Additional checks:
+
+```sh
+npx vitest run tests/piccadilly-station-uv.test.ts tests/piccadilly-station-materials.test.ts tests/remaster-texture-alpha.test.ts tests/remaster-route-sibling.test.ts
+```
+
+See `docs/reports/piccadilly-station-textures.md` for the in-app review, preservation checks, resource costs and scoped local activation. No source import, generated binary or one-off launcher belongs in Git.
