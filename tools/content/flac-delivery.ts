@@ -39,7 +39,7 @@ function containedFile(root:string,url:string){
  let current=root;for(const part of path.relative(root,file).split(path.sep)){current=path.join(current,part);if(lstatSync(current).isSymbolicLink())throw Error('Symlink in delivery input '+current);}
  return file;
 }
-function resolvedNewPath(directory:string){
+export function resolvedNewPath(directory:string){
  let existing=path.resolve(directory);const tail:string[]=[];
  while(!existsSync(existing)){tail.unshift(path.basename(existing));const parent=path.dirname(existing);if(parent===existing)throw Error('Invalid delivery path');existing=parent;}
  return path.join(realpathSync(existing),...tail);

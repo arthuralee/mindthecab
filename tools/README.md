@@ -33,6 +33,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Transcribe hash-pinned recordings locally for content review | `python3 -B tools/audio/transcribe-recordings.py <source-root> <plan.json> --output <fresh-evidence-directory> --model-cache <model-directory> [--model base.en --threads 4]` |
 | Benchmark saved audio as FLAC or Ogg Opus | `python3 tools/audio/benchmark_audio.py <input-directory> --output <new-evidence-directory> [--codec opus --bitrates 96,128]` |
 | Build a complete FLAC delivery tree from pinned master packages | `npm run build:audio-delivery -- <source-public-root> <new-delivery-public-root> <cache-directory>` |
+| Build normal playable delivery with FLAC and configured geometry optimization | `npm run build:delivery -- <source-public-root> <new-delivery-public-root> <audio-cache-directory>`; see [geometry delivery](content/geometry-delivery.md) |
 | Render matched original/codec listening samples | `python3 -B tools/audio/create-listening-samples.py <benchmark-report.json> <plan.json> --output <new-directory>` |
 | Compare native simulation trajectories | [reference probes](reference/) |
 

@@ -34,6 +34,7 @@
     "preview:content": "node --import tsx tools/content/preview.ts",
     "benchmark:train": "node --import tsx tools/content/benchmark-train.ts",
     "build:audio-delivery": "node --import tsx tools/content/flac-delivery.ts",
+    "build:delivery": "node --import tsx tools/content/playable-delivery.ts",
     "dev:fixture": "node --import tsx tools/content/preview.ts fixtures/development 5173 --isolated",
     "test:fixture": "vitest run tests/development-fixture.test.ts && node --import tsx tests/browser/content-service.mjs fixtures/development",
     "setup:cloud": "bash tools/cloud/setup.sh"

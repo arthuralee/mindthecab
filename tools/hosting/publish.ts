@@ -14,7 +14,8 @@ import {applyLibraryMetadata} from '../content/libraryMetadata';
 import {applyFServiceSelection,pruneRetiredFOwner} from '../content/fServiceSelection';
 import {assertAppliedAnnouncementCorrections} from '../content/author-announcement-corrections';
 import {contentTypeForPath as contentType} from '../../src/content/mediaTypes';
-import {assertFlacPublicationReviewed,buildFlacDelivery} from '../content/flac-delivery';
+import {assertFlacPublicationReviewed} from '../content/flac-delivery';
+import {buildPlayableDelivery} from '../content/playable-delivery';
 
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const json = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -99,10 +100,10 @@ export function stage(publicRoot: string, source: ContentLibrary, selected: Retu
   return {root, stagedCatalog, result, sourceManifestHashes, pruning};
 }
 /** Final transport build after source reconciliation, repairs and retirement pruning. */
-export function prepareHostedDelivery(staged:ReturnType<typeof stage>,cacheRoot:string,options:Parameters<typeof buildFlacDelivery>[3]={}){
-  const parent=mkdtempSync(path.join(tmpdir(),'mtr-hosting-flac-')),root=path.join(parent,'public');
-  const audioDelivery=buildFlacDelivery(staged.root,root,cacheRoot,options);
-  return {...staged,root,result:audioDelivery.verification,audioDelivery};
+export function prepareHostedDelivery(staged:ReturnType<typeof stage>,cacheRoot:string,options:Parameters<typeof buildPlayableDelivery>[3]={}){
+  const parent=mkdtempSync(path.join(tmpdir(),'mtr-hosting-delivery-')),root=path.join(parent,'public');
+  const delivery=buildPlayableDelivery(staged.root,root,cacheRoot,options);
+  return {...staged,root,result:delivery.verification,audioDelivery:delivery.audioDelivery,geometryDelivery:delivery.geometryDelivery};
 }
 async function main() {
   const options = parseArgs(process.argv.slice(2));
@@ -136,7 +137,7 @@ async function main() {
       }
     }
   }
-  if (options.dryRun) {console.log(JSON.stringify({dryRun: true, stagedAt: staged.root, verification: staged.result,audioDelivery:staged.audioDelivery, launches: selected.launches.map(item => item.id), versions, uploadFiles: upload.length, uploadBytes: upload.reduce((n, file) => n + file.size, 0)}, null, 2)); return;}
+  if (options.dryRun) {console.log(JSON.stringify({dryRun: true, stagedAt: staged.root, verification: staged.result,audioDelivery:staged.audioDelivery,geometryDelivery:staged.geometryDelivery, launches: selected.launches.map(item => item.id), versions, uploadFiles: upload.length, uploadBytes: upload.reduce((n, file) => n + file.size, 0)}, null, 2)); return;}
   const endpoint = process.env.R2_ENDPOINT, bucket = process.env.R2_BUCKET;
   if (!endpoint || !/^https:\/\/[a-z0-9-]+\.r2\.cloudflarestorage\.com$/.test(endpoint) || !bucket || !/^[a-z0-9][a-z0-9-]*$/.test(bucket)) throw Error('Set R2_ENDPOINT and R2_BUCKET for the private bucket.');
   if (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) throw Error('Set R2 S3 credentials in AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.');

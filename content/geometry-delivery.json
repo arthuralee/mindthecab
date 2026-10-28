@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "profile": "static-primitives-v1",
+  "routeManifestUrls": [
+    "/content/routes/nyc-f-remastered/manifest.json"
+  ]
+}

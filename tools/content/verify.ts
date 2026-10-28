@@ -28,6 +28,7 @@ export function verifyCanonicalContent(publicRoot=path.resolve('public')) {
    files++;bytes+=b.length;if(/\.(json|gltf)$/i.test(f.url)&&!/(?:IMPORT-REPORT)\.json$/.test(f.url))visit(JSON.parse(b.toString()),f.url);
   }
   visit(m.audioDelivery,url);
+  visit(m.geometryDelivery,url);
   const records=m.schemaVersion===2?m.variants:{[m.id]:m};
   for(const id of ids)if(!records[id]||records[id].id!==id)throw Error(`Missing family variant ${id} in ${url}`);
   for(const [id,v]of Object.entries(records) as [string,any][]){if(v.id!==id)throw Error(`Variant identity mismatch ${id}`);variants++;visit(kind==='route'?{serviceUrl:v.serviceUrl,deliveryManifestUrl:v.deliveryManifestUrl}:{trainUrl:v.trainUrl,panelUrl:v.panelUrl,assets:v.assets,cabDeliveryManifestUrl:v.cabDeliveryManifestUrl});}
