@@ -5,7 +5,7 @@ const sub=(a:V,b:V):V=>a.map((v,i)=>v-b[i]) as V;
 const scale=(a:V,n:number):V=>a.map(v=>v*n) as V;
 const mid=(a:V,b:V)=>scale(add(a,b),.5);
 const length=(a:V)=>Math.hypot(...a);
-export function accessor(g:any,buffers:Buffer[],index:number):number[][] {
+export function accessor(g:any,buffers:readonly Buffer[],index:number):number[][] {
  const a=g.accessors[index],view=g.bufferViews[a.bufferView];
  if(a.sparse)throw Error('Review sparse source accessors before detailing');
  const components=({SCALAR:1,VEC2:2,VEC3:3,VEC4:4} as Record<string,number>)[a.type];
