@@ -1,5 +1,7 @@
 # Full F route geometry delivery rollout
 
+Production follow-up: Arthur authorized the catalog update on 28 October 2026. The optimized F version is now live; see [publication and current live measurements](f-geometry-production-publication.md). The local-only statements below describe the rollout before that separate publication.
+
 27 October 2026. Arthur requested applying the measured optimization throughout the F route, then noted that a parallel chat was uploading the approved WAV-to-FLAC migration. The geometry work therefore leaves the authoring masters and that frozen upload untouched. The normal delivery pipeline now produces native FLAC first, then the configured F geometry optimization. No application runtime or appearance mode was added.
 
 ## Full-route coverage
