@@ -18,13 +18,14 @@ export function previewFile(root: string, requestUrl: string): string | undefine
   return file;
 }
 
-export async function startContentPreview(directory: string, port = 4192, options: { isolated?: boolean } = {}) {
+export async function startContentPreview(directory: string, port = 4192, options: { isolated?: boolean; cacheDirectory?: string } = {}) {
   const root = realpathSync(directory);
   if (!existsSync(path.join(root, 'content'))) throw Error('Pass a saved public root containing content/');
   if (options.isolated && !existsSync(path.join(root, 'content/catalog.json'))) throw Error('Isolated previews require a complete content catalog');
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('Invalid preview port');
   const server = await createServer({
     configFile: path.resolve('vite.config.ts'),
+    ...(options.cacheDirectory ? { cacheDir: path.resolve(options.cacheDirectory) } : {}),
     ...(options.isolated ? { publicDir: root } : {}),
     plugins: [{ name: 'saved-content-overlay', configureServer(server) {
       server.middlewares.use((request, response, next) => {
@@ -49,14 +50,19 @@ export async function startContentPreview(directory: string, port = 4192, option
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const [directory, port = '4192', mode] = process.argv.slice(2);
+  const [directory, port = '4192', ...flags] = process.argv.slice(2);
   if (!directory || directory === '--help') {
-    console.log('Usage: node --import tsx tools/content/preview.ts <saved-public-root> [port] [--isolated]');
+    console.log('Usage: node --import tsx tools/content/preview.ts <saved-public-root> [port] [--isolated] [--cache-dir <directory>]');
     if (!directory) process.exitCode = 1;
   } else {
-    if (mode && mode !== '--isolated') throw Error('Unknown preview mode');
-    const server = await startContentPreview(directory, Number(port), { isolated: mode === '--isolated' });
-    console.log(JSON.stringify({ pid: process.pid, overlay: path.resolve(directory), isolated: mode === '--isolated', url: server.resolvedUrls?.local[0] }));
+    const options:{isolated?:boolean;cacheDirectory?:string}={};
+    for(let index=0;index<flags.length;index++){
+      if(flags[index]==='--isolated')options.isolated=true;
+      else if(flags[index]==='--cache-dir'&&flags[index+1]&&!flags[index+1].startsWith('--'))options.cacheDirectory=flags[++index];
+      else throw Error('Unknown or incomplete preview option '+flags[index]);
+    }
+    const server = await startContentPreview(directory, Number(port), options);
+    console.log(JSON.stringify({ pid: process.pid, overlay: path.resolve(directory), isolated: !!options.isolated, ...(options.cacheDirectory?{cacheDirectory:path.resolve(options.cacheDirectory)}:{}), url: server.resolvedUrls?.local[0] }));
     for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void server.close().then(() => process.exit()); });
   }
 }
