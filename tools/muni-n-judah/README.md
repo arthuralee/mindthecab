@@ -7,7 +7,8 @@ Run from the repository root with Node 22 and the prepared npm dependencies:
 ```sh
 node --import tsx tools/muni-n-judah/build.ts content/authored/muni-n-judah reference-content/muni-n-judah/early-v1
 node --import tsx tools/muni-n-judah/build.ts content/authored/muni-n-judah reference-content/muni-n-judah/new-photo-candidate reference-content/muni-n-judah/materials-v2
-node --import tsx tools/content/preview.ts reference-content/muni-n-judah/early-photo-v3 4196 --isolated
+node --import tsx tools/muni-n-judah/build.ts content/authored/muni-n-judah reference-content/muni-n-judah/new-sound-candidate reference-content/muni-n-judah/materials-v2 reference-content/muni-n-judah/audio-v1
+node --import tsx tools/content/preview.ts reference-content/muni-n-judah/early-sound-v2 4197 --isolated --cache-dir reference-content/muni-n-judah/vite-cache-sound
 npx vitest run tests/authored-muni.test.ts
 ```
 
@@ -23,7 +24,15 @@ The cab follows the R46/1973/C341 photo-cab pattern: saved RGBA artwork with rea
 
 The route shape is transcribed from SFMTA's published GeoJSON. Four published stop coordinates anchor stopping positions. Rounded route geometry, inferred portal boundaries, approach grades, streetscape/building forms and cab layout are early visual approximations. The tunnel has an approximately 3% westbound climb. Timetable, speed restrictions and acceleration/braking are authored preview parameters, not verified operating instructions. The shared brake pressure model is a gameplay abstraction rather than a claimed LRV4 hydraulic/electrical subsystem model. This milestone includes no ATC, deadman, junction routing or road conflict simulation. Traffic is static, as requested.
 
-Audio is explicitly deferred under the user's instruction: there are **zero audio assets or sound bindings**. Do not add test tones, Breda recordings or synthesized speech and call them authentic Siemens/Muni audio. `references.json` records research leads for a subsequent recording/listening pass. Reference photographs/PDFs are not redistributed as textures; all current geometry and lettering are authored.
+The optional fourth argument supplies saved recorded audio. The first photographic milestone was silent; following the user's driving review, `early-sound-v2/` adds seven actual Siemens recording excerpts for traction, running, braking, doors and horn. `audio-clips.json` pins original recordings, selected times and treatments; `audio.json` pins the preparation report and authors existing sound roles, motor curves and tunnel reflection. No announcement assets or bindings are added. The original `references.json` records the earlier deferred research; the audio plans and owner `AUDIO-PROVENANCE.json` record the subsequent sources. Omitting the audio directory still authors a deliberately silent candidate.
+
+Prepare recordings separately, once, into a fresh directory:
+
+```sh
+node --import tsx tools/audio/prepare-recorded-clips.ts reference-content/muni-n-judah/audio-research content/authored/muni-n-judah/audio-clips.json reference-content/muni-n-judah/new-audio reference-content/muni-n-judah/audio-cache
+```
+
+This needs FFmpeg and the existing FLAC encoder dependencies. Packaging only verifies and copies the saved clips; it never downloads, transcribes or regenerates them. `tools/content/recorded-train-audio.ts` validates hashes/native FLAC metadata and builds shared motor tables. Running sound binds both run0 and run4 so the ordinary player and replay select the recorded layer. Braking fades to zero at rest. Door sound accompanies the existing state change rather than imposing a physical closing delay. Platform/doorway perspective, short loops and speed pitch are initial approximations awaiting listening feedback. Recording URLs do not establish redistribution rights; clearance is separate from this local review. No magnetic-pickup recording or synthesized speech is shipped. See [sound evidence](../../docs/reports/muni-n-judah-train-sound.md).
 
 ## Review and evidence
 

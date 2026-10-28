@@ -17,7 +17,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Stage/activate a saved sibling route family | `node --import tsx tools/remaster/route-sibling.ts stage <saved-candidate> <fresh-work-root> [public-root]`; after review, `activate <work-root>`; source/output hashes, operations and nonvisual bytes are guarded |
 | Check full-service semantics and driving | `npm run bulk:verify-services` |
 | Verify the installed library | `npm run verify:library` |
-| Preview any saved complete stage or partial owner overlay | `node --import tsx tools/content/preview.ts <saved-public-root> [port]` |
+| Preview any saved complete stage or partial owner overlay | `node --import tsx tools/content/preview.ts <saved-public-root> [port] [--isolated] [--cache-dir <directory>]`; use a separate ignored cache directory for concurrent previews to avoid stale shader/dependency imports |
 | Measure any normalized train's acceleration and braking | `node --import tsx tools/content/benchmark-train.ts <train.json> [target-kmh] [new-report.json]` |
 | Author periodic normal/ORM maps into a fresh directory | `node tools/remaster/author-material-maps.mjs <new-output-directory> [size] [tile,concrete,paint,timber]` |
 | Upload selected owners to hosting | `npm run upload:content:dry-run -- --launch <launch-id>`; repeat `--launch` to select more services |
@@ -31,6 +31,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Author explicit announcement corrections from a saved candidate | `node --import tsx tools/content/author-announcement-corrections.ts <base-candidate> <correction-plan.json> <source-library> <fresh-candidate>` |
 | Stage/activate saved F announcement corrections | `node --import tsx tools/content/publish-f-announcements.ts stage public <fresh-work-root> [saved-candidate]`; verify, then `activate <work-root>` |
 | Transcribe hash-pinned recordings locally for content review | `python3 -B tools/audio/transcribe-recordings.py <source-root> <plan.json> --output <fresh-evidence-directory> --model-cache <model-directory> [--model base.en --threads 4]` |
+| Prepare selected recorded train clips | `node --import tsx tools/audio/prepare-recorded-clips.ts <recording-root> <plan.json> <new-output-directory> <flac-cache>`; pinned sources, explicit clip times/filters/levels, periodic loops and verified 16-bit FLAC. Bind saved clips with `tools/content/recorded-train-audio.ts`; example: [N Judah](muni-n-judah/README.md) |
 | Benchmark saved audio as FLAC or Ogg Opus | `python3 tools/audio/benchmark_audio.py <input-directory> --output <new-evidence-directory> [--codec opus --bitrates 96,128]` |
 | Build a complete FLAC delivery tree from pinned master packages | `npm run build:audio-delivery -- <source-public-root> <new-delivery-public-root> <cache-directory>` |
 | Build normal playable delivery with FLAC and configured geometry optimization | `npm run build:delivery -- <source-public-root> <new-delivery-public-root> <audio-cache-directory>`; see [geometry delivery](content/geometry-delivery.md) |

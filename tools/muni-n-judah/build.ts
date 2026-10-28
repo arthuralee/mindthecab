@@ -9,6 +9,7 @@ import {authoredAlignment} from '../authored/alignment';
 import {sampleImportedTrack} from '../../src/import/track';
 import {parseTrainDat} from '../../src/import/train';
 import {photoCabPanel,type PhotoCabLayout} from './photoCab';
+import {loadRecordedTrainAudio} from '../content/recorded-train-audio';
 import type {LegacyMesh,MeshMaterial} from '../../src/import/b3d';
 import type {ImportedAsset,ImportedService,ImportedStop} from '../../src/content/imported';
 import type {CabDeliveryManifest,SavedCabControl} from '../../src/content/delivery';
@@ -26,14 +27,14 @@ export interface AuthoringPlan {
 const basePalette={road:material(.28,.29,.30),concrete:material(.65,.64,.59),edge:material(.89,.70,.24),rail:material(.48,.50,.51),groove:material(.10,.11,.11),ballast:material(.33,.31,.28),wood:material(.30,.25,.19),white:material(.88,.86,.79),trim:material(.78,.75,.67),glass:material(.22,.32,.35),red:material(.61,.17,.13),black:material(.08,.10,.11),green:material(.19,.28,.17),grass:material(.38,.44,.27),bark:material(.32,.28,.21),leaf:material(.22,.32,.19),tunnel:material(.26,.25,.23),lamp:material(.76,.75,.62)};
 const houseColors=[[.65,.68,.64],[.72,.64,.53],[.57,.64,.64],[.66,.56,.52],[.77,.72,.60],[.64,.67,.58]];
 
-export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,materialDirectory?:string) {
+export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,materialDirectory?:string,audioDirectory?:string) {
  const source=path.resolve(sourceDirectory),output=path.resolve(outputDirectory),planBytes=readFileSync(path.join(source,'plan.json')),referencesBytes=readFileSync(path.join(source,'references.json'));
  const p=JSON.parse(planBytes.toString()) as AuthoringPlan;
  if(p.schemaVersion!==1||[p.id,p.trainId].some(id=>!/^[a-z0-9][a-z0-9-]*$/.test(id)))throw Error('Invalid authoring identity');
  const alignment=authoredAlignment(p.waypoints,p.blockMeters,p.tunnel),{geometry,length}=alignment,t=alignment.tunnel;
  if(p.stops.length<2||p.stops.some(s=>!Number.isFinite(s.dwellSeconds)||s.dwellSeconds<0))throw Error('Invalid authored stops');
  const repository=fileURLToPath(new URL('../../',import.meta.url));
- const inputs=['tools/muni-n-judah/build.ts','tools/muni-n-judah/photoCab.ts','tools/c341-remaster/art.ts','tools/authored/geometry.ts','tools/authored/alignment.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/track.ts','src/import/train.ts','src/import/png.ts'];
+ const inputs=['tools/muni-n-judah/build.ts','tools/muni-n-judah/photoCab.ts','tools/content/recorded-train-audio.ts','tools/c341-remaster/art.ts','tools/authored/geometry.ts','tools/authored/alignment.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/track.ts','src/import/train.ts','src/import/png.ts'];
  const sources=[{path:'plan.json',sha256:sha(planBytes)},{path:'references.json',sha256:sha(referencesBytes)},...inputs.map(file=>({path:file,sha256:sha(readFileSync(path.join(repository,file)))}))];
  const materialInputs=materialDirectory?(()=>{
   const root=realpathSync(materialDirectory),manifest=readFileSync(path.join(source,'materials.json')),doc=JSON.parse(manifest.toString());
@@ -51,6 +52,10 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  const photo=materialInputs.find(t=>t.id==='cab');
  const photoLayoutBytes=photo?readFileSync(path.join(source,'cab-layout.json')):undefined;
  if(photoLayoutBytes)sources.push({path:'cab-layout.json',sha256:sha(photoLayoutBytes)});
+ const audioPolicyBytes=audioDirectory?readFileSync(path.join(source,'audio.json')):undefined;
+ const recorded=audioDirectory?loadRecordedTrainAudio(audioDirectory,audioPolicyBytes!):undefined;
+ if(recorded){sources.push({path:'audio.json',sha256:sha(audioPolicyBytes!)},...recorded.sources);if(recorded.policy.routeAnchors?.tunnelStartMeters!==t.startMeters||recorded.policy.routeAnchors?.tunnelEndMeters!==t.endMeters)throw Error('Recorded route acoustics need updated tunnel anchors');}
+ const review:Record<string,string>={...p.review,audio:recorded?.policy.description??p.review.audio};
  const buildId=`authored-${sha(json(sources)).slice(0,20)}`;
  const palette=Object.fromEntries(Object.entries(basePalette).map(([key,m])=>[key,{...m}])) as typeof basePalette;
  // Refuse live trees and existing stages; assembly cannot overwrite saved review candidates.
@@ -177,6 +182,8 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  const level={ambient:1,pointIntensity:0,pointColor:[1,1,1] as [number,number,number],lateralMeters:0};
  const speedLimitEvents=[{positionMeters:0,speedMps:8.94},{positionMeters:Math.max(0,t.startMeters-130),speedMps:4.47},{positionMeters:t.startMeters+30,speedMps:11.17},{positionMeters:t.endMeters-90,speedMps:4.47},{positionMeters:stops[2].positionMeters+35,speedMps:8.94}];
  const service:Omit<ImportedService,'trainUrl'>={schemaVersion:2,id:p.id,title:p.title,route:{schemaVersion:1,id:p.id,name:p.title,speedLimitMps:11.17,segments:alignment.states.map((state,i)=>({id:`track-${i}`,lengthMeters:p.blockMeters,curvaturePerMeter:state.radiusMeters?1/state.radiusMeters:0,gradient:state.gradient})),stations:stops.map(s=>({id:s.id,name:s.name,stopPositionMeters:s.positionMeters,platformSide:s.doorSide==='left'?'left':'right',dwellSeconds:s.dwellSeconds}))},scenario:{schemaVersion:1,id:p.id,routeId:p.id,trainId:'',startPositionMeters:stops[0].positionMeters,destinationStationId:stops.at(-1)!.id},serviceStops:stops,geometry,placements,assets,announcements:[],markers:[],routeSignals:[],speedLimitEvents,sceneryWindow:{behindMeters:180,aheadMeters:400,visibleBehindMeters:100,visibleAheadMeters:320,concurrency:3},brightnessEvents:[{positionMeters:0,value:1,sourceLine:0},{positionMeters:t.startMeters-5,value:1,sourceLine:0},{positionMeters:t.startMeters+8,value:.24,sourceLine:0},{positionMeters:t.endMeters-8,value:.24,sourceLine:0},{positionMeters:t.endMeters+12,value:1,sourceLine:0}],scenery:{clearColor:[.68,.73,.75],farClipMeters:320,fog:{density:.0022,color:[.68,.73,.75]},textureFiltering:{anisotropy:4,fxaa:true},lighting:{direction:[.2,1,-.3],diffuse:[1,.97,.90],ground:[.3,.32,.34],default:level,zones:[{...level,id:'sunset-tunnel',name:'Sunset Tunnel',startMeters:t.startMeters,endMeters:t.endMeters,ambient:.2}],rig:{offsetsMeters:[],heightMeters:4,rangeMeters:20,startMeters:0,endMeters:length}}},report:{importerVersion:'original-authored-muni-1',sourceSha256:sha(planBytes),sourceEncoding:'utf8',diagnostics:Object.entries(p.review).filter(([key])=>key!=='status').map(([code,message])=>({file:'plan.json',line:0,severity:'info' as const,code,message,scope:'service' as const})),supportedCommands:[],overrides:[]}};
+ service.report.diagnostics=service.report.diagnostics.map(d=>d.code==='audio'?{...d,message:review.audio}:d);
+ if(recorded?.policy.environment)service.audioEnvironment=recorded.policy.environment;
  const variantRoot=`variants/${p.id}`;put(routeRoot,variantRoot+'/service.json',json(service));
  // Original authored parameters use the shared train adapter solely as a unit-normalizing authoring tool.
  const a=p.train.maximumAccelerationMps2*3.6;
@@ -184,8 +191,13 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  const train=parseTrainDat(trainText+'#MOTOR_P1\n-1,100,0\n#MOTOR_P2\n-1,100,0\n#MOTOR_B1\n-1,100,0\n#MOTOR_B2\n-1,100,0\n','authored-lrv4.dat',{id:p.trainId,name:p.trainTitle});
  train.definition.maxSpeedMps=p.train.maximumSpeedMps;train.car.widthMeters=p.train.widthMeters;train.car.exposedAreaM2=8.5;train.definition.dragCoefficient=2.5;train.sounds={};train.motorTables={p1:[],p2:[],b1:[],b2:[]};
  train.formation={lengthMeters:p.train.units*p.train.unitLengthMeters,physicalCarCount:p.train.units,units:Array.from({length:p.train.units},(_,i)=>({lengthMeters:p.train.unitLengthMeters,centerFromFrontMeters:(i+.5)*p.train.unitLengthMeters,axles:[-7.5,7.5]})),couplerDistancesMeters:[0]};
- train.diagnostics.push(p.review.handling,p.review.audio);
+ if(recorded){train.sounds=recorded.sounds;train.motorTables=recorded.motorTables;train.playback={outputGain:recorded.policy.outputGain};}
+ train.diagnostics.push(p.review.handling,review.audio);
  const trainVariant=`variants/${p.trainId}`,trainAssets:Record<string,ImportedAsset>={};
+ if(recorded){
+  for(const clip of recorded.clips){const pin=put(trainRoot,'assets/'+clip.sha256+'.flac',clip.bytes),id='audio-'+clip.id;trainAssets[id]={id,kind:'audio',url:pin.url,sourcePath:'authored/audio/'+clip.file,sourceSha256:clip.sha256,bytes:pin.bytes,dependencies:[]};}
+  put(trainRoot,'AUDIO-PROVENANCE.json',recorded.reportBytes);put(trainRoot,'AUDIO-BINDINGS.json',audioPolicyBytes!);
+ }
  if(photo){
   const panel=photoCabPanel(photo.bytes,JSON.parse(photoLayoutBytes!.toString()) as PhotoCabLayout,(id,bytes,extension)=>{
    const pin=put(trainRoot,'assets/'+sha(bytes)+extension,bytes);trainAssets[id]={id,kind:'texture',url:pin.url,sourcePath:'authored/cab/'+id+extension,sourceSha256:sha(bytes),bytes:bytes.length,dependencies:[]};return {assetId:id,transparentColor:[0,0,255]};
@@ -215,8 +227,8 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  }
  put(trainRoot,trainVariant+'/train.json',json(train));
  const cabNote=photo?'Saved photographic interpretation of the Siemens console with transparent windshield and live MPH/door-status overlays. Physical handle, wiper and switch art is static. Imagegen reference reconstruction, not a measured photograph of a particular vehicle.':'Dimensional cab blockout with moving controller, speed indicator and door lamp.';
- const report={schemaVersion:1,buildId,status:p.review.status,review:p.review,cab: cabNote,materials:materialInputs.map(({bytes,...metadata})=>metadata),geographicLengthMeters:alignment.geographicLengthMeters,trackLengthMeters:length,tunnel:t,stops:stops.map((stop,i)=>({...stop,sourceStopCode:p.stops[i].sourceStopCode,coordinates:p.stops[i].coordinates})),audioAssets:0,geometryAssets:Object.values(assets).filter(a=>a.kind==='mesh').length,method:'Original authored scenery and cab; SFMTA route/stop anchors. No imported BVE assets or runtime route branches.'};
- for(const owner of [routeRoot,trainRoot]){put(owner,'AUTHORING.json',json(report));put(owner,'PLAN.json',planBytes);put(owner,'REFERENCES.json',referencesBytes);if(photoLayoutBytes)put(owner,'CAB-LAYOUT.json',photoLayoutBytes);if(materialDirectory)put(owner,'MATERIALS.json',readFileSync(path.join(source,'materials.json')));put(owner,'AUTHORING.md',Buffer.from(`# ${owner===routeRoot?p.title:p.trainTitle}\n\nEarly drivable review milestone.\n\n${cabNote}\n\n${Object.entries(p.review).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\nSee REFERENCES.json for source attribution and AUTHORING.json for exact scope.\n`));}
+ const report={schemaVersion:1,buildId,status:p.review.status,review,cab: cabNote,materials:materialInputs.map(({bytes,...metadata})=>metadata),geographicLengthMeters:alignment.geographicLengthMeters,trackLengthMeters:length,tunnel:t,stops:stops.map((stop,i)=>({...stop,sourceStopCode:p.stops[i].sourceStopCode,coordinates:p.stops[i].coordinates})),audioAssets:recorded?.clips.length??0,geometryAssets:Object.values(assets).filter(a=>a.kind==='mesh').length,method:'Original authored scenery and cab; SFMTA route/stop anchors. No imported BVE assets or runtime route branches.'};
+ for(const owner of [routeRoot,trainRoot]){put(owner,'AUTHORING.json',json(report));put(owner,'PLAN.json',planBytes);put(owner,'REFERENCES.json',referencesBytes);if(photoLayoutBytes)put(owner,'CAB-LAYOUT.json',photoLayoutBytes);if(materialDirectory)put(owner,'MATERIALS.json',readFileSync(path.join(source,'materials.json')));put(owner,'AUTHORING.md',Buffer.from(`# ${owner===routeRoot?p.title:p.trainTitle}\n\nEarly drivable review milestone.\n\n${cabNote}\n\n${Object.entries(review).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\nSee REFERENCES.json for source attribution and AUTHORING.json for exact scope.\n`));}
  const base={schemaVersion:2 as const,buildId,sources,referenceCommit:'original-authored-content',edition:'original' as const};
  const routeOwner:RouteFamilyPackage={...base,id:p.id,baseFamilyId:p.id,title:p.title,kind:'route',files:pins.get(routeRoot)!,variants:{[p.id]:{id:p.id,title:p.title,serviceUrl:routeRoot+'/'+variantRoot+'/service.json'}}};
  const trainOwner:TrainFamilyPackage={...base,id:p.trainId,baseFamilyId:p.trainId,title:p.trainTitle,kind:'train',files:pins.get(trainRoot)!,variants:{[p.trainId]:{id:p.trainId,title:p.trainTitle,trainUrl:trainRoot+'/'+trainVariant+'/train.json',panelUrl:trainRoot+'/'+trainVariant+'/panel.json',assets:trainAssets,...(!photo?{cabDeliveryManifestUrl:trainRoot+'/cab-delivery.json'}:{}),presentation:{cabKind:'source',assetSourcePrefix:'authored/',cameraEye:{xMeters:0,yMeters:2.2,zMeters:0},cameraPitchRadians:3*Math.PI/180}}}};
@@ -226,4 +238,4 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  writeFileSync(path.join(output,'content/catalog.json'),json(catalog));
  return {output,buildId,report};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [source,output,materials]=process.argv.slice(2);if(!source||!output)throw Error('Usage: node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory]');console.log(JSON.stringify(buildMuniRoute(source,output,materials)));}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [source,output,materials,audio]=process.argv.slice(2);if(!source||!output)throw Error('Usage: node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory]');console.log(JSON.stringify(buildMuniRoute(source,output,materials,audio)));}
