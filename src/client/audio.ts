@@ -102,7 +102,8 @@ export class TrainAudio {
             this.names = decodedNames;
         }
     }
-    async start(): Promise<void> {
+    /** Fetch and decode while the session loading screen is visible, without starting playback. */
+    async prepare(): Promise<void> {
         if (!this.initialization)
             this.initialization = this.initialize().catch(async (error) => {
                 const ctx = this.context;
@@ -118,6 +119,9 @@ export class TrainAudio {
                 throw new Error(`Audio output could not initialize; retry to enable sound. ${error}`);
             });
         await this.initialization;
+    }
+    async start(): Promise<void> {
+        await this.prepare();
         try{await this.context!.resume();}catch(error){this.enabled=false;throw error;}
         this.enabled = true;
         this.applyMaster();

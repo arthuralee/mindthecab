@@ -216,10 +216,10 @@ export function mountPlayerExperience(options: PlayerExperienceOptions) {
     const primary=dialog.querySelector<HTMLButtonElement>('.player-primary')
       ?? (document.activeElement instanceof HTMLButtonElement && dialog.contains(document.activeElement) ? document.activeElement : null);
     const previousLabel=primary?.textContent;
-    if(primary)primary.textContent='Loading…';
+    if(primary)primary.textContent=jumpStationId ? 'Loading…' : 'Starting…';
     dialog.setAttribute('aria-busy','true');
     dialog.querySelector('[data-player-status]')?.remove();
-    const status=paragraph(jumpStationId ? 'Loading station…' : 'Loading sound. Simulation paused.');
+    const status=paragraph(jumpStationId ? 'Loading station…' : 'Starting. Simulation paused.');
     status.dataset.playerStatus='';status.setAttribute('role','status');dialog.append(status);
     try {
       if (jumpStationId) await options.jumpToStation!(jumpStationId);

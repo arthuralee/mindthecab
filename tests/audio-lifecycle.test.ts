@@ -56,6 +56,54 @@ const service = { assets: Object.fromEntries(['Motor0.wav', 'Motor1.wav', 'Loop.
 const state = { speedMps: 5, motorAccelerationMps2: 1, actualBrakeNotch: 0, paused: false, phase: 'driving', brakeCylinderPressurePa: 0, rollingSoundIndex: 4 };
 afterEach(() => { vi.unstubAllGlobals(); });
 describe('WebAudio lifecycle', () => {
+    it('prepares shared audio downloads silently and reuses decoded buffers when Play unlocks output', async () => {
+        let context!: Context;
+        const resume = vi.fn(async () => { context.state = 'running'; });
+        vi.stubGlobal('AudioContext', class extends Context {
+            constructor() { super(); context = this; }
+            override resume = resume;
+        });
+        let release!: () => void;
+        const downloads = new Promise<void>(resolve => { release = resolve; });
+        vi.stubGlobal('fetch', vi.fn(async () => {
+            await downloads;
+            return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) };
+        }));
+        const audio = new TrainAudio(train, service);
+        const first = audio.prepare(), second = audio.prepare();
+        expect(fetch).toHaveBeenCalledTimes(6);
+        expect(resume).not.toHaveBeenCalled();
+        release();
+        await Promise.all([first, second]);
+        expect(fetch).toHaveBeenCalledTimes(10);
+        expect(audio.resources()).toMatchObject({ buffers: 10, enabled: false, context: 'suspended' });
+        audio.update(state, [{ id: 'before-play', type: 'doorsClosed' }]);
+        expect(context.sources).toHaveLength(0);
+        const decodedBytes = audio.resources().decodedBytes;
+        await audio.start();
+        expect(resume).toHaveBeenCalled();
+        expect(fetch).toHaveBeenCalledTimes(10);
+        expect(audio.resources()).toMatchObject({ enabled: true, context: 'running', decodedBytes });
+    });
+    it('cleans up a failed preparation and allows a fresh initialization on retry', async () => {
+        let fail = true;
+        const contexts: Context[] = [];
+        vi.stubGlobal('AudioContext', class extends Context {
+            constructor() { super(); contexts.push(this); }
+            override createGain() { if (fail) throw new Error('Audio device unavailable'); return super.createGain(); }
+        });
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+        const audio = new TrainAudio(train, service);
+        await expect(audio.prepare()).rejects.toThrow('Audio device unavailable');
+        expect(contexts[0].state).toBe('closed');
+        expect(audio.resources()).toMatchObject({ context: 'not-started', buffers: 0, enabled: false });
+        fail = false;
+        await audio.prepare();
+        expect(contexts).toHaveLength(2);
+        expect(audio.resources()).toMatchObject({ context: 'suspended', buffers: 10, enabled: false });
+        await audio.start();
+        expect(audio.resources().context).toBe('running');
+    });
     it('keeps a route ambient loop world-fixed, applies approach/recession pitch, and cleans up on pause/reset',async()=>{
         vi.stubGlobal('AudioContext',Context);vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})));
         const selected={...service,geometry:[{startMeters:0,lengthMeters:1000,position:{x:0,y:0,z:0},headingRadians:0,entryHeadingRadians:0,radiusMeters:0,gradient:0,heightMeters:0}],ambientSounds:[{id:'crowd',assetId:'Loop.wav',positionMeters:500,xMeters:4,yMeters:0,radiusMeters:15,sourceLine:4}]} as unknown as ImportedService;

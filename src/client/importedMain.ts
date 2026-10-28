@@ -108,7 +108,10 @@ async function boot() {
     let recentlyStreamingUntil = 0;
     const movingFrames = new FrameSeries();
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
-    const world = await createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined, runtimePerformance);
+    const [world] = await Promise.all([
+        createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined, runtimePerformance),
+        scanning ? Promise.resolve() : audio.prepare(),
+    ]);
     if (!hasSavedCab && panel.animatedCab && !genericCab) world.camera.fov = Math.PI / 3;
     const savedCab = session.cabDeliveryManifest ? await createSavedCab(world.scene, world.camera, session.cabDeliveryManifest, train.definition.maxBrakeNotch,service.brightnessEvents,service.scenery?.lighting) : null;
     const sourceCab = !savedCab && !genericCab && panel.animatedCab ? await createSourceCab(world.scene, world.camera, service, panel.animatedCab, train.cockpit, train.car.lengthMeters, cameraPitchRadians) : null;
@@ -149,7 +152,7 @@ async function boot() {
         (byId('reference-view') as HTMLSelectElement).value = 'live';
         const intent = ++resumeEpoch;
         latestResumeIntent = intent;
-        byId('start').textContent = 'Loading…';
+        byId('start').textContent = 'Starting…';
         try {
             await audio.start();
             if(audio.errors.length)byId('audio-message').textContent=`${audio.errors.length} unavailable audio recordings are muted; available recordings remain active. Details are in the session report.`;
@@ -293,7 +296,7 @@ async function boot() {
         document.querySelector('h1')!.textContent = started ? 'Paused' : serviceName;
         byId('intro-text').textContent = started ? 'The train is held. Resume when ready; audio will resume from the current state.' : `Board at ${displayName(first.name)}, then continue to ${displayName(lastStop.name)}. Keep doors open for dwell, then close and depart. Early departure is allowed.`;
         (byId('start') as HTMLButtonElement).disabled=preparingAudio;
-        if(preparingAudio){byId('start').textContent='Loading…';byId('intro-text').textContent='Loading sound. Simulation paused.';}
+        if(preparingAudio){byId('start').textContent='Starting…';byId('intro-text').textContent='Starting. Simulation paused.';}
         else if(audioStartError){byId('overlay').classList.remove('hidden');byId('intro-text').textContent=audioStartError;byId('start').textContent='Retry audio';}
 
     }

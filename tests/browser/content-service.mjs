@@ -18,6 +18,11 @@ const owner=await read(launch.routeManifestUrl),variant=owner.schemaVersion===2?
 const service=await read(variant.serviceUrl),stops=service.serviceStops;
 const trainOwner=await read(launch.trainManifestUrl),trainVariant=trainOwner.schemaVersion===2?trainOwner.variants[launch.trainId]:trainOwner;
 const train=await read(trainVariant.trainUrl),cab=await read(trainVariant.cabDeliveryManifestUrl);
+const audioAssets=Object.values({...service.assets,...trainVariant.assets}).filter(asset=>asset.kind==='audio');
+const audioUrls=new Set(audioAssets.map(asset=>asset.url));
+const audioRequests=[];
+let releaseAudio;
+const audioReady=new Promise(resolve=>{releaseAudio=resolve;});
 assert.ok(stops.length>=3,'Use a multi-stop fixture');
 let server,browser;
 const errors=[],failedRequests=[],httpErrors=[],externalRequests=[],screenshots=[];
@@ -27,7 +32,12 @@ try{
  browser=await launchChromium();
  const context=await browser.newContext({viewport:{width:1280,height:800}});
  // Reject network dependencies: this library must run entirely from the checkout.
- await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===new URL(base).origin)return route.continue();externalRequests.push(url.href);return route.abort();});
+ await context.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.origin!==new URL(base).origin){externalRequests.push(url.href);return route.abort();}
+  if(audioUrls.has(url.pathname)){audioRequests.push(url.pathname);await audioReady;}
+  return route.continue();
+ });
  const page=await context.newPage();page.setDefaultTimeout(30000);
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>failedRequests.push({url:r.url(),error:r.failure()}));
@@ -41,10 +51,19 @@ try{
  await page.goto(base);await page.locator('#library-train').waitFor();
  assert.equal(await page.locator('#library-train').inputValue(),launch.id);
  await capture('library');
- await page.locator('#library-start').click();
+ const firstAudio=page.waitForRequest(request=>audioUrls.has(new URL(request.url()).pathname));
+ await page.locator('#library-start').click();await firstAudio;
+ await page.locator('#session-loading').waitFor();
+ assert.equal(await page.locator('main').getAttribute('aria-busy'),'true');
+ assert.equal(await page.locator('dialog[open]').count(),0,'Start stays hidden until audio is prepared');
+ await capture('loading');releaseAudio();
  const dialog=page.locator('dialog');await dialog.getByRole('heading',{name:'Start',exact:true}).waitFor();await ready();
  const initial=await report();assert.equal(initial.cabKind,'saved-dimensional');assert.equal(initial.snapshot.paused,true);
+ assert.equal(initial.audio.buffers,audioAssets.length,'All sound is decoded during black-screen loading');
+ assert.equal(initial.audio.enabled,false);assert.deepEqual(initial.audio.playCounts,{});
+ const preparedRequests=audioRequests.length;
  await dialog.getByRole('button',{name:'Play',exact:true}).click();await dialog.waitFor({state:'hidden'});
+ assert.equal(audioRequests.length,preparedRequests,'Play reuses the prepared sound without downloading again');
  await page.keyboard.press('d');assert.equal((await snapshot()).powerNotch,0,'Open doors interlock traction');
  await page.waitForFunction(()=>{const s=window.mindthecabDebug.snapshot();return s.dwellSeconds>=s.nextStop.dwellSeconds;});
  await page.keyboard.press('o');await page.keyboard.press('c');await page.keyboard.press('d');
@@ -72,6 +91,7 @@ try{
  await page.waitForFunction(distance=>{const r=window.mindthecabDebug?.report();return r?.routeScanner?.renderedMeters===distance&&r.routeScanner.ready&&r.world.delivery.pending.length===0;},at);
  await page.waitForFunction(()=>window.mindthecabDebug.report().allFrameCount>3);
  const tunnel=await report();assert.equal(tunnel.world.lighting.zone,zone.name);assert.deepEqual(tunnel.world.delivery.failures,{});
+ assert.equal(tunnel.audio.buffers,0,'Scenery inspection does not prepare unused audio');
  assert.ok(!tunnel.world.delivery.resident.some(id=>initial.world.delivery.resident.includes(id)),'Old placement window unloaded');
  await capture('tunnel');
  for(const r of [initial,moving,terminal,tunnel]){assert.deepEqual(r.errors,[]);assert.deepEqual(r.audio.errors,[]);assert.deepEqual(r.world.delivery.failures,{});}
@@ -79,4 +99,4 @@ try{
  const result={seconds:(performance.now()-started)/1000,integrity,browser:browser.version(),initial,moving,terminal,tunnel,screenshots,errors,failedRequests,httpErrors,externalRequests,method:'Normal catalog/player: loading, doors, traction, horn, responsive saved cab, pause, terminal station jump and dwell, tunnel inspector and scenery eviction. Full driving is verified separately by the fixed-step unit test; screenshots and audio decoding are not visual/listening acceptance.'};
  await writeFile(path.join(out,'report.json'),JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify({result:'PASS',seconds:result.seconds,contentBytes:integrity.bytes,evidence:out}));
-}finally{try{await browser?.close();}finally{await server?.close();}}
+}finally{releaseAudio();try{await browser?.close();}finally{await server?.close();}}
