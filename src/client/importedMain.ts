@@ -32,6 +32,7 @@ async function boot() {
     const selected = launch !== null;
     const scanning = new URLSearchParams(location.search).get('inspect') === 'route';
     let scanner: ReturnType<typeof mountRouteScanner> | null = null;
+    let profileSample: {start:number;last:number;frames:number[];drawCalls:number;activeMeshMs:number;drawMs:number;hidden:boolean;initial:ReturnType<RuntimePerformance['report']>;resolve:(value:unknown)=>void} | null = null;
     const sceneryRemaster = manifest.presentation?.remasterCoverage;
     const hasSavedCab = !!session.cabDeliveryManifest;
     const genericCab = !hasSavedCab && (manifest.presentation?.cabKind === 'generic' || !hasSourceCab(panel, service.assets));
@@ -333,6 +334,7 @@ async function boot() {
         }
     });
     document.addEventListener('visibilitychange', () => {
+        if(document.hidden&&profileSample)profileSample.hidden=true;
         if (document.hidden && pauseWhenUnfocused)
             pause('visibility-hidden');
     });
@@ -402,6 +404,7 @@ async function boot() {
     if (scanning) {
         const startMeters=Math.min(...service.geometry.map(block=>block.startMeters)),endMeters=Math.max(...service.geometry.map(block=>block.startMeters+block.lengthMeters));
         scanner=mountRouteScanner({host:document.querySelector<HTMLElement>('main')!,title:serviceName,startMeters,endMeters,stops:service.serviceStops,setCab:visible=>{cabVisible=visible;},retry:()=>world.retryDelivery(),
+            profile:()=>new Promise(resolve=>{world.measureRendering(true);const now=performance.now();profileSample={start:now,last:0,frames:[],drawCalls:0,activeMeshMs:0,drawMs:0,hidden:false,initial:runtimePerformance.report(),resolve};}),
             capture:async()=>{
                 renderVisuals(scanner!.scan.positionMeters);
                 const output=document.createElement('canvas');output.width=canvas.width;output.height=canvas.height;
@@ -427,6 +430,15 @@ async function boot() {
     document.querySelector('main')!.removeAttribute('aria-busy');
     world.engine.runRenderLoop(() => {
         const now = performance.now(), delta = (now - last) / 1000;
+        if(profileSample){
+            const p=profileSample;
+            if(p.last){const stats=world.renderStats();p.frames.push(now-p.last);p.drawCalls+=stats.drawCalls;p.activeMeshMs+=stats.activeMeshEvaluationMs;p.drawMs+=stats.drawMs;}p.last=now;p.hidden ||= document.hidden;
+            if(now-p.start>=10000&&p.frames.length){
+                const sorted=[...p.frames].sort((a,b)=>a-b),elapsed=p.frames.reduce((a,b)=>a+b,0);
+                const phases=Object.fromEntries(Object.entries(runtimePerformance.report().phases).map(([name,phase])=>{const previous=p.initial.phases[name];const calls=phase.calls-(previous?.calls??0);return [name,{calls,averageMs:calls?(phase.totalMs-(previous?.totalMs??0))/calls:0}];}));
+                p.resolve({positionMeters:comparisonDistance,viewport:{width:canvas.width,height:canvas.height},backgrounded:p.hidden,frames:p.frames.length,fps:p.frames.length*1000/elapsed,p50Ms:sorted[Math.floor(sorted.length*.5)],p95Ms:sorted[Math.floor(sorted.length*.95)],maxMs:Math.max(...p.frames),averageDrawCalls:p.drawCalls/p.frames.length,averageActiveMeshEvaluationMs:p.activeMeshMs/p.frames.length,averageDrawMs:p.drawMs/p.frames.length,...world.renderStats(),delivery:world.deliveryStatus(),phases});profileSample=null;world.measureRendering(false);
+            }
+        }
         last = now;
         allFrames.add(delta * 1000);
         const delivery = world.deliveryStatus();

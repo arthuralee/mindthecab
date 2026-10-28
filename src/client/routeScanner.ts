@@ -5,7 +5,7 @@ import {mountGameFrame} from './gameFrame';
 interface ScannerOptions {
  host:HTMLElement;title:string;startMeters:number;endMeters:number;
  stops:readonly {id:string;name:string;positionMeters:number}[];
- setCab(visible:boolean):void;capture():Promise<void>;retry():void;
+ setCab(visible:boolean):void;capture():Promise<void>;retry():void;profile?():Promise<unknown>;
 }
 /** Internal transport layered over the ordinary route renderer, entered explicitly via URL. */
 export function mountRouteScanner(options:ScannerOptions){
@@ -37,6 +37,16 @@ export function mountRouteScanner(options:ScannerOptions){
   const mark=document.createElement('button');mark.className='scanner-stop';mark.style.left=`${100*(stop.positionMeters-scan.startMeters)/(scan.endMeters-scan.startMeters)}%`;mark.title=`${name} · ${stop.positionMeters} m`;mark.setAttribute('aria-label',`Inspect ${name}`);mark.addEventListener('click',()=>seek(stop.positionMeters));find('.scanner-stops').append(mark);
  }
  host.append(header,panel);
+ if(options.profile){
+  const button=document.createElement('button');button.textContent='Measure performance';
+  const output=document.createElement('pre');output.className='scanner-performance';output.hidden=true;output.setAttribute('aria-label','Performance sample');
+  find('.scanner-transport').append(button);panel.append(output);
+  button.addEventListener('click',async()=>{button.disabled=true;button.textContent='Measuring…';output.hidden=true;
+   try{output.textContent=JSON.stringify(await options.profile!(),null,2);output.hidden=false;}
+   catch(error){output.textContent=String(error);output.hidden=false;}
+   finally{button.disabled=false;button.textContent='Measure performance';}
+  });
+ }
  const message=(text:string,temporary=false)=>{if(temporary)noticeUntil=performance.now()+2500;find('.scanner-status').textContent=text;};
  const syncView=()=>{options.setCab(cabVisible);host.classList.toggle('scanner-show-hud',hudVisible);find('[data-scan="cab"]').setAttribute('aria-pressed',String(cabVisible));find('[data-scan="hud"]').setAttribute('aria-pressed',String(hudVisible));};syncView();
  const seek=(distance:number)=>{scan.seek(distance);paint();};

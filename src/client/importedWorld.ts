@@ -10,7 +10,7 @@ import {configureSceneryLightLayers, markSavedScenery} from './sceneryLighting';
 import {RuntimePerformance} from './runtimePerformance';
 import {cloneSceneryGlowMaterial, freezeSceneryPlacement} from './sceneryPlacement';
 import {loadGltfContainer} from './gltfLoader';
-import { Engine, Scene, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
+import { Engine, Scene, SceneInstrumentation, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
 import { contentDependencyUrl, contentUrl } from './contentTransport';
@@ -22,6 +22,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
 }, cameraPitchRadians = .191986217719376, sourceBackground?: {repeatX: number; keepAspectRatio: boolean}, sceneryLighting?: "daylight", panelCab?: NormalizedCab, timings = new RuntimePerformance()) {
     const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, disableWebGL2Support: false });
     const scene = new Scene(engine);
+    let instrumentation:SceneInstrumentation|null=null;
     scene.clearColor = new Color4(.015, .02, .025, 1);
     const genericSignals=new Map((service.routeSignals??[]).filter(signal=>!signal.placementId).map(signal=>[signal.id,createGenericSignalHead(scene,signal,sample(signal.positionMeters))]));
     const camera = new FreeCamera('Imported train driver', new Vector3(0, 2.5, 0), scene);
@@ -196,6 +197,11 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     await scene.whenReadyAsync();
     if(environmentRig)light.setEnabled(false);
     return { engine, scene, camera,
+        measureRendering(enabled:boolean){
+            instrumentation?.dispose();instrumentation=null;
+            if(enabled){instrumentation=new SceneInstrumentation(scene);instrumentation.captureActiveMeshesEvaluationTime=true;instrumentation.captureRenderTime=true;}
+        },
+        renderStats:()=>({drawCalls:instrumentation?.drawCallsCounter.current??0,activeMeshEvaluationMs:instrumentation?.activeMeshesEvaluationTimeCounter.current??0,drawMs:instrumentation?.renderTimeCounter.current??0,activeMeshes:scene.getActiveMeshes().length,activeIndices:scene.getActiveIndices(),sceneMeshes:scene.meshes.length}),
         updatePresentation(state:{doorsOpen:boolean;positionMeters:number;speedMps:number}){
             const now=performance.now(),dt=(now-lastDoorFrame)/1000;lastDoorFrame=now;
             for(const [stop,door]of doorStates){door.target=platformDoorTarget(state,stop);door.fraction=advanceDoorFraction(door.fraction,door.target,dt);}
