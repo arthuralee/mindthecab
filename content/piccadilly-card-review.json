@@ -1,8 +1,10 @@
 {
   "schemaVersion": 1,
   "candidateSha256": "3f86ee510a88c05f3c394ba28a67551ff030fc819139e97a81d798b9555482a7",
-  "listeningStatus": "pending",
-  "recordingReuseStatus": "unresolved",
-  "userEvidence": null,
-  "recordingReuseEvidence": null
+  "listeningStatus": "accepted",
+  "recordingReuseStatus": "unverified-user-approved",
+  "publicationDecision": "publish-with-unverified-recording-reuse",
+  "decisionDate": "2026-10-28",
+  "userEvidence": "After the local six-service implementation, in-game King's Cross sample and verification report, Arthur requested: 'awesome. can we upload the piccadilly line? i think the rights are fine, our site so far is public and free' (28 October 2026). This accepts publication of the current candidate; it does not claim a complete per-recording listening audit.",
+  "recordingReuseEvidence": "No explicit recording reuse licence was found in the upstream repository on 28 October 2026; the LGPL notices apply to the decoder. Arthur explicitly directed publication while expressing his belief that the rights are fine. This records his release decision with reuse terms unverified, not independently established permission or an exemption based on free access."
 }
