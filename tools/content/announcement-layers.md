@@ -4,7 +4,7 @@
 
 ```sh
 node --import tsx tools/content/announcement-layer.ts author <plan.json> <recording-root> <fresh-candidate>
-node --import tsx tools/content/announcement-layer.ts stage <public-root> <saved-candidate> <fresh-work-root> [plan.json]
+node --import tsx tools/content/announcement-layer.ts stage <public-root> <saved-candidate> <fresh-work-root> [plan.json] [previous-candidate]
 node --import tsx tools/audio/verify-announcement-layer.ts <work-root>/public <saved-candidate> <fresh-report.json>
 node --import tsx tools/content/preview.ts <work-root>/public 0 --isolated
 # After checking the staged candidate; local registration preserves a recoverable archive.
@@ -17,11 +17,13 @@ Plans explicitly name each source, sequence, family, variant, source-route hash,
 
 Each affected variant owns pinned `ANNOUNCEMENTS.json` evidence. Existing `REMASTER.md` notes gain the saved audio layer and review status. The scoped stage verifies closure, non-audio preservation and idempotence, then snapshots all live owner manifests and the catalog. Activation rechecks the live/staged snapshots and candidate, preserves `original-public/`, and changes only the selected owners/catalog. Concurrent edits require a fresh stage. An activated stage has moved owners and must not be reused as a complete preview.
 
+An explicit sequence update declares `sequenceUpdate.previousCandidateSha256` and its reason in the plan, and passes that saved predecessor to staging. The publisher verifies the complete installed predecessor, unchanged source mappings, family/station/timetable/cue anchors and sequence identities before replacing any audio. Unknown predecessors, partial installations, source changes and attempts to install a different layer still fail. Unchanged compositions retain their asset identities; older files remain recoverable. Remaster notes append the new candidate rather than erasing the previous record.
+
 The replay verifier drives every matching launch with the ordinary controller and source signals, checks all stops and expected announcement events exactly once, and compares complete speech durations for overlaps. It takes canonical WAV master packages, not encoded delivery trees. This is simulation-trigger evidence; use the [browser guide](../../tests/browser/README.md) for actual audio playback, held-announcement checks and captures. Cue captures validate decoded duration and wait on the audio clock until the voice finishes naturally, rather than assuming wall-clock time equals rendered audio time.
 
 ## Piccadilly card layer
 
-The authored plan is `content/piccadilly-card-announcements.json`. Its source is Rail-Announcements' `tfl-piccadilly-line` at commit `7cb51d0e5170fcafc8e37a0e1bb01a505757dc9b`. The checked-in complete announcement WAVs are used; upstream decoder/extractor code is never executed. Saved candidate: `reference-content/piccadilly-card-announcements/saved-v1/`. It supplies all three existing services in both route editions, retaining the accepted 1973 Stock train.
+The authored plan is `content/piccadilly-card-announcements.json`. Its source is Rail-Announcements' `tfl-piccadilly-line` at commit `7cb51d0e5170fcafc8e37a0e1bb01a505757dc9b`. The checked-in complete announcement WAVs are used; upstream decoder/extractor code is never executed. Current saved candidate: `reference-content/piccadilly-card-announcements/saved-v2/`, with `saved-v1/` retained as its verified predecessor. V2 follows Arthur's corrected dwell order: station name, interchange, then Piccadilly service destination. It changes only 20 compositions, with identical recordings, silence and total durations. It supplies all three existing services in both route editions, retaining the accepted 1973 Stock train.
 
 `piccadilly-card-announcements.ts` registers the saved layer during family aggregation. The older Knightsbridge repair validates an installed card layer instead of restoring its superseded arrival call. Missing candidates, changed source hashes, changed stops/timetables and incomplete bindings fail publication. An older material/station sibling candidate remains guarded by its original source and parent hashes; it must be explicitly rebased before replacing these later audio owners. Do not loosen its guards or regenerate reviewed artwork to republish audio.
 

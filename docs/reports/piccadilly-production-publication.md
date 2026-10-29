@@ -1,5 +1,7 @@
 # Piccadilly production publication
 
+The later [dwell-order correction](piccadilly-dwell-order.md) supersedes the two route-package versions below. This report retains the first Piccadilly production release and its recovery evidence.
+
 All six Piccadilly services are published on [Mind The Cab](https://mindthecab.com/): the existing Arnos Grove Peak, Arnos Grove and Wood Green services in both original and remastered route editions, using the accepted remastered 1973 Stock train and the new card announcement layer. Activation completed on 28 October 2026 at 09:32:43 PDT. This is a content release; the application and Worker were not redeployed.
 
 ## Published versions and scope

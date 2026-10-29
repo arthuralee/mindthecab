@@ -16,6 +16,7 @@ export function withoutStationAudio(stops: any[]) {
 }
 export interface AnnouncementLayerPlan {
   schemaVersion: 1; id: string; sourceUrl: string; sourceCommit: string; reviewStatus: string; limitations: string[];
+  sequenceUpdate?: {previousCandidateSha256: string; reason: string};
   sources: Record<string, {file: string; sha256: string; gitBlobSha1?: string; text: string}>;
   sequences: Record<string, {parts: string[]; gapMilliseconds: number; purpose: string}>;
   families: {id: string; variants: {
@@ -77,7 +78,7 @@ export function loadAnnouncementCandidate(candidateRoot: string, expectedPlanFil
   return {...candidate, candidateSha256: pins.candidateSha256} as {schemaVersion: 1; planSha256: string; plan: AnnouncementLayerPlan; resources: Record<string, any>; candidateSha256: string};
 }
 
-export function applyAnnouncementLayer(root: string, candidateRoot: string, options: {expectedPlanFile?: string; onlyFamily?: string; checkOnly?: boolean} = {}) {
+export function applyAnnouncementLayer(root: string, candidateRoot: string, options: {expectedPlanFile?: string; previousCandidateRoot?: string; onlyFamily?: string; checkOnly?: boolean} = {}) {
   assert(options.checkOnly || path.resolve(root) !== path.resolve('public'), 'Announcement application requires private staging');
   const candidate = loadAnnouncementCandidate(candidateRoot, options.expectedPlanFile), {plan, resources} = candidate;
   const catalog = parse(root, 'content/catalog.json'), pending = new Map<string, Buffer>(), changes: any[] = [];
@@ -102,13 +103,23 @@ export function applyAnnouncementLayer(root: string, candidateRoot: string, opti
       assert.equal(service.report.sourceSha256, binding.sourceSha256, 'Announcement route source changed');
       assert.deepEqual(withoutStationAudio(service.serviceStops), binding.stops, 'Announcement station anchors or timetable changed');
       const installed = !!variant.evidence?.['ANNOUNCEMENTS.json'];
+      let installedResources = resources, predecessor: ReturnType<typeof loadAnnouncementCandidate> | undefined;
       if (installed) {
         const evidence = JSON.parse(read(variant.evidence['ANNOUNCEMENTS.json']).toString());
-        assert.equal(evidence.candidateSha256, candidate.candidateSha256, 'A different announcement layer is installed; explicitly rebase');
+        if (evidence.candidateSha256 !== candidate.candidateSha256) {
+          assert(options.previousCandidateRoot && plan.sequenceUpdate?.reason, 'A different announcement layer is installed; explicitly rebase');
+          predecessor = loadAnnouncementCandidate(options.previousCandidateRoot);
+          assert.equal(predecessor.candidateSha256, plan.sequenceUpdate.previousCandidateSha256, 'Changed sequence-update predecessor');
+          assert.equal(evidence.candidateSha256, predecessor.candidateSha256, 'Installed layer is not the declared predecessor');
+          for (const key of ['id', 'sourceUrl', 'sourceCommit', 'sources', 'families'] as const) assert.deepEqual(plan[key], predecessor.plan[key], 'Sequence update changed source mappings or operating anchors');
+          assert.deepEqual(Object.keys(plan.sequences).sort(), Object.keys(predecessor.plan.sequences).sort(), 'Sequence update changed sequence identities');
+          applyAnnouncementLayer(root, options.previousCandidateRoot, {onlyFamily: family.id, checkOnly: true});
+          installedResources = predecessor.resources;
+        }
       }
       const sourceHash = (id: string | undefined) => id ? service.assets[id]?.sourceSha256 : null;
       const cueSignature = (cue: any) => ({id: cue.id, positionMeters: cue.positionMeters, sourceLine: cue.sourceLine, sourceSha256: sourceHash(cue.assetId)});
-      const expectedCues = installed ? [...binding.baselineCues.filter(c => !binding.removeCueIds.includes(c.id)), ...binding.cues.map(c => ({id: c.id, positionMeters: c.positionMeters, sourceLine: c.sourceLine, sourceSha256: resources[c.sequence].sourceSha256})), ...(binding.retainedCues ?? []).map(({id, positionMeters, sourceLine, sourceSha256}) => ({id, positionMeters, sourceLine, sourceSha256}))].sort((a, b) => a.positionMeters - b.positionMeters || a.id.localeCompare(b.id)) : binding.baselineCues;
+      const expectedCues = installed ? [...binding.baselineCues.filter(c => !binding.removeCueIds.includes(c.id)), ...binding.cues.map(c => ({id: c.id, positionMeters: c.positionMeters, sourceLine: c.sourceLine, sourceSha256: installedResources[c.sequence].sourceSha256})), ...(binding.retainedCues ?? []).map(({id, positionMeters, sourceLine, sourceSha256}) => ({id, positionMeters, sourceLine, sourceSha256}))].sort((a, b) => a.positionMeters - b.positionMeters || a.id.localeCompare(b.id)) : binding.baselineCues;
       assert.deepEqual(service.announcements.map(cueSignature), expectedCues, 'Announcement cue anchors or recordings changed');
       assert(binding.removeCueIds.every(id => binding.baselineCues.some(c => c.id === id)), 'Unknown removed cue');
       assert.equal(new Set(binding.cues.map(c => c.id)).size, binding.cues.length, 'Duplicate added cue');
@@ -127,7 +138,8 @@ export function applyAnnouncementLayer(root: string, candidateRoot: string, opti
         for (const role of ['arrival', 'departure'] as const) {
           const sequence = role === 'arrival' ? row.arrivalSequence : row.departureSequence, resource = sequence ? resources[sequence] : undefined;
           const previous = role === 'arrival' ? row.previousArrivalSha256 : row.previousDepartureSha256;
-          assert.equal(sourceHash(stop[role + 'AssetId']), installed ? resource?.sourceSha256 ?? null : previous, 'Conflicting station announcement ' + stop.id);
+          const installedResource = sequence ? installedResources[sequence] : undefined;
+          assert.equal(sourceHash(stop[role + 'AssetId']), installed ? installedResource?.sourceSha256 ?? null : previous, 'Conflicting station announcement ' + stop.id);
           if (resource) {stop[role + 'AssetId'] = use(sequence!).id; if (role === 'departure') stop.departureSoundDurationSeconds = resource.durationSeconds;}
           else {delete stop[role + 'AssetId']; if (role === 'departure') delete stop.departureSoundDurationSeconds;}
         }
@@ -148,14 +160,14 @@ export function applyAnnouncementLayer(root: string, candidateRoot: string, opti
       const evidenceUrl = '/' + owner + 'variants/' + binding.id + '/ANNOUNCEMENTS.json';
       variant.evidence = {...variant.evidence, 'ANNOUNCEMENTS.json': evidenceUrl};
       put(evidenceUrl, json({schemaVersion: 1, layerId: plan.id, candidateSha256: candidate.candidateSha256, planSha256: candidate.planSha256,
-        sourceUrl: plan.sourceUrl, sourceCommit: plan.sourceCommit, reviewStatus: plan.reviewStatus, limitations: plan.limitations,
+        sourceUrl: plan.sourceUrl, sourceCommit: plan.sourceCommit, reviewStatus: plan.reviewStatus, limitations: plan.limitations, ...(plan.sequenceUpdate ? {sequenceUpdate: plan.sequenceUpdate} : {}),
         sources: plan.sources, sequences: Object.fromEntries([...used].map(id => [id, resources[id]])), stationBindings: binding.stationBindings, cues: binding.cues, retainedCues: retained}));
       const remasterUrl = variant.evidence['REMASTER.md'];
       if (remasterUrl) {
         const notes = read(remasterUrl).toString(), marker = '<!-- announcement-layer:' + plan.id + ':' + candidate.candidateSha256 + ' -->';
         if (!notes.includes(marker)) {
-          assert(!notes.includes('<!-- announcement-layer:' + plan.id + ':'), 'Different saved announcement notes; explicitly rebase');
-          put(remasterUrl, Buffer.from(notes + '\n## Announcement audio\n\n' + marker + '\n\nSaved card recordings now supply ' + binding.stationBindings.length + ' passenger-station arrivals, destination/interchange sequences, next-stop calls and scheduled departure warnings. The passenger terminus is distinct from any subsequent siding. Existing scenery, timetable, handling, train and environmental recordings remain unchanged; superseded PA bytes are retained as provenance.\n\nSource: ' + plan.sourceUrl + '. Candidate SHA-256: `' + candidate.candidateSha256 + '`. Review: ' + plan.reviewStatus + '. `ANNOUNCEMENTS.json` records the exact recording parts, authored cue positions, preserved radio relocation and limitations. Public distribution requires resolved recording reuse terms and accepted listening evidence.\n'));
+          assert(predecessor || !notes.includes('<!-- announcement-layer:' + plan.id + ':'), 'Different saved announcement notes; explicitly rebase');
+          put(remasterUrl, Buffer.from(notes + '\n## Announcement audio\n\n' + marker + '\n\n' + (plan.sequenceUpdate ? plan.sequenceUpdate.reason + '\n\n' : '') + 'Saved card recordings supply ' + binding.stationBindings.length + ' passenger-station arrivals, authored interchange/service sequences, next-stop calls and scheduled departure warnings. The passenger terminus is distinct from any subsequent siding. Existing scenery, timetable, handling, train and environmental recordings remain unchanged; superseded PA bytes are retained as provenance.\n\nSource: ' + plan.sourceUrl + '. Candidate SHA-256: `' + candidate.candidateSha256 + '`. Review: ' + plan.reviewStatus + '. `ANNOUNCEMENTS.json` records the exact recording parts, authored cue positions, preserved radio relocation and limitations. The separate release-review receipt records user acceptance and the recording reuse decision.\n'));
         }
       }
       put(variant.serviceUrl, json(service));
@@ -177,7 +189,7 @@ function snapshot(root: string) {
   }
   return Object.fromEntries(names.map(name => [name, sha256(readFileSync(path.join(root, name)))]));
 }
-export function stageAnnouncementLayer(publicRoot: string, candidateRoot: string, work: string, expectedPlanFile?: string) {
+export function stageAnnouncementLayer(publicRoot: string, candidateRoot: string, work: string, expectedPlanFile?: string, previousCandidateRoot?: string) {
   assert(!existsSync(work), 'Use a fresh private work directory');
   const before = snapshot(publicRoot), candidate = loadAnnouncementCandidate(candidateRoot, expectedPlanFile);
   const families = candidate.plan.families.map(f => f.id).filter(id => existsSync(path.join(publicRoot, 'content/routes', id, 'manifest.json')));
@@ -191,7 +203,7 @@ export function stageAnnouncementLayer(publicRoot: string, candidateRoot: string
     else symlinkSync(path.join(publicRoot, name), path.join(stage, name));
   }
   verifyCanonicalContent(stage);
-  const changes = applyAnnouncementLayer(stage, candidateRoot, {expectedPlanFile});
+  const changes = applyAnnouncementLayer(stage, candidateRoot, {expectedPlanFile, previousCandidateRoot});
   for (const family of families) {
     const manifest = parse(archive, `content/routes/${family}/manifest.json`);
     for (const variant of Object.values(manifest.variants) as any[]) {
@@ -206,13 +218,14 @@ export function stageAnnouncementLayer(publicRoot: string, candidateRoot: string
   assert.deepEqual(stripCatalog(newCatalog), stripCatalog(oldCatalog), 'Non-audio catalog changed');
   applyAnnouncementLayer(stage, candidateRoot, {expectedPlanFile, checkOnly: true});
   const verification = verifyCanonicalContent(stage); assert.deepEqual(snapshot(publicRoot), before, 'Live content changed during staging');
-  const record = {publicRoot, stage, archive, candidateRoot, expectedPlanFile, candidateSha256: candidate.candidateSha256, families, before, staged: snapshot(stage), changes, verification};
+  const record = {publicRoot, stage, archive, candidateRoot, expectedPlanFile, previousCandidateRoot, candidateSha256: candidate.candidateSha256, families, before, staged: snapshot(stage), changes, verification};
   writeFileSync(path.join(work, 'staging.json'), json(record)); return record;
 }
 export function activateAnnouncementLayer(work: string) {
   const r = JSON.parse(readFileSync(path.join(work, 'staging.json'), 'utf8'));
   const guard = () => {assert.deepEqual(snapshot(r.publicRoot), r.before, 'Live library changed; restage'); assert.deepEqual(snapshot(r.stage), r.staged, 'Announcement stage changed');};
   guard(); assert.equal(loadAnnouncementCandidate(r.candidateRoot, r.expectedPlanFile).candidateSha256, r.candidateSha256, 'Saved candidate changed');
+  if (r.previousCandidateRoot) assert.equal(loadAnnouncementCandidate(r.previousCandidateRoot).candidateSha256, loadAnnouncementCandidate(r.candidateRoot).plan.sequenceUpdate?.previousCandidateSha256, 'Sequence-update predecessor changed');
   applyAnnouncementLayer(r.stage, r.candidateRoot, {expectedPlanFile: r.expectedPlanFile, checkOnly: true});
   const verification = verifyCanonicalContent(r.stage); guard();
   const moved: string[] = [], displaced = path.join(work, 'displaced'); mkdirSync(displaced);
@@ -228,9 +241,9 @@ export function activateAnnouncementLayer(work: string) {
   const result = {...r, verification, status: 'locally-active-awaiting-user-listening'}; writeFileSync(path.join(work, 'activation.json'), json(result)); return result;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const [command, a, b, c, d] = process.argv.slice(2);
+  const [command, a, b, c, d, e] = process.argv.slice(2);
   if (command === 'author' && a && b && c) console.log(JSON.stringify(authorAnnouncementLayer(path.resolve(a), path.resolve(b), path.resolve(c))));
-  else if (command === 'stage' && a && b && c) {const r = stageAnnouncementLayer(path.resolve(a), path.resolve(b), path.resolve(c), d ? path.resolve(d) : undefined); console.log(JSON.stringify({stage: r.stage, changes: r.changes, verification: r.verification}));}
+  else if (command === 'stage' && a && b && c) {const r = stageAnnouncementLayer(path.resolve(a), path.resolve(b), path.resolve(c), d ? path.resolve(d) : undefined, e ? path.resolve(e) : undefined); console.log(JSON.stringify({stage: r.stage, changes: r.changes, verification: r.verification}));}
   else if (command === 'activate' && a) {const r = activateAnnouncementLayer(path.resolve(a)); console.log(JSON.stringify({status: r.status, verification: r.verification}));}
-  else throw Error('Use author <plan.json> <source-root> <new-candidate> | stage <public-root> <candidate> <new-work> [plan.json] | activate <work>');
+  else throw Error('Use author <plan.json> <source-root> <new-candidate> | stage <public-root> <candidate> <new-work> [plan.json] [previous-candidate] | activate <work>');
 }

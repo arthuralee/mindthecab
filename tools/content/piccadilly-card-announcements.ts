@@ -2,10 +2,12 @@
 import {existsSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {applyAnnouncementLayer} from './announcement-layer';
+import {applyAnnouncementLayer, loadAnnouncementCandidate} from './announcement-layer';
+import {localRead} from './saved-inputs';
 
 export const piccadillyCardPlan = path.resolve('content/piccadilly-card-announcements.json');
-export const savedPiccadillyCard = path.resolve('reference-content/piccadilly-card-announcements/saved-v1');
+export const savedPiccadillyCard = path.resolve('reference-content/piccadilly-card-announcements/saved-v2');
+export const previousPiccadillyCard = path.resolve('reference-content/piccadilly-card-announcements/saved-v1');
 const families = ['piccadilly-line', 'piccadilly-line-remastered'];
 export function hasPiccadillyCardLayer(root: string, family: string) {
   const file = path.join(root, 'content/routes', family, 'manifest.json');
@@ -13,10 +15,25 @@ export function hasPiccadillyCardLayer(root: string, family: string) {
 }
 export function applySavedPiccadillyCard(root: string) {
   if (!families.some(id => existsSync(path.join(root, 'content/routes', id, 'manifest.json')))) return [];
-  return applyAnnouncementLayer(root, savedPiccadillyCard, {expectedPlanFile: piccadillyCardPlan});
+  return applyAnnouncementLayer(root, savedPiccadillyCard, {expectedPlanFile: piccadillyCardPlan, previousCandidateRoot: previousPiccadillyCard});
 }
 export function assertSavedPiccadillyCard(root: string, family: string) {
   return applyAnnouncementLayer(root, savedPiccadillyCard, {expectedPlanFile: piccadillyCardPlan, onlyFamily: family, checkOnly: true});
+}
+/** Old recovery verifies the installed predecessor; aggregation then applies the explicit update. */
+export function assertInstalledPiccadillyCard(root: string, family: string) {
+  const current = loadAnnouncementCandidate(savedPiccadillyCard, piccadillyCardPlan);
+  const manifest = JSON.parse(readFileSync(path.join(root, 'content/routes', family, 'manifest.json'), 'utf8'));
+  const hashes = Object.values(manifest.variants).map((v: any) => {
+    const url = v.evidence?.['ANNOUNCEMENTS.json'];
+    assert(typeof url === 'string' && url.startsWith('/content/routes/' + family + '/'), 'Announcement evidence escaped its owner');
+    return JSON.parse(localRead(root, url.slice(1)).toString()).candidateSha256;
+  });
+  if (hashes.every(hash => hash === current.candidateSha256)) return assertSavedPiccadillyCard(root, family);
+  const prior = loadAnnouncementCandidate(previousPiccadillyCard);
+  assert.equal(prior.candidateSha256, current.plan.sequenceUpdate?.previousCandidateSha256, 'Changed registered announcement predecessor');
+  assert(hashes.every(hash => hash === prior.candidateSha256), 'Unknown or mixed announcement candidates');
+  return applyAnnouncementLayer(root, previousPiccadillyCard, {onlyFamily: family, checkOnly: true});
 }
 /** A user's release decision does not establish that an upstream recording licence exists. */
 export function assertPiccadillyCardReview(review: any, candidateSha256: string) {

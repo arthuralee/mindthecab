@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
-  "candidateSha256": "3f86ee510a88c05f3c394ba28a67551ff030fc819139e97a81d798b9555482a7",
+  "candidateSha256": "fab3cad58851ba15a01b1a0f98afe6339199c0e8b5c5ac5731b9d1c864c543f0",
   "listeningStatus": "accepted",
   "recordingReuseStatus": "unverified-user-approved",
   "publicationDecision": "publish-with-unverified-recording-reuse",
   "decisionDate": "2026-10-28",
-  "userEvidence": "After the local six-service implementation, in-game King's Cross sample and verification report, Arthur requested: 'awesome. can we upload the piccadilly line? i think the rights are fine, our site so far is public and free' (28 October 2026). This accepts publication of the current candidate; it does not claim a complete per-recording listening audit.",
-  "recordingReuseEvidence": "No explicit recording reuse licence was found in the upstream repository on 28 October 2026; the LGPL notices apply to the decoder. Arthur explicitly directed publication while expressing his belief that the rights are fine. This records his release decision with reuse terms unverified, not independently established permission or an exemption based on free access."
+  "userEvidence": "After the local six-service implementation, in-game King's Cross sample and verification report, Arthur requested: 'awesome. can we upload the piccadilly line? i think the rights are fine, our site so far is public and free' (28 October 2026). This accepts publication of the current candidate; it does not claim a complete per-recording listening audit. Arthur then requested correcting the dwell order to station name, interchange, then Piccadilly service destination (28 October 2026). This is the same previously approved source recordings with only the second and third parts exchanged; the earlier publication authorization and reuse decision continue to apply.",
+  "recordingReuseEvidence": "No explicit recording reuse licence was found in the upstream repository on 28 October 2026; the LGPL notices apply to the decoder. Arthur explicitly directed publication while expressing his belief that the rights are fine. This records his release decision with reuse terms unverified, not independently established permission or an exemption based on free access.",
+  "supersedesCandidateSha256": "3f86ee510a88c05f3c394ba28a67551ff030fc819139e97a81d798b9555482a7"
 }

@@ -3,7 +3,7 @@
   "id": "piccadilly-card-v1",
   "sourceUrl": "https://github.com/Rail-Announcements/tfl-piccadilly-line/tree/7cb51d0e5170fcafc8e37a0e1bb01a505757dc9b",
   "sourceCommit": "7cb51d0e5170fcafc8e37a0e1bb01a505757dc9b",
-  "reviewStatus": "awaiting-user-listening",
+  "reviewStatus": "user-directed-order-correction",
   "limitations": [
     "Local preview only: upstream decoder has LGPL notices, but no explicit recording reuse license was found; public distribution requires clarification.",
     "Uses the historical interchange wording on this card, including National and International Rail at Kings Cross; no modern lines are invented.",
@@ -429,20 +429,20 @@
     "arrival-arnos-grove-baron-s-court": {
       "parts": [
         "007F",
-        "02C1",
-        "0198"
+        "0198",
+        "02C1"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Baron's Court: station, destination, interchange."
+      "purpose": "Baron's Court: station, interchange, destination."
     },
     "arrival-arnos-grove-earl-s-court": {
       "parts": [
         "007E",
-        "02C1",
-        "0198"
+        "0198",
+        "02C1"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Earl's Court: station, destination, interchange."
+      "purpose": "Earl's Court: station, interchange, destination."
     },
     "next-earl-s-court": {
       "parts": [
@@ -455,11 +455,11 @@
     "arrival-arnos-grove-gloucester-road": {
       "parts": [
         "007D",
-        "02C1",
-        "0196"
+        "0196",
+        "02C1"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Gloucester Road: station, destination, interchange."
+      "purpose": "Gloucester Road: station, interchange, destination."
     },
     "next-gloucester-road": {
       "parts": [
@@ -472,11 +472,11 @@
     "arrival-arnos-grove-south-kensington": {
       "parts": [
         "007C",
-        "02C1",
-        "0196"
+        "0196",
+        "02C1"
       ],
       "gapMilliseconds": 250,
-      "purpose": "South Kensington: station, destination, interchange."
+      "purpose": "South Kensington: station, interchange, destination."
     },
     "next-south-kensington": {
       "parts": [
@@ -520,11 +520,11 @@
     "arrival-arnos-grove-green-park": {
       "parts": [
         "0079",
-        "02C1",
-        "0195"
+        "0195",
+        "02C1"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Green Park: station, destination, interchange."
+      "purpose": "Green Park: station, interchange, destination."
     },
     "next-green-park": {
       "parts": [
@@ -537,12 +537,12 @@
     "arrival-arnos-grove-piccadilly-circus": {
       "parts": [
         "0078",
-        "02C1",
         "0194",
+        "02C1",
         "0004"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Piccadilly Circus: station, destination, interchange, mind the gap."
+      "purpose": "Piccadilly Circus: station, interchange, destination, mind the gap."
     },
     "next-piccadilly-circus": {
       "parts": [
@@ -555,11 +555,11 @@
     "arrival-arnos-grove-leicester-square": {
       "parts": [
         "0077",
-        "02C1",
-        "0193"
+        "0193",
+        "02C1"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Leicester Square: station, destination, interchange."
+      "purpose": "Leicester Square: station, interchange, destination."
     },
     "next-leicester-square": {
       "parts": [
@@ -587,12 +587,12 @@
     "arrival-arnos-grove-holborn": {
       "parts": [
         "0075",
-        "02C1",
         "0192",
+        "02C1",
         "0004"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Holborn: station, destination, interchange, mind the gap."
+      "purpose": "Holborn: station, interchange, destination, mind the gap."
     },
     "next-holborn": {
       "parts": [
@@ -620,11 +620,11 @@
     "arrival-arnos-grove-king-s-cross": {
       "parts": [
         "0073",
-        "02C1",
-        "0191"
+        "0191",
+        "02C1"
       ],
       "gapMilliseconds": 250,
-      "purpose": "King's Cross: station, destination, interchange."
+      "purpose": "King's Cross: station, interchange, destination."
     },
     "next-king-s-cross": {
       "parts": [
@@ -682,11 +682,11 @@
     "arrival-arnos-grove-finsbury-park": {
       "parts": [
         "006F",
-        "02C1",
-        "0190"
+        "0190",
+        "02C1"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Finsbury Park: station, destination, interchange."
+      "purpose": "Finsbury Park: station, interchange, destination."
     },
     "next-finsbury-park": {
       "parts": [
@@ -775,38 +775,38 @@
     "arrival-wood-green-baron-s-court": {
       "parts": [
         "007F",
-        "02C4",
-        "0198"
+        "0198",
+        "02C4"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Baron's Court: station, destination, interchange."
+      "purpose": "Baron's Court: station, interchange, destination."
     },
     "arrival-wood-green-earl-s-court": {
       "parts": [
         "007E",
-        "02C4",
-        "0198"
+        "0198",
+        "02C4"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Earl's Court: station, destination, interchange."
+      "purpose": "Earl's Court: station, interchange, destination."
     },
     "arrival-wood-green-gloucester-road": {
       "parts": [
         "007D",
-        "02C4",
-        "0196"
+        "0196",
+        "02C4"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Gloucester Road: station, destination, interchange."
+      "purpose": "Gloucester Road: station, interchange, destination."
     },
     "arrival-wood-green-south-kensington": {
       "parts": [
         "007C",
-        "02C4",
-        "0196"
+        "0196",
+        "02C4"
       ],
       "gapMilliseconds": 250,
-      "purpose": "South Kensington: station, destination, interchange."
+      "purpose": "South Kensington: station, interchange, destination."
     },
     "arrival-wood-green-knightsbridge": {
       "parts": [
@@ -828,30 +828,30 @@
     "arrival-wood-green-green-park": {
       "parts": [
         "0079",
-        "02C4",
-        "0195"
+        "0195",
+        "02C4"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Green Park: station, destination, interchange."
+      "purpose": "Green Park: station, interchange, destination."
     },
     "arrival-wood-green-piccadilly-circus": {
       "parts": [
         "0078",
-        "02C4",
         "0194",
+        "02C4",
         "0004"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Piccadilly Circus: station, destination, interchange, mind the gap."
+      "purpose": "Piccadilly Circus: station, interchange, destination, mind the gap."
     },
     "arrival-wood-green-leicester-square": {
       "parts": [
         "0077",
-        "02C4",
-        "0193"
+        "0193",
+        "02C4"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Leicester Square: station, destination, interchange."
+      "purpose": "Leicester Square: station, interchange, destination."
     },
     "arrival-wood-green-covent-garden": {
       "parts": [
@@ -864,12 +864,12 @@
     "arrival-wood-green-holborn": {
       "parts": [
         "0075",
-        "02C4",
         "0192",
+        "02C4",
         "0004"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Holborn: station, destination, interchange, mind the gap."
+      "purpose": "Holborn: station, interchange, destination, mind the gap."
     },
     "arrival-wood-green-russell-square": {
       "parts": [
@@ -882,11 +882,11 @@
     "arrival-wood-green-king-s-cross": {
       "parts": [
         "0073",
-        "02C4",
-        "0191"
+        "0191",
+        "02C4"
       ],
       "gapMilliseconds": 250,
-      "purpose": "King's Cross: station, destination, interchange."
+      "purpose": "King's Cross: station, interchange, destination."
     },
     "arrival-wood-green-caledonian-road": {
       "parts": [
@@ -915,11 +915,11 @@
     "arrival-wood-green-finsbury-park": {
       "parts": [
         "006F",
-        "02C4",
-        "0190"
+        "0190",
+        "02C4"
       ],
       "gapMilliseconds": 250,
-      "purpose": "Finsbury Park: station, destination, interchange."
+      "purpose": "Finsbury Park: station, interchange, destination."
     },
     "arrival-wood-green-manor-house": {
       "parts": [
@@ -4961,5 +4961,9 @@
         }
       ]
     }
-  ]
+  ],
+  "sequenceUpdate": {
+    "previousCandidateSha256": "3f86ee510a88c05f3c394ba28a67551ff030fc819139e97a81d798b9555482a7",
+    "reason": "Arthur requested the dwell order station name, interchange, then Piccadilly service destination. Only those existing interchange and destination parts are swapped; recordings, gaps, total durations and all trigger positions remain exact."
+  }
 }

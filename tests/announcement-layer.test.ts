@@ -87,3 +87,27 @@ it('guards scoped activation against concurrent edits, retains a backup, and ver
   expect(read(path.join(work, 'original-public/content/routes/harbour-test/service.json')).serviceStops[0].arrivalAssetId).toBeUndefined();
   expect(read(f.serviceFile).serviceStops[0].arrivalAssetId).toBeTruthy(); verifyCanonicalContent(f.publicRoot);
 });
+it('updates sequences only from a verified named predecessor, preserving trigger bindings and original assets', () => {
+  const f = fixture(); applyAnnouncementLayer(f.publicRoot, f.candidate);
+  const before = read(f.serviceFile), plan = read(f.planFile), old = read(path.join(f.candidate, 'pins.json')).candidateSha256;
+  plan.sequenceUpdate = {previousCandidateSha256: old, reason: 'Adjust the saved speech join.'};
+  plan.sequences.station.gapMilliseconds = 125;
+  const planFile = path.join(f.root, 'next-plan.json'), next = path.join(f.root, 'next'); put(planFile, plan);
+  authorAnnouncementLayer(planFile, f.source, next);
+  expect(() => applyAnnouncementLayer(f.publicRoot, next)).toThrow('explicitly rebase');
+  expect(read(f.serviceFile)).toEqual(before);
+  const wrong = structuredClone(plan); wrong.sequenceUpdate.previousCandidateSha256 = 'wrong';
+  const wrongPlan = path.join(f.root, 'wrong-plan.json'), wrongCandidate = path.join(f.root, 'wrong-candidate');
+  put(wrongPlan, wrong); authorAnnouncementLayer(wrongPlan, f.source, wrongCandidate);
+  expect(() => applyAnnouncementLayer(f.publicRoot, wrongCandidate, {previousCandidateRoot: f.candidate})).toThrow('predecessor');
+  applyAnnouncementLayer(f.publicRoot, next, {previousCandidateRoot: f.candidate});
+  const after = read(f.serviceFile);
+  expect(after.announcements).toEqual(before.announcements);
+  expect(withoutStationAudio(after.serviceStops)).toEqual(withoutStationAudio(before.serviceStops));
+  expect(after.serviceStops[0].arrivalAssetId).not.toBe(before.serviceStops[0].arrivalAssetId);
+  expect(read(f.catalogFile).launches[0].scenarioOverride.serviceStops[0].arrivalAssetId).toBe(after.serviceStops[0].arrivalAssetId);
+  for (const [id, asset] of Object.entries(before.assets)) expect(after.assets[id]).toEqual(asset);
+  expect(() => applyAnnouncementLayer(f.publicRoot, next, {checkOnly: true})).not.toThrow();
+  expect(() => applyAnnouncementLayer(f.publicRoot, f.candidate, {previousCandidateRoot: next})).toThrow();
+  verifyCanonicalContent(f.publicRoot);
+});

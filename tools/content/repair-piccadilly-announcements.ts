@@ -4,7 +4,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {normalizeBrowserWav,browserAudioDurationSeconds} from '../../src/import/audio';
-import {hasPiccadillyCardLayer,assertSavedPiccadillyCard} from './piccadilly-card-announcements';
+import {hasPiccadillyCardLayer,assertInstalledPiccadillyCard} from './piccadilly-card-announcements';
 const sha=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>JSON.stringify(v,null,2)+'\n';
 export const savedPiccadillyAnnouncements='reference-content/piccadilly-announcement-repair/saved-v1';
@@ -33,7 +33,7 @@ export function repairSavedPiccadillyAnnouncements(root:string,candidateRoot=pat
  const manifestFile=path.join(root,owner,'manifest.json');if(!existsSync(manifestFile))return [];
  // The authorized card layer deliberately replaces this older Knightsbridge call.
  // Verify its complete saved bindings rather than restoring the superseded clip.
- if(hasPiccadillyCardLayer(root,'piccadilly-line')){assertSavedPiccadillyCard(root,'piccadilly-line');return [];}
+ if(hasPiccadillyCardLayer(root,'piccadilly-line')){assertInstalledPiccadillyCard(root,'piccadilly-line');return [];}
  const candidateBytes=readFileSync(path.join(candidateRoot,'candidate.json')),pins=JSON.parse(readFileSync(path.join(candidateRoot,'pins.json'),'utf8'));
  if(sha(candidateBytes)!==pins.candidateSha256)throw Error('Changed saved Piccadilly announcement candidate');
  const candidate=JSON.parse(candidateBytes.toString()),resource=candidate.resource;
