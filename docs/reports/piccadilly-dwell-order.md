@@ -2,7 +2,7 @@
 
 28 October 2026. Arthur corrected the dwell order to **station name → interchange → Piccadilly service destination**. The saved audio now follows that order at every interchange in all six original/remastered route choices. The existing “Change here…” recordings are retained; the correction exchanges their position with the destination phrase.
 
-The corrected candidate is installed locally and its targeted production upload is in progress. Production versions and readback evidence are recorded below when activation completes.
+The corrected candidate is installed locally and live in production as of 28 October 2026 at 23:25:37 PDT. New games use the corrected order; an already running game keeps its existing version mapping until the page is reloaded.
 
 Exactly 20 compositions change, shared by 60 arrival bindings. Their source recordings, silence, sample count, byte count and total duration remain exact. The other 46 compositions retain their bytes and asset identities. Mind-the-gap messages retain their existing final position. Next-stop calls, departure warnings, termini, cue positions, timetables, operations, train data, scenery and the existing radio relocation are unchanged.
 
@@ -20,3 +20,11 @@ The exact requested correction is recorded in `content/piccadilly-card-review.js
 - Family reaggregation from the prior complete saved review library applies the explicit sequence update and passes dependency closure. Local full-library activation verifies 112 launches, 16 owners, 43 variants and 11,095 pinned files.
 
 Private evidence is under `reference-content/piccadilly-card-announcements/dwell-order-2026-10-28/`: composition preservation, complete replay, browser captures/metrics, hold checks, old-layer reaggregation, the recoverable local stage, and publication preflight. Temporary preview servers are stopped after capture. Fixed-step simulation and bounded captures do not establish a new full production drive or independent listening review of every recording.
+
+## Production update
+
+The original route owner is now `v-a7c37e48540e3918fd2c`; the remastered route owner is `v-19472b746503a195a2dd`. The remastered 1973 Stock remains `v-27ad739c0c4165694c8b`. All 2,959 package objects passed remote SHA-256/size readback before the conditional catalog switch. All 80 launches remain, with exactly 60 changed arrival bindings. Other launch fields, route/train listings, train versions, unrelated route versions and the Island default remain exact. No application or Worker deployment occurred.
+
+Catalog SHA-256 changed from `33e4d3ac037b2d4a1b86c8cf63fe503e867b9c9a56e5806be745fb429e36f4cb` to `474abd1b671726e8cc3d7526d5b71b2012709b55b994c00b97f685900a61b7b4`. Authenticated R2 and public HTTP match that expected catalog. An additional 48 public HTTP hash checks cover both route manifests, all six service documents and all 40 new physical FLAC files; all 128 passenger-arrival bindings resolve to the expected corrected or deliberately unchanged compositions.
+
+Before/after catalogs, upload/readback receipts, the exact release-review record and public verification are saved in the private `publication/` evidence directory. The earlier immutable versions and saved v1 candidate remain recoverable; rollback must preserve any intervening unrelated catalog changes. No CDN purge is claimed. The user's active browser game was left untouched.
