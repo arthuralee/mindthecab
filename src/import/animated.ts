@@ -1,8 +1,11 @@
 import type { Vector3 } from '../core/contracts';
+import type { LegacyMesh } from './b3d';
 export interface SourceAnimatedPart {
     position: Vector3;
     states: string[];
     stateFunction?: string;
+    /** Literal rotations in radians about native default X/Y/Z axes. */
+    rotation?: { x: number; y: number; z: number };
     sourceLine: number;
 }
 /** Source-only reader. Expressions are compiled by the package adapter, never evaluated in the browser. */
@@ -37,12 +40,43 @@ export function parseAnimatedParts(text: string, sourceName: string): SourceAnim
             case 'statefunction':
                 current.stateFunction = match[2];
                 break;
+            case 'rotatexfunction':
+            case 'rotateyfunction':
+            case 'rotatezfunction': {
+                const value = match[2].trim();
+                if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) || !Number.isFinite(Number(value)))
+                    throw new Error(`${sourceName}:${index + 1}: unsupported dynamic rotation ${match[1]}`);
+                current.rotation ??= { x: 0, y: 0, z: 0 };
+                current.rotation[match[1][6].toLowerCase() as 'x' | 'y' | 'z'] = Number(value);
+                break;
+            }
             default: throw new Error(`${sourceName}:${index + 1}: unsupported animated property ${match[1]}`);
         }
     }
     if (!parts.length || parts.some(part => !part.states.length))
         throw new Error(`${sourceName}: animated object has no states`);
     return parts;
+}
+/** Bake constant native X→Y→Z rotations before object translation. Normals never translate.
+ * OpenBVE uses the positive native Y axis (Vector3.Down); glTF conversion handles its coordinate reflection. */
+export function transformAnimatedPart(meshes: LegacyMesh[], part: SourceAnimatedPart): void {
+    const rotate = ([x, y, z]: [number, number, number]): [number, number, number] => {
+        const r = part.rotation;
+        if (r) {
+            let c = Math.cos(r.x), s = Math.sin(r.x);
+            [y, z] = [y * c - z * s, y * s + z * c];
+            c = Math.cos(r.y); s = Math.sin(r.y);
+            [x, z] = [x * c + z * s, -x * s + z * c];
+            c = Math.cos(r.z); s = Math.sin(r.z);
+            [x, y] = [x * c - y * s, x * s + y * c];
+        }
+        return [x, y, z];
+    };
+    for (const mesh of meshes) for (const vertex of mesh.vertices) {
+        const p = rotate(vertex.position);
+        vertex.position = [p[0] + part.position.x, p[1] + part.position.y, p[2] + part.position.z];
+        if (vertex.normal) vertex.normal = rotate(vertex.normal);
+    }
 }
 export interface AnimatedStateContext {
     visualState?: 0 | 2;

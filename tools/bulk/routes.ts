@@ -10,7 +10,7 @@ import {decodeLegacy,tokenizeRw} from '../../src/import/text';
 import {tokenizeCsvRoute,importCsvRoute,type CsvSignalSource} from '../../src/import/csvRoute';
 import {importRwRoute,type NormalizedRoute} from '../../src/import/route';
 import {createSourceDependencyResolver,sourcePathRecoveries,railwayRoot,dependencyBlocker,type SourcePathRecovery,type DependencyFinding,type DependencyAudit} from './dependencies';
-import {parseAnimatedParts} from '../../src/import/animated';
+import {parseAnimatedParts,transformAnimatedPart} from '../../src/import/animated';
 import type {LegacyMesh} from '../../src/import/b3d';
 import {parseB3dRecovering} from '../../src/import/b3d';
 import {toGltf} from '../../src/import/gltf';
@@ -121,7 +121,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
        return parts.flatMap((part,index)=>{
         const state=states?.[index]??0,value=part.states[state];if(!value)return [];
         const meshes=loadMeshes(required(path.dirname(objectFile),value),undefined,depth+1);
-        for(const mesh of meshes)for(const vertex of mesh.vertices){vertex.position[0]+=part.position.x;vertex.position[1]+=part.position.y;vertex.position[2]+=part.position.z;}
+        transformAnimatedPart(meshes,part);
         return meshes;
        });
       };

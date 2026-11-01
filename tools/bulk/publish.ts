@@ -37,7 +37,7 @@ export function acceptedRecoveryCategory(message:string):string|undefined {
  if (/^SOURCE_NATIVE_PLUGIN_BEACON:/i.test(message))return 'cab-and-native-plugins';
  if (/^SOURCE_STRUCTURE_RAIL_MISSING:.*(?:crack|form) references inactive rail/i.test(message))return 'scenery';
  if (/^(?:Formation geometry fallback:|Extensions formation unsupported:)/i.test(message))return 'formation-geometry';
- if (/^UNDEFINED_OBJECT:.*@(?:freeobj|crack|wall|rail|ground) references undeclared (?:freeobj|crackl|crackr|walll|wallr|rail|ground):/i.test(message))return 'scenery';
+ if (/^UNDEFINED_OBJECT:.*@(?:freeobj|crack|wall|rail|ground|pole) references undeclared (?:freeobj|crackl|crackr|walll|wallr|rail|ground|pole):/i.test(message))return 'scenery';
  if (/^(?:TEXTURE_FALLBACK|NIGHT_TEXTURE_DAYTIME_FALLBACK|OBJECT_FACE_OMITTED|OBJECT_VERTEX_DEFAULTED|MARKER_CONVERSION_FAILED):/i.test(message))return 'scenery';
  if (/^(?:AUDIO_CONVERSION_FAILED|STATION_AUDIO_CONVERSION_FAILED):/i.test(message))return 'audio';
  if (/^SOURCE_FOG_APPROXIMATION:|^SOURCE_INLINE_CHAINAGE_RESET:/i.test(message))return 'source-presentation-and-order';

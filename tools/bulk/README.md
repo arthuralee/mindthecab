@@ -20,6 +20,8 @@ Publication refuses unresolved **used** relocations, ambiguous candidates and re
 
 Regression checks:
 
+Animated source meshes retain literal numeric `RotateXFunction`, `RotateYFunction` and `RotateZFunction` values as offline rotations about native default axes, applied before object position. Normals rotate without translation. Dynamic rotation expressions and custom directions remain unsupported rather than being evaluated or silently flattened. Source signal-state compilation remains independently guarded.
+
 ```sh
 npx vitest run tests/bulk-dependencies.test.ts tests/bulk-publish.test.ts tests/bulk-routes.test.ts tests/bulk-structures.test.ts tests/bulk-recovery.test.ts tests/bulk-verify.test.ts
 npm run typecheck

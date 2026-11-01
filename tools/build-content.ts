@@ -7,7 +7,7 @@ import { createContentOutput } from "../src/import/output";
 import { createHash } from "node:crypto";
 import { importRwRoute } from "../src/import/route";
 import { importCsvRoute, type CsvNormalizedRoute } from "../src/import/csvRoute";
-import { parseAnimatedParts, compileAnimatedState } from "../src/import/animated";
+import { parseAnimatedParts, compileAnimatedState, transformAnimatedPart } from "../src/import/animated";
 import type { LegacyMesh } from "../src/import/b3d";
 import { decodePng } from "../src/import/png";
 import { ISLAND_COMMAND_OVERRIDES } from "../src/import/overrides";
@@ -154,9 +154,7 @@ function sourceMeshes(file: string, visualState?: 0 | 2, clearAspect = 4, timer?
         if (!dependency || /\.animated$/i.test(dependency))
             throw new Error(`${file}:${part.sourceLine}: missing or nested unsupported state ${statePath}`);
         const meshes = sourceMeshes(dependency);
-        for (const mesh of meshes)
-            for (const vertex of mesh.vertices)
-                vertex.position = [vertex.position[0] + part.position.x, vertex.position[1] + part.position.y, vertex.position[2] + part.position.z];
+        transformAnimatedPart(meshes, part);
         result.push(...meshes);
     }
     return result;

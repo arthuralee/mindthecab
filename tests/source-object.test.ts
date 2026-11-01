@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseB3d, combineLegacyMeshes } from '../src/import/b3d';
 import { decodePng } from '../src/import/png';
 import { encodePng } from '../src/import/image';
-import { parseAnimatedParts, compileAnimatedState } from '../src/import/animated';
+import { parseAnimatedParts, compileAnimatedState, transformAnimatedPart } from '../src/import/animated';
 import { toGltf } from '../src/import/gltf';
 describe('source object adapters share modern meshes and textures', () => {
     it('converts CSV object vocabulary without changing coordinates or material bindings', () => {
@@ -33,6 +33,27 @@ describe('source object adapters share modern meshes and textures', () => {
 });
 describe('build-time animated state compilation', () => {
     const part = (expression: string) => parseAnimatedParts(`[Object]\nStates=red.csv,yellow.csv,green.csv\nStateFunction=${expression}`, 'signal.animated')[0];
+    it('bakes native constant rotations before translation and rotates normals without moving them', () => {
+        const source = parseAnimatedParts('[Object]\nPosition=3,4,5\nRotateYFunction=1.5707963267948966\nStates=counter.b3d', 'counter.animated')[0];
+        const meshes = parseB3d('CreateMeshBuilder\nAddVertex,1,0,0,1,0,0', 'counter.csv');
+        transformAnimatedPart(meshes, source);
+        expect(meshes[0].vertices[0].position[0]).toBeCloseTo(3);
+        expect(meshes[0].vertices[0].position[1]).toBeCloseTo(4);
+        expect(meshes[0].vertices[0].position[2]).toBeCloseTo(4);
+        expect(meshes[0].vertices[0].normal![0]).toBeCloseTo(0);
+        expect(meshes[0].vertices[0].normal![2]).toBeCloseTo(-1);
+        const nested = parseAnimatedParts('[Object]\nPosition=-3,-4,-5\nRotateXFunction=0\nRotateYFunction=-1.5707963267948966\nRotateZFunction=0\nStates=inner.animated', 'outer.animated')[0];
+        transformAnimatedPart(meshes, nested);
+        expect(meshes[0].vertices[0].position[0]).toBeCloseTo(-7);
+        expect(meshes[0].vertices[0].position[1]).toBeCloseTo(0);
+        expect(meshes[0].vertices[0].position[2]).toBeCloseTo(-2);
+        expect(meshes[0].vertices[0].normal![0]).toBeCloseTo(1);
+    });
+    it('preserves literal source rotations while rejecting scripts and unsupported axes', () => {
+        for (const value of ['value + delta', 'NaN', 'Infinity', '1e999', ''])
+            expect(() => parseAnimatedParts(`[Object]\nStates=a.csv\nRotateYFunction=${value}`, 'a.animated')).toThrow('a.animated:3: unsupported dynamic rotation');
+        expect(() => parseAnimatedParts('[Object]\nStates=a.csv\nRotateYDirection=1,0,0', 'a.animated')).toThrow('unsupported animated property');
+    });
     it('preserves native section rounding and constant red divide-by-zero semantics', () => {
         expect(compileAnimatedState(part('section / 4'), { visualState: 2, clearAspect: 4 })).toBe(1);
         expect(compileAnimatedState(part('section / 2'), { visualState: 2, clearAspect: 4 })).toBe(2);

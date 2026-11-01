@@ -112,6 +112,20 @@
       "targetPath": "Object/HK_MTR/tkl-depot/milestone/nop_2.bmp",
       "targetSha256": "8a8d3f094fd5b63879ec459c9b4758601fd7c0075bea7e3c23ff134bf2a09586",
       "evidence": "docs/reports/remaining-library-remasters.md: package-local route commands reuse the same station/marker context; North Point milestone image reviewed; source gap audio hash 532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201 retained, not substituted from another package."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Sound/k/up/poaend.wav",
+      "targetPath": "sound/tkl(up)/poaend.wav",
+      "targetSha256": "b21f5f98af27e2c4de858eb7027232b74b94d8cb7f70d70dc077e72c758bbe34",
+      "evidence": "docs/reports/hkhos-source-support.md: both supplied Po Lam documents bind poaend.wav immediately after their Po Lam station command (line 1251). The sole same-basename file is the package-local tkl(up) Po Lam end recording, a valid complete 19.330612-second source WAV. Explicit path repair; no cross-package substitution."
+    },
+    {
+      "packageRoot": "Routes/hkhos-east-rail/railway",
+      "requestedPath": "object/eal/building/low-shs/.../road/cement_001.bmp",
+      "targetPath": "object/eal/road/cement_001.bmp",
+      "targetSha256": "a26d9fde16351c75d4e551f634cd8b327c1ec91fa183fb1d4ca5cac3f2cdcf71",
+      "evidence": "docs/reports/hkhos-source-support.md: swhsewege1b.b3d line 732 has the malformed .../road prefix. All six package-local cement_001.bmp candidates are byte-identical; the explicit road-folder target matches the declared subfolder and decodes as a 256x256 BMP. Source geometry/UVs and original archive remain unchanged."
     }
   ]
 }
