@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "route-1125d40684657d16",
+  "targetFamily": "route-1125d40684657d16-remastered",
+  "sourceManifestSha256": "9cb4e9902479e61db6365a20b8a09f90068747edb744e8844da07bd90c14fd4a",
+  "title": "Nankang Line [Remastered]",
+  "description": "Fine-grained concrete for selected tunnel wall sheets and slab track bed; existing recovered bored-tunnel geometry, route brightness, stations and accepted C341 cab are retained.",
+  "limitations": "Selective broad-material pass, not a reconstruction of every station or prop. Original sign/art atlases and remaining low-resolution media are inherited. No operating-data, train or recording changes.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaining-remasters-2026-11-01/dependency-preflight.json",
+    "sha256": "26f66349b9b867cf5ae40d0b96956168367d8cfc96faa329c2c535c5c5ae69f3"
+  },
+  "textures": [
+    {
+      "sourceUrl": "/content/routes/route-1125d40684657d16/assets/0751e283690012d0558ae3d47d21acb07805cf041b12203b6567f0181d1543d2.png",
+      "sourceSha256": "0751e283690012d0558ae3d47d21acb07805cf041b12203b6567f0181d1543d2",
+      "recipe": "concrete",
+      "color": [
+        117,
+        111,
+        95
+      ],
+      "width": 256,
+      "height": 512,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/route-1125d40684657d16/assets/dc0086b4cd63cab0c8129c7e17a6320e2b1fe4abfd71443c67eac2b1a2106122.png",
+      "sourceSha256": "dc0086b4cd63cab0c8129c7e17a6320e2b1fe4abfd71443c67eac2b1a2106122",
+      "recipe": "concrete",
+      "color": [
+        44,
+        42,
+        34
+      ],
+      "width": 512,
+      "height": 256,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/route-1125d40684657d16/assets/022674c42a004e608c852c408f9626a3ceb50844b7829db3e4d2f55bcdd4d8ef.png",
+      "sourceSha256": "022674c42a004e608c852c408f9626a3ceb50844b7829db3e4d2f55bcdd4d8ef",
+      "recipe": "concrete",
+      "color": [
+        44,
+        42,
+        34
+      ],
+      "width": 512,
+      "height": 256,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/route-1125d40684657d16/assets/8de85e74eaf6cdb038db228b6982815f6b0a9b27a3c5b96e5160537e7cde8a9e.png",
+      "sourceSha256": "8de85e74eaf6cdb038db228b6982815f6b0a9b27a3c5b96e5160537e7cde8a9e",
+      "recipe": "concrete",
+      "color": [
+        44,
+        42,
+        34
+      ],
+      "width": 512,
+      "height": 256,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/route-1125d40684657d16/assets/e2ae3998853addccd785d251c2c2945699fc2012e20d5199809b3bb394fdb0e7.png",
+      "sourceSha256": "e2ae3998853addccd785d251c2c2945699fc2012e20d5199809b3bb394fdb0e7",
+      "recipe": "concrete",
+      "color": [
+        44,
+        42,
+        34
+      ],
+      "width": 512,
+      "height": 256,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    }
+  ]
+}

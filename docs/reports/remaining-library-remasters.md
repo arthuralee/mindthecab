@@ -22,4 +22,29 @@ Verification: focused source/packaging tests pass; the broader suite has 580 pas
 
 ## Review status
 
-Source-media restoration is locally installed. Route-material and photographic-cab candidates are being verified separately. Integrity, actual playback, driving, visual acceptance and listening acceptance remain distinct evidence.
+Source-media restoration and the following route-material siblings are locally installed. Integrity, actual playback, driving, visual acceptance and listening acceptance remain distinct evidence.
+
+## Route-material siblings
+
+All nine remaining playable source services now have independent remastered siblings. Full source extents, stops, unchanged continuation, original railway layout, station art/signs, geometry buffers, UVs, placement poses and operating data are retained. The actual pass is selective broad-material work, not a rebuilt city or replacement of every texture. Original route owners remain available and unchanged after the media-baseline repair.
+
+| Family | Source services | Saved candidate | Material bindings / images | Treated placements |
+| --- | ---: | --- | ---: | ---: |
+| Kwun Tong | 1 | `kwun-tong-material-v3` | 4 / 4 | 382 / 941 |
+| Full Tsuen Wan | 1 | `tsuen-wan-material-v2` | 9 / 9 | 196 / 2,152 |
+| Tseung Kwan O | 6 | `tseung-kwan-o-material-v2` | 8 / 8 | 1,676 / 16,761 |
+| Nankang | 1 | `nankang-material-v1` | 5 / 2 | 592 / 2,791 |
+
+Candidates live under `reference-content/remaster/candidates/`; exact versioned plans are indexed in `tools/remaster/route-materials.md`. Kwun Tong gains granular track bed, fine concrete and restrained ribbed metal. Tsuen Wan gains eight source-colour ceramic material sheets and a concrete treatment; exact separate names, wayfinding, black source borders and remaining station surfaces stay original. Tseung Kwan O gains track bed, platform floors, perforated ceiling sheet, metal ribs and tunnel concrete. All six variants have actual treated placements: 282/246/328/246/328/246 in source-variant order. Nankang gains selected concrete/slab surfaces while preserving the recovered bored-tunnel geometry, existing brightness cues and accepted C341 cab.
+
+The normal source textures retain their complete alpha envelopes. Kwun Tong's reviewed image bytes were reused unchanged after the source-media rebase. The first TKO inventory was expanded after used-resource checks showed four variants did not use the initial materials. Tsuen Wan's source border mask was tightened after matching views exposed a strip of inherited coarse grain. Saved outputs remain authoritative; publication never regenerates them. Per-variant material/dependency/approval evidence is retained, with user visual acceptance pending.
+
+The four route owners contain 55,416,619 pinned bytes in total. Their 23 unique new images occupy 17,301,504 decoded RGBA bytes across the complete four-family set (not a claim that all are resident together). Geometry/draw-call counts are unchanged by the material treatment.
+
+Matching visible Chrome 156 inspector samples at 1440×900, cab/HUD off, compare Kwun Tong 1,070 m, Tsuen Wan 2,450 m, TKO 3,500 m and Nankang 100 m. Source/candidate samples are approximately 120 FPS with p95 9.9–10.0 ms; draw calls stay 80/182/79/154. Maximum observed intervals range up to 50 ms in the TKO candidate sample. All samples remained foreground. These are ten-second local static samples, not GPU execution, network-startup, whole-service or listening acceptance. Raw profiles and matching frames are under `profile-*-{before,after}/` in the private work directory.
+
+Normal-player review loads every new route variant with zero reported runtime/audio/resource errors and exercises door closure, acceleration and emergency pressure response in representative A279, K-Train and C341 pairings. Full fixed-step automatic replays complete Kwun Tong, Tsuen Wan and the nonstop TKO depot service. The other six reproduce the original controller's stop-sequence failure exactly; `full-service-replays.json` records the confirmed source comparison. This does not establish complete operational acceptance for those six services.
+
+Local route activation is archived separately in `local-route-activation-{1,2,3,4}/`; the original source owners, prior catalog rows and Island default remain exact. The final new families use the ordinary shared loader and library selection, with no runtime appearance branch, new schema, renderer or app deployment. Remaining inherited low-resolution signs/posters, static people/hardware, source scenery omissions and source-controller limitations are explicitly retained.
+
+Standard family reaggregation of the six new owners and their required source train dependencies passes, retaining 1,698 PNG/SVG/BIN/WAV assets byte-for-byte without authoring/generation. Evidence: `scoped-reaggregation-verification.json`. A complete-library private reaggregation separately reproduces the known missing stable Island `variants/island-line-full-remastered/approval.json` failure documented in the earlier handoff. That check does not alter the live library; it is a broader existing repackaging limitation, not permission to weaken the accepted Island approval guard.

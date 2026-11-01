@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "tsuen-wan",
+  "targetFamily": "tsuen-wan-remastered",
+  "sourceManifestSha256": "a0bd4b18f54fa0a7d91afc97556f86f84735fdd3a658b2901eff1e00ac4979da",
+  "title": "Tsuen Wan Line [Remastered]",
+  "description": "Source-colour ceramic mosaic surfaces for eight station palettes, preserving their authored black borders, plus restrained concrete service walls. Exact station-name and wayfinding art stays unchanged.",
+  "limitations": "Selective broad-material pass, not a reconstruction of every station or prop. Original sign/art atlases and remaining low-resolution media are inherited. No operating-data, train or recording changes.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaining-remasters-2026-11-01/dependency-preflight.json",
+    "sha256": "26f66349b9b867cf5ae40d0b96956168367d8cfc96faa329c2c535c5c5ae69f3"
+  },
+  "textures": [
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/4e94809723397c2f0d5d0e59a5c1df7504b3d7ddc5789cc1810929198cd8c7f8.png",
+      "sourceSha256": "4e94809723397c2f0d5d0e59a5c1df7504b3d7ddc5789cc1810929198cd8c7f8",
+      "recipe": "mosaic",
+      "color": [
+        69,
+        151,
+        90
+      ],
+      "width": 256,
+      "height": 768,
+      "columns": 32,
+      "rows": 96,
+      "preserveBorders": 0.15,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/2d8a2f62d3d8b913ef016e52fbf421bf0eaa1bfded564f31ed9684e0568461c9.png",
+      "sourceSha256": "2d8a2f62d3d8b913ef016e52fbf421bf0eaa1bfded564f31ed9684e0568461c9",
+      "recipe": "mosaic",
+      "color": [
+        169,
+        169,
+        0
+      ],
+      "width": 256,
+      "height": 768,
+      "columns": 32,
+      "rows": 96,
+      "preserveBorders": 0.15,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/ce3e0e873b07fece2ca8f10833a1bf867d5f49f51d7b2b7a9dc212211fbd9c4c.png",
+      "sourceSha256": "ce3e0e873b07fece2ca8f10833a1bf867d5f49f51d7b2b7a9dc212211fbd9c4c",
+      "recipe": "mosaic",
+      "color": [
+        198,
+        87,
+        3
+      ],
+      "width": 256,
+      "height": 768,
+      "columns": 32,
+      "rows": 96,
+      "preserveBorders": 0.15,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/4ebcdb3814babebd18876bfee59d7f05b7c8ccd417618a89075592d33e755577.png",
+      "sourceSha256": "4ebcdb3814babebd18876bfee59d7f05b7c8ccd417618a89075592d33e755577",
+      "recipe": "concrete",
+      "color": [
+        99,
+        100,
+        88
+      ],
+      "width": 256,
+      "height": 256,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/828996efb45e655ae021a4faaaef1df623cbb6f0ca0255123a46f1a5d1462b1d.png",
+      "sourceSha256": "828996efb45e655ae021a4faaaef1df623cbb6f0ca0255123a46f1a5d1462b1d",
+      "recipe": "mosaic",
+      "color": [
+        191,
+        191,
+        191
+      ],
+      "width": 256,
+      "height": 768,
+      "columns": 32,
+      "rows": 96,
+      "preserveBorders": 0.15,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/a38f3ab375fd4d698eb5f03c82a3ba11a4fb61f845f52d26a67353bf509ea736.png",
+      "sourceSha256": "a38f3ab375fd4d698eb5f03c82a3ba11a4fb61f845f52d26a67353bf509ea736",
+      "recipe": "mosaic",
+      "color": [
+        54,
+        113,
+        168
+      ],
+      "width": 256,
+      "height": 768,
+      "columns": 32,
+      "rows": 96,
+      "preserveBorders": 0.15,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/48e05c2a085c701d679ae8d32c71d2cc7af01f02314a36a2fd39a3c5d3556c64.png",
+      "sourceSha256": "48e05c2a085c701d679ae8d32c71d2cc7af01f02314a36a2fd39a3c5d3556c64",
+      "recipe": "mosaic",
+      "color": [
+        35,
+        174,
+        46
+      ],
+      "width": 256,
+      "height": 768,
+      "columns": 32,
+      "rows": 96,
+      "preserveBorders": 0.15,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/18d39d5f63ac25973af4bd2c3235ea1172e26ded9683d76932f947be949c9234.png",
+      "sourceSha256": "18d39d5f63ac25973af4bd2c3235ea1172e26ded9683d76932f947be949c9234",
+      "recipe": "mosaic",
+      "color": [
+        202,
+        59,
+        59
+      ],
+      "width": 256,
+      "height": 768,
+      "columns": 32,
+      "rows": 96,
+      "preserveBorders": 0.15,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tsuen-wan/assets/c371fc5afbd5eabb35c5f54ffff88945feab0291db5541a26b2f8381b53d322e.png",
+      "sourceSha256": "c371fc5afbd5eabb35c5f54ffff88945feab0291db5541a26b2f8381b53d322e",
+      "recipe": "mosaic",
+      "color": [
+        151,
+        90,
+        124
+      ],
+      "width": 256,
+      "height": 768,
+      "columns": 32,
+      "rows": 96,
+      "preserveBorders": 0.15,
+      "reason": "Reviewed non-lettered broad material; source palette, alpha, atlas borders, geometry and exact station signs retained."
+    }
+  ]
+}

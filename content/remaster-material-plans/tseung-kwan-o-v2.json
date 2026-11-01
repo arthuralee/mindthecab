@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "tseung-kwan-o",
+  "targetFamily": "tseung-kwan-o-remastered",
+  "sourceManifestSha256": "5c9684d938412b56e3b5f7f8060371e61c07531a02bfbb44ae9cf27487927455",
+  "title": "Tseung Kwan O Line [Remastered]",
+  "description": "Saved granular track bed, fine-grained platform floors, perforated ceiling sheet, vertical service-wall ribs and restrained concrete/tunnel materials across all six supplied source variants. Exact signs, source geometry and source-backed media restorations are retained.",
+  "limitations": "Selective broad-material remaster; inherited station art, static passengers, source plugin omissions and genuinely missing recordings remain. Existing restored recordings retain their source triggers; listening acceptance is pending.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaining-remasters-2026-11-01/dependency-preflight-v2.json",
+    "sha256": "4bfe470af124cbb7a1b4e74d0601b6d3516353c2a931d39d3d2fad3bb1985886"
+  },
+  "textures": [
+    {
+      "sourceUrl": "/content/routes/tseung-kwan-o/assets/2428715d7f5350025e23b5a28e3cb6ca963386e016c88b06777f7f3e789bdce9.png",
+      "sourceSha256": "2428715d7f5350025e23b5a28e3cb6ca963386e016c88b06777f7f3e789bdce9",
+      "recipe": "ribs",
+      "color": [
+        116,
+        118,
+        115
+      ],
+      "width": 512,
+      "height": 512,
+      "rows": 16,
+      "orientation": "vertical",
+      "reason": "Reviewed non-lettered broad metal/concrete surface. Exact station art, signs, emergency niches and hazard-striped atlas pieces stay source-authored."
+    },
+    {
+      "sourceUrl": "/content/routes/tseung-kwan-o/assets/f65996f87147566c94ddb08ce1abaebbda541b8212c521f68bb4749bee5d3144.png",
+      "sourceSha256": "f65996f87147566c94ddb08ce1abaebbda541b8212c521f68bb4749bee5d3144",
+      "recipe": "concrete",
+      "color": [
+        54,
+        53,
+        46
+      ],
+      "width": 512,
+      "height": 512,
+      "reason": "Reviewed non-lettered broad metal/concrete surface. Exact station art, signs, emergency niches and hazard-striped atlas pieces stay source-authored."
+    },
+    {
+      "sourceUrl": "/content/routes/tseung-kwan-o/assets/28acc9fac223a2b8c7ed28ef1d266b1c6acef9f81c87a7ee91f987dbc106b4ce.png",
+      "sourceSha256": "28acc9fac223a2b8c7ed28ef1d266b1c6acef9f81c87a7ee91f987dbc106b4ce",
+      "recipe": "concrete",
+      "color": [
+        69,
+        65,
+        55
+      ],
+      "width": 512,
+      "height": 512,
+      "reason": "Reviewed non-lettered broad metal/concrete surface. Exact station art, signs, emergency niches and hazard-striped atlas pieces stay source-authored."
+    },
+    {
+      "sourceUrl": "/content/routes/tseung-kwan-o/assets/4b3cde2fb05e0934af83a5dd83de433a52fa24640057f5c480e4113126a52177.png",
+      "sourceSha256": "4b3cde2fb05e0934af83a5dd83de433a52fa24640057f5c480e4113126a52177",
+      "recipe": "concrete",
+      "color": [
+        150,
+        152,
+        159
+      ],
+      "width": 512,
+      "height": 512,
+      "reason": "Reviewed non-lettered broad metal/concrete surface. Exact station art, signs, emergency niches and hazard-striped atlas pieces stay source-authored."
+    },
+    {
+      "sourceUrl": "/content/routes/tseung-kwan-o/assets/629c84c7c4a400847ef15b4204a6f47af27416e9e9b2e2f76403bf7ccfff7bdc.png",
+      "sourceSha256": "629c84c7c4a400847ef15b4204a6f47af27416e9e9b2e2f76403bf7ccfff7bdc",
+      "recipe": "concrete",
+      "color": [
+        149,
+        152,
+        159
+      ],
+      "width": 512,
+      "height": 512,
+      "reason": "Reviewed non-lettered broad metal/concrete surface. Exact station art, signs, emergency niches and hazard-striped atlas pieces stay source-authored."
+    },
+    {
+      "sourceUrl": "/content/routes/tseung-kwan-o/assets/60113105ba0df6c138fd350c2e777329d002adb37550f32c1d91e93f4c431f8b.png",
+      "sourceSha256": "60113105ba0df6c138fd350c2e777329d002adb37550f32c1d91e93f4c431f8b",
+      "recipe": "aggregate",
+      "color": [
+        47,
+        43,
+        36
+      ],
+      "width": 512,
+      "height": 128,
+      "reason": "High-usage 198-placement surface reviewed in the North Point-bound variant; source signs, palettes, geometry and alpha retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tseung-kwan-o/assets/5f1eae01c853648537359cce7eb8fff4bd5cdb439c3b10c57879587b1274dfda.png",
+      "sourceSha256": "5f1eae01c853648537359cce7eb8fff4bd5cdb439c3b10c57879587b1274dfda",
+      "recipe": "concrete",
+      "color": [
+        158,
+        157,
+        153
+      ],
+      "width": 512,
+      "height": 512,
+      "reason": "High-usage 48-placement surface reviewed in the North Point-bound variant; source signs, palettes, geometry and alpha retained."
+    },
+    {
+      "sourceUrl": "/content/routes/tseung-kwan-o/assets/9ad85ffc219973c0deb7b7dbc4dde584ed4ac7a802d1a044251156d80b4b04d4.png",
+      "sourceSha256": "9ad85ffc219973c0deb7b7dbc4dde584ed4ac7a802d1a044251156d80b4b04d4",
+      "recipe": "perforated",
+      "color": [
+        188,
+        190,
+        188
+      ],
+      "width": 512,
+      "height": 128,
+      "columns": 64,
+      "rows": 16,
+      "reason": "High-usage 32-placement surface reviewed in the North Point-bound variant; source signs, palettes, geometry and alpha retained."
+    }
+  ]
+}

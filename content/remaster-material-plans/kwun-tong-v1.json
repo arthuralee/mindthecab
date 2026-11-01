@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "kwun-tong",
+  "targetFamily": "kwun-tong-remastered",
+  "sourceManifestSha256": "097cf667480fc304dc6c86878560208a238d594930df1290ed297f18d59645ed",
+  "title": "Kwun Tong Line [Remastered]",
+  "description": "Saved granular track bed, restrained ribbed service-wall metal and fine-grained concrete replace selected coarse legacy material sheets. Source railway composition and identities are retained.",
+  "limitations": "Selective surface remaster; station atlases, signs and remaining low-resolution artwork are inherited. No new operational capabilities or sound changes.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaining-remasters-2026-11-01/dependency-preflight.json",
+    "sha256": "26f66349b9b867cf5ae40d0b96956168367d8cfc96faa329c2c535c5c5ae69f3"
+  },
+  "textures": [
+    {
+      "sourceUrl": "/content/routes/kwun-tong/assets/fb64dcab3f86452ee6fc44ce4e736bfe7a37bfc3eb7f1f7476e7bd3e717ef0d5.png",
+      "sourceSha256": "fb64dcab3f86452ee6fc44ce4e736bfe7a37bfc3eb7f1f7476e7bd3e717ef0d5",
+      "recipe": "concrete",
+      "color": [
+        143,
+        141,
+        133
+      ],
+      "width": 512,
+      "height": 512,
+      "reason": "Reviewed broad railway material; station signs, artwork and safety markings remain source assets."
+    },
+    {
+      "sourceUrl": "/content/routes/kwun-tong/assets/b0b7f6a314d9447d0b374d1466de1044d6581757f0cbcabd0694510967b7e1a7.png",
+      "sourceSha256": "b0b7f6a314d9447d0b374d1466de1044d6581757f0cbcabd0694510967b7e1a7",
+      "recipe": "ribs",
+      "color": [
+        97,
+        103,
+        103
+      ],
+      "width": 512,
+      "height": 256,
+      "rows": 6,
+      "reason": "Reviewed broad railway material; station signs, artwork and safety markings remain source assets."
+    },
+    {
+      "sourceUrl": "/content/routes/kwun-tong/assets/11f4842af022c2f1f2eabe05439d227de6659b73e190d00ea3dec84bba4b7dab.png",
+      "sourceSha256": "11f4842af022c2f1f2eabe05439d227de6659b73e190d00ea3dec84bba4b7dab",
+      "recipe": "aggregate",
+      "color": [
+        48,
+        46,
+        41
+      ],
+      "width": 512,
+      "height": 512,
+      "reason": "Reviewed broad railway material; station signs, artwork and safety markings remain source assets."
+    },
+    {
+      "sourceUrl": "/content/routes/kwun-tong/assets/ba9624b87d76b1dcf9fb64faf0da8de708e6a8737d2200df8f633e8c9289fd3f.png",
+      "sourceSha256": "ba9624b87d76b1dcf9fb64faf0da8de708e6a8737d2200df8f633e8c9289fd3f",
+      "recipe": "aggregate",
+      "color": [
+        49,
+        46,
+        40
+      ],
+      "width": 512,
+      "height": 128,
+      "reason": "Reviewed broad railway material; station signs, artwork and safety markings remain source assets."
+    }
+  ]
+}
