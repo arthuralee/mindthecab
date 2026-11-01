@@ -15,7 +15,9 @@ test('bulk preserves full source chainage and assets despite unsupported route c
   const results=await convertRoutes({library,output,variants:[{id:'whole',sourceFile:'route.rw',railwayRoot:'.'},{id:'broken',sourceFile:'broken.csv',railwayRoot:'.'}]});
   const route=results.find(r=>r.id==='whole')!;expect(route.status).toBe('partial');expect(route.extent).toEqual({startMeters:0,endMeters:6000,lastStopMeters:2500});expect(route.playable).toBe(false);expect(route.assets.some(a=>a.kind==='mesh')).toBe(true);
   const normalized=JSON.parse(readFileSync(path.join(output,route.normalizedPath!),'utf8'));expect(normalized.normalized.geometry.at(-1).startMeters).toBe(5975);expect(normalized.normalized.serviceStops).toHaveLength(2);expect(normalized.normalized.pendingAnnouncements.map((a:any)=>a.positionMeters)).toContain(5500);expect(route.diagnostics.some(d=>d.code==='UNSUPPORTED_COMMAND'&&d.line===6)).toBe(true);
-  expect(results.find(r=>r.id==='broken')!.diagnostics[0].code).toBe('SOURCE_EXPRESSION_OMITTED');
+  const broken=results.find(r=>r.id==='broken')!;
+  expect(broken.diagnostics[0]).toMatchObject({code:'ROUTE_CONVERSION_FAILED',message:expect.stringContaining('Missing source include')});
+  expect(broken.normalizedPath).toBeUndefined(); // An unresolved include may contain operating data; never drop it into a playable route.
   const before=readdirSync(path.join(output,'assets','meshes'));await convertRoutes({library,output,variants:[{id:'again',sourceFile:'route.rw',railwayRoot:'.'}]});expect(readdirSync(path.join(output,'assets','meshes'))).toEqual(before);
  }finally{rmSync(temp,{recursive:true,force:true});}
 });

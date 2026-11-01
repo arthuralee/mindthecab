@@ -20,6 +20,14 @@ Unversioned `OPENBVE` delay lists use their first scalar value, matching the pin
 
 All **23 supplied player-train configurations** now parse with their original handling data. The private `batch/reports/train-format-support-audit.json` records source versions, notch lists, masses and notch counts. This is parser/physics evidence, not cab or native-plugin acceptance. Five focused train, service, replay and converter files pass **60 tests**, including independent before/after delay timings, short-list extension and native legacy/version distinctions. Typechecking passes. The committed normal-player fixture passes again after the core change; evidence is `test-results/content-service-MXIkuZ/`. The shared uncommitted Settings test issue above remains separate.
 
+## Offline include and random expansion
+
+The ordinary converter now compiles weighted includes, nested relative includes, include chainage offsets and integer random choices into a reproducible saved instance. Input hashes, weights, selected alternatives and complete line-origin mappings remain in source IR and canonical import evidence. Missing files, unselected missing alternatives, package escapes, symlinks, cycles, invalid weights/bounds and resource limits fail. No missing include is discarded into a playable service. The [bulk guide](../../tools/bulk/README.md#saved-csv-source-expansion) documents the shared module and saved-input contract.
+
+Native semicolon chainage annotations are retained. The malformed optional pole declarations in the supplied Hmmsim files are reported without reconstructing or joining their lines, under the already authorized optional-scenery policy. Explicit malformed Track statements remain errors.
+
+The six-file source-expansion/parser/converter check passes **34 tests**, and application typechecking passes. The complete main-document syntax audit now accepts **37/40** source documents. Two LOHAS Park documents reference the absent `TKL_up_plugin.inc`, and the Disneyland depot document contains a station statement followed by an extra `()`; those remain unresolved source input issues rather than silent repairs. Private evidence: `batch/reports/expanded-syntax-audit.json`.
+
 ## Work remaining
 
-The first restored text pass is a parser work area, not completed route conversion or a remaster. Offline random/include expansion, missing signal definitions and native operations still need resolution and a fresh full import. Use new converted/report roots and preserve the first audited pass and the original archives. In particular, optional-resource omission approval does not justify dropping references that were merely wrapped incorrectly.
+The first restored text pass is a parser work area, not completed route conversion or a remaster. Missing signal definitions and native operations still need resolution and a fresh full import. Use new converted/report roots and preserve the first audited pass and the original archives. In particular, optional-resource omission approval does not justify dropping references that were merely wrapped incorrectly.

@@ -49,3 +49,13 @@ node --import tsx tools/content/restore-train-audio.ts activate <work>
 ```
 
 Review the complete private stage before activation. Source-media restoration preserves existing cues, geometry, station operations, asset identities and train sound roles, records per-variant evidence, checks current hashes and keeps scoped backups. Generic family aggregation reapplies the registered train decodes idempotently. The registry's private saved inputs are required for matching sources; recover them on another checkout instead of bypassing the pins. See [the remaining-library report](../../docs/reports/remaining-library-remasters.md) for source scope, listening status and measured memory.
+
+## Saved CSV source expansion
+
+`expand-source.ts` is used by ordinary route conversion for `$Include(...)` and integer `$Rnd(min;max)` directives. It accepts explicit library/package/source roots and a seed; bulk conversion seeds it with the exact root source hash. Weighted alternatives and include offsets follow native expression semantics. A single deterministic choice is compiled into the saved route, rather than rerolled by packaging or the browser. Nested includes resolve relative to the declaring file, remain inside the railway package and reject symlinks, missing alternatives, cycles and bounded-input/output excess. Native programs and source scripts are never executed.
+
+The saved `sourceExpansion` record contains every input path/hash, actual choices/weights, expanded-text hash and expanded-line → original-file/line/offset mapping. Source IR retains the expanded text; original archives and the original source hash stay unchanged. Source line numbers in expanded commands refer to this mapped text. Canonical import evidence and source manifests retain the complete expansion pins, including unselected alternatives; independent bulk verification checks them against the source snapshot. Publication consumes saved assets and choices without invoking expansion.
+
+Missing includes fail conversion, since an unavailable file could contain operating data. This replaces the earlier partial-normalization omission for unresolved includes. Malformed optional structure/texture declarations may be reported and omitted under the existing scenery policy without joining lines or reconstructing values; malformed explicit Track expressions remain errors. Semicolon annotations on chainage markers retain the native numeric position.
+
+Verification: `npx vitest run tests/bulk-expansion.test.ts tests/csv-syntax.test.ts tests/bulk-routes.test.ts tests/bulk-verify.test.ts tests/bulk-publish.test.ts tests/bulk-dependencies.test.ts`.

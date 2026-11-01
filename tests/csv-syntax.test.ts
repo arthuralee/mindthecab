@@ -51,4 +51,10 @@ With Track
   expect(()=>tokenizeCsvRoute('With Track\n25,.Sta(Unclosed;12.00,.Stop 0')).toThrow('unbalanced');
   expect(()=>tokenizeCsvRoute('With Track\n25,.Stop(0)garbage')).toThrow('trailing data');
  });
+ it('retains native semicolon chainage annotations and reports malformed optional declarations without joining lines',()=>{
+  const parsed=tokenizeCsvRoute('With Structure\n.pole(0\n0) broken.csv\nWith Track\n25;;stop note,.Stop 0');
+  expect(parsed.declarations).toEqual([]);expect(parsed.diagnostics.map(d=>d.code)).toEqual(['SOURCE_OPTIONAL_DECLARATION_OMITTED','SOURCE_OPTIONAL_DECLARATION_OMITTED']);
+  expect(parsed.operations[0]).toMatchObject({name:'stop',distanceMeters:25,line:5});
+  expect(()=>tokenizeCsvRoute('With Structure\nTrack.Sta(unclosed')).toThrow('unbalanced');
+ });
 });

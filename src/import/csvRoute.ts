@@ -20,15 +20,22 @@ export interface CsvNormalizedRoute extends NormalizedRoute {
 export function tokenizeCsvRoute(text:string) {
  const operations:CsvSourceOperation[]=[],declarations:RouteDeclaration[]=[],metadata:RouteDeclaration[]=[],signals:Record<number,CsvSignalSource>={};
  let section='',distance=0;
- const diagnostics:{line:number;message:string}[]=[];
+ const diagnostics:{line:number;message:string;code?:string}[]=[];
  for(const [lineIndex,raw]of text.replace(/^\uFEFF/,'').split(/\r?\n/).entries()) {
   const line=lineIndex+1;
   if(raw.trim().startsWith(';')||!raw.trim())continue;
   if(/^\s*\$/.test(raw))throw new Error(`CSV line ${line}: unsupported macro; expand and review source before import`);
-  for(const expression of csvExpressions(raw,line,section)) {
+  let expressions:string[];
+  try{expressions=csvExpressions(raw,line,section);}catch(error){
+   if(!/^\s*Track\./i.test(raw)&&(['structure','texture'].includes(section)||/^\s*(?:Structure|Texture)\./i.test(raw))){
+    diagnostics.push({line,code:'SOURCE_OPTIONAL_DECLARATION_OMITTED',message:`Malformed optional source declaration omitted without reconstructing values: ${raw}`});continue;
+   }throw error;
+  }
+  for(const expression of expressions) {
    const token=expression.trim();if(!token||token.startsWith(';'))continue;
    const withSection=/^with\s+(\w+)$/i.exec(token);if(withSection){section=withSection[1].toLowerCase();continue;}
-   if(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(token)) {const next=Number(token);if(next<0)throw new Error(`CSV line ${line}: negative chainage`);if(next<distance&&raw.indexOf(expression)>0)diagnostics.push({line,message:`Inline chainage ${distance}→${next} preserved using native expression semantics; source contains a backwards position token.`});distance=next;continue;}
+   const chainage=/^([+-]?(?:\d+\.?\d*|\.\d+))(?:\s*;.*)?$/.exec(token);
+   if(chainage) {const next=Number(chainage[1]);if(next<0)throw new Error(`CSV line ${line}: negative chainage`);if(next<distance&&raw.indexOf(expression)>0)diagnostics.push({line,message:`Inline chainage ${distance}→${next} preserved using native expression semantics; source contains a backwards position token.`});distance=next;continue;}
    const match=csvCommand(token,section,line);
    if(!match) {if(section==='track')throw new Error(`CSV line ${line}: malformed expression ${token}`);continue;}
    const {namespace,name,index,value,indices}=match;
@@ -165,7 +172,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   for(const [objectPath,count]of omitted){const definition=Object.values(normalized.objectDefinitions).find(d=>d.path===objectPath)!;normalized.report.diagnostics.push({file:options.sourceFile,line:definition.line,severity:'warning',scope:'service',code:'MISSING_DECORATIVE_OBJECT',message:`Explicit compatibility omission: ${objectPath}, ${count} placements. Missing decorative pole, railing or garbage-can geometry; operational signal heads, track and station geometry are retained.`});}
  }
  normalized.report.importerVersion='csv-adapter-2/shared-route-ir-2';
- normalized.report.diagnostics.push(...extra,...parsed.diagnostics.map(d=>({file:options.sourceFile,line:d.line,scope:'source' as const,severity:'warning' as const,code:'SOURCE_INLINE_CHAINAGE_RESET',message:d.message})));
+ normalized.report.diagnostics.push(...extra,...parsed.diagnostics.map(d=>({file:options.sourceFile,line:d.line,scope:'source' as const,severity:'warning' as const,code:d.code??'SOURCE_INLINE_CHAINAGE_RESET',message:d.message})));
  normalized.report.overrides.push({id:'single-player-source-section-scope',reason:'Source sections/aspects and timed signal visuals normalized. Ahead sections are clear in this single-player compatibility service; preceding AI train and native train plugins are not executed. Blank later source station times retain explicitly authored target arrivals.',source:{file:options.sourceFile,line:0}});
  return normalized;
 }

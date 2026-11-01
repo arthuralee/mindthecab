@@ -19,6 +19,7 @@ export function verifyBulk({library,output,reportDirectory}:{library:string;outp
  for(const result of report.routes){
   const variant=current.routes.find(r=>r.id===result.id);if(!variant){errors.push(`Unknown route ${result.id}`);continue;}
   if(result.sourceSha256!==sourceHashes.get(variant.sourceFile))errors.push(`Route source hash mismatch ${result.id}`);
+  for(const source of result.sourceExpansion?.sources??[])if(sourceHashes.get(source.path)!==source.sha256)errors.push(`Included source hash mismatch ${source.path}`);
   for(const asset of result.assets){assetIds.add(asset.id);if(asset.sourceSha256!==sourceHashes.get(asset.sourceFile))errors.push(`Asset source mismatch ${asset.sourceFile}`);for(const file of asset.files){const target=path.join(output,file.path);if(!existsSync(target)||statSync(target).size!==file.bytes||outputHashes.get(file.path)!==file.sha256)errors.push(`Asset output mismatch ${file.path}`);}}
   for(const key of ['normalizedPath','sourceIrPath'])if(result[key]&&!existsSync(path.join(output,result[key])))errors.push(`Missing ${key} ${result.id}`);
   if(result.sourceIrPath){const ir=JSON.parse(readFileSync(path.join(output,result.sourceIrPath),'utf8'));const commands=ir.operations??ir.commands??[];const maximum=Math.max(0,...commands.map((c:any)=>c.distanceMeters),...(ir.chainages??[]).map((c:any)=>c.positionMeters));if(result.extent?.endMeters!==maximum)errors.push(`Source IR range differs ${result.id}`);}
