@@ -145,5 +145,23 @@
     "registered": false,
     "report": "reference-content/hkhos-import-2026-11-01/batch/reports/publication-audit.json",
     "status": "awaiting-source-format-support-decision"
+  },
+  "postSupportAudit": {
+    "routeDefinitionCount": 93,
+    "mainRouteDocumentCount": 40,
+    "normalizedMainRouteDocuments": 37,
+    "includeFragmentCount": 53,
+    "trainConfigurationCount": 23,
+    "savedTrainConfigurations": 23,
+    "integrityPassed": true,
+    "sourceFilesChecked": 47463,
+    "outputFilesChecked": 25931,
+    "registered": false,
+    "remasterStarted": false,
+    "report": "reference-content/hkhos-import-2026-11-01/batch/reports-v3/verification.json",
+    "supportEvidence": "reference-content/hkhos-import-2026-11-01/batch/reports-v3/support-verification.json",
+    "status": "original-package-review-pending",
+    "sourceCorrectionPlan": "content/source-batches/hkhos-source-corrections.json",
+    "sourceCorrectionPlanStatus": "pending-user-decision"
   }
 }

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "status": "pending-user-decision",
+  "scope": "personal-use-local-only",
+  "edits": [
+    {
+      "sourceFile": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to LOHAS Park (C-Train).csv",
+      "sourceSha256": "2739a689e915b7837d23a09f9b512a8892ebba815748529f60732eb5e5d82d40",
+      "line": 1452,
+      "original": "$Include(TKL_up_plugin.inc)",
+      "replacement": "",
+      "totalLines": 1452,
+      "reason": "Referenced include is absent from this complete archive; its unknown content cannot be recovered by implementing a decoder."
+    },
+    {
+      "sourceFile": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to LOHAS Park (K-Train).csv",
+      "sourceSha256": "8690305c1f8b5b792c0be17c5b0a3d611376d1c992242563818bbf5da6ab4c3c",
+      "line": 1452,
+      "original": "$Include(TKL_up_plugin.inc)",
+      "replacement": "",
+      "totalLines": 1452,
+      "reason": "Referenced include is absent from this complete archive; its unknown content cannot be recovered by implementing a decoder."
+    },
+    {
+      "sourceFile": "Routes/hkhos-disneyland-hmmsim/railway/route/From DisneyLand Resort to Siu Ho Wan Depot (Night).csv",
+      "sourceSha256": "c51ff5d9d082225da8085b1a4c100b1f5c37f7af8a7274596526a9ad3b71ca0a",
+      "line": 817,
+      "original": "Track.Sta (Sunny Bay; 00.5430; 00.5500; 0; -1; 0; ; ; 35; 150; mtr_drl\\DPA.wav) ()",
+      "replacement": "Track.Sta (Sunny Bay; 00.5430; 00.5500; 0; -1; 0; ; ; 35; 150; mtr_drl\\DPA.wav)",
+      "totalLines": 1904,
+      "reason": "Remove only an empty trailing parenthesis group from an otherwise complete supplied Sunny Bay station statement; retain every station argument."
+    }
+  ],
+  "limitations": [
+    "The absent include remains unavailable. Do not claim its operating, signalling or native-plugin content has been recovered.",
+    "Original archives and source library remain immutable; corrections would be applied only during explicit offline source preparation."
+  ]
+}
