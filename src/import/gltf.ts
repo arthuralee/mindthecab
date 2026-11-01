@@ -1,10 +1,12 @@
 import type { LegacyMesh, MeshMaterial } from "./b3d";
+import {crossedQuadOrder} from './quad';
 /** Export source LH coordinates into standard RH glTF2; renderer loaders restore LH.
  * UVs retain source v=0 at image top. Materials intentionally use legacy unlit
  * shading for this baseline; lighting upgrades are a separate remastering choice. */
 export function toGltf(
   meshes: LegacyMesh[],
   resolveTexture: (material: MeshMaterial) => string | undefined,
+  onQuadRepair?: () => void,
 ): {
   json: Record<string, unknown>;
   binary: Uint8Array;
@@ -119,7 +121,9 @@ export function toGltf(
         uvs: number[] = [],
         indices: number[] = [];
       for (const face of group.faces) {
-        const vertices = face.indices.map((i) => mesh.vertices[i]);
+        let vertices = face.indices.map((i) => mesh.vertices[i]);
+        const order = crossedQuadOrder(vertices.map(vertex => vertex.position));
+        if (order) { vertices = order.map(i => vertices[i]); onQuadRepair?.(); }
         for (let j = 1; j < vertices.length - 1; j++) {
           // Reflect X and reverse winding together to preserve front-face orientation.
           const triangle = [vertices[0], vertices[j + 1], vertices[j]],

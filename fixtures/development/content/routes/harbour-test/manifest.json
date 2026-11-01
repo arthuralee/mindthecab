@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "buildId": "fixture-f722e97d038625bb6bfc",
+  "buildId": "fixture-0018aeb65c4deba23b12",
   "sources": [
     {
       "path": "plan.json",
@@ -28,7 +28,7 @@
     },
     {
       "path": "tools/fixtures/build.ts",
-      "sha256": "f39dbde255b431b37ab5d1be059d26bbeacd694c002e59836bdffb9ccd3daa7b"
+      "sha256": "949b426ffbdd2cb5d4439086eb151e6bae724967e1422b90d3344dceed682637"
     },
     {
       "path": "tools/remaster/meshPrimitives.ts",
@@ -36,7 +36,11 @@
     },
     {
       "path": "src/import/gltf.ts",
-      "sha256": "a8c506a811d757de790406f38ede7dea17e84f1edbf1155221a5143977d30ce1"
+      "sha256": "e138ade3c7f327f837d763efce3cd6e22cfd28d22dfaf5690413848071d7989c"
+    },
+    {
+      "path": "src/import/quad.ts",
+      "sha256": "4ce370a356605a01a96fc56732734515860be316d93dce1474f0487d036e5a20"
     },
     {
       "path": "src/import/track.ts",
@@ -77,7 +81,7 @@
     {
       "url": "/content/routes/harbour-test/service.json",
       "bytes": 42181,
-      "sha256": "1a9531e76d029d493333ef577e7721c86b344f44b99b4aec1e36b51cbb7794d3"
+      "sha256": "201570f344a1e3ca63c28e93552dd69210ffabff1340c1a63b3089f6fba60813"
     }
   ],
   "variants": {

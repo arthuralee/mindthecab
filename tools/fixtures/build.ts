@@ -37,7 +37,7 @@ export function buildDevelopmentFixture(sourceDirectory:string, outputDirectory:
  if(p.segments.some(s=>!Number.isInteger(s.lengthMeters/p.blockMeters)))throw Error('Segments must contain whole track blocks');
  // Refuse an existing destination, including public/; author into a new stage, then deliberately review/copy it.
  mkdirSync(output);
- const tooling=['tools/fixtures/build.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/track.ts','src/import/train.ts'];
+ const tooling=['tools/fixtures/build.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/quad.ts','src/import/track.ts','src/import/train.ts'];
  const repository=fileURLToPath(new URL('../../',import.meta.url));
  const sources=[{path:'plan.json',sha256:sha(planBytes)},{path:'train.dat',sha256:sha(trainBytes)},...p.tones.map(tone=>({path:tone.file,sha256:tone.sha256})),...tooling.map(file=>({path:file,sha256:sha(readFileSync(path.join(repository,file)))}))];
  const inputHash=sha(json(sources));
