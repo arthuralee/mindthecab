@@ -1,10 +1,11 @@
 /** Offline repair of expanded, coplanar bow-tie quads. Never changes their four corners. */
 import {accessor} from './railProfiles';
+import {crossedQuadOrder} from '../../src/import/quad';
 const sub=(a:number[],b:number[])=>a.map((v,i)=>v-b[i]);
 const cross=(a:number[],b:number[])=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const dot=(a:number[],b:number[])=>a.reduce((s,v,i)=>s+v*b[i],0);
 const equal=(a:number[],b:number[])=>a.every((v,i)=>Math.abs(v-b[i])<1e-6);
-export function repairCrossedQuads(g:any,buffers:Buffer[]) {
+export function repairCrossedQuads(g:any,buffers:Buffer[], accept?: (corners:number[][])=>boolean) {
  let repaired=0;
  const write=(index:number,vertex:number,value:number[])=>{
   const a=g.accessors[index],v=g.bufferViews[a.bufferView];
@@ -18,22 +19,27 @@ export function repairCrossedQuads(g:any,buffers:Buffer[]) {
   // Only the importer’s expanded fan layout has safe independent attribute slots.
   if(indices.some((v:number,i:number)=>v!==i))continue;
   const attributes=Object.fromEntries(Object.entries(p.attributes).map(([name,index])=>[name,accessor(g,buffers,index as number)]));
-  for(let i=0;i+5<indices.length;i+=6){
+  // Source-bound callers may identify quads after an odd number of triangles.
+  // Historical unbound use retains its original six-vertex alignment.
+  for(let i=0;i+5<indices.length;i+=accept?3:6){
    const v=positions.slice(i,i+6);if(!equal(v[0],v[3])||!equal(v[1],v[5]))continue;
-   const n=cross(sub(v[1],v[0]),sub(v[2],v[0])),m=cross(sub(v[4],v[3]),sub(v[5],v[3])),nl=Math.hypot(...n),ml=Math.hypot(...m);
-   if(nl<1e-7||ml<1e-7||dot(n,m)/(nl*ml)>-.99999)continue;
-   const unique=[v[0],v[1],v[2],v[4]];if(unique.some((a,j)=>unique.slice(j+1).some(b=>equal(a,b))))continue;
-   const drop=n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs))),project=(p:number[])=>p.filter((_,j)=>j!==drop);
-   const polygon=[v[0],v[2],v[1],v[4]].map(project),orient=(a:number[],b:number[],c:number[])=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
-   const crosses=(a:number[],b:number[],c:number[],d:number[])=>orient(a,b,c)*orient(a,b,d)<-1e-12&&orient(c,d,a)*orient(c,d,b)<-1e-12;
-   if(!crosses(polygon[0],polygon[1],polygon[2],polygon[3])&&!crosses(polygon[1],polygon[2],polygon[3],polygon[0]))continue;
-   // Original [a,c,b,a,d,c] becomes [a,d,b,a,c,d]. The two new triangles
-   // must agree in winding and cover the same coplanar four-corner envelope.
-   const order=[0,4,2,3,1,4],out=order.map(j=>v[j]);
+   const corners=[v[0],v[2],v[1],v[4]],perimeter=crossedQuadOrder(corners);
+   if(!perimeter||accept&&!accept(corners))continue;
+   const slots=[0,2,1,4],order=[perimeter[0],perimeter[2],perimeter[1],perimeter[0],perimeter[3],perimeter[2]].map(j=>slots[j]),out=order.map(j=>v[j]);
    const na=cross(sub(out[1],out[0]),sub(out[2],out[0])),nb=cross(sub(out[4],out[3]),sub(out[5],out[3]));
    if(dot(na,nb)<=0)continue;
    for(const [name,index]of Object.entries(p.attributes))for(let k=0;k<6;k++)write(index as number,i+k,attributes[name][i+order[k]]);
+   // Fix generated flat normals along with the corrected triangles. Authored
+   // corner normals keep their original association, like the UV coordinates.
+   if(p.attributes.NORMAL!==undefined){
+    const old=[cross(sub(v[1],v[0]),sub(v[2],v[0])),cross(sub(v[4],v[3]),sub(v[5],v[3]))].map(n=>n.map(x=>x/Math.hypot(...n)));
+    if(attributes.NORMAL.slice(i,i+6).every((n:number[],k:number)=>equal(n,old[Math.floor(k/3)]))){
+     const next=[na,nb].map(n=>n.map(x=>x/Math.hypot(...n)));
+     for(let k=0;k<6;k++)write(p.attributes.NORMAL,i+k,next[Math.floor(k/3)]);
+    }
+   }
    repaired++;
+   if(accept)i+=3;
   }
  }
  return repaired;
