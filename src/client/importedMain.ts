@@ -19,25 +19,17 @@ import { createGenericCab } from './genericCab';
 import { createSavedCab } from './savedCab';
 import { mountPlayerExperience, readPlayerSettings } from './playerExperience';
 import { mountRouteScanner } from './routeScanner';
+import { mountSessionLoading } from './sessionLoading';
 const app = document.querySelector<HTMLDivElement>('#app')!;
-app.innerHTML = `<main class="imported" data-loading="true"><div id="session-loading"><div class="loading-content">
-    <p class="loading-title" role="status">Loading…</p><progress id="loading-progress" max="100" value="0" aria-label="Approximate loading progress"></progress>
-</div></div></main>`;
+app.innerHTML = '<main class="imported" data-loading="true"></main>';
 const sessionRoot = app.querySelector<HTMLElement>('main')!;
-const loadingBar = sessionRoot.querySelector<HTMLProgressElement>('#loading-progress')!;
-// Approximate completed work, not elapsed time. Parallel completions add independently.
-const loadingWeights = { service: 15, scenery: 40, sound: 25, cab: 15, ready: 5 };
-const completedLoadingWork = new Set<keyof typeof loadingWeights>();
-function finishLoadingWork(work: keyof typeof loadingWeights) {
-    completedLoadingWork.add(work);
-    loadingBar.value = [...completedLoadingWork].reduce((sum, key) => sum + loadingWeights[key], 0);
-}
+const loading = mountSessionLoading(sessionRoot, () => location.reload());
 function byReferenceViews(service: ImportedService) {
     return '<option value="live">Live cab</option>' + service.serviceStops.map(stop => `<option value="${stop.positionMeters}">${displayName(stop.name)} · ${stop.positionMeters}m</option>`).join('');
 }
 async function boot() {
     const session = await loadSessionContent();
-    finishLoadingWork('service');
+    loading.finish('service');
     if(session.deliveryManifest)throw new Error('This historical delivery requires offline migration to standard route assets.');
     let { service, train, panel } = session;
     const { manifest, launch } = session;
@@ -120,16 +112,19 @@ async function boot() {
     let recentlyStreamingUntil = 0;
     const movingFrames = new FrameSeries();
     const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
+    loading.begin('scenery', 'sound');
     const [world] = await Promise.all([
-        createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined, runtimePerformance).then(world => { finishLoadingWork('scenery'); return world; }),
-        (scanning ? Promise.resolve() : audio.prepare()).then(() => finishLoadingWork('sound')),
+        createImportedWorld(canvas, service, distance => sampleImportedTrack(service.geometry, distance), cameraEye, cameraPitchRadians, manifest.presentation?.sourceBackground, manifest.presentation?.sceneryLighting, !genericCab && !hasSavedCab ? panel.cab : undefined, runtimePerformance).then(world => { loading.finish('scenery'); return world; }),
+        (scanning ? Promise.resolve() : audio.prepare()).then(() => loading.finish('sound')),
     ]);
+    loading.begin('cab');
     if (!hasSavedCab && panel.animatedCab && !genericCab) world.camera.fov = Math.PI / 3;
     const savedCab = session.cabDeliveryManifest ? await createSavedCab(world.scene, world.camera, session.cabDeliveryManifest, train.definition.maxBrakeNotch,service.brightnessEvents,service.scenery?.lighting) : null;
     const sourceCab = !savedCab && !genericCab && panel.animatedCab ? await createSourceCab(world.scene, world.camera, service, panel.animatedCab, train.cockpit, train.car.lengthMeters, cameraPitchRadians) : null;
     const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, trainName)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch,train.definition.maxPowerNotch);
     let cab = savedCab || sourceCab ? null : await makeCab();
-    finishLoadingWork('cab');
+    loading.finish('cab');
+    loading.begin('ready');
     await world.scene.whenReadyAsync();
     function updateCabBeforeSceneRender(distance:number) {
         savedCab?.render(sim.state,distance);
@@ -442,7 +437,8 @@ async function boot() {
         stations: service.serviceStops.map(stop => ({id:stop.id, name:stop.name})), jumpToStation,
     });
     renderUi();
-    finishLoadingWork('ready');
+    loading.finish('ready');
+    loading.dispose();
     byId('session-loading').remove();
     sessionRoot.querySelector('.viewport')!.removeAttribute('aria-busy');
     sessionRoot.removeAttribute('data-loading');
@@ -511,6 +507,7 @@ async function boot() {
     });
 }
 void boot().catch(error => {
+    loading.dispose();
     app.innerHTML = '<main class="loading"><div class="intro"><h1>Service could not load</h1><p id="load-error" role="alert"></p><button id="retry-session">Retry</button><a href="/">Routes</a></div></main>';
     document.getElementById('load-error')!.textContent = String(error);
     document.getElementById('retry-session')!.addEventListener('click', () => location.reload());

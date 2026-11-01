@@ -57,6 +57,8 @@ The analyzer accepts one or more capture paths, optional repeated `--loop` paths
 
 ## Retained regression coverage
 
+`node --import tsx tests/browser/session-loading.mjs [saved-public-root]` defaults to the development fixture and starts/closes its own isolated preview. It holds metadata indefinitely, checks the pending stage and recovery controls after 15 seconds without progress, retries the same selection, then holds sound after scenery finishes and verifies that a slow load can still complete. Browser-clock advancement avoids a real 15-second wait; screenshots and a report are saved under a fresh `test-results/session-loading-*/` directory.
+
 `BASE_URL=<preview> node tests/browser/review-content-services.mjs <review-plan.json> <fresh-evidence-directory>` reviews explicit saved-library launches. The JSON array selects `{serviceId,cabFormat?,drive?,powerNotches?,driveSeconds?,inspectMeters?}`. `driveSeconds` optionally holds ordinary power for 0–30 seconds after reaching 1 m/s, before emergency braking. `fromLibrary:true` additionally requires explicit `familyId`/`routeId` and uses the ordinary family/route/train selectors. It checks runtime, resource and audio errors; driving checks real displacement and pressure response. Normalized-cab comparisons read the actual transparent cab canvas so moving scenery cannot make a static instrument pass. Screenshots/reports are evidence, not full-route or listening acceptance. Content choices belong in the supplied plan.
 
 | Area | Scripts |
