@@ -14,10 +14,10 @@ export function restoreSavedTrainAudio(root:string,families?:string[]){
     const old=planned.get(a.url)??readFileSync(path.join(root,a.url)),current=sha256(old);if(current===r.sha256)continue;assert.equal(current,r.sourceSha256,'Unknown saved recording treatment');
     const next=recoveredSourceMedia(a.sourcePath,old)!;const pin=pins.get(a.url);assert(pin&&pin.sha256===current&&pin.bytes===old.length,'Changed train audio pin');
     const previousUrl=a.url,url=prefix+'assets/'+sha256(next)+'.wav';removed.add(previousUrl);planned.set(url,next);pins.set(url,{url,sha256:sha256(next),bytes:next.length});a.url=url;a.bytes=next.length;if('sha256'in a)a.sha256=sha256(next);
-    records.push({assetId:a.id,sourcePath:a.sourcePath,sourceSha256:a.sourceSha256,previousUrl,outputUrl:url,outputSha256:sha256(next),outputBytes:next.length});changed=true;
+    records.push({assetId:a.id,sourcePath:a.sourcePath,sourceSha256:a.sourceSha256,previousUrl,outputUrl:url,outputSha256:sha256(next),outputBytes:next.length,method:r.method??'Complete native-rate/channel MS ADPCM source decode to PCM16; no trim, gain, filtering or replacement recording.'});changed=true;
    }
    if(!records.length)continue;
-   const evidenceUrl=prefix+`variants/${v.id}/AUDIO-RECOVERY.json`,record={schemaVersion:1,provenance:{records,method:'Complete native-rate/channel MS ADPCM source decode to PCM16; no trim, gain, filtering, replacement recordings or changes to motor tables/sound roles.',reviewStatus:'awaiting-listening-review'}};planned.set(evidenceUrl,json(record));pins.set(evidenceUrl,{url:evidenceUrl,sha256:sha256(json(record)),bytes:json(record).length});v.evidence={...v.evidence,'AUDIO-RECOVERY.json':evidenceUrl};changes.push({family,variant:v.id,recordings:records.length});
+   const evidenceUrl=prefix+`variants/${v.id}/AUDIO-RECOVERY.json`,record={schemaVersion:1,provenance:{records,method:'Pinned source-media preparations; see individual methods and saved decode provenance. Sound roles and motor tables are retained; no replacement recordings are generated.',reviewStatus:'awaiting-listening-review'}};planned.set(evidenceUrl,json(record));pins.set(evidenceUrl,{url:evidenceUrl,sha256:sha256(json(record)),bytes:json(record).length});v.evidence={...v.evidence,'AUDIO-RECOVERY.json':evidenceUrl};changes.push({family,variant:v.id,recordings:records.length});
   }
   if(!changed)continue;
   const retained=new Set(Object.values(m.variants).flatMap((v:any)=>Object.values(v.assets).map((a:any)=>a.url)));

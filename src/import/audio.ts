@@ -8,6 +8,7 @@ export interface AudioConversion {
   sampleRateHz: number;
   bitsPerSample: number;
   peak: number;
+  sourceDataChunkMissing?: true;
 }
 /** Browsers reject zero-frame WAVs. Preserve an empty PCM sample's silence with
  * exactly one silent frame in a canonical RIFF; never resample or adjust gain. */
@@ -25,7 +26,8 @@ export function normalizeBrowserWav(input: Uint8Array): { bytes: Uint8Array; con
     offset += 8 + size + (size % 2);
   }
   if (format?.code === 0x11) return decodeImaAdpcmWav(input);
-  if (dataSize !== 0) return {bytes:input};
+  const headerOnly = dataSize === undefined && input.length === 36 && tag(12) === 'fmt ' && view.getUint32(16,true) === 16 && view.getUint32(4,true) === 28;
+  if (dataSize !== 0 && !headerOnly) return {bytes:input};
   if (!format || format.code !== 1 || ![8,16,24,32].includes(format.bits) || format.channels < 1 || format.channels > 8 || format.sampleRate < 8000 || format.sampleRate > 192000 || format.align !== format.channels * format.bits / 8) throw new Error("Unsupported empty WAV format; cannot safely normalize silence");
   const {channels,sampleRate,bits,align}=format;
   const result=new Uint8Array(44+align+(align%2));
@@ -33,7 +35,7 @@ export function normalizeBrowserWav(input: Uint8Array): { bytes: Uint8Array; con
   const writeTag=(offset:number,value:string)=>{for(let i=0;i<value.length;i++)result[offset+i]=value.charCodeAt(i);};
   writeTag(0,"RIFF");output.setUint32(4,result.length-8,true);writeTag(8,"WAVE");writeTag(12,"fmt ");output.setUint32(16,16,true);output.setUint16(20,1,true);output.setUint16(22,channels,true);output.setUint32(24,sampleRate,true);output.setUint32(28,sampleRate*align,true);output.setUint16(32,align,true);output.setUint16(34,bits,true);writeTag(36,"data");output.setUint32(40,align,true);
   if(bits===8)result.fill(128,44,44+align);
-  return {bytes:result,conversion:{kind:"empty-pcm-silence",sourceFrames:0,runtimeFrames:1,channels,sampleRateHz:sampleRate,bitsPerSample:bits,peak:0}};
+  return {bytes:result,conversion:{kind:"empty-pcm-silence",sourceFrames:0,runtimeFrames:1,channels,sampleRateHz:sampleRate,bitsPerSample:bits,peak:0,...(headerOnly?{sourceDataChunkMissing:true as const}:{})}};
 }
 
 /** Exact PCM RIFF duration for source station-cue scheduling. */

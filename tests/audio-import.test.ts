@@ -13,4 +13,10 @@ describe('browser WAV compatibility',()=>{
   expect(normalizeBrowserWav(result.bytes).bytes).toBe(result.bytes);
  });
  it('does not rewrite populated WAV or arbitrary bytes',()=>{const source=new Uint8Array([1,2,3]);expect(normalizeBrowserWav(source)).toEqual({bytes:source});});
+ it('retains header-only legacy placeholders as silence without accepting unsupported formats or changing source bytes',()=>{
+  const source=Buffer.from('524946461c00000057415645666d74201000000001000100112b0000112b000001000800','hex'),before=Buffer.from(source),result=normalizeBrowserWav(source);
+  expect(result.conversion).toMatchObject({kind:'empty-pcm-silence',sourceFrames:0,runtimeFrames:1,channels:1,sampleRateHz:11025,bitsPerSample:8,sourceDataChunkMissing:true});expect(source).toEqual(before);expect(result.bytes[44]).toBe(128);
+  const unsupported=Buffer.from(source);unsupported.writeUInt16LE(3,20);expect(()=>normalizeBrowserWav(unsupported)).toThrow('Unsupported empty WAV format');
+  const populated=Buffer.from(result.bytes);populated[44]=200;expect(normalizeBrowserWav(populated).bytes).toBe(populated);
+ });
 });

@@ -59,7 +59,7 @@ Explicit authoring accepts a JSON `{sources:[{path,sha256,kind,evidence}]}` plan
 node --import tsx tools/bulk/prepare-source-media.ts <source-library> <pinned-plan.json> <fresh-saved-directory>
 ```
 
-Images use Sharp without resizing/redrawing. Audio authoring accepts the selected MS/IMA ADPCM sources and uses FFmpeg for complete PCM16 decoding at the native rate/channels, without trimming, filtering or gain. Save `provenance.json`, inspect the results and register only the reviewed mappings; normal conversion/publication never invokes this authoring command. The source library can be a caller-selected symlink, while content-selected child paths remain confined regular files.
+Images use Sharp without resizing/redrawing. Audio authoring accepts the selected MS/IMA ADPCM sources and uses FFmpeg for complete PCM16 decoding at the native rate/channels, without trimming, filtering or gain. Explicit empty PCM placeholders, including the exact complete 36-byte format-only header with no data chunk, use the existing one-silent-frame normalization at source rate/channels/bit depth; no recording is invented. Saved recoveries retain an individual method so silence preparation is not mislabeled as ADPCM decoding. Save `provenance.json`, inspect the results and register only the reviewed mappings; normal conversion/publication never invokes this authoring command. The source library can be a caller-selected symlink, while content-selected child paths remain confined regular files.
 
 To restore only missing original source cue/marker records from a fresh saved conversion, use a plan pinning owner manifests and each selected result/normalized document:
 
