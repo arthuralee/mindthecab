@@ -26,6 +26,17 @@ With Track
 150,.stop 0,.dikeend 0,.announce arrival.wav
 `;
 describe('CSV source adapter to shared route IR',()=>{
+ it('uses native built-in SigF fallback indices with their source pose and section offset',()=>{
+  const route=importCsvRoute(source.replace('Signal(31).Load Culver\\Elevated\\El_SignalSingleG.animated','').replace('.SigF 31;1;2;3','.SigF 2;1;-1;-1;90;10;20'),options);
+  expect(route.routeSignals![0]).toMatchObject({modelIndex:2,sectionIndex:1,sectionOffset:1,clearAspect:4,departureStopId:route.serviceStops[0].id,genericPosition:{xMeters:-1,yMeters:4.8,yawRadians:Math.PI/2,pitchRadians:Math.PI/18,rollRadians:Math.PI/9}});
+  expect(route.report.diagnostics.some(d=>d.code==='SOURCE_NATIVE_SIGNAL_PRESENTATION')).toBe(true);
+  expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);
+ });
+ it('matches native rejection of an undeclared non-default head without inventing its signal semantics',()=>{
+  const route=importCsvRoute(source.replace('Signal(31).Load Culver\\Elevated\\El_SignalSingleG.animated',''),options);
+  expect(route.routeSignals).toEqual([]);expect(route.sourceOperations.sections).toEqual([{positionMeters:50,aspects:[0,2,4],sourceLine:16}]);
+  expect(route.report.diagnostics.some(d=>d.code==='SOURCE_NATIVE_INVALID_SIGNAL_REFERENCE')).toBe(true);
+ });
  it('retains Doppler ambient source position and native 15m radius independently of announcements',()=>{
   const route=importCsvRoute(source+'175,.Doppler station.wav;2;3\n',options);
   expect(route.sourceOperations.ambientSounds).toEqual([{id:'ambient-19',positionMeters:175,path:'station.wav',xMeters:2,yMeters:3,radiusMeters:15,sourceLine:19}]);

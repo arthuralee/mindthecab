@@ -55,7 +55,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  const parsed=tokenizeCsvRoute(text),end=options.endMeters??Math.max(...tokenizeCsvRoute(text).operations.map(o=>o.distanceMeters),0)+25;
  const extra:ImportDiagnostic[]=[];
  const note=(operation:CsvSourceOperation,code:string,message:string,severity:ImportDiagnostic['severity']='warning')=>extra.push({file:options.sourceFile,line:operation.line,scope:operation.distanceMeters<=end?'service':'outside-service',severity,code,message});
- const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[],ambientSounds:NonNullable<CsvNormalizedRoute['sourceOperations']['ambientSounds']>=[];
+ const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],nativeSignalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[],ambientSounds:NonNullable<CsvNormalizedRoute['sourceOperations']['ambientSounds']>=[];
  const objectKinds=new Set(['rail','walll','wallr','dikel','diker','ground','back','freeobj','forml','formr','formcl','formcr','roofl','roofr','roofcl','roofcr','crackl','crackr']);
  const declarations=parsed.declarations.filter(d=>objectKinds.has(d.name)||/^pole:\d+$/.test(d.name));
  const exactSource=options.sourceSha256==='fd4c76b49dde06c079c646c4a5b79d5a213d7fc4e695ed8941c2f7e6313cc3a2';
@@ -99,7 +99,12 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   if(name==='section') {if(distanceMeters<=end){const aspects=args.map(Number);if(!aspects.length||!aspects.every(Number.isFinite))throw new Error(`CSV line ${line}: invalid section aspects`);sections.push({positionMeters:distanceMeters,aspects,sourceLine:line});}continue;}
   if(name==='signal'||name==='sig'){if(distanceMeters<=end)sections.push({positionMeters:distanceMeters,aspects:nativeSignalAspects(Number(args[0]||-2)),sourceLine:line});commands.push(operation);continue;}
   if(name==='sigf') {
-   if(distanceMeters<=end){const model=Number(args[0]),sectionOffset=Number(args[1]||0);if(!Number.isInteger(model)||model<0||!Number.isInteger(sectionOffset)||!args.slice(2).every(value=>Number.isFinite(Number(value||0))))throw new Error(`CSV line ${line}: invalid signal index, section offset or coordinates`);const definition=parsed.signals[model];if(!definition)throw new Error(`CSV line ${line}: missing signal definition ${model}`);
+   if(distanceMeters<=end){const model=Number(args[0]),sectionOffset=Number(args[1]||0);if(!Number.isInteger(model)||model<0||!Number.isInteger(sectionOffset)||!args.slice(2).every(value=>Number.isFinite(Number(value||0))))throw new Error(`CSV line ${line}: invalid signal index, section offset or coordinates`);const definition=parsed.signals[model];
+    if(!definition){
+     if(model<=8){nativeSignalData.push(operation);note(operation,'SOURCE_NATIVE_SIGNAL_PRESENTATION',`Undeclared SigF model ${model} uses the native built-in compatibility head; source section binding and pose retained with disclosed generic artwork.`);}
+     else note(operation,'SOURCE_NATIVE_INVALID_SIGNAL_REFERENCE',`Native OpenBVE rejects undeclared signal model ${model}; this head creates no signal binding. Separate source sections remain intact.`);
+     continue;
+    }
     const key=100000000+model;declarations.push({section:'object',name:'freeobj',index:key,value:definition.path,line:definition.line});
     commands.push({name:'freeobj',args:['0',String(key),args[2]||'0',args[3]||'0',args[4]||'0',args[5]||'0',args[6]||'0'],distanceMeters,line});signalData.push(operation);
    }continue;
@@ -121,6 +126,14 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  for(const block of normalized.geometry){let cant=0;for(const curve of curves)if(curve.distanceMeters<=block.startMeters) cant=Math.abs(Number(curve.args[1]||0))*.001*Math.sign(Number(curve.args[0]||0));if(cant!==0)block.cantMeters=cant;}
  const signalOperations:CsvNormalizedRoute['sourceOperations']['signals']=[];
  normalized.routeSignals??=[];
+ for(const signal of nativeSignalData){
+  const order=parsed.operations.indexOf(signal),sectionOffset=Number(signal.args[1]||0);
+  const sectionIndex=parsed.operations.slice(0,order).filter(operation=>['section','signal','sig'].includes(operation.name)).length+sectionOffset;
+  const section=sections[sectionIndex-1],clearAspect=section?Math.max(...section.aspects):sectionIndex===0?4:0;
+  const y=Number(signal.args[3]||0);
+  normalized.routeSignals.push({id:`source-native-sigf-${signal.line}-${signal.args[0]}`,positionMeters:signal.distanceMeters,clearAspect,sectionIndex,sectionOffset,modelIndex:Number(signal.args[0]),sourceLine:signal.line,
+   genericPosition:{xMeters:Number(signal.args[2]||0),yMeters:y<0?4.8:y,yawRadians:Number(signal.args[4]||0)*Math.PI/180,pitchRadians:Number(signal.args[5]||0)*Math.PI/180,rollRadians:Number(signal.args[6]||0)*Math.PI/180}});
+ }
  for(const signal of signalData){
   const modelIndex=Number(signal.args[0]),assetId=`freeobj:${100000000+modelIndex}`;
   const placement=normalized.placements.find(p=>p.assetId===assetId&&p.sourceLine===signal.line&&p.positionMeters===signal.distanceMeters);

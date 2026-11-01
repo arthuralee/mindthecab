@@ -28,6 +28,14 @@ Native semicolon chainage annotations are retained. The malformed optional pole 
 
 The six-file source-expansion/parser/converter check passes **34 tests**, and application typechecking passes. The complete main-document syntax audit now accepts **37/40** source documents. Two LOHAS Park documents reference the absent `TKL_up_plugin.inc`, and the Disneyland depot document contains a station statement followed by an extra `()`; those remain unresolved source input issues rather than silent repairs. Private evidence: `batch/reports/expanded-syntax-audit.json`.
 
+## Native compatibility signal references
+
+The CSV adapter now handles undeclared SigF indices 0–8 using OpenBVE’s documented built-in compatibility fallback, retaining source section offsets, departure holds and the actual head pose. These use the already disclosed generic signal artwork. New optional pose data positions those generic heads; older packages retain their existing presentation.
+
+For an undeclared index beyond the built-in range, the adapter records native rejection and does not invent a head or a signal binding. Separate authored sections remain intact. This follows `Track.cs` and the nine-entry compatibility signal table in the pinned OpenBVE source; it is distinct from guessing the meaning of an unknown animated state expression, which still fails.
+
+Five focused CSV, generic-head, signal-state and bulk-publication files pass **42 tests**, including non-default source pose, exact section offset/departure binding and native invalid-reference behavior. Typechecking passes. Saved packages and source byte hashes are unchanged at this work-area checkpoint.
+
 ## Work remaining
 
-The first restored text pass is a parser work area, not completed route conversion or a remaster. Missing signal definitions and native operations still need resolution and a fresh full import. Use new converted/report roots and preserve the first audited pass and the original archives. In particular, optional-resource omission approval does not justify dropping references that were merely wrapped incorrectly.
+The first restored text pass is a parser work area, not completed route conversion or a remaster. Native buffer/destination operations and remaining source input issues still need resolution and a fresh full import. Use new converted/report roots and preserve the first audited pass and the original archives. In particular, optional-resource omission approval does not justify dropping references that were merely wrapped incorrectly.

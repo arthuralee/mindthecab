@@ -13,6 +13,8 @@ export interface RouteSignalDefinition {
   sectionOffset?: number;
   sectionIndex?: number;
   modelParts?: {rule:AnimatedStateRule;stateCount:number}[];
+  /** Source pose for a native compatibility head without a packaged mesh. */
+  genericPosition?: {xMeters:number;yMeters:number;yawRadians:number;pitchRadians:number;rollRadians:number};
 }
 export interface RouteSignalState {
   id: string;
