@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "id": "test-emu",
-  "buildId": "fixture-209cf07d44511485722c",
+  "buildId": "fixture-f722e97d038625bb6bfc",
   "resources": {
     "cab": {
       "url": "/content/trains/test-emu/cab.gltf",
@@ -67,7 +67,7 @@
     "maxBrakeNotch": 3
   },
   "provenance": {
-    "sourceBuildId": "fixture-209cf07d44511485722c",
+    "sourceBuildId": "fixture-f722e97d038625bb6bfc",
     "tool": "tools/fixtures/build.ts",
     "approvedStudy": "Authored functional test fixture; no real-world fidelity claim.",
     "sourceHashes": {
@@ -81,7 +81,7 @@
       "tools/remaster/meshPrimitives.ts": "b1b806fa6b2a6f9d7223f1fb27d7636b929918cc996128617a087ef8a8c09788",
       "src/import/gltf.ts": "a8c506a811d757de790406f38ede7dea17e84f1edbf1155221a5143977d30ce1",
       "src/import/track.ts": "32aa4584030c8a7679665f042c2175d5fc29f01909e72c1444c98112626805e5",
-      "src/import/train.ts": "886ec84c5be7f10a1de404f91848d6cb03076b6341577ae0d34000a8194da045"
+      "src/import/train.ts": "9c505a84f444601b90128e7e0edbf452d7b68a27ab86033fbd0c9763b1e798e3"
     }
   }
 }

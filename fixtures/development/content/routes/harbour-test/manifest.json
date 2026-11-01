@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "buildId": "fixture-209cf07d44511485722c",
+  "buildId": "fixture-f722e97d038625bb6bfc",
   "sources": [
     {
       "path": "plan.json",
@@ -44,7 +44,7 @@
     },
     {
       "path": "src/import/train.ts",
-      "sha256": "886ec84c5be7f10a1de404f91848d6cb03076b6341577ae0d34000a8194da045"
+      "sha256": "9c505a84f444601b90128e7e0edbf452d7b68a27ab86033fbd0c9763b1e798e3"
     }
   ],
   "referenceCommit": "repository-owned-development-fixture",
@@ -77,7 +77,7 @@
     {
       "url": "/content/routes/harbour-test/service.json",
       "bytes": 42181,
-      "sha256": "4c83293bca5d49b6555ebfd056e5dc3c63824297e9e78da0a7883e9663915416"
+      "sha256": "1a9531e76d029d493333ef577e7721c86b344f44b99b4aec1e36b51cbb7794d3"
     }
   ],
   "variants": {

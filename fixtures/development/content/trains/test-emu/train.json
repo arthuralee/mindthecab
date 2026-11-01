@@ -52,8 +52,8 @@
     "powerDown": 0.1,
     "brakeUp": 0.2,
     "brakeDown": 0.1,
-    "motorBrakeUp": 0.2,
-    "motorBrakeDown": 0.1
+    "motorBrakeUp": 0,
+    "motorBrakeDown": 0
   },
   "jerk": {
     "powerUp": 1,
