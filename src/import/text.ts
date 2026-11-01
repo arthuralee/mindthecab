@@ -5,6 +5,13 @@ export function decodeLegacy(bytes: Uint8Array): {
   text: string;
   encoding: string;
 } {
+  // A BOM is authoritative. Do not reinterpret malformed Unicode as Big5.
+  if (bytes[0] === 0xff && bytes[1] === 0xfe)
+    return { text: new TextDecoder("utf-16le", { fatal: true }).decode(bytes), encoding: "utf-16le" };
+  if (bytes[0] === 0xfe && bytes[1] === 0xff)
+    return { text: new TextDecoder("utf-16be", { fatal: true }).decode(bytes), encoding: "utf-16be" };
+  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf)
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), encoding: "utf-8" };
   try {
     return {
       text: new TextDecoder("utf-8", { fatal: true }).decode(bytes),

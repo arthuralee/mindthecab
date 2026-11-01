@@ -1,5 +1,6 @@
 import {parseAnimatedParts,compileAnimatedSignalModel} from './animated';
 import {nativeSignalAspects} from './nativeSignals';
+import {csvExpressions,csvCommand} from './csvSyntax';
 import {importRouteCommands,type RouteImportOptions,type NormalizedRoute} from './route';
 import type {RouteCommand,RouteDeclaration} from './text';
 import type {ImportDiagnostic} from '../content/imported';
@@ -23,16 +24,16 @@ export function tokenizeCsvRoute(text:string) {
  for(const [lineIndex,raw]of text.replace(/^\uFEFF/,'').split(/\r?\n/).entries()) {
   const line=lineIndex+1;
   if(raw.trim().startsWith(';')||!raw.trim())continue;
-  if(raw.includes('$'))throw new Error(`CSV line ${line}: unsupported macro; expand and review source before import`);
-  for(const expression of raw.split(',')) {
+  if(/^\s*\$/.test(raw))throw new Error(`CSV line ${line}: unsupported macro; expand and review source before import`);
+  for(const expression of csvExpressions(raw,line,section)) {
    const token=expression.trim();if(!token||token.startsWith(';'))continue;
    const withSection=/^with\s+(\w+)$/i.exec(token);if(withSection){section=withSection[1].toLowerCase();continue;}
    if(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(token)) {const next=Number(token);if(next<0)throw new Error(`CSV line ${line}: negative chainage`);if(next<distance&&raw.indexOf(expression)>0)diagnostics.push({line,message:`Inline chainage ${distance}→${next} preserved using native expression semantics; source contains a backwards position token.`});distance=next;continue;}
-   const match=/^(?:(\w+)\.)?\.?([a-z][\w]*)(?:\s*\((\d+(?:\s*;\s*\d+)?)\))?(?:\.load)?(?:\s+(.*))?$/i.exec(token);
+   const match=csvCommand(token,section,line);
    if(!match) {if(section==='track')throw new Error(`CSV line ${line}: malformed expression ${token}`);continue;}
-   const namespace=(match[1]??section).toLowerCase(),name=match[2].toLowerCase(),index=Number((match[3]??'0').split(';')[0]),value=(match[4]??'').trim();
-   if(match[3]?.includes(';')&&(namespace!=='structure'||name!=='pole'))throw new Error(`CSV line ${line}: unsupported multi-index declaration ${token}`);
-   if(namespace==='structure'&&name==='pole')declarations.push({section:'object',name:`pole:${index}`,index:Number(match[3]?.split(';')[1]??0),value:value.split(';')[0],line});
+   const {namespace,name,index,value,indices}=match;
+   if(indices.includes(';')&&(namespace!=='structure'||name!=='pole'))throw new Error(`CSV line ${line}: unsupported multi-index declaration ${token}`);
+   if(namespace==='structure'&&name==='pole')declarations.push({section:'object',name:`pole:${index}`,index:Number(indices.split(';')[1]??0),value:value.split(';')[0],line});
    else if(namespace==='track')operations.push({name,args:value.split(';').map(x=>x.trim()),distanceMeters:distance,line});
    else if((name==='signal'&&(namespace!=='route'||/^signal\s*\(/i.test(token)))||namespace==='signal'){const [path,glowPath]=value.split(';').map(v=>v.trim());signals[index]={path,...(glowPath?{glowPath}:{}),line};}
    else if(namespace==='texture'&&(name==='background'||name==='back'))declarations.push({section:'object',name:'back',index,value:value.split(';')[0],line});
