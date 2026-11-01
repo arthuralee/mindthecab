@@ -20,6 +20,8 @@ node --import tsx tools/content/preview.ts fixtures/development 5193 --isolated
 
 Run the fast check independently; it starts and closes its own isolated server on an available port and uses Playwright's pinned headless Chromium. `BROWSER_EXECUTABLE` optionally selects an installed Chrome executable.
 
+Each content preview owns a separate temporary Vite dependency cache, including fixture checks. Starting a preview must not overwrite the normal game's `node_modules/.vite` cache: that can leave its existing pages requesting incompatible shader chunks with `504 (Outdated Optimize Dep)`. Preview caches survive internal server restarts and are removed when the preview closes. `--cache-dir <directory>` instead retains an explicit cache; use an exclusive ignored directory. If an older preview already corrupted the running game's cache, restart that dev server and reload the affected page once.
+
 ```sh
 npm run test:fixture
 ```

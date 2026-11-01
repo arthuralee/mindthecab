@@ -21,7 +21,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Author/stage/activate a saved photographic cab sibling | `tools/remaster/photo-cab.ts author|stage|activate`; [explicit inputs, compatibility and current candidates](remaster/photo-cabs.md) |
 | Check full-service semantics and driving | `npm run bulk:verify-services` |
 | Verify the installed library | `npm run verify:library` |
-| Preview any saved complete stage or partial owner overlay | `node --import tsx tools/content/preview.ts <saved-public-root> [port] [--isolated] [--cache-dir <directory>]`; use a separate ignored cache directory for concurrent previews to avoid stale shader/dependency imports |
+| Preview any saved complete stage or partial owner overlay | `node --import tsx tools/content/preview.ts <saved-public-root> [port] [--isolated] [--cache-dir <directory>]`; each preview automatically owns a separate temporary Vite cache, removed on close. An explicit cache directory is retained and must be exclusive to that preview; never use the running game's `node_modules/.vite`. |
 | Measure any normalized train's acceleration and braking | `node --import tsx tools/content/benchmark-train.ts <train.json> [target-kmh] [new-report.json]` |
 | Author periodic normal/ORM maps into a fresh directory | `node tools/remaster/author-material-maps.mjs <new-output-directory> [size] [tile,concrete,paint,timber]` |
 | Upload selected owners to hosting | `npm run upload:content:dry-run -- --launch <launch-id>`; repeat `--launch` to select more services |
