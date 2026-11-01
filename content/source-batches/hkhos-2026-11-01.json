@@ -177,5 +177,37 @@
     "report": "reference-content/hkhos-import-2026-11-01/batch/reports-v6/verification.json",
     "sourceAndOperatingEvidence": "reference-content/hkhos-import-2026-11-01/batch/reports-v6/correction-verification.json",
     "status": "original-package-review-pending"
+  },
+  "playableOriginals": {
+    "status": "installed-locally",
+    "scope": "personal-use-local-only",
+    "mainRouteVariants": 40,
+    "trainConfigurations": 23,
+    "serviceCombinations": 88,
+    "routeFamilies": 10,
+    "trainFamilies": 7,
+    "fullDrivingChecks": 88,
+    "uniqueDrivingReplays": 50,
+    "browserLaunchChecks": 88,
+    "browserMovingTrainChecks": 23,
+    "browserAudioFilesChecked": 302,
+    "existingDefaultPreserved": true,
+    "existingOwnersPreserved": 22,
+    "localCatalogLaunches": 233,
+    "report": "docs/reports/hkhos-playable-originals.md",
+    "privateEvidence": "reference-content/hkhos-import-2026-11-01/playable-publication/verified-originals.json",
+    "installationEvidence": "reference-content/hkhos-import-2026-11-01/library-install/activation.json",
+    "remasterStarted": false,
+    "remotePublication": false,
+    "sourceBoundGeometryRepair": {
+      "owners": 13,
+      "meshes": 103,
+      "faces": 334,
+      "remainingCorrections": 0,
+      "skipped": 0
+    },
+    "localCatalogPinnedFiles": 38682,
+    "geometryEvidence": "reference-content/hkhos-import-2026-11-01/quad-stage/activation.json",
+    "finalPreservationEvidence": "reference-content/hkhos-import-2026-11-01/playable-publication/final-preservation.json"
   }
 }
