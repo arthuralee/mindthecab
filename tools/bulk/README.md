@@ -1,5 +1,25 @@
 # Source dependency preflight
 
+## Explicit playable publication
+
+For separately downloaded batches, pass a source-bound `BulkPublicationPlan` instead of relying on legacy folder/name matching. The plan selects route/train IDs, exact source paths and byte hashes, explicit original family metadata and documented compatible pairs. A required source-folder mismatch needs a documented override naming that exact old folder. Unknown/missing IDs, changed pins, unsafe family metadata, undocumented pairings and operating-data patches fail. Other selected-source compatibility and dependency gates remain active. Source choices, scope and corrections remain in each variant's import evidence.
+
+```sh
+node --import tsx tools/bulk/publish.ts --converted-root <saved-conversion> --public-root <separate-public-root> --plan <publication-plan.json> --report-directory <new-reports> --dry-run
+```
+
+Remove `--dry-run` to package into the selected local root after inspecting the report. This performs no hosting upload. `--incremental` retains unrelated catalog entries when publishing a deliberate overlay; independent new-batch review should use its own root first. Plan-selected families are explicit, so they cannot be merged into similarly named older editions by legacy family inference. Default commands retain legacy behavior when no plan is supplied. `content/source-batches/hkhos-playable-publication.json` is the authored local HKHOS selection; it is not application/runtime configuration.
+
+Regression checks: `npx vitest run tests/bulk-publication-plan.test.ts tests/bulk-publish.test.ts`.
+
+Check every selected launch in a published independent batch, rather than the legacy first pairing per route:
+
+```sh
+node --import tsx tools/bulk/verify-services.ts --public-root <saved-public-root> --converted-root <saved-conversion> --plan <publication-plan.json> --replay-all --driver conservative --report <new-report.json>
+```
+
+This compares source stops, complete extent, published operating fields, source provenance and retained train handling for every launch. Only exact operating/handling signatures share full-driving replay evidence; artwork and train identity are excluded from that signature. The conservative offline driver uses ordinary door, power and service-brake commands, including zero-dwell terminal door service, without editing physics, state, schedules or source handling. It uses a lower approach speed and full service braking because the existing developer assistant's fixed braking estimate can overshoot other formations. The standard driver remains the default. Browser loading, visual review, listening and native plugin fidelity are separate checks. Progress and failures are retained per launch.
+
 Bulk conversion distinguishes a genuinely absent file from a stale folder reference. It first uses the strict case-insensitive package resolver. On failure it inventories same-basename candidates **inside that railway package**, recording paths and SHA-256 hashes. Basename matches never become implicit substitutions, including a single match. Absolute paths, package escapes, symlinks and ambiguous case-insensitive paths retain the strict resolver's rejection behavior. This runs offline; no player/runtime lookup changes are involved.
 
 New route results record `dependencyAudit` with missing, relocated, ambiguous, recovered or recovery-conflict findings. Used declarations, backgrounds, nested textures/animated objects and route media are tracked; findings on unused declarations remain informational. Asset-cache reuse carries findings into later variants and upgrades their usage when needed. Genuinely absent optional resources keep the existing authorized fallback policy.

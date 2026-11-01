@@ -1,0 +1,1557 @@
+{
+  "schemaVersion": 1,
+  "scope": "personal-use-local-only",
+  "userEvidence": "Arthur: “ok go ahead. do all of them” — package and test all route variants locally, preserving the existing library. Earlier: “Accept terms; keep this work local”.",
+  "routes": {
+    "route-3ab0d397d76ffb37": {
+      "sourcePath": "Routes/hkhos-disneyland-hmmsim/railway/route/From DisneyLand Resort to Siu Ho Wan Depot (Night).csv",
+      "sourceSha256": "c51ff5d9d082225da8085b1a4c100b1f5c37f7af8a7274596526a9ad3b71ca0a",
+      "metadata": {
+        "title": "Disneyland → Siu Ho Wan Depot · Night",
+        "familyId": "hkhos-disneyland",
+        "familyTitle": "Disneyland Resort Line · HKHOS",
+        "baseFamilyId": "hkhos-disneyland",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-disneyland-hmmsim-m-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-disneyland-hmmsim/railway/route/From DisneyLand Resort to Siu Ho Wan Depot (Night).csv"
+        }
+      ]
+    },
+    "route-4cf3e62272439ef5": {
+      "sourcePath": "Routes/hkhos-disneyland-hmmsim/railway/route/From Disneyland Resort to Sunny Bay (Day).csv",
+      "sourceSha256": "4b731a5f69c6629ca26c05d4c17fdbd4f8b8fda553ad8d75cbe04ed5f2413696",
+      "metadata": {
+        "title": "Disneyland → Sunny Bay · Day",
+        "familyId": "hkhos-disneyland",
+        "familyTitle": "Disneyland Resort Line · HKHOS",
+        "baseFamilyId": "hkhos-disneyland",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-disneyland-hmmsim-m-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-disneyland-hmmsim/railway/route/From Disneyland Resort to Sunny Bay (Day).csv"
+        }
+      ]
+    },
+    "route-d948ecd9815fdc7f": {
+      "sourcePath": "Routes/hkhos-east-kowloon/railway/route/From Rumsey to Diamond Hill.csv",
+      "sourceSha256": "8589758055ff624262dd79079baa55c7a7811639b9cf7bcc066f14c994ca0cb0",
+      "metadata": {
+        "title": "Rumsey → Diamond Hill · 2017",
+        "familyId": "hkhos-east-kowloon",
+        "familyTitle": "East Kowloon Line (fictional) · HKHOS",
+        "baseFamilyId": "hkhos-east-kowloon",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-east-kowloon-initial-train-configuration",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-east-kowloon/railway/route/From Rumsey to Diamond Hill.csv"
+        }
+      ]
+    },
+    "route-b9bc0cfe62a455a5": {
+      "sourcePath": "Routes/hkhos-east-rail/railway/route/From Lo Wu to Hung Hom (SP1900).csv",
+      "sourceSha256": "ee157eee60b2bcc4a64187ee2183462e3a721e199f0a354992858df07d82915a",
+      "metadata": {
+        "title": "Lo Wu → Hung Hom · 2017",
+        "familyId": "hkhos-east-rail",
+        "familyTitle": "East Rail Line · HKHOS",
+        "baseFamilyId": "hkhos-east-rail",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-east-rail-eal-sp1900",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-east-rail/railway/route/From Lo Wu to Hung Hom (SP1900).csv"
+        }
+      ]
+    },
+    "route-7c8cc7aa6b2d380e": {
+      "sourcePath": "Routes/hkhos-island/railway/route/From Kennedy Town TBS to Chai Wan (C-Train).csv",
+      "sourceSha256": "b560cd9699117ce9c5342d4d6a92a1ef7ea2b75d24c4827e1179cd82a71918ea",
+      "metadata": {
+        "title": "Kennedy Town siding → Chai Wan · 2020 · C-Train",
+        "familyId": "hkhos-island",
+        "familyTitle": "Island Line · HKHOS",
+        "baseFamilyId": "hkhos-island",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-island-c-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-island/railway/route/From Kennedy Town TBS to Chai Wan (C-Train).csv"
+        }
+      ]
+    },
+    "route-1a6d548106e40535": {
+      "sourcePath": "Routes/hkhos-island/railway/route/From Kennedy Town TBS to Chai Wan (K-Train).csv",
+      "sourceSha256": "1629beb3aee3cb96561c13a1206d4f722da2ced129df92b13d54ec7e54d7b092",
+      "metadata": {
+        "title": "Kennedy Town siding → Chai Wan · 2020 · K-Train",
+        "familyId": "hkhos-island",
+        "familyTitle": "Island Line · HKHOS",
+        "baseFamilyId": "hkhos-island",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-island-k-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-island/railway/route/From Kennedy Town TBS to Chai Wan (K-Train).csv"
+        }
+      ]
+    },
+    "route-f1c7b4c823c219e5": {
+      "sourcePath": "Routes/hkhos-kwun-tong-2022/HKHOS 2022 Edition - MTR Kwun Tong Line (CHH-WHA)/Railway/Route/HKHOS/港鐵觀塘綫 (彩虹至黃埔).csv",
+      "sourceSha256": "1e14ac441af27987045cc14ab4df950bc8d50611b5d37113c85101adec62bf24",
+      "metadata": {
+        "title": "Choi Hung → Whampoa · 2022",
+        "familyId": "hkhos-kwun-tong",
+        "familyTitle": "Kwun Tong Line · HKHOS",
+        "baseFamilyId": "hkhos-kwun-tong",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-island-c-train",
+          "reason": "The source Route.Comment explicitly recommends URL M-Train or C-Train; its Test-Train default is not bundled. Select the supplied HKHOS eight-car URL C-Train with its original handling and recordings.",
+          "evidence": "Routes/hkhos-kwun-tong-2022/HKHOS 2022 Edition - MTR Kwun Tong Line (CHH-WHA)/Railway/Route/HKHOS/港鐵觀塘綫 (彩虹至黃埔).csv",
+          "requiredFolderOverride": {
+            "folder": "Test-Train",
+            "reason": "The source Route.Comment explicitly recommends URL M-Train or C-Train; its Test-Train default is not bundled. Select the supplied HKHOS eight-car URL C-Train with its original handling and recordings.",
+            "evidence": "Routes/hkhos-kwun-tong-2022/HKHOS 2022 Edition - MTR Kwun Tong Line (CHH-WHA)/Railway/Route/HKHOS/港鐵觀塘綫 (彩虹至黃埔).csv"
+          }
+        }
+      ]
+    },
+    "route-91c89f96120dbc53": {
+      "sourcePath": "Routes/hkhos-kwun-tong-trial/HKHOS KTL 2018 Edition Trial/Railway/Route/Choi Hung to Whampoa.csv",
+      "sourceSha256": "f6fd2fe9b80ce117af1e0b482e8ceaaf6ddf882c7fc804c3cd855e3a70cb7806",
+      "metadata": {
+        "title": "Choi Hung → Whampoa · 2018 trial",
+        "familyId": "hkhos-kwun-tong",
+        "familyTitle": "Kwun Tong Line · HKHOS",
+        "baseFamilyId": "hkhos-kwun-tong",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-east-kowloon-initial-train-configuration",
+          "reason": "The source default requests an eight-car URL M-Train but excludes that folder. Select the supplied HKHOS eight-car M-Stock player configuration explicitly for local training; its source handling and recordings are retained.",
+          "evidence": "Routes/hkhos-kwun-tong-trial/HKHOS KTL 2018 Edition Trial/Railway/Route/Choi Hung to Whampoa.csv",
+          "requiredFolderOverride": {
+            "folder": "MTR URL M-Train EMU",
+            "reason": "The source default requests an eight-car URL M-Train but excludes that folder. Select the supplied HKHOS eight-car M-Stock player configuration explicitly for local training; its source handling and recordings are retained.",
+            "evidence": "Routes/hkhos-kwun-tong-trial/HKHOS KTL 2018 Edition Trial/Railway/Route/Choi Hung to Whampoa.csv"
+          }
+        }
+      ]
+    },
+    "route-20217554c8dd7849": {
+      "sourcePath": "Routes/hkhos-north-island-hmmsim/railway/route/Tamar to Po Lam (C-Train).csv",
+      "sourceSha256": "26323067c0d8241f508421f7a22e02169ffe6fa1c0338545f90c81fbc098124e",
+      "metadata": {
+        "title": "Tamar → Po Lam · 2020 mobile edition · C-Train",
+        "familyId": "hkhos-north-island",
+        "familyTitle": "North Island Line (fictional) · HKHOS",
+        "baseFamilyId": "hkhos-north-island",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-north-island-hmmsim-c-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-north-island-hmmsim/railway/route/Tamar to Po Lam (C-Train).csv"
+        }
+      ]
+    },
+    "route-4b40c27137843fb6": {
+      "sourcePath": "Routes/hkhos-north-island-hmmsim/railway/route/Tamar to Po Lam (K-Train).csv",
+      "sourceSha256": "2cfe2dd7ea126a64d0e8ee0c71924d59b6741ac4c460aebce3611bc62f5cb7da",
+      "metadata": {
+        "title": "Tamar → Po Lam · 2020 mobile edition · K-Train",
+        "familyId": "hkhos-north-island",
+        "familyTitle": "North Island Line (fictional) · HKHOS",
+        "baseFamilyId": "hkhos-north-island",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-north-island-hmmsim-k-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-north-island-hmmsim/railway/route/Tamar to Po Lam (K-Train).csv"
+        }
+      ]
+    },
+    "route-545906e11b03e187": {
+      "sourcePath": "Routes/hkhos-north-island-openbve/Railway/Route/HKHOS/北港島綫上行（添馬調頭路軌→寶琳） -  無對頭車版本.csv",
+      "sourceSha256": "4f7efacf3830839350fb091bf235f80881b8a68c64da769f9bb875bd98ec8d6e",
+      "metadata": {
+        "title": "Tamar siding → Po Lam · 2020 · without opposing trains",
+        "familyId": "hkhos-north-island",
+        "familyTitle": "North Island Line (fictional) · HKHOS",
+        "baseFamilyId": "hkhos-north-island",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-north-island-hmmsim-k-train",
+          "reason": "Source Route.Comment recommends URL Q-Train/K-Train. The companion HKHOS North Island download supplies this eight-car K-Train; no Q-Train is invented.",
+          "evidence": "Routes/hkhos-north-island-openbve/Railway/Route/HKHOS/北港島綫上行（添馬調頭路軌→寶琳） -  無對頭車版本.csv"
+        }
+      ]
+    },
+    "route-3749e52de3eec30f": {
+      "sourcePath": "Routes/hkhos-north-island-openbve/Railway/Route/HKHOS/北港島綫上行（添馬調頭路軌→寶琳）.csv",
+      "sourceSha256": "8e7accf03686851f14f1adfac05678a5125976ac4e814652724445dab85de53c",
+      "metadata": {
+        "title": "Tamar siding → Po Lam · 2020 · original",
+        "familyId": "hkhos-north-island",
+        "familyTitle": "North Island Line (fictional) · HKHOS",
+        "baseFamilyId": "hkhos-north-island",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-north-island-hmmsim-k-train",
+          "reason": "Source Route.Comment recommends URL Q-Train/K-Train. The companion HKHOS North Island download supplies this eight-car K-Train; no Q-Train is invented.",
+          "evidence": "Routes/hkhos-north-island-openbve/Railway/Route/HKHOS/北港島綫上行（添馬調頭路軌→寶琳）.csv"
+        }
+      ]
+    },
+    "route-6a08ade093a8edb3": {
+      "sourcePath": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to LOHAS Park (C-Train).csv",
+      "sourceSha256": "2739a689e915b7837d23a09f9b512a8892ebba815748529f60732eb5e5d82d40",
+      "metadata": {
+        "title": "North Point siding → LOHAS Park · 2020 · C-Train",
+        "familyId": "hkhos-tseung-kwan-o",
+        "familyTitle": "Tseung Kwan O Line · HKHOS",
+        "baseFamilyId": "hkhos-tseung-kwan-o",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tseung-kwan-o-c-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to LOHAS Park (C-Train).csv"
+        }
+      ]
+    },
+    "route-84201807a42f0879": {
+      "sourcePath": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to LOHAS Park (K-Train).csv",
+      "sourceSha256": "8690305c1f8b5b792c0be17c5b0a3d611376d1c992242563818bbf5da6ab4c3c",
+      "metadata": {
+        "title": "North Point siding → LOHAS Park · 2020 · K-Train",
+        "familyId": "hkhos-tseung-kwan-o",
+        "familyTitle": "Tseung Kwan O Line · HKHOS",
+        "baseFamilyId": "hkhos-tseung-kwan-o",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tseung-kwan-o-k-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to LOHAS Park (K-Train).csv"
+        }
+      ]
+    },
+    "route-b9318b5cb76bf5e3": {
+      "sourcePath": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to Po Lam (C-Train).csv",
+      "sourceSha256": "fa2d5044cecf00ad08ccebdc41f5c7c50dfdef59a90de3dd076a7926c994f519",
+      "metadata": {
+        "title": "North Point siding → Po Lam · 2020 · C-Train",
+        "familyId": "hkhos-tseung-kwan-o",
+        "familyTitle": "Tseung Kwan O Line · HKHOS",
+        "baseFamilyId": "hkhos-tseung-kwan-o",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tseung-kwan-o-c-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to Po Lam (C-Train).csv"
+        }
+      ]
+    },
+    "route-fc3fa6bf433d40f3": {
+      "sourcePath": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to Po Lam (K-Train).csv",
+      "sourceSha256": "2c49534c3de7819cdd513826f918a1f68af00cd28b7ed0b2510a84241d22618d",
+      "metadata": {
+        "title": "North Point siding → Po Lam · 2020 · K-Train",
+        "familyId": "hkhos-tseung-kwan-o",
+        "familyTitle": "Tseung Kwan O Line · HKHOS",
+        "baseFamilyId": "hkhos-tseung-kwan-o",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tseung-kwan-o-k-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-tseung-kwan-o/railway/route/From North Point TBS to Po Lam (K-Train).csv"
+        }
+      ]
+    },
+    "route-4b6523b90d73e6e9": {
+      "sourcePath": "Routes/hkhos-tsuen-wan/railway/route/Central to Tsuen Wan Depot TBS (C-Train).csv",
+      "sourceSha256": "283a1541c572f4a5b15323dfc19585423d0fb6d53cfac3b028ba3cdd1da4eef4",
+      "metadata": {
+        "title": "Central → Tsuen Wan Depot siding · 2020 · C-Train",
+        "familyId": "hkhos-tsuen-wan",
+        "familyTitle": "Tsuen Wan Line · HKHOS",
+        "baseFamilyId": "hkhos-tsuen-wan",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tsuen-wan-c-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-tsuen-wan/railway/route/Central to Tsuen Wan Depot TBS (C-Train).csv"
+        }
+      ]
+    },
+    "route-362809b5cfef667c": {
+      "sourcePath": "Routes/hkhos-tsuen-wan/railway/route/Central to Tsuen Wan Depot TBS (K-Train).csv",
+      "sourceSha256": "f07e9d3de0e00e210c16b6aa9f405b5abd9bc78c743b4d514cc7a7a9f9cc5d1e",
+      "metadata": {
+        "title": "Central → Tsuen Wan Depot siding · 2020 · K-Train",
+        "familyId": "hkhos-tsuen-wan",
+        "familyTitle": "Tsuen Wan Line · HKHOS",
+        "baseFamilyId": "hkhos-tsuen-wan",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tsuen-wan-k-train",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-tsuen-wan/railway/route/Central to Tsuen Wan Depot TBS (K-Train).csv"
+        }
+      ]
+    },
+    "route-f795ca9a04466164": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020_Dengo.csv",
+      "sourceSha256": "39ca7d9827419930458d8c36ad574c6aa0ce9af0b12e2e3ed0df1e7ea0df1e41",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (1) · 2020 · DenGO",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-1b34c5f3b6836069": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020.csv",
+      "sourceSha256": "a866818b392a238af1431c44a1e27384a11a197401f77799c0de230890e36b3c",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (1) · 2020",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2020.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-4b2fb5a2101da6b3": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021_Dengo.csv",
+      "sourceSha256": "9d0edc928568ea327c41b97e7cae43c8b493244b6da98215e403e4960542fdb3",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (1) · 2021 · DenGO",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-9ddd6803803920ce": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021.csv",
+      "sourceSha256": "565500a7f959a320fdbf1d2af3140fc3ba96289ebab00363165e4a4090b4a8f6",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (1) · 2021",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS1_2021.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-14fae789a79774fd": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020_Dengo.csv",
+      "sourceSha256": "fd45cb07bec787fe8be653bb292b15792f465bf6ef7f759f8c3a702ce3f20dd8",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (2) · 2020 · DenGO",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-dfdd38898e6fae98": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020.csv",
+      "sourceSha256": "4ed3c1c54572d6aefb327bad5326e47c594ab996c85819a79a2042bc8172ac2e",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (2) · 2020",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2020.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-5be52df949537af7": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021_Dengo.csv",
+      "sourceSha256": "0cef7df25906be0d5f6b953020f47cb64370e1c03144100b40022e3b95edb5a8",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (2) · 2021 · DenGO",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-a87ed0fbae4d8215": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021.csv",
+      "sourceSha256": "219febbfaac5f2b28fdb464dc043c504b48d0607ed5bc9d24c1ab80d47220310",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (2) · 2021",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期 MTR Tuen Ma Line Phase 1/TMLP1_WKS2_2021.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-b5ccf6d9255b132b": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite_Dengo.csv",
+      "sourceSha256": "7d352082283edbf969f547859617186a4be1e79c2f3d4ef9d2c8d1ac6e422961",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (1) · 2020 · Lite · DenGO",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-56526e764b46ad7e": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite.csv",
+      "sourceSha256": "50144031ba2cd82556add841085290697f6c9bd99c6e4c30c5ffe6b470afa64e",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (1) · 2020 · Lite",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train-lite",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu-lite",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2020_Lite.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-18201300bca76993": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite_Dengo.csv",
+      "sourceSha256": "472d7544246f1dbde67d841d27bf9be7806b7dced57f1c4950464995471d3ef8",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (1) · 2021 · Lite · DenGO",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-652558d1edfe902a": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite.csv",
+      "sourceSha256": "16c036f28aef2dbbff8831278808eba581d999b738dfca9cea3e67a623a14f91",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (1) · 2021 · Lite",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train-lite",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu-lite",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS1_2021_Lite.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-20dc1d2f02284e1f": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite_Dengo.csv",
+      "sourceSha256": "9b40d22eff31cdcb6d1bf7cbc4b4ba1787318aa0391003671d2a46b8be902399",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (2) · 2020 · Lite · DenGO",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-7b857985ca2dcc51": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite.csv",
+      "sourceSha256": "eb16ef7023adef2b3cc6a7dce487ea8320bebb011269666da513d0d42c180a76",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (2) · 2020 · Lite",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train-lite",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu-lite",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2020_Lite.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-044c456fb92ae17b": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite_Dengo.csv",
+      "sourceSha256": "dad596664200221db4ebbcce0c9de05e38a5365385abefc8882d13cd20b938d8",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (2) · 2021 · Lite · DenGO",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite_Dengo.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-c823698eb96c24b9": {
+      "sourcePath": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite.csv",
+      "sourceSha256": "d11c715c6e50689149b3b2c92c9c8c0e5cf808340546f7b7743fc08ca47dc327",
+      "metadata": {
+        "title": "Kai Tak → Wu Kai Sha (2) · 2021 · Lite",
+        "familyId": "hkhos-tuen-ma-phase-1",
+        "familyTitle": "Tuen Ma Line Phase 1 · HKRSC/HKHOS",
+        "baseFamilyId": "hkhos-tuen-ma-phase-1",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train-lite",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        },
+        {
+          "trainId": "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu-lite",
+          "reason": "Source Route.Comment names SP1900 EMU and TML C-Train. The supplied matching normal/Lite or DenGO configurations are selected explicitly; native SelTrac/plugin behavior remains the previously accepted training-system limitation.",
+          "evidence": "Routes/hkhos-tuen-ma-phase-1/Railway/Route/港鐵屯馬線一期(輕量版) MTR Tuen Ma Line Phase 1(Lite Version)/TMLP1_WKS2_2021_Lite.csv Route.Comment; Routes/hkhos-tuen-ma-phase-1/_Readme_TMLP1.txt"
+        }
+      ]
+    },
+    "route-05cf1a8e27bf410d": {
+      "sourcePath": "Routes/hkhos-west-rail-hmmsim/railway/route/From Tuen Mun to Hung Hom 7 car version.csv",
+      "sourceSha256": "6bb9d034b5ba18e1f5df30acdd962ad767d3c06d71899fee79da0e5e0a9836ec",
+      "metadata": {
+        "title": "Tuen Mun → Hung Hom · 7 cars · mobile edition",
+        "familyId": "hkhos-west-rail",
+        "familyTitle": "West Rail Line · HKHOS",
+        "baseFamilyId": "hkhos-west-rail",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-west-rail-hmmsim-7-car-sp1900-d301302",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-west-rail-hmmsim/railway/route/From Tuen Mun to Hung Hom 7 car version.csv"
+        }
+      ]
+    },
+    "route-8be9d3a9872df385": {
+      "sourcePath": "Routes/hkhos-west-rail-hmmsim/railway/route/From Tuen Mun to Hung Hom 8 car version.csv",
+      "sourceSha256": "183cb3a1a5db40545935cfedf5d150ce9d667cac5bf9cfac9c606daa7ef50506",
+      "metadata": {
+        "title": "Tuen Mun → Hung Hom · 8 cars · mobile edition",
+        "familyId": "hkhos-west-rail",
+        "familyTitle": "West Rail Line · HKHOS",
+        "baseFamilyId": "hkhos-west-rail",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-west-rail-hmmsim-8-car-sp1900-d335336",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-west-rail-hmmsim/railway/route/From Tuen Mun to Hung Hom 8 car version.csv"
+        }
+      ]
+    },
+    "route-ba23f7083f6368a8": {
+      "sourcePath": "Routes/hkhos-west-rail-hmmsim/railway/route/From Tuen Mun to Pat Heung Depot 8 car version.csv",
+      "sourceSha256": "779cc4c2723172656fd390214a03daa3787092b8c31a6b89eb3190e8f13b4165",
+      "metadata": {
+        "title": "Tuen Mun → Pat Heung Depot · 8 cars · mobile edition",
+        "familyId": "hkhos-west-rail",
+        "familyTitle": "West Rail Line · HKHOS",
+        "baseFamilyId": "hkhos-west-rail",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-west-rail-hmmsim-8-car-sp1900-d335336",
+          "reason": "The route and selected player configuration are supplied together; the source Train.Folder matches this exact package-local formation.",
+          "evidence": "Routes/hkhos-west-rail-hmmsim/railway/route/From Tuen Mun to Pat Heung Depot 8 car version.csv"
+        }
+      ]
+    },
+    "route-15ce167901527651": {
+      "sourcePath": "Routes/hkhos-west-rail-openbve/HKHOS 2016 Edition - MTR West Rail Line/港鐵西鐵綫/Route/港鐵西鐵綫/港鐵西鐵綫 (屯門→八鄉車廠) - 8卡版.csv",
+      "sourceSha256": "23deeb3982ef8b1a1aa2187dfc4eeb935488f7e2ddb742cae732351be4eb776f",
+      "metadata": {
+        "title": "Tuen Mun → Pat Heung Depot · 8 cars · original",
+        "familyId": "hkhos-west-rail",
+        "familyTitle": "West Rail Line · HKHOS",
+        "baseFamilyId": "hkhos-west-rail",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-west-rail-hmmsim-8-car-sp1900-d335336",
+          "reason": "The native route names the West Rail SP1900 class, and this source document declares its seven/eight-car formation. Select the matching companion HKHOS West Rail SP1900 formation, retaining source physics and recordings.",
+          "evidence": "Routes/hkhos-west-rail-openbve/HKHOS 2016 Edition - MTR West Rail Line/港鐵西鐵綫/Route/港鐵西鐵綫/港鐵西鐵綫 (屯門→八鄉車廠) - 8卡版.csv"
+        }
+      ]
+    },
+    "route-9d139838de8fc00b": {
+      "sourcePath": "Routes/hkhos-west-rail-openbve/HKHOS 2016 Edition - MTR West Rail Line/港鐵西鐵綫/Route/港鐵西鐵綫/港鐵西鐵綫 (屯門→紅磡) - 7卡版.csv",
+      "sourceSha256": "615137d23a318f2174e9c1e40a6765c1b9c6d21c48cff85fead36d3592992686",
+      "metadata": {
+        "title": "Tuen Mun → Hung Hom · 7 cars · original",
+        "familyId": "hkhos-west-rail",
+        "familyTitle": "West Rail Line · HKHOS",
+        "baseFamilyId": "hkhos-west-rail",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-west-rail-hmmsim-7-car-sp1900-d301302",
+          "reason": "The native route names the West Rail SP1900 class, and this source document declares its seven/eight-car formation. Select the matching companion HKHOS West Rail SP1900 formation, retaining source physics and recordings.",
+          "evidence": "Routes/hkhos-west-rail-openbve/HKHOS 2016 Edition - MTR West Rail Line/港鐵西鐵綫/Route/港鐵西鐵綫/港鐵西鐵綫 (屯門→紅磡) - 7卡版.csv",
+          "requiredFolderOverride": {
+            "folder": "SP1900",
+            "reason": "The native route names the West Rail SP1900 class, and this source document declares its seven/eight-car formation. Select the matching companion HKHOS West Rail SP1900 formation, retaining source physics and recordings.",
+            "evidence": "Routes/hkhos-west-rail-openbve/HKHOS 2016 Edition - MTR West Rail Line/港鐵西鐵綫/Route/港鐵西鐵綫/港鐵西鐵綫 (屯門→紅磡) - 7卡版.csv"
+          }
+        }
+      ]
+    },
+    "route-551dc42da7effa8b": {
+      "sourcePath": "Routes/hkhos-west-rail-openbve/HKHOS 2016 Edition - MTR West Rail Line/港鐵西鐵綫/Route/港鐵西鐵綫/港鐵西鐵綫 (屯門→紅磡) - 8卡版.csv",
+      "sourceSha256": "bb4e0f8e769cadb793eba97e98219d8200ddda9b5444314ed367e3a4ffacfd7f",
+      "metadata": {
+        "title": "Tuen Mun → Hung Hom · 8 cars · original",
+        "familyId": "hkhos-west-rail",
+        "familyTitle": "West Rail Line · HKHOS",
+        "baseFamilyId": "hkhos-west-rail",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      },
+      "trains": [
+        {
+          "trainId": "train-hkhos-west-rail-hmmsim-8-car-sp1900-d335336",
+          "reason": "The native route names the West Rail SP1900 class, and this source document declares its seven/eight-car formation. Select the matching companion HKHOS West Rail SP1900 formation, retaining source physics and recordings.",
+          "evidence": "Routes/hkhos-west-rail-openbve/HKHOS 2016 Edition - MTR West Rail Line/港鐵西鐵綫/Route/港鐵西鐵綫/港鐵西鐵綫 (屯門→紅磡) - 8卡版.csv",
+          "requiredFolderOverride": {
+            "folder": "SP1900",
+            "reason": "The native route names the West Rail SP1900 class, and this source document declares its seven/eight-car formation. Select the matching companion HKHOS West Rail SP1900 formation, retaining source physics and recordings.",
+            "evidence": "Routes/hkhos-west-rail-openbve/HKHOS 2016 Edition - MTR West Rail Line/港鐵西鐵綫/Route/港鐵西鐵綫/港鐵西鐵綫 (屯門→紅磡) - 8卡版.csv"
+          }
+        }
+      ]
+    }
+  },
+  "trains": {
+    "train-hkhos-disneyland-hmmsim-m-train": {
+      "sourcePath": "Trains/hkhos-disneyland-hmmsim/m-train/train.dat",
+      "sourceSha256": "361fb28d90254f535e31ae2f6f8bb4ef5e602c324218e8900c2cdfb2e13e4f2f",
+      "metadata": {
+        "title": "Disneyland M-Train · 4 cars",
+        "familyId": "hkhos-disneyland-m-train",
+        "familyTitle": "Disneyland M-Train · HKHOS",
+        "baseFamilyId": "hkhos-disneyland-m-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-east-kowloon-initial-train-configuration": {
+      "sourcePath": "Trains/hkhos-east-kowloon/initial train configuration/train.dat",
+      "sourceSha256": "571cf1bbedede27942d9150ba9b93ae2a8fbaf5cdafc008f7bef5453dd52d274",
+      "metadata": {
+        "title": "M-Stock · East Kowloon source · 8 cars",
+        "familyId": "hkhos-east-kowloon-m-train",
+        "familyTitle": "M-Stock · HKHOS",
+        "baseFamilyId": "hkhos-east-kowloon-m-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-east-rail-eal-sp1900": {
+      "sourcePath": "Trains/hkhos-east-rail/eal sp1900/train.dat",
+      "sourceSha256": "bbe9654ee238cc0ba701a990ec800fdd96bb46463401e07a140a9f32740c277b",
+      "metadata": {
+        "title": "East Rail SP1900 · 12 cars",
+        "familyId": "hkhos-east-rail-sp1900",
+        "familyTitle": "East Rail SP1900 · HKHOS",
+        "baseFamilyId": "hkhos-east-rail-sp1900",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-island-c-train": {
+      "sourcePath": "Trains/hkhos-island/c-train/train.dat",
+      "sourceSha256": "0ff8ad4d85b77274bb632b6ba2627e699683c6cc365c3442a790ac8d7df6d6c3",
+      "metadata": {
+        "title": "C-Train · island source",
+        "familyId": "hkhos-c-train",
+        "familyTitle": "C-Train · HKHOS",
+        "baseFamilyId": "hkhos-c-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-island-k-train": {
+      "sourcePath": "Trains/hkhos-island/k-train/train.dat",
+      "sourceSha256": "7a73761c5e9ae1ae30135160af5bdf1862e06446418a5560b784c3cd88f44d75",
+      "metadata": {
+        "title": "K-Train · island source",
+        "familyId": "hkhos-k-train",
+        "familyTitle": "K-Train · HKHOS",
+        "baseFamilyId": "hkhos-k-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tseung-kwan-o-c-train": {
+      "sourcePath": "Trains/hkhos-tseung-kwan-o/c-train/train.dat",
+      "sourceSha256": "d62aea34713780be441bb35d5c7b2839eacbe137a50bfe9943d62a91a94297f5",
+      "metadata": {
+        "title": "C-Train · tseung kwan o source",
+        "familyId": "hkhos-c-train",
+        "familyTitle": "C-Train · HKHOS",
+        "baseFamilyId": "hkhos-c-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tseung-kwan-o-k-train": {
+      "sourcePath": "Trains/hkhos-tseung-kwan-o/k-train/train.dat",
+      "sourceSha256": "7a73761c5e9ae1ae30135160af5bdf1862e06446418a5560b784c3cd88f44d75",
+      "metadata": {
+        "title": "K-Train · tseung kwan o source",
+        "familyId": "hkhos-k-train",
+        "familyTitle": "K-Train · HKHOS",
+        "baseFamilyId": "hkhos-k-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tsuen-wan-c-train": {
+      "sourcePath": "Trains/hkhos-tsuen-wan/c-train/train.dat",
+      "sourceSha256": "d62aea34713780be441bb35d5c7b2839eacbe137a50bfe9943d62a91a94297f5",
+      "metadata": {
+        "title": "C-Train · tsuen wan source",
+        "familyId": "hkhos-c-train",
+        "familyTitle": "C-Train · HKHOS",
+        "baseFamilyId": "hkhos-c-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tsuen-wan-k-train": {
+      "sourcePath": "Trains/hkhos-tsuen-wan/k-train/train.dat",
+      "sourceSha256": "7a73761c5e9ae1ae30135160af5bdf1862e06446418a5560b784c3cd88f44d75",
+      "metadata": {
+        "title": "K-Train · tsuen wan source",
+        "familyId": "hkhos-k-train",
+        "familyTitle": "K-Train · HKHOS",
+        "baseFamilyId": "hkhos-k-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-english": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/DenGO Style MTR IKK Train (English)/Train.dat",
+      "sourceSha256": "7ac56f4f3277d6a9f8c7a15c672fa80677416b2f2c9996cb42eb96cd9429b90b",
+      "metadata": {
+        "title": "DenGO Style MTR IKK Train (English)",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-japanese": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/DenGO Style MTR IKK Train (Japanese)/Train.dat",
+      "sourceSha256": "7ac56f4f3277d6a9f8c7a15c672fa80677416b2f2c9996cb42eb96cd9429b90b",
+      "metadata": {
+        "title": "DenGO Style MTR IKK Train (Japanese)",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-ikk-train-trad-chinese": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/DenGO Style MTR IKK Train (Trad Chinese)/Train.dat",
+      "sourceSha256": "7ac56f4f3277d6a9f8c7a15c672fa80677416b2f2c9996cb42eb96cd9429b90b",
+      "metadata": {
+        "title": "DenGO Style MTR IKK Train (Trad Chinese)",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-english": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/DenGO Style MTR TML C-Train (English)/Train.dat",
+      "sourceSha256": "f7868339a0e2c7fc9ddc264f051c1de62fde2ccb774f91c994723b98c8d14552",
+      "metadata": {
+        "title": "DenGO Style MTR TML C-Train (English)",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-japanese": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/DenGO Style MTR TML C-Train (Japanese)/Train.dat",
+      "sourceSha256": "f7868339a0e2c7fc9ddc264f051c1de62fde2ccb774f91c994723b98c8d14552",
+      "metadata": {
+        "title": "DenGO Style MTR TML C-Train (Japanese)",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-dengo-style-mtr-tml-c-train-trad-chinese": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/DenGO Style MTR TML C-Train (Trad Chinese)/Train.dat",
+      "sourceSha256": "f7868339a0e2c7fc9ddc264f051c1de62fde2ccb774f91c994723b98c8d14552",
+      "metadata": {
+        "title": "DenGO Style MTR TML C-Train (Trad Chinese)",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/MTR TML C-Train/Train.dat",
+      "sourceSha256": "00c00bc9c7ad53f5a303a0c9a590799a49f7b0b750fa1fcff668901fedb9056b",
+      "metadata": {
+        "title": "MTR TML C-Train",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-mtr-tml-c-train-lite": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/MTR TML C-Train Lite/Train.dat",
+      "sourceSha256": "00c00bc9c7ad53f5a303a0c9a590799a49f7b0b750fa1fcff668901fedb9056b",
+      "metadata": {
+        "title": "MTR TML C-Train Lite",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/MTR TML SP1900 EMU/Train.dat",
+      "sourceSha256": "ea1b000971b218144691b6ca1e917caa56651a0d2f622bf60b2fda32f349e1e5",
+      "metadata": {
+        "title": "MTR TML SP1900 EMU",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-tuen-ma-phase-1-mtr-tml-sp1900-emu-lite": {
+      "sourcePath": "Trains/hkhos-tuen-ma-phase-1/MTR TML SP1900 EMU Lite/Train.dat",
+      "sourceSha256": "ea1b000971b218144691b6ca1e917caa56651a0d2f622bf60b2fda32f349e1e5",
+      "metadata": {
+        "title": "MTR TML SP1900 EMU Lite",
+        "familyId": "hkhos-tuen-ma-trains",
+        "familyTitle": "Tuen Ma trains · HKRSC",
+        "baseFamilyId": "hkhos-tuen-ma-trains",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-north-island-hmmsim-c-train": {
+      "sourcePath": "Trains/hkhos-north-island-hmmsim/c-train/train.dat",
+      "sourceSha256": "d62aea34713780be441bb35d5c7b2839eacbe137a50bfe9943d62a91a94297f5",
+      "metadata": {
+        "title": "C-Train · north island hmmsim source",
+        "familyId": "hkhos-c-train",
+        "familyTitle": "C-Train · HKHOS",
+        "baseFamilyId": "hkhos-c-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-north-island-hmmsim-k-train": {
+      "sourcePath": "Trains/hkhos-north-island-hmmsim/k-train/train.dat",
+      "sourceSha256": "7a73761c5e9ae1ae30135160af5bdf1862e06446418a5560b784c3cd88f44d75",
+      "metadata": {
+        "title": "K-Train · north island hmmsim source",
+        "familyId": "hkhos-k-train",
+        "familyTitle": "K-Train · HKHOS",
+        "baseFamilyId": "hkhos-k-train",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-west-rail-hmmsim-7-car-sp1900-d301302": {
+      "sourcePath": "Trains/hkhos-west-rail-hmmsim/7 car sp1900 d301302/train.dat",
+      "sourceSha256": "adc27ccd8cfca3e196974f927b8b2d7749cb6279e764516914d92dbb4cda2055",
+      "metadata": {
+        "title": "7 car sp1900 d301302",
+        "familyId": "hkhos-west-rail-sp1900",
+        "familyTitle": "West Rail SP1900 · HKHOS",
+        "baseFamilyId": "hkhos-west-rail-sp1900",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    },
+    "train-hkhos-west-rail-hmmsim-8-car-sp1900-d335336": {
+      "sourcePath": "Trains/hkhos-west-rail-hmmsim/8 car sp1900 d335336/train.dat",
+      "sourceSha256": "dfa300f7c130a7f7244e2fcdc93222943a29a633c52887e6e8f306761256399e",
+      "metadata": {
+        "title": "8 car sp1900 d335336",
+        "familyId": "hkhos-west-rail-sp1900",
+        "familyTitle": "West Rail SP1900 · HKHOS",
+        "baseFamilyId": "hkhos-west-rail-sp1900",
+        "edition": "original",
+        "presentation": {
+          "city": "Hong Kong",
+          "theme": "blue",
+          "shortenedForTesting": false
+        }
+      }
+    }
+  }
+}

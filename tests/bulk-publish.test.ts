@@ -5,6 +5,8 @@ import path from 'node:path';
 import {createHash,webcrypto} from 'node:crypto';
 import {publishBulk} from '../tools/bulk/publish';
 import {correctSourceText,type SourceCorrectionPlan} from '../tools/bulk/source-corrections';
+import type {BulkPublicationPlan} from '../tools/bulk/publication-plan';
+import {verifyPublishedBatch} from '../tools/bulk/verify-services';
 import {parseTrainDat} from '../src/import/train';
 import {a246Characteristics} from './fixtures/a246-characteristics';
 import {loadSessionContent} from '../src/client/sessionContent';
@@ -27,6 +29,32 @@ function fixture(){
  return {root,save,result,route,catalog};
 }
 describe('standard bulk service publication',()=>{
+ it('checks every advertised pairing and detects missing routes or changed published operation fields',()=>{
+  const f=fixture();Object.assign(f.route,{extent:{endMeters:1000},sourceFile:f.result.sourceFile,sourceSha256:f.result.sourceSha256});f.save('content/bulk/routes/route-fixture/route.json',f.route);
+  f.save('content/bulk/routes/route-fixture/source-ir.json',{format:'csv',chainages:[{positionMeters:1000}],operations:[{name:'sta',args:['One'],distanceMeters:0,line:1},{name:'stop',args:['0'],distanceMeters:0,line:1},{name:'sta',args:['Two'],distanceMeters:1000,line:2},{name:'stop',args:['0'],distanceMeters:1000,line:2}],rejectedExpressions:[]});
+  const fresh=path.join(f.root,'fresh-public');expect(publishBulk({publicRoot:fresh,convertedRoot:path.join(f.root,'converted')}).launches).toHaveLength(1);
+  const file=path.join(fresh,'content/catalog.json'),catalog=JSON.parse(readFileSync(file,'utf8'));catalog.launches.push({...catalog.launches[0],id:'alternate-selection'});writeFileSync(file,JSON.stringify(catalog));
+  const options={publicRoot:fresh,convertedRoot:path.join(f.root,'converted'),routeIds:['route-fixture'],replay:'unique' as const};const checked=verifyPublishedBatch(options);
+  expect(checked.passed).toBe(true);expect(checked.checkedLaunches).toBe(2);expect(checked.replayedServices).toBe(1);expect(checked.launches[1].replayEquivalentTo).toBe(catalog.launches[0].id);
+  expect(verifyPublishedBatch({...options,routeIds:['route-fixture','missing-route']}).passed).toBe(false);
+  const manifest=JSON.parse(readFileSync(path.join(fresh,catalog.routes[0].manifestUrl),'utf8')),serviceFile=path.join(fresh,manifest.variants['route-fixture'].serviceUrl),service=JSON.parse(readFileSync(serviceFile,'utf8'));service.geometry[0].gradient=.01;writeFileSync(serviceFile,JSON.stringify(service));
+  const broken=verifyPublishedBatch({...options,replay:'none'});expect(broken.passed).toBe(false);expect(broken.launches[0].error).toContain('operating data changed');
+ });
+ it('publishes only source-pinned authored pairings into explicit families and preserves their evidence',()=>{
+  const f=fixture(),tid='train-island-line-a246';
+  const manifest=JSON.parse(readFileSync(path.join(f.root,'converted/trains',tid,'manifest.json'),'utf8'));
+  manifest.dependencyClosure.sourceFiles=[{path:'Trains/Fixture/train.dat',sha256:'b'.repeat(64)}];f.save(`content/bulk/trains/${tid}/manifest.json`,manifest);
+  Object.assign(f.result,{requiredTrainFolder:'Unbundled source default'});f.save('content/bulk/routes/route-fixture/result.json',f.result);
+  const metadata={title:'Authored route',familyId:'separate-original',baseFamilyId:'separate-original',familyTitle:'Separate original',edition:'original' as const};
+  const plan:BulkPublicationPlan={schemaVersion:1,scope:'personal-use-local-only',userEvidence:'Package all selected originals locally.',routes:{'route-fixture':{sourcePath:f.result.sourceFile,sourceSha256:f.result.sourceSha256,metadata,trains:[{trainId:tid,reason:'Explicit compatible selection',evidence:'Source author notes',requiredFolderOverride:{folder:'Unbundled source default',reason:'Source default is excluded',evidence:'Author recommends this formation'}}]}},trains:{[tid]:{sourcePath:'Trains/Fixture/train.dat',sourceSha256:'b'.repeat(64),metadata:{...metadata,title:'Authored train',familyId:'separate-train',baseFamilyId:'separate-train'}}}};
+  const options={publicRoot:f.root,convertedRoot:path.join(f.root,'converted'),plan};
+  const changed=structuredClone(plan);changed.routes['route-fixture'].sourceSha256='c'.repeat(64);expect(()=>publishBulk({...options,plan:changed,dryRun:true})).toThrow('source pin');
+  const wrongFolder=structuredClone(plan);delete wrongFolder.routes['route-fixture'].trains[0].requiredFolderOverride;expect(()=>publishBulk({...options,plan:wrongFolder,dryRun:true})).toThrow('required source folder');
+  expect(publishBulk(options).launches).toEqual([`bulk-route-fixture-${tid}`]);
+  const catalog=JSON.parse(readFileSync(path.join(f.root,'content/catalog.json'),'utf8'));expect(catalog.routes.find((r:any)=>r.id==='route-fixture')).toMatchObject(metadata);expect(catalog.launches.at(-1).title).toBe('Authored route · Authored train');
+  const owner=JSON.parse(readFileSync(path.join(f.root,'content/routes/separate-original/manifest.json'),'utf8')),report=JSON.parse(readFileSync(path.join(f.root,owner.variants['route-fixture'].evidence['IMPORT-REPORT.json']),'utf8'));
+  expect(report.publicationSelection).toEqual(plan.routes['route-fixture']);expect(report.publicationScope).toBe('personal-use-local-only');
+ });
  it('retains approved source edits and their unavailable-behavior disclosure in family import evidence',()=>{
   const f=fixture(),bytes=Buffer.from('$Include(absent.inc)'),sourceSha256=createHash('sha256').update(bytes).digest('hex');
   const plan:SourceCorrectionPlan={schemaVersion:1,status:'accepted',scope:'personal-use-local-only',userEvidence:'User approved omitting this missing include locally.',edits:[{sourceFile:f.result.sourceFile,sourceSha256,line:1,totalLines:1,original:bytes.toString(),replacement:'',reason:'Missing source include'}],limitations:['Unknown include behavior remains unavailable.']};
