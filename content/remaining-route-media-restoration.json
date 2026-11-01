@@ -1,0 +1,51 @@
+{
+  "families": [
+    {
+      "id": "kwun-tong",
+      "manifestSha256": "097cf667480fc304dc6c86878560208a238d594930df1290ed297f18d59645ed",
+      "variants": [
+        {
+          "id": "route-19aea975d3ec04be",
+          "resultSha256": "14300b947a70f90956828466534cff122b37b53eb55431a04749d46a01ac3374",
+          "normalizedSha256": "c56b44df6bd95097f9cae57918a6111b25174b32c6be3bbd1acc75c5d16732f5"
+        }
+      ]
+    },
+    {
+      "id": "tseung-kwan-o",
+      "manifestSha256": "e2a56d42a7898b0006917f1d80a1a03c1c4ed06bc60ab0578d0571c71552e502",
+      "variants": [
+        {
+          "id": "route-5b4917be8ea7d69f",
+          "resultSha256": "6e20022354a1ec3928ecee40ce9bec97b10cdd3b994637df92ac03480295d51d",
+          "normalizedSha256": "0092ffcc204237c33d554e73b0c59580c0cf133e6bf133c070af4c2ef5d7383f"
+        },
+        {
+          "id": "route-84c835ff12ecc7e7",
+          "resultSha256": "f1ca85d71f9a8bb5020317ac7cc48a44b1aee71e4f8f571ebc8530b4d12c1830",
+          "normalizedSha256": "43150411a90be870dfcfbb0d9358a42892d608fe7821fbe4c5508f849ccb4824"
+        },
+        {
+          "id": "route-b1b6dcc17edbc9ee",
+          "resultSha256": "87777d8f65fb9fba0ba97e714ba343bee81dc2391e0ee38e56e983ae4da3662e",
+          "normalizedSha256": "1c5108e0c36dfe4c64c0723e931d7e3dc2c57e47395b0c912261fb5c332c73b5"
+        },
+        {
+          "id": "route-ccf950410ae7d909",
+          "resultSha256": "8f6df0d750960909bf26c1fd7e0cced91ec0c3cb5552928bda5dfc393259ec69",
+          "normalizedSha256": "9475487e158ad275e55f0745b6ebb44907a6a91fc19e72d2a87f466db52956fb"
+        },
+        {
+          "id": "route-e9a7a6201a20584f",
+          "resultSha256": "218490810de29cfcc717bf4a3de563b8859bb5dbd9baa5a6f8c82a5a0948c140",
+          "normalizedSha256": "906d76f1352a7be820a623c6ee44db10ff7f223c6ded646b7aee021b0571b91f"
+        },
+        {
+          "id": "route-eb7af71debed9454",
+          "resultSha256": "e6975ec43f0db2b60e06f481d2da5699ccc69ab99d20a7993592478ed7c77b18",
+          "normalizedSha256": "129520f8635e1e603cee99b4e07a81795192c95f6bdc514b4ea2fc40ef24a9b9"
+        }
+      ]
+    }
+  ]
+}

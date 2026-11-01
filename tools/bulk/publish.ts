@@ -73,7 +73,7 @@ export function publishBulk(options:{publicRoot?:string;dryRun?:boolean;decision
  const inputUrl=(url:string)=>path.join(bulk,convertedRelative(url));
  const writtenRoutes=new Set<string>(),writtenTrains=new Set<string>(),verifiedFiles=new Set<string>(),writtenReports=new Set<string>();
  const pending:PendingFeature[]=[],launches:ContentLibrary['launches']=[],routes:ContentLibrary['routes']=[],trains:ContentLibrary['trains']=[];
- const converterScope=hash(['publish.ts','routes.ts','trains.ts','dependencies.ts','source-path-recoveries.json'].map(name=>readFileSync(new URL(name,import.meta.url),'utf8')).join('\n'));
+ const converterScope=hash(['publish.ts','routes.ts','trains.ts','dependencies.ts','source-path-recoveries.json','source-media-recoveries.ts','source-media-recoveries.json'].map(name=>readFileSync(new URL(name,import.meta.url),'utf8')).join('\n'));
  const scopes=new Map<string,string>();
  const accepted=new Map((options.decisions??[]).filter(d=>d.decision==='accept-limitation'&&d.reason?.trim()&&d.userEvidence?.trim()).map(d=>[d.featureId,d.scopeSha256]));
  function feature(sourceId:string,message:string,resolution='Implement core support or explicitly accept this exact limitation in the saved compatibility decisions.',hard=false){const scopeSha256=scopes.get(sourceId)!,featureId=`${sourceId}:${hash(message).slice(0,20)}`,ok=!hard&&(accepted.get(featureId)===scopeSha256||!!acceptedRecoveryCategory(message));pending.push({featureId,sourceId,message,resolution,accepted:ok,scopeSha256,canAcceptLimitation:!hard});return ok;}

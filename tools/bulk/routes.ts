@@ -16,6 +16,7 @@ import {toGltf} from '../../src/import/gltf';
 import {decodePng} from '../../src/import/png';
 import {decodeBmp,encodePng} from '../../src/import/image';
 import {normalizeBrowserWav,browserAudioDurationSeconds} from '../../src/import/audio';
+import {recoveredSourceMedia,sourceMediaRecoveries} from './source-media-recoveries';
 
 export interface RouteVariant {id:string;sourceFile:string;railwayRoot?:string;title?:string}
 export interface BulkRouteDiagnostic {file:string;line:number;severity:'error'|'warning'|'info';code:string;message:string}
@@ -78,6 +79,8 @@ export async function convertRoutes(options:{library:string;output:string;varian
    if(relative(source).startsWith('../')||path.isAbsolute(relative(source)))throw new Error('Route source escapes library');
    const bytes=readFileSync(source);result.sourceSha256=hash(bytes);const decoded=decodeLegacy(bytes);
    const root=variant.railwayRoot?path.resolve(library,variant.railwayRoot):railwayRoot(library,source);
+   // A changed saved recovery is a route blocker, never a neutral-texture fallback.
+   for(const recovery of sourceMediaRecoveries.filter(r=>r.sourcePath.startsWith(relative(root)+'/')))recoveredSourceMedia(recovery.sourcePath,readFileSync(path.join(library,recovery.sourcePath)));
    let resolver=resolvers.get(root);if(!resolver){resolver=createSourceDependencyResolver(root,(options.pathRecoveries??sourcePathRecoveries).filter(r=>r.packageRoot===relative(root)));resolvers.set(root,resolver);}
    result.dependencyAudit={schemaVersion:1,packageRoot:relative(root),findings:[]};
    const observed=new Map<string,DependencyFinding>(),observers=new Set<Set<DependencyFinding>>();let dependencyRequired=true;
@@ -101,8 +104,8 @@ export async function convertRoutes(options:{library:string;output:string;varian
     const findings=new Set<DependencyFinding>();observers.add(findings);
     try{
      const asset:BulkRouteAsset={id:`${kind}-${hash(cacheKey).slice(0,24)}`,kind,sourceFile:relative(file),sourceSha256:sourceHash,files:[],dependencies:[]};
-     if(kind==='texture'){const image=original[0]===137&&original[1]===80?decodePng(original):decodeBmp(original),png=encodePng(image,key);asset.files.push(save(`assets/textures/${hash(png)}.png`,png));const pixels=decodePng(png).pixels;alpha.set(asset.id,pixels.some((v,i)=>i%4===3&&v<255)?pixels.some((v,i)=>i%4===3&&v>0&&v<255)?'BLEND':'MASK':undefined);}
-     else if(kind==='audio'){const audio=normalizeBrowserWav(original);browserAudioDurationSeconds(audio.bytes);const signature=Buffer.from(audio.bytes).toString('ascii',0,4),extension=signature==='fLaC'?'flac':signature==='RIFF'?'wav':'mp3';asset.files.push(save(`assets/audio/${hash(audio.bytes)}.${extension}`,audio.bytes));}
+     if(kind==='texture'){const recovered=recoveredSourceMedia(relative(file),original),input=recovered??original,image=input[0]===137&&input[1]===80?decodePng(input):decodeBmp(input),png=encodePng(image,key);asset.files.push(save(`assets/textures/${hash(png)}.png`,png));const pixels=decodePng(png).pixels;alpha.set(asset.id,pixels.some((v,i)=>i%4===3&&v<255)?pixels.some((v,i)=>i%4===3&&v>0&&v<255)?'BLEND':'MASK':undefined);if(recovered)note(file,0,'SOURCE_MEDIA_RECOVERED','Source-bound saved PNG decode retained; see tools/bulk/source-media-recoveries.json.','info');}
+     else if(kind==='audio'){const recovered=recoveredSourceMedia(relative(file),original),audio=normalizeBrowserWav(recovered??original);browserAudioDurationSeconds(audio.bytes);const signature=Buffer.from(audio.bytes).toString('ascii',0,4),extension=signature==='fLaC'?'flac':signature==='RIFF'?'wav':'mp3';asset.files.push(save(`assets/audio/${hash(audio.bytes)}.${extension}`,audio.bytes));if(recovered)note(file,0,'SOURCE_MEDIA_RECOVERED','Complete source-bound saved PCM decode retained; see tools/bulk/source-media-recoveries.json.','info');}
      else {
       const loadMeshes=(objectFile:string,states?:readonly number[],depth=0):LegacyMesh[]=>{
        if(depth>16)throw new Error('Animated object nesting exceeds 16 levels');

@@ -1,0 +1,685 @@
+{
+  "schemaVersion": 1,
+  "recoveries": [
+    {
+      "sourcePath": "Routes/Tseung Kwan O Depot/Railway/Object/HK_MTR/tkl-depot/milestone/nop_2.bmp",
+      "kind": "texture",
+      "sourceSha256": "8a8d3f094fd5b63879ec459c9b4758601fd7c0075bea7e3c23ff134bf2a09586",
+      "savedRoot": "reference-content/source-image-recovery/tko-north-point-v1",
+      "name": "nop-2.png",
+      "sha256": "76c8f041342c39b54f3ef976b236b861992842be0febf98a9062c220ce7d99e9",
+      "bytes": 943,
+      "evidence": "docs/reports/remaining-library-remasters.md: source is a 64×64 GIF89a mislabeled BMP; sharp decoded its first still frame without redrawing. Reviewed North Point bilingual milestone, purple line and direction arrow retained."
+    },
+    {
+      "sourcePath": "Routes/Kwun Tong Line - Yau Ma Tei to Kowloon Tong/Railway/Sound/HK_MTR/ktl-up Beta/KTL-MOK(UP).wav",
+      "sourceSha256": "b2d538e0c2c7f47aaadc7777760c945876b867aeca3a995680082c1ad58134c4",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "da7e615d05a6c0a59a785ad6b68a76ba5c978c3e2b9427e5560fd5a923133e3a.wav",
+      "sha256": "da7e615d05a6c0a59a785ad6b68a76ba5c978c3e2b9427e5560fd5a923133e3a",
+      "bytes": 184190,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-19aea975d3ec04be/announcement-158 source line 158; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Kwun Tong Line - Yau Ma Tei to Kowloon Tong/Railway/Sound/HK_MTR/ktl-up Beta/KTL-PRE(UP).wav",
+      "sourceSha256": "976cf2caf6449fd7796d989c57865be4b213a38224340cb3ac45656faaa114f5",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "fc2861b1224cea19a7f81d5619ead7b46dfd70e4db4f13f4722ebdc7e4df24fc.wav",
+      "sha256": "fc2861b1224cea19a7f81d5619ead7b46dfd70e4db4f13f4722ebdc7e4df24fc",
+      "bytes": 197554,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-19aea975d3ec04be/announcement-198 source line 198; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Kwun Tong Line - Yau Ma Tei to Kowloon Tong/Railway/Sound/HK_MTR/ktl-up Beta/KTL-SKM.wav",
+      "sourceSha256": "76f643330f18f9d03c24184b319856b3d93b11d91cb372365fba97b8a9ad19b2",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "b197211aa1ae131265f09963d9192f1d9e752c5bc65a38d15b0e8f84571c4710.wav",
+      "sha256": "b197211aa1ae131265f09963d9192f1d9e752c5bc65a38d15b0e8f84571c4710",
+      "bytes": 108702,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-19aea975d3ec04be/announcement-235 source line 235; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Kwun Tong Line - Yau Ma Tei to Kowloon Tong/Railway/Sound/HK_MTR/ktl-up Beta/KTL-KOT(UP).wav",
+      "sourceSha256": "62f5052d974c506f92392e7218b846ebae67fafd245ccbc390283b7eb54900ad",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "439da3cf612124eb83ed222d2fa851a97475d5b6f8636e0c29719ee2f7715ea5.wav",
+      "sha256": "439da3cf612124eb83ed222d2fa851a97475d5b6f8636e0c29719ee2f7715ea5",
+      "bytes": 246318,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-19aea975d3ec04be/announcement-265 source line 265; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O South - LF2 Vision/Railway/Sound/tks/p_gap_1.wav",
+      "sourceSha256": "532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "0f06108b8eab1e193ff61983582d35169dc8a989daefbe64d521058227885be3.wav",
+      "sha256": "0f06108b8eab1e193ff61983582d35169dc8a989daefbe64d521058227885be3",
+      "bytes": 106110,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-5b4917be8ea7d69f/announcement-239 source line 239; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O South - LF2 Vision/Railway/Sound/tks/qub_1.wav",
+      "sourceSha256": "fa57db13d6adc032971daa071890b544c5efc213f4981975f0111515ceeef060",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "b7d70348eb82aab20f8fe082f6b6f1300d8519902452fd698e580cbdbaad236b.wav",
+      "sha256": "b7d70348eb82aab20f8fe082f6b6f1300d8519902452fd698e580cbdbaad236b",
+      "bytes": 62782,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-5b4917be8ea7d69f/announcement-223 source line 223; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O South - LF2 Vision/Railway/Sound/tks/yat_1.wav",
+      "sourceSha256": "871875c6d8a5a8b19232d9f6c02fc7a793cbf17222f8a987ccce17b6c7dd091c",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "6f011342f1d8826ed4eba6d1601cda2fd3faee5a6fd7fc959fa3db6b016668cd.wav",
+      "sha256": "6f011342f1d8826ed4eba6d1601cda2fd3faee5a6fd7fc959fa3db6b016668cd",
+      "bytes": 302598,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-5b4917be8ea7d69f/announcement-264 source line 264; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O South - LF2 Vision/Railway/Sound/tks/tik_1.wav",
+      "sourceSha256": "c31568b5b194c86e44609583db6d1dd3f2348c3c72291ed5dcefe737449173a4",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "06335b0eda4e09bfb64fb0ba98a511f3022e7e43ba63cc5ed7886794ab6a54c2.wav",
+      "sha256": "06335b0eda4e09bfb64fb0ba98a511f3022e7e43ba63cc5ed7886794ab6a54c2",
+      "bytes": 76722,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-5b4917be8ea7d69f/announcement-336 source line 336; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O South - LF2 Vision/Railway/Sound/tks/tko_1.wav",
+      "sourceSha256": "ff3c1c38b7fc0cb9d21b07ea7ad129189e15a9665eb69cb12de18a8bff5eb835",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "f5eb9e5f1a42db2fdcd562b58bce7a2aa6c59bcc2e8df363987829e62b78163c.wav",
+      "sha256": "f5eb9e5f1a42db2fdcd562b58bce7a2aa6c59bcc2e8df363987829e62b78163c",
+      "bytes": 87686,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-5b4917be8ea7d69f/announcement-405 source line 405; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O South - LF2 Vision/Railway/Sound/tks/gap_1.wav",
+      "sourceSha256": "401f6b78a625ae38ba68f4c1db51308945de476b1bec578796d7440b45d44a87",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "e25f5c6c63fd3177d899575ecc39f4e1f573e8f2b8c11211e5a68c43a15e9791.wav",
+      "sha256": "e25f5c6c63fd3177d899575ecc39f4e1f573e8f2b8c11211e5a68c43a15e9791",
+      "bytes": 112422,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-5b4917be8ea7d69f/announcement-475 source line 475; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O South - LF2 Vision/Railway/Sound/tks/gap_2.wav",
+      "sourceSha256": "2fc0ad127657da23df8b43e7953f22e70e71c6fbb23c5a441b80d1dcdefd7184",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "59ebb8d826fd83d40501d27b63269b743fc1ab567665b7c2051ad05488a49057.wav",
+      "sha256": "59ebb8d826fd83d40501d27b63269b743fc1ab567665b7c2051ad05488a49057",
+      "bytes": 70906,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-5b4917be8ea7d69f/announcement-483 source line 483; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Line - North Point bound/Railway/Sound/HK_MTR/tkl(down)/gap_2.wav",
+      "sourceSha256": "2fc0ad127657da23df8b43e7953f22e70e71c6fbb23c5a441b80d1dcdefd7184",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "59ebb8d826fd83d40501d27b63269b743fc1ab567665b7c2051ad05488a49057.wav",
+      "sha256": "59ebb8d826fd83d40501d27b63269b743fc1ab567665b7c2051ad05488a49057",
+      "bytes": 70906,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-eb7af71debed9454/announcement-189 source line 189; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Line - North Point bound/Railway/Sound/HK_MTR/tkl(down)/TIK-DN.WAV",
+      "sourceSha256": "898ecf65f3cde9db1b58b8f4086fbce164ec0298a57d103c08bfb068adb1d0fe",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "25c28d782effd35f5268fd15aa27472c1cb846e99b791ab36c256e953d9e65c9.wav",
+      "sha256": "25c28d782effd35f5268fd15aa27472c1cb846e99b791ab36c256e953d9e65c9",
+      "bytes": 255590,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-eb7af71debed9454/announcement-240 source line 240; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Line - North Point bound/Railway/Sound/HK_MTR/tkl(down)/YAT-DN.WAV",
+      "sourceSha256": "546c9259ee3433c8c059ae4f40e97d1c807a8230b5913f6c756ef9e33dcca456",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "320dff80a4e8a99da654310c922078a38b3d0a0b068428803271220424d83cec.wav",
+      "sha256": "320dff80a4e8a99da654310c922078a38b3d0a0b068428803271220424d83cec",
+      "bytes": 58214,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-eb7af71debed9454/announcement-283 source line 283; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Line - North Point bound/Railway/Sound/HK_MTR/tkl(down)/QUB-DN.WAV",
+      "sourceSha256": "d8f17adf18d11d9d7e0d034aaaf4fd57726b204df7de928cc91ebb9038224514",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "141640db4996b319033ec73ca736ad2f7ca75c280fab99a20b92dd7236de0926.wav",
+      "sha256": "141640db4996b319033ec73ca736ad2f7ca75c280fab99a20b92dd7236de0926",
+      "bytes": 244882,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-eb7af71debed9454/announcement-353 source line 353; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Line - North Point bound/Railway/Sound/HK_MTR/tkl(down)/p_gap_1.wav",
+      "sourceSha256": "532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "0f06108b8eab1e193ff61983582d35169dc8a989daefbe64d521058227885be3.wav",
+      "sha256": "0f06108b8eab1e193ff61983582d35169dc8a989daefbe64d521058227885be3",
+      "bytes": 106110,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-eb7af71debed9454/announcement-391 source line 391; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Depot/Railway/Sound/HK_MTR/tkl-depot/TIK-DN.WAV",
+      "sourceSha256": "898ecf65f3cde9db1b58b8f4086fbce164ec0298a57d103c08bfb068adb1d0fe",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "25c28d782effd35f5268fd15aa27472c1cb846e99b791ab36c256e953d9e65c9.wav",
+      "sha256": "25c28d782effd35f5268fd15aa27472c1cb846e99b791ab36c256e953d9e65c9",
+      "bytes": 255590,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-b1b6dcc17edbc9ee/announcement-275 source line 275; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Depot/Railway/Sound/HK_MTR/tkl-depot/YAT-DN.WAV",
+      "sourceSha256": "546c9259ee3433c8c059ae4f40e97d1c807a8230b5913f6c756ef9e33dcca456",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "320dff80a4e8a99da654310c922078a38b3d0a0b068428803271220424d83cec.wav",
+      "sha256": "320dff80a4e8a99da654310c922078a38b3d0a0b068428803271220424d83cec",
+      "bytes": 58214,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-b1b6dcc17edbc9ee/announcement-320 source line 320; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Depot/Railway/Sound/HK_MTR/tkl-depot/QUB-DN.WAV",
+      "sourceSha256": "d8f17adf18d11d9d7e0d034aaaf4fd57726b204df7de928cc91ebb9038224514",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "141640db4996b319033ec73ca736ad2f7ca75c280fab99a20b92dd7236de0926.wav",
+      "sha256": "141640db4996b319033ec73ca736ad2f7ca75c280fab99a20b92dd7236de0926",
+      "bytes": 244882,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-b1b6dcc17edbc9ee/announcement-391 source line 391; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Routes/Tseung Kwan O Depot/Railway/Sound/HK_MTR/tkl-depot/p_gap_1.wav",
+      "sourceSha256": "532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/remaining-routes-v1",
+      "name": "0f06108b8eab1e193ff61983582d35169dc8a989daefbe64d521058227885be3.wav",
+      "sha256": "0f06108b8eab1e193ff61983582d35169dc8a989daefbe64d521058227885be3",
+      "bytes": 106110,
+      "evidence": "docs/reports/remaining-library-remasters.md: full supplied recording at explicit route-e9a7a6201a20584f/announcement-429 source line 429; mechanical MS ADPCM decode, no new recording selection. Listening acceptance pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A301-302)/CpEnd.wav",
+      "sourceSha256": "baf8d689dcd6c1214f41b609aed8c2a2f9dd40b915662d64a2e2256345f9dcbd",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157.wav",
+      "sha256": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157",
+      "bytes": 407278,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A301-302)/Cploop.wav",
+      "sourceSha256": "d2e445717d3e8d366e68e93218fa156dcd31c59f3e14a0a39ec5a151e7eb193b",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349.wav",
+      "sha256": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349",
+      "bytes": 12826878,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A301-302)/Motor11.wav",
+      "sourceSha256": "deb486c0f915fdd3388331a63c3ed30213330f03d12aee1630eab3cb687ae9cb",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4.wav",
+      "sha256": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4",
+      "bytes": 1323478,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A301-302)/Motor12.wav",
+      "sourceSha256": "0d90ea9a03d0b5c8a2b32ccdd806178ab49f80c9b3f86435eb87a9ff9134ddff",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842.wav",
+      "sha256": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842",
+      "bytes": 1433422,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A301-302)/Motor13.wav",
+      "sourceSha256": "975dd561bb392dbff199b4fe75816b624cbc915e338d49955907b68878e4fe50",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40.wav",
+      "sha256": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40",
+      "bytes": 993646,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A301-302)/Motor14.wav",
+      "sourceSha256": "2993b99116e4d165ed9be181b1c0f288de3c94769e367b63967c4aed11547146",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532.wav",
+      "sha256": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532",
+      "bytes": 985502,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A301-302)/複製 (2) -Cploop.wav",
+      "sourceSha256": "e3c8fd07757151abd207bb475b00df843f122e7d7e846b269f33d613d699524c",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15.wav",
+      "sha256": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15",
+      "bytes": 313622,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A307-308)/CpEnd.wav",
+      "sourceSha256": "baf8d689dcd6c1214f41b609aed8c2a2f9dd40b915662d64a2e2256345f9dcbd",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157.wav",
+      "sha256": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157",
+      "bytes": 407278,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A307-308)/Cploop.wav",
+      "sourceSha256": "d2e445717d3e8d366e68e93218fa156dcd31c59f3e14a0a39ec5a151e7eb193b",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349.wav",
+      "sha256": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349",
+      "bytes": 12826878,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A307-308)/Motor11.wav",
+      "sourceSha256": "deb486c0f915fdd3388331a63c3ed30213330f03d12aee1630eab3cb687ae9cb",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4.wav",
+      "sha256": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4",
+      "bytes": 1323478,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A307-308)/Motor12.wav",
+      "sourceSha256": "0d90ea9a03d0b5c8a2b32ccdd806178ab49f80c9b3f86435eb87a9ff9134ddff",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842.wav",
+      "sha256": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842",
+      "bytes": 1433422,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A307-308)/Motor13.wav",
+      "sourceSha256": "975dd561bb392dbff199b4fe75816b624cbc915e338d49955907b68878e4fe50",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40.wav",
+      "sha256": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40",
+      "bytes": 993646,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A307-308)/Motor14.wav",
+      "sourceSha256": "2993b99116e4d165ed9be181b1c0f288de3c94769e367b63967c4aed11547146",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532.wav",
+      "sha256": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532",
+      "bytes": 985502,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A307-308)/複製 (2) -Cploop.wav",
+      "sourceSha256": "e3c8fd07757151abd207bb475b00df843f122e7d7e846b269f33d613d699524c",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15.wav",
+      "sha256": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15",
+      "bytes": 313622,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A315-316)/CpEnd.wav",
+      "sourceSha256": "baf8d689dcd6c1214f41b609aed8c2a2f9dd40b915662d64a2e2256345f9dcbd",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157.wav",
+      "sha256": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157",
+      "bytes": 407278,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A315-316)/Cploop.wav",
+      "sourceSha256": "d2e445717d3e8d366e68e93218fa156dcd31c59f3e14a0a39ec5a151e7eb193b",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349.wav",
+      "sha256": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349",
+      "bytes": 12826878,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A315-316)/Motor11.wav",
+      "sourceSha256": "deb486c0f915fdd3388331a63c3ed30213330f03d12aee1630eab3cb687ae9cb",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4.wav",
+      "sha256": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4",
+      "bytes": 1323478,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A315-316)/Motor12.wav",
+      "sourceSha256": "0d90ea9a03d0b5c8a2b32ccdd806178ab49f80c9b3f86435eb87a9ff9134ddff",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842.wav",
+      "sha256": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842",
+      "bytes": 1433422,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A315-316)/Motor13.wav",
+      "sourceSha256": "975dd561bb392dbff199b4fe75816b624cbc915e338d49955907b68878e4fe50",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40.wav",
+      "sha256": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40",
+      "bytes": 993646,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A315-316)/Motor14.wav",
+      "sourceSha256": "2993b99116e4d165ed9be181b1c0f288de3c94769e367b63967c4aed11547146",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532.wav",
+      "sha256": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532",
+      "bytes": 985502,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A315-316)/複製 (2) -Cploop.wav",
+      "sourceSha256": "e3c8fd07757151abd207bb475b00df843f122e7d7e846b269f33d613d699524c",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15.wav",
+      "sha256": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15",
+      "bytes": 313622,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A319-320)/CpEnd.wav",
+      "sourceSha256": "baf8d689dcd6c1214f41b609aed8c2a2f9dd40b915662d64a2e2256345f9dcbd",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157.wav",
+      "sha256": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157",
+      "bytes": 407278,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A319-320)/Cploop.wav",
+      "sourceSha256": "d2e445717d3e8d366e68e93218fa156dcd31c59f3e14a0a39ec5a151e7eb193b",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349.wav",
+      "sha256": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349",
+      "bytes": 12826878,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A319-320)/Motor11.wav",
+      "sourceSha256": "deb486c0f915fdd3388331a63c3ed30213330f03d12aee1630eab3cb687ae9cb",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4.wav",
+      "sha256": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4",
+      "bytes": 1323478,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A319-320)/Motor12.wav",
+      "sourceSha256": "0d90ea9a03d0b5c8a2b32ccdd806178ab49f80c9b3f86435eb87a9ff9134ddff",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842.wav",
+      "sha256": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842",
+      "bytes": 1433422,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A319-320)/Motor13.wav",
+      "sourceSha256": "975dd561bb392dbff199b4fe75816b624cbc915e338d49955907b68878e4fe50",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40.wav",
+      "sha256": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40",
+      "bytes": 993646,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A319-320)/Motor14.wav",
+      "sourceSha256": "2993b99116e4d165ed9be181b1c0f288de3c94769e367b63967c4aed11547146",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532.wav",
+      "sha256": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532",
+      "bytes": 985502,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A319-320)/複製 (2) -Cploop.wav",
+      "sourceSha256": "e3c8fd07757151abd207bb475b00df843f122e7d7e846b269f33d613d699524c",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15.wav",
+      "sha256": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15",
+      "bytes": 313622,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A325-326)/CpEnd.wav",
+      "sourceSha256": "baf8d689dcd6c1214f41b609aed8c2a2f9dd40b915662d64a2e2256345f9dcbd",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157.wav",
+      "sha256": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157",
+      "bytes": 407278,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A325-326)/Cploop.wav",
+      "sourceSha256": "d2e445717d3e8d366e68e93218fa156dcd31c59f3e14a0a39ec5a151e7eb193b",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349.wav",
+      "sha256": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349",
+      "bytes": 12826878,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A325-326)/Motor11.wav",
+      "sourceSha256": "deb486c0f915fdd3388331a63c3ed30213330f03d12aee1630eab3cb687ae9cb",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4.wav",
+      "sha256": "2fd5f6eac2ecf9b06a68bac7519e99e214113cae630fcb9ed827c09ac59030e4",
+      "bytes": 1323478,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A325-326)/Motor12.wav",
+      "sourceSha256": "0d90ea9a03d0b5c8a2b32ccdd806178ab49f80c9b3f86435eb87a9ff9134ddff",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842.wav",
+      "sha256": "a24bf57c39257ea9c2e8a04f27f456eb303505bd5e2a4a111e4c79b543434842",
+      "bytes": 1433422,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A325-326)/Motor13.wav",
+      "sourceSha256": "975dd561bb392dbff199b4fe75816b624cbc915e338d49955907b68878e4fe50",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40.wav",
+      "sha256": "b61b665b8a9aeadbd6cae9a0e17d34f775912e8e884a59afd3f7891dd71c2f40",
+      "bytes": 993646,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A325-326)/Motor14.wav",
+      "sourceSha256": "2993b99116e4d165ed9be181b1c0f288de3c94769e367b63967c4aed11547146",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532.wav",
+      "sha256": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532",
+      "bytes": 985502,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A325-326)/複製 (2) -Cploop.wav",
+      "sourceSha256": "e3c8fd07757151abd207bb475b00df843f122e7d7e846b269f33d613d699524c",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15.wav",
+      "sha256": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15",
+      "bytes": 313622,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tung Chung Line K-Train 25m/CpEnd.wav",
+      "sourceSha256": "baf8d689dcd6c1214f41b609aed8c2a2f9dd40b915662d64a2e2256345f9dcbd",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157.wav",
+      "sha256": "5734c0336cd60645f4d9fa40edcd979c48331bfb5402f1c5c24334418ad8e157",
+      "bytes": 407278,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tung Chung Line K-Train 25m/Cploop.wav",
+      "sourceSha256": "d2e445717d3e8d366e68e93218fa156dcd31c59f3e14a0a39ec5a151e7eb193b",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349.wav",
+      "sha256": "2c3c93d9a2f5f9d08a040579d6d54f9631aab7e9fe92962ab86de903c4a11349",
+      "bytes": 12826878,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tung Chung Line K-Train 25m/Motor13.wav",
+      "sourceSha256": "2a3d8e9c40c12806d2b40b2f1e02a11d6daeaeac9beb36f9de72f481838162ce",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "bb3612ad14e6130133c71691bcb6946b7a5cf8e3fd6e78ffa502182e50e48193.wav",
+      "sha256": "bb3612ad14e6130133c71691bcb6946b7a5cf8e3fd6e78ffa502182e50e48193",
+      "bytes": 570826,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tung Chung Line K-Train 25m/Motor14.wav",
+      "sourceSha256": "2993b99116e4d165ed9be181b1c0f288de3c94769e367b63967c4aed11547146",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532.wav",
+      "sha256": "59c58eaa820b152214fec84e02c858a840d42b52bc0fb9bd73463c85d7fe6532",
+      "bytes": 985502,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tung Chung Line K-Train 25m/Motor15.wav",
+      "sourceSha256": "2a3d8e9c40c12806d2b40b2f1e02a11d6daeaeac9beb36f9de72f481838162ce",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "bb3612ad14e6130133c71691bcb6946b7a5cf8e3fd6e78ffa502182e50e48193.wav",
+      "sha256": "bb3612ad14e6130133c71691bcb6946b7a5cf8e3fd6e78ffa502182e50e48193",
+      "bytes": 570826,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tung Chung Line K-Train 25m/複製 (2) -Cploop.wav",
+      "sourceSha256": "e3c8fd07757151abd207bb475b00df843f122e7d7e846b269f33d613d699524c",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-v1",
+      "name": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15.wav",
+      "sha256": "384661c934152208f50c738f6f6ea3a84b9bd9a3e759e1b101a5589ce4188a15",
+      "bytes": 313622,
+      "evidence": "docs/reports/remaining-library-remasters.md: installed source K-Train recording retained in full; browser rejected Microsoft ADPCM. Offline native-rate/channel PCM decode only; original sound-role and motor tables retained. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A301-302)/Motor9.wav",
+      "sourceSha256": "b5f24f9fe9f6800834a4688be251bab65680e361dd6d01a5e71ca4edc5689b03",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-ima-v1",
+      "name": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66.wav",
+      "sha256": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66",
+      "bytes": 314392,
+      "evidence": "docs/reports/remaining-library-remasters.md: legacy owner retains raw IMA ADPCM Motor9; full native-rate/channel PCM decode restores the supplied motor-table recording. No sound-role changes. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A307-308)/Motor9.wav",
+      "sourceSha256": "b5f24f9fe9f6800834a4688be251bab65680e361dd6d01a5e71ca4edc5689b03",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-ima-v1",
+      "name": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66.wav",
+      "sha256": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66",
+      "bytes": 314392,
+      "evidence": "docs/reports/remaining-library-remasters.md: legacy owner retains raw IMA ADPCM Motor9; full native-rate/channel PCM decode restores the supplied motor-table recording. No sound-role changes. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A315-316)/Motor9.wav",
+      "sourceSha256": "b5f24f9fe9f6800834a4688be251bab65680e361dd6d01a5e71ca4edc5689b03",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-ima-v1",
+      "name": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66.wav",
+      "sha256": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66",
+      "bytes": 314392,
+      "evidence": "docs/reports/remaining-library-remasters.md: legacy owner retains raw IMA ADPCM Motor9; full native-rate/channel PCM decode restores the supplied motor-table recording. No sound-role changes. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A319-320)/Motor9.wav",
+      "sourceSha256": "b5f24f9fe9f6800834a4688be251bab65680e361dd6d01a5e71ca4edc5689b03",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-ima-v1",
+      "name": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66.wav",
+      "sha256": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66",
+      "bytes": 314392,
+      "evidence": "docs/reports/remaining-library-remasters.md: legacy owner retains raw IMA ADPCM Motor9; full native-rate/channel PCM decode restores the supplied motor-table recording. No sound-role changes. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tseung Kwan O Line K-Train 25m (A325-326)/Motor9.wav",
+      "sourceSha256": "b5f24f9fe9f6800834a4688be251bab65680e361dd6d01a5e71ca4edc5689b03",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-ima-v1",
+      "name": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66.wav",
+      "sha256": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66",
+      "bytes": 314392,
+      "evidence": "docs/reports/remaining-library-remasters.md: legacy owner retains raw IMA ADPCM Motor9; full native-rate/channel PCM decode restores the supplied motor-table recording. No sound-role changes. Listening pending."
+    },
+    {
+      "sourcePath": "Trains/Tung Chung Line K-Train 25m/Motor9.wav",
+      "sourceSha256": "b5f24f9fe9f6800834a4688be251bab65680e361dd6d01a5e71ca4edc5689b03",
+      "kind": "audio",
+      "savedRoot": "reference-content/source-media-recovery/ktrains-ima-v1",
+      "name": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66.wav",
+      "sha256": "23130d8c0f66ab4e34e5c325557beadeda8384d86c76ab5bd976082a66ef3d66",
+      "bytes": 314392,
+      "evidence": "docs/reports/remaining-library-remasters.md: legacy owner retains raw IMA ADPCM Motor9; full native-rate/channel PCM decode restores the supplied motor-table recording. No sound-role changes. Listening pending."
+    }
+  ]
+}

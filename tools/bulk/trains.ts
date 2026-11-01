@@ -15,6 +15,7 @@ import {decodeLegacy} from '../../src/import/text';
 import {decodeBmp,encodePng} from '../../src/import/image';
 import {decodePng} from '../../src/import/png';
 import {normalizeBrowserWav} from '../../src/import/audio';
+import {recoveredSourceMedia,sourceMediaRecoveries} from './source-media-recoveries';
 import {parseB3dRecovering} from '../../src/import/b3d';
 import {toGltf} from '../../src/import/gltf';
 export const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
@@ -42,10 +43,11 @@ export function convertTrain(library:string,out:string,v:TrainVariant):BulkTrain
  const write=(f:string,b:Uint8Array|string)=>{mkdirSync(path.dirname(path.join(dest,f)),{recursive:true});writeFileSync(path.join(dest,f),b);outputs.set(f,{sha256:hash(b),bytes:typeof b==='string'?Buffer.byteLength(b):b.length})};
  const json=(f:string,b:unknown)=>write(f,JSON.stringify(b,null,2)+'\n');
  try{
+ for(const recovery of sourceMediaRecoveries.filter(r=>r.sourcePath.startsWith(v.assetRoot+'/')))recoveredSourceMedia(recovery.sourcePath,readFileSync(path.join(library,recovery.sourcePath)));
  const resolve=createPathResolver(root);const text=(f:string)=>{const b=read(f);try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{try{return decodeLegacy(b).text}catch{return new TextDecoder('windows-1252').decode(b)}}};
  const lookup=(p:string)=>resolve(root,p); const cache=new Map<string,string>();
  const asset=(f:string,key?:readonly number[]):string=>{const cacheKey=f+JSON.stringify(key??null);if(cache.has(cacheKey))return cache.get(cacheKey)!;const b=read(f),ext=path.extname(f).toLowerCase();let converted:Uint8Array=b,kind='texture',suffix=ext;
- if(['.wav','.mp3','.flac'].includes(ext)){converted=ext==='.wav'?normalizeBrowserWav(b).bytes:b;kind='audio'}else if(ext==='.bmp'||ext==='.png'){const recovered=recoverSourceImage(ext==='.bmp'?decodeBmp(b):decodePng(b),slash(f),b);if(recovered.diagnostic){const message='Source cab: '+recovered.diagnostic;if(!diagnostics.includes(message))diagnostics.push(message);}converted=encodePng(recovered.image,key);suffix='.png'}else throw new Error('Unsupported asset '+f);
+ if(['.wav','.mp3','.flac'].includes(ext)){const recovered=recoveredSourceMedia(slash(path.relative(library,f)),b);converted=ext==='.wav'?normalizeBrowserWav(recovered??b).bytes:b;kind='audio'}else if(ext==='.bmp'||ext==='.png'){const recovered=recoverSourceImage(ext==='.bmp'?decodeBmp(b):decodePng(b),slash(f),b);if(recovered.diagnostic){const message='Source cab: '+recovered.diagnostic;if(!diagnostics.includes(message))diagnostics.push(message);}converted=encodePng(recovered.image,key);suffix='.png'}else throw new Error('Unsupported asset '+f);
  const id=kind+'-'+hash(slash(path.relative(root,f))+JSON.stringify(key??null)).slice(0,20),relative=`${kind}/${hash(converted)}${suffix}`;write(relative,converted);assets[id]={id,kind,url:prefix+relative,sourcePath:slash(path.relative(library,f)),sourceSha256:hash(b),bytes:converted.length,dependencies:[]};cache.set(cacheKey,id);return id};
  // Hash every source, including unsupported plugin/cab dependencies, without executing any.
  const files=walk(root);for(const f of files)read(f);

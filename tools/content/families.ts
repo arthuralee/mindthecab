@@ -11,6 +11,7 @@ import {repairSavedPiccadillyAnnouncements} from './repair-piccadilly-announceme
 import {applySavedPiccadillyCard} from './piccadilly-card-announcements';
 import {repairSavedCabBrightness} from './repair-brightness';
 import {repairSavedC341Brightness} from '../c341-remaster/brightness';
+import {restoreSavedTrainAudio} from './restore-train-audio';
 import {pruneRetiredFOwner} from './fServiceSelection';
 const hash=(b:Uint8Array|string)=>createHash('sha256').update(b).digest('hex');
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
@@ -123,6 +124,7 @@ export function aggregateFamilyContent(sourceRoot:string,destinationRoot:string,
  applySavedPiccadillyCard(destinationRoot);
  repairSavedCabBrightness(destinationRoot);
  repairSavedC341Brightness(destinationRoot);
+ restoreSavedTrainAudio(destinationRoot);
  pruneRetiredFOwner(destinationRoot,catalog);
  const measure=(root:string)=>{let files=0,bytes=0;const visit=(dir:string)=>{for(const e of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())visit(p);else{files++;bytes+=statSync(p).size;}}};visit(path.join(root,'content'));return{files,bytes};};
  stats.before=measure(sourceRoot);stats.after=measure(destinationRoot);return stats;
@@ -164,6 +166,7 @@ export function publishFamilyOverlay(publicRoot:string,overlayRoot:string,catalo
   applySavedPiccadillyCard(stage);
   repairSavedCabBrightness(stage);
   repairSavedC341Brightness(stage);
+  restoreSavedTrainAudio(stage);
   pruneRetiredFOwner(stage,next);
   const measure=(dir:string):{files:number;bytes:number}=>readdirSync(dir,{withFileTypes:true}).reduce((total,e)=>{const p=path.join(dir,e.name),item=e.isDirectory()?measure(p):{files:1,bytes:statSync(p).size};return{files:total.files+item.files,bytes:total.bytes+item.bytes};},{files:0,bytes:0});stats.after=measure(path.join(stage,'content'));
  }

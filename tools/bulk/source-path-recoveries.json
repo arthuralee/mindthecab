@@ -84,6 +84,34 @@
       "targetPath": "Object/V Line1/10M3RLTun.B3D",
       "targetSha256": "1c7ad5227db45593205c6b11c8bfff8faac6b0a999e27dcd9090829d6c4bdcf1",
       "evidence": "docs/reports/f-line-track-recovery.md"
+    },
+    {
+      "packageRoot": "Routes/Tseung Kwan O Line - North Point bound/Railway",
+      "requestedPath": "Sound/HK_MTR/tkl/p_gap_1.wav",
+      "targetPath": "Sound/HK_MTR/tkl(down)/p_gap_1.wav",
+      "targetSha256": "532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201",
+      "evidence": "docs/reports/remaining-library-remasters.md: package-local route commands reuse the same station/marker context; North Point milestone image reviewed; source gap audio hash 532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201 retained, not substituted from another package."
+    },
+    {
+      "packageRoot": "Routes/Tseung Kwan O Depot/Railway",
+      "requestedPath": "Sound/HK_MTR/tkl/p_gap_1.wav",
+      "targetPath": "Sound/HK_MTR/tkl-depot/p_gap_1.wav",
+      "targetSha256": "532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201",
+      "evidence": "docs/reports/remaining-library-remasters.md: package-local route commands reuse the same station/marker context; North Point milestone image reviewed; source gap audio hash 532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201 retained, not substituted from another package."
+    },
+    {
+      "packageRoot": "Routes/Tseung Kwan O Depot/Railway",
+      "requestedPath": "Object/HK_MTR/tkl-depot/nop_2.bmp",
+      "targetPath": "Object/HK_MTR/tkl-depot/milestone/nop_2.bmp",
+      "targetSha256": "8a8d3f094fd5b63879ec459c9b4758601fd7c0075bea7e3c23ff134bf2a09586",
+      "evidence": "docs/reports/remaining-library-remasters.md: package-local route commands reuse the same station/marker context; North Point milestone image reviewed; source gap audio hash 532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201 retained, not substituted from another package."
+    },
+    {
+      "packageRoot": "Routes/Tseung Kwan O Depot/Railway",
+      "requestedPath": "Object/HK_mtr/tkl-depottone/nop_2.bmp",
+      "targetPath": "Object/HK_MTR/tkl-depot/milestone/nop_2.bmp",
+      "targetSha256": "8a8d3f094fd5b63879ec459c9b4758601fd7c0075bea7e3c23ff134bf2a09586",
+      "evidence": "docs/reports/remaining-library-remasters.md: package-local route commands reuse the same station/marker context; North Point milestone image reviewed; source gap audio hash 532337e1a06da15eca2da9a2e918ca08b996db81afe3a5ca70cb462f96fd9201 retained, not substituted from another package."
     }
   ]
 }
