@@ -16,11 +16,16 @@ const parse=(file:string)=>JSON.parse(readFileSync(file,'utf8'));
 const cornerKey=(points:readonly (readonly number[])[])=>points.map(p=>p.map(Math.fround).join(',')).sort().join(';');
 interface PreparedOwner {kind:string;id:string;prefix:string;before:string;manifest:any;outputs:Map<string,Buffer>;changes:any[]}
 
-function prepare(root:string,library:string) {
+function prepare(root:string,library:string,selectedOwners?:string[]) {
  root=realpathSync(root);library=realpathSync(library);
  const catalogBytes=localRead(root,'content/catalog.json'),catalog=JSON.parse(catalogBytes.toString());
  assert(!catalog.packageVersions,'Repair canonical authoring owners; hosted versions require the normal publisher');
- const manifestUrls=[...new Set<string>([...catalog.routes,...catalog.trains].map((v:any)=>v.manifestUrl).filter((url:unknown)=>typeof url==='string'))].sort();
+ let manifestUrls=[...new Set<string>([...catalog.routes,...catalog.trains].map((v:any)=>v.manifestUrl).filter((url:unknown)=>typeof url==='string'))].sort();
+ if(selectedOwners){
+  assert(selectedOwners.length>0&&new Set(selectedOwners).size===selectedOwners.length,'Empty or duplicate owner selection');
+  for(const key of selectedOwners){assert(/^(?:routes|trains)\/[a-z0-9][a-z0-9_-]*$/.test(key),'Unsafe selected owner');assert(manifestUrls.includes('/content/'+key+'/manifest.json'),'Unrecognized selected owner '+key);}
+  const selected=new Set(selectedOwners.map(key=>'/content/'+key+'/manifest.json'));manifestUrls=manifestUrls.filter(url=>selected.has(url));
+ }
  const sourceCache=new Map<string,{keys:Set<string>;faces:number}>(),skipped:any[]=[],normalizations:any[]=[],owners:PreparedOwner[]=[],sources=new Map<string,string>();
  let checked=0;
  for(const manifestUrl of manifestUrls){
@@ -100,15 +105,15 @@ function prepare(root:string,library:string) {
   put(manifestUrl,json(manifest));
   owners.push({kind,id:manifest.id,prefix,before:sha256(bytes),manifest,outputs,changes});
  }
- const report={schemaVersion:1,root,library,catalogSha256:sha256(catalogBytes),checkedMeshes:checked,sources:[...sources].map(([sourcePath,sha256])=>({sourcePath,sha256})),owners:owners.map(o=>({kind:o.kind,id:o.id,beforeManifestSha256:o.before,afterManifestSha256:sha256(o.outputs.get(o.prefix+'manifest.json')!),changes:o.changes})),normalizations,skipped};
+ const report={schemaVersion:1,root,library,catalogSha256:sha256(catalogBytes),...(selectedOwners?{selectedOwners}:{}),checkedMeshes:checked,sources:[...sources].map(([sourcePath,sha256])=>({sourcePath,sha256})),owners:owners.map(o=>({kind:o.kind,id:o.id,beforeManifestSha256:o.before,afterManifestSha256:sha256(o.outputs.get(o.prefix+'manifest.json')!),changes:o.changes})),normalizations,skipped};
  return {catalogBytes,catalog,owners,report};
 }
 
-export function auditCrossedQuads(root:string,library:string){return prepare(root,library).report;}
+export function auditCrossedQuads(root:string,library:string,selectedOwners?:string[]){return prepare(root,library,selectedOwners).report;}
 
-export function stageCrossedQuads(root:string,library:string,work:string){
+export function stageCrossedQuads(root:string,library:string,work:string,selectedOwners?:string[]){
  root=path.resolve(root);library=path.resolve(library);work=path.resolve(work);assert(!existsSync(work),'Use a fresh work directory');
- const prepared=prepare(root,library),stage=path.join(work,'public'),affected=new Map(prepared.owners.map(o=>[o.kind+'/'+o.id,o]));
+ const prepared=prepare(root,library,selectedOwners),stage=path.join(work,'public'),affected=new Map(prepared.owners.map(o=>[o.kind+'/'+o.id,o]));
  mkdirSync(path.join(stage,'content'),{recursive:true});writeFileSync(path.join(stage,'content/catalog.json'),prepared.catalogBytes);
  for(const kind of ['routes','trains']){
   mkdirSync(path.join(stage,'content',kind),{recursive:true});
@@ -135,4 +140,4 @@ export function activateCrossedQuads(work:string){
  catch(error){for(const o of moved.reverse()){const name=`content/${o.kind}/${o.id}`;if(existsSync(path.join(r.root,name)))renameSync(path.join(r.root,name),path.join(work,'failed-'+o.kind+'-'+o.id));renameSync(path.join(backup,name),path.join(r.root,name));}throw error;}
  const result={status:'geometry-repaired-awaiting-visual-review',backup,verification,owners:r.owners.map((o:any)=>({kind:o.kind,id:o.id,quads:o.changes.reduce((s:number,c:any)=>s+c.quads,0)}))};writeFileSync(path.join(work,'activation.json'),json(result));return result;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const[command,a,b,c]=process.argv.slice(2);if(command==='audit'&&a&&b&&c){assert(!existsSync(c),'Use a fresh report');mkdirSync(path.dirname(c),{recursive:true});const report=auditCrossedQuads(a,b);writeFileSync(c,json(report));console.log(JSON.stringify({report:c,owners:report.owners.map(o=>({id:o.id,meshes:o.changes.length,quads:o.changes.reduce((s,c)=>s+c.quads,0)})),skipped:report.skipped.length}));}else if(command==='stage'&&a&&b&&c)console.log(JSON.stringify(stageCrossedQuads(a,b,c)));else if(command==='activate'&&a)console.log(JSON.stringify(activateCrossedQuads(a)));else throw Error('Use audit <public-root> <source-library> <fresh-report> | stage <public-root> <source-library> <fresh-work> | activate <work>');}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const[command,a,b,c]=process.argv.slice(2),ownerIndex=process.argv.indexOf('--owners'),selectedOwners=ownerIndex>=0?process.argv[ownerIndex+1]?.split(','):undefined;if(ownerIndex>=0&&!selectedOwners)throw Error('Missing --owners list');if(command==='audit'&&a&&b&&c){assert(!existsSync(c),'Use a fresh report');mkdirSync(path.dirname(c),{recursive:true});const report=auditCrossedQuads(a,b,selectedOwners);writeFileSync(c,json(report));console.log(JSON.stringify({report:c,owners:report.owners.map(o=>({id:o.id,meshes:o.changes.length,quads:o.changes.reduce((s,c)=>s+c.quads,0)})),skipped:report.skipped.length}));}else if(command==='stage'&&a&&b&&c)console.log(JSON.stringify(stageCrossedQuads(a,b,c,selectedOwners)));else if(command==='activate'&&a)console.log(JSON.stringify(activateCrossedQuads(a)));else throw Error('Use audit <public-root> <source-library> <fresh-report> | stage <public-root> <source-library> <fresh-work> | activate <work>');}

@@ -28,6 +28,10 @@ it('repairs source-verified saved geometry without replacing artwork or operatio
   pin(variant.serviceUrl,encode(service));writeFileSync(path.join(root,launch.routeManifestUrl),encode(manifest));
   const originalService=structuredClone(service),catalogBefore=readFileSync(path.join(root,'content/catalog.json'));
   const report=auditCrossedQuads(root,library);expect(report.owners).toHaveLength(1);expect(report.owners[0].changes[0].quads).toBe(1);
+  rmSync(sourceFile);const scoped=auditCrossedQuads(root,library,['trains/test-emu']);expect(scoped.owners).toEqual([]);expect(scoped.skipped).toEqual([]);writeFileSync(sourceFile,source);
+  expect(()=>auditCrossedQuads(root,library,['routes/missing'])).toThrow('Unrecognized selected owner');
+  expect(()=>auditCrossedQuads(root,library,['routes/../escape'])).toThrow('Unsafe selected owner');
+  expect(auditCrossedQuads(root,library,['routes/harbour-test']).owners).toHaveLength(1);
   const stage=path.join(work,'stage');stageCrossedQuads(root,library,stage);
   writeFileSync(sourceFile,Buffer.concat([source,Buffer.from('\n; edit')]));expect(()=>activateCrossedQuads(stage)).toThrow('Source changed');writeFileSync(sourceFile,source);
   writeFileSync(path.join(root,'content/catalog.json'),encode({...catalog,title:'concurrent edit'}));expect(()=>activateCrossedQuads(stage)).toThrow('Catalog changed');writeFileSync(path.join(root,'content/catalog.json'),catalogBefore);
