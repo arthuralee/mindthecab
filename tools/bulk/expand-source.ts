@@ -12,19 +12,19 @@ export interface SourceExpansion {
  lines:{file:string;line:number;offsetMeters:number}[];
  choices:{file:string;line:number;kind:'include'|'random';expression:string;selected:string;alternatives?:{path:string;weight:number;offsetMeters:number}[]}[];
 }
-export function expandRouteSource(library:string,packageRoot:string,sourceFile:string,seed:string){
+export function expandRouteSource(library:string,packageRoot:string,sourceFile:string,seed:string,preparedRoot?:{text:string;sourceSha256:string}){
  library=path.resolve(library);packageRoot=path.resolve(packageRoot);sourceFile=path.resolve(sourceFile);
  if(packageRoot!==library&&!packageRoot.startsWith(library+path.sep))throw Error('Source expansion package escapes library');
  const resolve=createPathResolver(packageRoot),sources=new Map<string,string>(),lines:SourceExpansion['lines']=[],choices:SourceExpansion['choices']=[];
  const checkedSource=resolve(packageRoot,path.relative(packageRoot,sourceFile));if(!checkedSource)throw Error('Missing source entrypoint');sourceFile=checkedSource;
  const relative=(file:string)=>path.relative(library,file).split(path.sep).join('/');
  const active=new Set<string>();let bytes=0;
- const read=(file:string)=>{const b=readFileSync(file);if(b.length>32*1024*1024||sources.size>2048)throw Error('Source expansion input limit');sources.set(relative(file),hash(b));return b;};
+ const read=(file:string)=>{const b=readFileSync(file);if(b.length>32*1024*1024||sources.size>2048)throw Error('Source expansion input limit');if(file===sourceFile&&preparedRoot&&hash(b)!==preparedRoot.sourceSha256)throw Error('Changed prepared source entrypoint');sources.set(relative(file),hash(b));return b;};
  const random=(file:string,line:number,expression:string,ordinal:number)=>parseInt(hash(`${seed}\n${relative(file)}\n${line}\n${ordinal}\n${expression}`).slice(0,13),16)/0x10000000000000;
  const visit=(file:string,offset:number,depth:number):string[]=>{
   if(depth>16||active.has(file))throw Error('Source include cycle/depth limit: '+relative(file));active.add(file);
   try{
-   const text=decodeLegacy(read(file)).text,result:string[]=[];
+   const original=decodeLegacy(read(file)).text,text=file===sourceFile&&preparedRoot?preparedRoot.text:original,result:string[]=[];
    for(const [index,raw]of text.split(/\r?\n/).entries()){
     const line=index+1;
     if(raw.trim().startsWith(';')){result.push(raw);lines.push({file:relative(file),line,offsetMeters:offset});continue;}
@@ -61,9 +61,9 @@ export function expandRouteSource(library:string,packageRoot:string,sourceFile:s
    return result;
   }finally{active.delete(file);}
  };
- const original=decodeLegacy(read(sourceFile)).text;
+ const original=decodeLegacy(read(sourceFile)).text,rootText=preparedRoot?.text??original;
  // Keep old no-macro input text byte-for-byte after decoding, including newline choices.
- if(!/^\s*\$include\(/im.test(original)&&!/[\$]rnd\(/i.test(original))return {text:original};
+ if(!/^\s*\$include\(/im.test(rootText)&&!/[\$]rnd\(/i.test(rootText))return {text:rootText};
  const text=visit(sourceFile,0,0).join('\n');
  const expansion:SourceExpansion={version:'csv-expansion-v1',seed,expandedSha256:hash(text),sources:[...sources].map(([path,sha256])=>({path,sha256})).sort((a,b)=>a.path.localeCompare(b.path)),lines,choices};
  return {text,expansion};

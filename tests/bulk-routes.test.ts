@@ -63,6 +63,20 @@ test('bulk saves source-derived timed signal model and every multihead visual st
  }finally{rmSync(temp,{recursive:true,force:true});}
 });
 
+test('decorative artwork named signal stays optional while unknown operating signal models fail',async()=>{
+ const temp=mkdtempSync(path.join(os.tmpdir(),'bulk-object-role-'));
+ try{
+  const library=path.join(temp,'library'),output=path.join(temp,'output');mkdirSync(path.join(library,'Object'),{recursive:true});
+  writeFileSync(path.join(library,'Object/signal-button.animated'),'[Object]\nStates=button.b3d\nRefreshRate=1');
+  const stops='With Track\n0,.Sta Origin;0.0000;0.0010;0;-1;;;;;,.Stop 0\n100,.Sta End;0.0100;0.0110;0;-1;;;;;,.Stop 0';
+  writeFileSync(path.join(library,'decoration.csv'),'With Structure\n.FreeObj(9) signal-button.animated\n'+stops+'\n125,.FreeObj 0;9\n150');
+  writeFileSync(path.join(library,'operating.csv'),'Signal(9).Load signal-button.animated\n'+stops+'\n125,.Section 0;4,.SigF 9;0;0;0\n150');
+  const results=await convertRoutes({library,output,variants:[{id:'decoration',sourceFile:'decoration.csv',railwayRoot:'.'},{id:'operating',sourceFile:'operating.csv',railwayRoot:'.'}]});
+  expect(results[0].normalizedPath).toBeTruthy();expect(results[0].diagnostics.find(d=>d.code==='DECORATIVE_OBJECT_CONVERSION_FAILED')?.message).toContain('signal-button');
+  expect(results[1].normalizedPath).toBeUndefined();expect(results[1].diagnostics.some(d=>d.code==='ROUTE_NORMALIZATION_FAILED')).toBe(true);
+ }finally{rmSync(temp,{recursive:true,force:true});}
+});
+
 test('missing mesh texture retains route geometry with a neutral material',async()=>{
  const temp=mkdtempSync(path.join(os.tmpdir(),'bulk-neutral-'));
  try{

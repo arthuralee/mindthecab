@@ -1,5 +1,6 @@
 import {loadBve4Signal,type Bve4Signal} from './bve4Signals';
 import {expandRouteSource,type SourceExpansion} from './expand-source';
+import {correctSourceText,type SourceCorrectionPlan,type SourceCorrectionEvidence} from './source-corrections';
 import {parseDirectX} from '../../src/import/directX';
 import {compileAnimatedSignalModel} from '../../src/import/animated';
 import {transformStructure,mirrorStructure,type LateralTransform} from '../../src/import/structureTransform';
@@ -22,7 +23,7 @@ import {recoveredSourceMedia,sourceMediaRecoveries} from './source-media-recover
 export interface RouteVariant {id:string;sourceFile:string;railwayRoot?:string;title?:string}
 export interface BulkRouteDiagnostic {file:string;line:number;severity:'error'|'warning'|'info';code:string;message:string}
 export interface BulkRouteAsset {id:string;kind:'mesh'|'texture'|'audio';sourceFile:string;sourceSha256:string;files:{path:string;sha256:string;bytes:number}[];dependencies:string[]}
-export interface BulkRouteResult {id:string;sourceFile:string;sourceSha256?:string;sourceExpansion?:SourceExpansion;requiredTrainFolder?:string;status:'converted'|'partial'|'blocked';playable:false;normalizedPath?:string;sourceIrPath?:string;dependencyAudit?:DependencyAudit;extent?:{startMeters:number;endMeters:number;lastStopMeters:number};assets:BulkRouteAsset[];diagnostics:BulkRouteDiagnostic[];sourceCoverage?:{commandCount:number;stopCommandCount:number;maxChainageMeters:number};normalizedCoverage?:{geometryBlockCount:number;geometryEndMeters:number;stopCount:number;placementCount:number}}
+export interface BulkRouteResult {id:string;sourceFile:string;sourceSha256?:string;sourceExpansion?:SourceExpansion;sourceCorrection?:SourceCorrectionEvidence;requiredTrainFolder?:string;status:'converted'|'partial'|'blocked';playable:false;normalizedPath?:string;sourceIrPath?:string;dependencyAudit?:DependencyAudit;extent?:{startMeters:number;endMeters:number;lastStopMeters:number};assets:BulkRouteAsset[];diagnostics:BulkRouteDiagnostic[];sourceCoverage?:{commandCount:number;stopCommandCount:number;maxChainageMeters:number};normalizedCoverage?:{geometryBlockCount:number;geometryEndMeters:number;stopCount:number;placementCount:number}}
 const hash=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
 
 interface RejectedExpression {line:number;expression:string;reason:string;phase:'tokenization'|'normalization'}
@@ -59,7 +60,7 @@ function sourceChainages(text:string,csv:boolean):{positionMeters:number;line:nu
  }return chainages;
 }
 /** Offline source-only conversion. Outputs are deliberately not launchable services. */
-export async function convertRoutes(options:{library:string;output:string;variants:RouteVariant[];pathRecoveries?:SourcePathRecovery[]}):Promise<BulkRouteResult[]> {
+export async function convertRoutes(options:{library:string;output:string;variants:RouteVariant[];pathRecoveries?:SourcePathRecovery[];sourceCorrections?:SourceCorrectionPlan}):Promise<BulkRouteResult[]> {
  const library=path.resolve(options.library),output=path.resolve(options.output);
  const relative=(file:string)=>path.relative(library,file).split(path.sep).join('/');
  const save=(name:string,bytes:Uint8Array|string)=>{const target=path.join(output,name);mkdirSync(path.dirname(target),{recursive:true});if(!existsSync(target)||!name.startsWith('assets/'))writeFileSync(target,bytes);return {path:name,sha256:hash(bytes),bytes:typeof bytes==='string'?Buffer.byteLength(bytes):bytes.length};};
@@ -136,7 +137,9 @@ export async function convertRoutes(options:{library:string;output:string;varian
    const csv=/\.csv$/i.test(source);
    let parsed:ReturnType<typeof tokenizeRw>|undefined;
    let operations:{name:string;args:string[];distanceMeters:number;line:number}[]=[];
-   const prepared=csv?expandRouteSource(library,root,source,result.sourceSha256!):{text:decoded.text};
+   const corrected=correctSourceText(bytes,relative(source),options.sourceCorrections);
+   if(corrected.correction)result.sourceCorrection=corrected.correction;
+   const prepared=csv?expandRouteSource(library,root,source,result.sourceSha256!,corrected.correction?{text:corrected.text,sourceSha256:result.sourceSha256!}:undefined):{text:corrected.text};
    if(prepared.expansion)result.sourceExpansion=prepared.expansion;
    let conversionText=prepared.text;const chainages=sourceChainages(prepared.text,csv);
    result.sourceIrPath=`routes/${variant.id}/source-ir.json`;
@@ -169,7 +172,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
      dependencyRequired=!normalized||declaration.name==='back'||normalized.placements.some(p=>p.assetId===declaration.bindingKey);
      let objectFile:string|undefined;
      try{const file=signalFile(declaration.value);objectFile=file;const kind=declaration.name==='back'?'texture':'mesh';const signalSource=signalSources.get(declaration.value);bindings[declaration.bindingKey]=convert(file,kind,undefined,declaration.lateralTransform,signalSource&&!/\.animated$/i.test(declaration.value)?signalSource:undefined,declaration.mirrorX).id;}
-     catch(error){const line=Number(/:(\d+):/.exec(String(error))?.[1]??0);note(objectFile&&line?objectFile:source,objectFile&&line?line:declaration.line,'OBJECT_CONVERSION_FAILED',`${relative(source)}:${declaration.line} declares ${declaration.value}: ${String(error)}`);}
+     catch(error){const line=Number(/:(\d+):/.exec(String(error))?.[1]??0),operationalModel=normalized?.routeSignals?.some(signal=>normalized!.placements.some(placement=>placement.id===signal.placementId&&placement.assetId===declaration.bindingKey)),code=declaration.name==='freeobj'&&!operationalModel?'DECORATIVE_OBJECT_CONVERSION_FAILED':'OBJECT_CONVERSION_FAILED';note(objectFile&&line?objectFile:source,objectFile&&line?line:declaration.line,code,`${relative(source)}:${declaration.line} declares ${declaration.value}: ${String(error)}`);}
      finally{dependencyRequired=true;}
     }
     if(normalized){
@@ -201,7 +204,7 @@ export async function convertRoutes(options:{library:string;output:string;varian
     if(normalized){result.normalizedCoverage={geometryBlockCount:normalized.geometry.length,geometryEndMeters:normalized.geometry.at(-1)?normalized.geometry.at(-1)!.startMeters+normalized.geometry.at(-1)!.lengthMeters:0,stopCount:normalized.serviceStops.length,placementCount:normalized.placements.length};result.normalizedPath=`routes/${variant.id}/route.json`;const {scenario,...route}=normalized;save(result.normalizedPath,JSON.stringify({schemaVersion:1,kind:'bulk-normalized-route',playable:false,sourceFile:relative(source),sourceSha256:result.sourceSha256,extent,normalized:route,assetBindings:bindings,unboundScenario:scenario,diagnostics:result.diagnostics},null,2));result.status=result.diagnostics.some(d=>d.severity==='error')?'partial':'converted';}
     else if(used.size)result.status='partial';
    }
-   save(result.sourceIrPath!,JSON.stringify({schemaVersion:1,format:csv?'csv':'rw',sourceFile:relative(source),sourceSha256:result.sourceSha256,...sourceIr,chainages,rejectedExpressions:rejected,...(result.sourceExpansion?{sourceExpansion:result.sourceExpansion,expandedSourceText:prepared.text}:{}),...(rejected.length||!parsed?{originalSourceText:decoded.text}:{})},null,2));
+   save(result.sourceIrPath!,JSON.stringify({schemaVersion:1,format:csv?'csv':'rw',sourceFile:relative(source),sourceSha256:result.sourceSha256,...sourceIr,chainages,rejectedExpressions:rejected,...(result.sourceExpansion?{sourceExpansion:result.sourceExpansion,expandedSourceText:prepared.text}:{}),...(result.sourceCorrection?{sourceCorrection:result.sourceCorrection,preparedSourceText:corrected.text}:{}),...(rejected.length||!parsed||result.sourceCorrection?{originalSourceText:decoded.text}:{})},null,2));
   }catch(error){note(source,0,'ROUTE_CONVERSION_FAILED',String(error));}
   result.assets=[...used.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'));
   if(/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(variant.id))save(`routes/${variant.id}/result.json`,JSON.stringify(result,null,2));

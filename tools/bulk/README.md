@@ -61,3 +61,13 @@ The saved `sourceExpansion` record contains every input path/hash, actual choice
 Missing includes fail conversion, since an unavailable file could contain operating data. This replaces the earlier partial-normalization omission for unresolved includes. Malformed optional structure/texture declarations may be reported and omitted under the existing scenery policy without joining lines or reconstructing values; malformed explicit Track expressions remain errors. Semicolon annotations on chainage markers retain the native numeric position.
 
 Verification: `npx vitest run tests/bulk-expansion.test.ts tests/csv-syntax.test.ts tests/bulk-routes.test.ts tests/bulk-verify.test.ts tests/bulk-publish.test.ts tests/bulk-dependencies.test.ts`.
+
+## Approved source corrections
+
+`source-corrections.ts` applies explicit whole-line edits during offline conversion, before include/random expansion. A `SourceCorrectionPlan` must have `status: "accepted"`, `scope: "personal-use-local-only"` and actual `userEvidence`. Each edit pins the exact library-relative source path, original byte SHA-256, one-based line, original/replacement text, physical line count (excluding a final newline sentinel), and reason. Changed source bytes, shifted anchors, duplicate line edits or multiline replacements fail. CRLF/LF boundaries and all unedited text remain exact. The archive and extracted source file are never rewritten.
+
+Pass the plan as `sourceCorrections` to `convertRoutes({library,output,variants,sourceCorrections})` when using an independent batch. The ordinary fixed-root command also accepts `npm run bulk:convert -- --source-corrections <accepted-plan.json>`; its existing generated-output replacement/publication behavior still applies, so do not use it for a private batch or shared-workspace experiment.
+
+Route results and source IR retain the complete plan/hash, original byte hash, exact edits, prepared-text hash and limitations. IR additionally saves original and prepared text. Include expansion continues to pin original source bytes and confines every remaining include normally. Canonical per-variant import evidence preserves the approval and limitations; original source hashes remain in the package provenance. Independent bulk verification replays the saved plan against original source bytes and rejects changed correction evidence or prepared text even when an output hash snapshot was refreshed. This is an approved source limitation, not evidence that an absent file's unknown content was recovered.
+
+Checks: `npx vitest run tests/bulk-source-corrections.test.ts tests/bulk-expansion.test.ts tests/bulk-verify.test.ts tests/bulk-publish.test.ts`.

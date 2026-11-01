@@ -30,6 +30,17 @@ With Track
 150,.stop 0,.dikeend 0,.announce arrival.wav
 `;
 describe('CSV source adapter to shared route IR',()=>{
+ it('uses native numeric prefixes for rail coordinates without changing source text or weakening operating indices',()=>{
+  const text='With Structure\n.Rail(0) rail.csv\n.Rail(12) rail2.csv\nWith Track\n0,.RailStart 2;-1.5.000000;0;12,.Sta A;00.00;00.01\n25,.Stop 0\n50,.RailEnd 2;-1.5.000000;0;12,.Rail 2;-1.5.000000;0;12\n100,.Sta B;00.02;00.03\n150,.Stop 0';
+  const native=importCsvRoute(text,options),clean=importCsvRoute(text.replaceAll('-1.5.000000','-1.5'),options);
+  expect(native.geometry).toEqual(clean.geometry);expect(native.placements).toEqual(clean.placements);expect(native.serviceStops).toEqual(clean.serviceStops);
+  expect(native.report.diagnostics.filter(d=>d.code==='SOURCE_NATIVE_RAIL_COORDINATE')).toHaveLength(3);
+  expect(tokenizeCsvRoute(text).operations.find(c=>c.name==='railend')!.args[1]).toBe('-1.5.000000');
+  expect(()=>importCsvRoute(text.replaceAll('-1.5.000000','missing'),options)).toThrow('Invalid VB6');
+  expect(()=>importCsvRoute(text.replaceAll('-1.5.000000','1e999'),options)).toThrow('non-finite rail coordinate');
+  expect(()=>importCsvRoute(text.replace('.RailStart 2;','.RailStart 2junk;'),options)).toThrow('not finite');
+  expect(()=>importCsvRoute(text+'\n160,.Limit 3.6junk',options)).toThrow('invalid speed limit');
+ });
  it('carries imported operating events through the same configuration used by the player and replays',()=>{
   const text='With Track\n0,.Sta A;00.00;00.01\n25,.Stop 0\n25.01,.Destination 1;-1;5;-1;1\n25.05,.Buffer\n100,.Sta B;00.02;00.03\n150,.Stop 0';
   const imported=importCsvRoute(text,options),configuration=serviceConfiguration(imported as unknown as ImportedService);

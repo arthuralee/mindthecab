@@ -2,6 +2,7 @@ import {readFileSync,existsSync,statSync} from 'node:fs';
 import path from 'node:path';
 import {convertedRelative} from './paths';
 import {snapshot,sha256,inventory,walk} from './inventory';
+import {correctSourceText} from './source-corrections';
 export function verifyBulk({library,output,reportDirectory}:{library:string;output:string;reportDirectory:string}){
  const read=(name:string)=>JSON.parse(readFileSync(path.join(reportDirectory,name),'utf8'));
  const report=read('report.json'),before=read('source-before.json'),after=snapshot(library),errors:string[]=[];
@@ -20,6 +21,13 @@ export function verifyBulk({library,output,reportDirectory}:{library:string;outp
   const variant=current.routes.find(r=>r.id===result.id);if(!variant){errors.push(`Unknown route ${result.id}`);continue;}
   if(result.sourceSha256!==sourceHashes.get(variant.sourceFile))errors.push(`Route source hash mismatch ${result.id}`);
   for(const source of result.sourceExpansion?.sources??[])if(sourceHashes.get(source.path)!==source.sha256)errors.push(`Included source hash mismatch ${source.path}`);
+  if(result.sourceCorrection){
+   try{
+    const evidence=result.sourceCorrection,replayed=correctSourceText(readFileSync(path.join(library,variant.sourceFile)),variant.sourceFile,evidence.plan);
+    const ir=result.sourceIrPath?JSON.parse(readFileSync(path.join(output,result.sourceIrPath),'utf8')):undefined;
+    if(JSON.stringify(replayed.correction)!==JSON.stringify(evidence)||ir?.preparedSourceText!==replayed.text||ir?.originalSourceText!==correctSourceText(readFileSync(path.join(library,variant.sourceFile)),variant.sourceFile).text||JSON.stringify(ir?.sourceCorrection)!==JSON.stringify(evidence))throw Error('Evidence or prepared text differs');
+   }catch(error){errors.push(`Source correction verification failed ${result.id}: ${String(error)}`);}
+  }
   for(const asset of result.assets){assetIds.add(asset.id);if(asset.sourceSha256!==sourceHashes.get(asset.sourceFile))errors.push(`Asset source mismatch ${asset.sourceFile}`);for(const file of asset.files){const target=path.join(output,file.path);if(!existsSync(target)||statSync(target).size!==file.bytes||outputHashes.get(file.path)!==file.sha256)errors.push(`Asset output mismatch ${file.path}`);}}
   for(const key of ['normalizedPath','sourceIrPath'])if(result[key]&&!existsSync(path.join(output,result[key])))errors.push(`Missing ${key} ${result.id}`);
   if(result.sourceIrPath){const ir=JSON.parse(readFileSync(path.join(output,result.sourceIrPath),'utf8'));const commands=ir.operations??ir.commands??[];const maximum=Math.max(0,...commands.map((c:any)=>c.distanceMeters),...(ir.chainages??[]).map((c:any)=>c.positionMeters));if(result.extent&&result.extent.endMeters!==maximum)errors.push(`Source IR range differs ${result.id}`);if(!result.extent&&result.normalizedPath)errors.push(`Normalized route has no source extent ${result.id}`);}

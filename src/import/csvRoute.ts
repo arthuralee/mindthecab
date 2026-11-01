@@ -3,6 +3,7 @@ import {nativeSignalAspects} from './nativeSignals';
 import {csvExpressions,csvCommand} from './csvSyntax';
 import {importRouteCommands,type RouteImportOptions,type NormalizedRoute} from './route';
 import type {RouteCommand,RouteDeclaration} from './text';
+import {parseVb6Number} from './text';
 import type {ImportDiagnostic} from '../content/imported';
 export interface CsvSourceOperation {
  name:string;args:string[];distanceMeters:number;line:number;
@@ -130,7 +131,17 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
   if(name==='brightness'){commands.push(operation);continue;}
   if(name==='accuracy'){if(distanceMeters<=end)note(operation,'SOURCE_PRESENTATION_APPROXIMATION',`${name} ${args.join(';')} retained as source evidence; browser lighting/track irregularity is an explicit visual approximation.`,'info');continue;}
   if(NUMERIC_NAMES.has(name)) {
-   if(name==='curve' && Number(args[1]||0)!==0) {
+   if(['rail','railstart','railend'].includes(name)){
+    const coordinates=[...args];
+    for(const index of [1,2])if(args[index]&&!Number.isFinite(Number(args[index]))){
+     // Native Track.cs parses these length coordinates with TryParseDoubleVb6.
+     // Keep integer indices and all other operating fields on their existing strict path.
+     if(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(args[index]))throw new Error(`CSV line ${line}: non-finite rail coordinate`);
+     const value=parseVb6Number(args[index]);coordinates[index]=String(value);
+     note(operation,'SOURCE_NATIVE_RAIL_COORDINATE',`Native numeric prefix for ${name} coordinate ${index}: ${JSON.stringify(args[index])} → ${value}; original expression retained in source IR.`,'info');
+    }
+    commands.push({...operation,args:coordinates});
+   }else if(name==='curve' && Number(args[1]||0)!==0) {
     commands.push({...operation,args:[args[0],'0']});
     if(distanceMeters<=end)note(operation,'SOURCE_CANT_METADATA',`Source cant ${args[1]}mm retained as normalized track metadata; lateral suspension/cant forces remain an explicit simulation approximation.`,'info');
    } else commands.push(operation);

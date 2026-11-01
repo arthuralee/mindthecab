@@ -43,6 +43,8 @@ describe('authorized optional content recovery',()=>{
  it('selects native train families with deterministic configuration options',()=>{expect(trainMatchesRoute('Routes/NYC Subway F Line/Route/F.csv','train-r46-2014-8-car')).toBe(true);expect(trainMatchesRoute('Routes/NYC Subway F Line/Route/F.csv','train-island-line-a246')).toBe(false);expect(trainMatchesRoute('Routes/Island Line/route.rw','train-island-line-a246')).toBe(true);expect(trainMatchesRoute('Routes/Tsuen Wan Line/route.rw','train-kwun-tong-line-a279-a262')).toBe(true);expect(trainMatchesRoute('Routes/Tsuen Wan Line/route.rw','train-r46-2014-8-car')).toBe(false);});
  it('accepts scoped scenery/media/cab defaults while unknown operations remain decisions',()=>{
   expect(acceptedRecoveryCategory('TEXTURE_FALLBACK: geometry retained with neutral material.')).toBe('scenery');
+  expect(acceptedRecoveryCategory('DECORATIVE_OBJECT_CONVERSION_FAILED: station/signal-button.animated: unsupported RefreshRate')).toBe('scenery');
+  expect(acceptedRecoveryCategory('OBJECT_CONVERSION_FAILED: operating signal model has unknown state semantics')).toBeUndefined();
   expect(acceptedRecoveryCategory('UNDEFINED_OBJECT: source.csv:10: @pole references undeclared pole:0:0; OpenBVE reports source errors and emits no object.')).toBe('scenery');
   expect(acceptedRecoveryCategory('UNDEFINED_OBJECT: source.csv:10: @section references undeclared section:0')).toBeUndefined();
   expect(acceptedRecoveryCategory('Missing sound doorClose: door.wav')).toBe('audio');

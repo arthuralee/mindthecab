@@ -163,5 +163,19 @@
     "status": "original-package-review-pending",
     "sourceCorrectionPlan": "content/source-batches/hkhos-source-corrections.json",
     "sourceCorrectionPlanStatus": "pending-user-decision"
+  },
+  "approvedCorrectionAudit": {
+    "mainRouteDocumentCount": 40,
+    "normalizedMainRouteDocuments": 40,
+    "savedTrainConfigurations": 23,
+    "sourceFilesChecked": 47463,
+    "outputFilesChecked": 27068,
+    "integrityPassed": true,
+    "sourceCorrectionPlanStatus": "accepted",
+    "registered": false,
+    "remasterStarted": false,
+    "report": "reference-content/hkhos-import-2026-11-01/batch/reports-v6/verification.json",
+    "sourceAndOperatingEvidence": "reference-content/hkhos-import-2026-11-01/batch/reports-v6/correction-verification.json",
+    "status": "original-package-review-pending"
   }
 }

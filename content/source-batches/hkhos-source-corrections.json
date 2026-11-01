@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "pending-user-decision",
+  "status": "accepted",
   "scope": "personal-use-local-only",
   "edits": [
     {
@@ -33,6 +33,7 @@
   ],
   "limitations": [
     "The absent include remains unavailable. Do not claim its operating, signalling or native-plugin content has been recovered.",
-    "Original archives and source library remain immutable; corrections would be applied only during explicit offline source preparation."
-  ]
+    "Original archives and source library remain immutable; approved corrections apply only to hash-pinned text during explicit offline conversion."
+  ],
+  "userEvidence": "Arthur selected “Apply the local corrections” on 1 November 2026 after disclosure that the two LOHAS Park variants would omit the absent TKL_up_plugin.inc and the Disneyland depot route would lose only the extra empty parenthesis group. Personal-use local only; unknown include behavior remains unavailable."
 }

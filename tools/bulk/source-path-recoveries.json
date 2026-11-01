@@ -126,6 +126,118 @@
       "targetPath": "object/eal/road/cement_001.bmp",
       "targetSha256": "a26d9fde16351c75d4e551f634cd8b327c1ec91fa183fb1d4ca5cac3f2cdcf71",
       "evidence": "docs/reports/hkhos-source-support.md: swhsewege1b.b3d line 732 has the malformed .../road prefix. All six package-local cement_001.bmp candidates are byte-identical; the explicit road-folder target matches the declared subfolder and decodes as a 256x256 BMP. Source geometry/UVs and original archive remain unchanged."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "object/tkllhp(up)/director_030.bmp",
+      "targetPath": "object/tkl(up)/station/director_030.bmp",
+      "targetSha256": "e42a5bb6e524eba45478cad2ef15b7df1e7ca79f109816d2066d7f0b62986cb8",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 64x128 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "object/tkllhp(up)/gate_004.bmp",
+      "targetPath": "object/tkl(up)/station/gate_004.bmp",
+      "targetSha256": "d367067de5796a629734e0897ff5bce3ea5692c812d75434f03c468ce1aa71d3",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 32x32 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/nop_1.bmp",
+      "targetPath": "object/tkllhp(up)/nop_1.bmp",
+      "targetSha256": "47b35838e850a6fc333f05db667a81504f8051d57c1608261de56cf5f19f6659",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 256x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/nop_2.bmp",
+      "targetPath": "object/tkllhp(up)/nop_2.bmp",
+      "targetSha256": "19834e851ed87882a86aa5c974b824b25715f3694414b9217aa77c64d16bbaec",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 512x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/nop_3.bmp",
+      "targetPath": "object/tkllhp(up)/nop_3.bmp",
+      "targetSha256": "eab741bd33367614ce0a27f7224c849f8093cf9958b4f934ab63425d9117395b",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 512x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/qub_1.bmp",
+      "targetPath": "object/tkllhp(up)/qub_1.bmp",
+      "targetSha256": "8180c815784309083bdc4f1a760af532396905eeeec565efef79f249ab22fb1a",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 512x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/yat_3.bmp",
+      "targetPath": "object/tkllhp(up)/yat_3.bmp",
+      "targetSha256": "3264017f79de4c1ae412748e3f27d76c943493ee327facee3beb65718e4ea0f4",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 64x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/yat_1.bmp",
+      "targetPath": "object/tkllhp(up)/yat_1.bmp",
+      "targetSha256": "82d84be80aec1fbd73bdff0865807b19c8ab524b66a348410a7dc784b3cbb5f1",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 128x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/yat_2.bmp",
+      "targetPath": "object/tkllhp(up)/yat_2.bmp",
+      "targetSha256": "c7141b8bf6fce0f1cc702342f5b78e7fdf42638b694e59c19518224c238f9c62",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 256x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/yat_4.bmp",
+      "targetPath": "object/tkllhp(up)/yat_4.bmp",
+      "targetSha256": "11b543e77c293279fc943bc74b778bb303d50143cb3852eea6342655129eb9be",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 64x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/tik_4.bmp",
+      "targetPath": "object/tkllhp(up)/tik_4.bmp",
+      "targetSha256": "88ec6955cd04624b744ff86525f6cb676aafe44990d79eaaa4309b81dab95ec9",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 128x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/tik_1.bmp",
+      "targetPath": "object/tkllhp(up)/tik_1.bmp",
+      "targetSha256": "0dfe0e55b0e2ae7c0b62bd4065f9c869119012db46d8cebaf5e942287b1e31d3",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 128x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/tik_2.bmp",
+      "targetPath": "object/tkllhp(up)/tik_2.bmp",
+      "targetSha256": "2f83a26702ee9b73673be901a4ddad453022db6c2a59d1b2733d88c8cbb99ee3",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 128x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/tik_5.bmp",
+      "targetPath": "object/tkllhp(up)/tik_5.bmp",
+      "targetSha256": "41dc55b98e2cbba83512937e5a8dc93ceae0ded0473479531c2dea36e35ccdba",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 128x256 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/tko_1.bmp",
+      "targetPath": "object/tkllhp(up)/tko_1.bmp",
+      "targetSha256": "a4c6038cbfe24cd19f13ea331739b02e2f67bfc597c68d4736b202f0851a4500",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 32x128 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
+    },
+    {
+      "packageRoot": "Routes/hkhos-tseung-kwan-o/railway",
+      "requestedPath": "Object/tkllhp(up)/milestone/tko_2.bmp",
+      "targetPath": "object/tkllhp(up)/tko_2.bmp",
+      "targetSha256": "8a7620f7ac00da9e634f8bbe88b56f4a2c0404265d349dc8344517213004cc4d",
+      "evidence": "docs/reports/hkhos-source-support.md: reviewed LOHAS Park archive recovery; 128x128 source BMP. All same-basename candidates have identical bytes. Flat tkllhp(up) station artwork restores the stale milestone subfolder; the director/gate files are the sole package-local exact-basename candidates. Source imagery reviewed in reports-v4/lohas-recovery-contact-sheet.png; no cross-package substitution or geometry/UV changes."
     }
   ]
 }

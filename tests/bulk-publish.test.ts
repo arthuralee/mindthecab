@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash,webcrypto} from 'node:crypto';
 import {publishBulk} from '../tools/bulk/publish';
+import {correctSourceText,type SourceCorrectionPlan} from '../tools/bulk/source-corrections';
 import {parseTrainDat} from '../src/import/train';
 import {a246Characteristics} from './fixtures/a246-characteristics';
 import {loadSessionContent} from '../src/client/sessionContent';
@@ -26,6 +27,17 @@ function fixture(){
  return {root,save,result,route,catalog};
 }
 describe('standard bulk service publication',()=>{
+ it('retains approved source edits and their unavailable-behavior disclosure in family import evidence',()=>{
+  const f=fixture(),bytes=Buffer.from('$Include(absent.inc)'),sourceSha256=createHash('sha256').update(bytes).digest('hex');
+  const plan:SourceCorrectionPlan={schemaVersion:1,status:'accepted',scope:'personal-use-local-only',userEvidence:'User approved omitting this missing include locally.',edits:[{sourceFile:f.result.sourceFile,sourceSha256,line:1,totalLines:1,original:bytes.toString(),replacement:'',reason:'Missing source include'}],limitations:['Unknown include behavior remains unavailable.']};
+  const sourceCorrection=correctSourceText(bytes,f.result.sourceFile,plan).correction!;
+  Object.assign(f.result,{sourceSha256,sourceCorrection});f.save('content/bulk/routes/route-fixture/result.json',f.result);
+  expect(publishBulk({publicRoot:f.root,convertedRoot:path.join(f.root,'converted')}).launches).toHaveLength(1);
+  const owner=JSON.parse(readFileSync(path.join(f.root,'content/routes/route-fixture/manifest.json'),'utf8')),evidence=owner.variants['route-fixture'].evidence;
+  expect(JSON.parse(readFileSync(path.join(f.root,evidence['IMPORT-REPORT.json']),'utf8')).sourceCorrection).toEqual(sourceCorrection);
+  expect(readFileSync(path.join(f.root,evidence['IMPORT-REPORT.md']),'utf8')).toContain('Unknown include behavior remains unavailable.');
+  expect(owner.sources).toContainEqual({path:f.result.sourceFile,sha256:sourceSha256});
+ });
  it('blocks relocated artwork even under generic scenery or exact limitation approval',()=>{
   const f=fixture();Object.assign(f.result,{dependencyAudit:{schemaVersion:1,packageRoot:'Routes/Fixture',findings:[{requestedPath:'Object/old/track.b3d',status:'relocated',candidates:[{path:'Object/new/track.b3d',sha256:'b'.repeat(64)}]}]}});
   f.result.diagnostics.push({severity:'error',code:'OBJECT_CONVERSION_FAILED',file:'route.csv',line:1,message:'Missing source dependency old/track.b3d relative to Routes/Fixture/Object'});f.save('content/bulk/routes/route-fixture/result.json',f.result);

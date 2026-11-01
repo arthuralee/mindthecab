@@ -6,9 +6,13 @@ import {convertAllTrains} from './trains';
 import {verifyBulk} from './verify';
 import {publishBulk} from './publish';
 import {convertedRelative} from './paths';
+import type {SourceCorrectionPlan} from './source-corrections';
 const library=path.resolve('reference-content/library'),output=path.resolve('reference-content/converted'),reportDirectory=path.resolve('reference-content/bulk-conversion');
 const resumeTrains=process.argv.includes('--trains-only');
 const resumeRoutes=process.argv.includes('--routes-only');
+const correctionIndex=process.argv.indexOf('--source-corrections');
+const sourceCorrections:SourceCorrectionPlan|undefined=correctionIndex>=0?JSON.parse(readFileSync(process.argv[correctionIndex+1],'utf8')):undefined;
+if(sourceCorrections&&(sourceCorrections.status!=='accepted'||!sourceCorrections.userEvidence?.trim()))throw Error('Source corrections require an accepted plan with user evidence');
 if(resumeRoutes&&resumeTrains)throw new Error('Select only one resume mode');
 mkdirSync(reportDirectory,{recursive:true});
 const save=(name:string,data:unknown)=>writeFileSync(path.join(reportDirectory,name),JSON.stringify(data,null,2)+'\n');
@@ -29,7 +33,7 @@ if(output!==path.resolve('reference-content/converted'))throw new Error('Unexpec
 if(resumeRoutes){rmSync(path.join(output,'routes'),{recursive:true,force:true});rmSync(path.join(output,'assets'),{recursive:true,force:true});}
 else if(resumeTrains)rmSync(path.join(output,'trains'),{recursive:true,force:true});else rmSync(output,{recursive:true,force:true});mkdirSync(output,{recursive:true});
 console.log(resumeTrains?'Loading complete route pass.':'Converting every discovered route definition, retaining complete authored extents.');
-const routes=resumeTrains?savedRoutes!:await convertRoutes({library,output,variants:inv.routes});
+const routes=resumeTrains?savedRoutes!:await convertRoutes({library,output,variants:inv.routes,sourceCorrections});
 console.log(`Route pass finished: ${routes.length} results. ${resumeRoutes?'Loading completed train pass.':'Converting all train configurations.'}`);
 const trains=resumeRoutes?savedTrains!:await convertAllTrains({libraryRoot:library,outputRoot:path.join(output,'trains')});
 save('report.json',{schemaVersion:1,converterVersion:'bulk-v1',inventory:inv,routes,trains,playability:'Private conversion intermediates. Successful verification proceeds automatically to canonical publication; publication.json separately identifies runnable services and pending feature decisions.'});
