@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-01",
+  "sourceIndex": "https://www.hkhos.pp.ua/download.html",
+  "authorization": {
+    "scope": "personal-use-local-only",
+    "userEvidence": "Accept terms; keep this work local",
+    "redistributionPermission": "not-established",
+    "remasterReview": "not-started"
+  },
+  "archives": [
+    {
+      "key": "kwun-tong-2022",
+      "sourcePage": "https://www.hkhos.pp.ua/download-ktl2.html",
+      "downloadPage": "https://drive.google.com/file/d/1O04xlcNb2TL-hv9ZpIF9IAs31TzsUE-3/view",
+      "archive": "HKHOS-2022-Kwun-Tong.rar",
+      "bytes": 375562788,
+      "sha256": "2b01329bf2e6c0ed17a8c3b9f8fea7dcd555aae4690e1e46e407d1864b019376",
+      "libraryDirectory": "Routes/hkhos-kwun-tong-2022"
+    },
+    {
+      "key": "disneyland-hmmsim",
+      "sourcePage": "https://www.hkhos.pp.ua/download-drl-train.html",
+      "downloadPage": "https://drive.google.com/file/d/1MFlujyQ-ZbrsA5zoZAhkM9Sq_l2UI9nW/view?checkbox=check&reg_user=",
+      "archive": "disneyland-hmmsim.zip",
+      "bytes": 48914085,
+      "sha256": "408e907251a2abd8c2a0a8c2ce657431a4bb966445ce9d1cb356539e26b3ac39",
+      "libraryDirectory": "Routes/hkhos-disneyland-hmmsim"
+    },
+    {
+      "key": "east-kowloon",
+      "sourcePage": "https://www.hkhos.pp.ua/download-ekl.html",
+      "downloadPage": "https://drive.google.com/file/d/1TKgav5R73WG-nfVTspV5sv9pwz4MgwoN/view?checkbox=check&reg_user=",
+      "archive": "east-kowloon.zip",
+      "bytes": 24611627,
+      "sha256": "8d2100cba5cc9511733e74acc260d91328fbace46803354b5c5bc9e534cb60e4",
+      "libraryDirectory": "Routes/hkhos-east-kowloon"
+    },
+    {
+      "key": "east-rail",
+      "sourcePage": "https://www.hkhos.pp.ua/download-eal.html",
+      "downloadPage": "https://drive.google.com/file/d/1JwnvAaTgdOBhp5mBpWb-fX2bQdSM33rT/view?checkbox=check&reg_user=",
+      "archive": "east-rail.zip",
+      "bytes": 319129057,
+      "sha256": "7e886ac98a3f75a248c11c9e14d9c039a61303ee5c4d10796761c6954407213e",
+      "libraryDirectory": "Routes/hkhos-east-rail"
+    },
+    {
+      "key": "island",
+      "sourcePage": "https://www.hkhos.pp.ua/download-isl.html",
+      "downloadPage": "https://drive.google.com/file/d/1ZUlcFIwhEoiK4-KFdCBdx4FrF5bjPufV/view?checkbox=check&reg_user=",
+      "archive": "island.zip",
+      "bytes": 147857625,
+      "sha256": "40f9e0dc419a0f48e35483b8d4b5fde3f2241cce36bb29450ce80f43e8cf1e49",
+      "libraryDirectory": "Routes/hkhos-island"
+    },
+    {
+      "key": "kwun-tong-trial",
+      "sourcePage": "https://www.hkhos.pp.ua/download-ktl.html",
+      "downloadPage": "https://drive.google.com/file/d/1mHnvpOSCgVtF7xWojt6euHtGwzboF3Ow/view?checkbox=check&reg_user=",
+      "archive": "kwun-tong-trial.zip",
+      "bytes": 229269173,
+      "sha256": "d79f6827966c4f1ef3af47ddd6b61117fc39433954aa3b21effb9998ab901203",
+      "libraryDirectory": "Routes/hkhos-kwun-tong-trial"
+    },
+    {
+      "key": "north-island-openbve",
+      "sourcePage": "https://www.hkhos.pp.ua/download-nil.html",
+      "downloadPage": "https://drive.google.com/file/d/1lfvN-iD34Pi4mO8_I-DKgkcy_4QS2KNm/view?checkbox=check&reg_user=",
+      "archive": "north-island-openbve.rar",
+      "bytes": 407188999,
+      "sha256": "e56f7163a50f9c85481537ec00c1cc0dfa672a61decab7e3f5d3d39ce451c9c7",
+      "libraryDirectory": "Routes/hkhos-north-island-openbve"
+    },
+    {
+      "key": "tseung-kwan-o",
+      "sourcePage": "https://www.hkhos.pp.ua/download-tkl.html",
+      "downloadPage": "https://drive.google.com/file/d/16JKjtuq90ue6-5uIS7zWIm77tlwthDdA/view?checkbox=check&reg_user=",
+      "archive": "tseung-kwan-o.zip",
+      "bytes": 139831908,
+      "sha256": "086ba36499b6cf5cbd765688a01a08f18ac3ab40e98c31174fdcc81bd49dcf90",
+      "libraryDirectory": "Routes/hkhos-tseung-kwan-o"
+    },
+    {
+      "key": "tsuen-wan",
+      "sourcePage": "https://www.hkhos.pp.ua/download-twl.html",
+      "downloadPage": "https://drive.google.com/file/d/12vbusNh3Q2IkLnXn3moxaQ71iAxi_jG5/view?checkbox=check&reg_user=",
+      "archive": "tsuen-wan.zip",
+      "bytes": 110686008,
+      "sha256": "849cabceb3fa702a59056f54135fb8b4a010e0533f75ede4ef459263bdbac785",
+      "libraryDirectory": "Routes/hkhos-tsuen-wan"
+    },
+    {
+      "key": "west-rail-openbve",
+      "sourcePage": "https://www.hkhos.pp.ua/download-wrl.html",
+      "downloadPage": "https://drive.google.com/file/d/1SFpFgVuf8QBTLMju4k2QmZ69PdPvrhUU/view?checkbox=check&reg_user=",
+      "archive": "west-rail-openbve.rar",
+      "bytes": 111128573,
+      "sha256": "a45475125afb1c2e6d8cdbf64a672231fe4504db339fc8d8638cf60b6173e018",
+      "libraryDirectory": "Routes/hkhos-west-rail-openbve"
+    },
+    {
+      "key": "tuen-ma-phase-1",
+      "sourcePage": "https://www.hkhos.pp.ua/download-tmlp1.html",
+      "publisherPage": "https://hkrailsimcentre.weebly.com/282073794123663393403217119968263991997934892.html",
+      "downloadPage": "https://drive.google.com/file/d/17-0RYgRmiN6rcyoIIutyh_eHprwIiqQZ/view",
+      "linkedUsageDocument": "https://docs.google.com/document/d/1h8nqNJKzAvtzRkRRGbEpmuDsLzy-8Vr9J4O3r6XS_fQ/edit",
+      "linkedUsageDocumentResult": "HTTP 410 when requested as text",
+      "archive": "tuen-ma-phase-1.zip",
+      "bytes": 1555611074,
+      "sha256": "d228a6c28181a58de92eb3cb5a5134e82338307b731cbd152b247093831b1bca",
+      "libraryDirectory": "Routes/hkhos-tuen-ma-phase-1"
+    },
+    {
+      "key": "north-island-hmmsim",
+      "sourcePage": "https://www.hkhos.pp.ua/download-nil.html",
+      "downloadPage": "https://drive.google.com/file/d/1I5l88X30TakJgulwO1S5b3mcI1XYAq21/view?checkbox=check&reg_user=",
+      "archive": "north-island-hmmsim.zip",
+      "bytes": 150528258,
+      "sha256": "2f83f4697c54d2617ba5e13428e500e6f7bcdf71a83f292134f3888d0b1a82bb",
+      "libraryDirectory": "Routes/hkhos-north-island-hmmsim"
+    },
+    {
+      "key": "west-rail-hmmsim",
+      "sourcePage": "https://www.hkhos.pp.ua/download-wrl.html",
+      "downloadPage": "https://drive.google.com/file/d/1quY5RFdLTFjDhhrQkmXWEhuGVuWEf_-z/view?checkbox=check&reg_user=",
+      "archive": "west-rail-hmmsim.zip",
+      "bytes": 105139111,
+      "sha256": "d478f931a1ab716384e2b41a51c3cc08a14644c48a2643299739cabd635ad8e0",
+      "libraryDirectory": "Routes/hkhos-west-rail-hmmsim"
+    }
+  ],
+  "privateWorkRoot": "reference-content/hkhos-import-2026-11-01",
+  "extraction": "tools/extract-bve-library.py; unchanged archives, confined regular-file extraction, CP950 filename decisions retained in private extraction reports; native programs never executed",
+  "trainConfigurationCount": 23,
+  "firstConversionAudit": {
+    "routeDefinitionCount": 93,
+    "mainRouteDocumentCount": 40,
+    "includeFragmentCount": 53,
+    "trainConfigurationCount": 23,
+    "integrityPassed": true,
+    "sourceFilesChecked": 47463,
+    "outputFilesChecked": 15407,
+    "runnableServices": 0,
+    "registered": false,
+    "report": "reference-content/hkhos-import-2026-11-01/batch/reports/publication-audit.json",
+    "status": "awaiting-source-format-support-decision"
+  }
+}
