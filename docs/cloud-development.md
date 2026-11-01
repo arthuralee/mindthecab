@@ -22,6 +22,8 @@ Run the fast check independently; it starts and closes its own isolated server o
 
 Each content preview owns a separate temporary Vite dependency cache, including fixture checks. Starting a preview must not overwrite the normal game's `node_modules/.vite` cache: that can leave its existing pages requesting incompatible shader chunks with `504 (Outdated Optimize Dep)`. Preview caches survive internal server restarts and are removed when the preview closes. `--cache-dir <directory>` instead retains an explicit cache; use an exclusive ignored directory. If an older preview already corrupted the running game's cache, restart that dev server and reload the affected page once.
 
+The dependency optimizer also uses `chunk-[hash]` filenames. Dotted shader chunk names were flattened differently in Vite's metadata, so their imports lacked a version query and Chrome could retain wrappers that referenced an old dependency version. Keep optimizer filenames and metadata consistent; cache isolation alone does not repair those unversioned imports. The browser cache regression checks actual shader URLs and every metadata file binding.
+
 ```sh
 npm run test:fixture
 ```

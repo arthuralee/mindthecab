@@ -12,6 +12,11 @@ await mkdir('test-results', {recursive:true});
 const out = await mkdtemp('test-results/preview-cache-');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const snapshot = async file => existsSync(file) ? digest(await readFile(file)) : null;
+const assertOptimizerFiles = async cache => {
+    const metadata = JSON.parse(await readFile(path.join(cache, 'deps/_metadata.json'), 'utf8'));
+    const missing = Object.values(metadata.chunks).filter(chunk => !existsSync(path.resolve(cache, 'deps', chunk.file)));
+    assert.deepEqual(missing, [], 'Every optimizer chunk must resolve to an actual file so Vite versions its imports');
+};
 const appCache = path.resolve('node_modules/.vite');
 const appMetadata = path.join(appCache, 'deps/_metadata.json');
 const appBefore = await snapshot(appMetadata);
@@ -32,20 +37,29 @@ try {
     const shaderHeld = new Promise(resolve => { releaseShader = resolve; });
     let heldUrl;
     await page.route('**/*', async route => {
-        if (!heldUrl && /\/pbr\.fragment-[^/]+\.js/.test(route.request().url())) {
-            heldUrl = route.request().url();
-            await shaderHeld;
+        if (!heldUrl) {
+            const file = path.resolve('.', '.' + new URL(route.request().url()).pathname);
+            if (file.startsWith(first.config.cacheDir + path.sep) && file.endsWith('.js') && existsSync(file)) {
+                const code = await readFile(file, 'utf8');
+                if (/\bexport\s*\{[^}]*\bpbrPixelShader\b/s.test(code)) {
+                    heldUrl = route.request().url();
+                    await shaderHeld;
+                }
+            }
         }
         return route.continue();
     });
-    const shaderRequested = page.waitForRequest(request => /\/pbr\.fragment-[^/]+\.js/.test(request.url()), {timeout:60000});
     const url = new URL(first.resolvedUrls.local[0]);
     url.searchParams.set('service', catalog.defaultLaunchId);
     await page.goto(url.href);
-    await shaderRequested;
+    const holdStarted = Date.now();
+    while (!heldUrl && Date.now() - holdStarted < 60000) await new Promise(resolve => setTimeout(resolve, 50));
+    assert.ok(heldUrl, 'A PBR shader import must be held');
     const firstMetadata = path.join(first.config.cacheDir, 'deps/_metadata.json');
     const firstBefore = await snapshot(firstMetadata);
     assert.ok(firstBefore);
+    await assertOptimizerFiles(first.config.cacheDir);
+    assert.ok(new URL(heldUrl).searchParams.get('v'), 'Lazy shader imports must include a dependency version');
 
     // Start/reoptimize another server while the first page retains its module URLs.
     second = await startContentPreview(directory, 0, {isolated:true});
@@ -61,6 +75,7 @@ try {
     await other.reload();
     await other.getByRole('button', {name:'Play',exact:true}).waitFor({timeout:60000});
     assert.ok(existsSync(second.config.cacheDir), 'Internal restarts retain the active cache');
+    await assertOptimizerFiles(second.config.cacheDir);
     assert.equal(await snapshot(firstMetadata), firstBefore, 'Another preview cannot rewrite an existing optimizer');
     assert.equal(await snapshot(appMetadata), appBefore, 'Previews leave the running game optimizer untouched');
 
@@ -77,7 +92,7 @@ try {
     await second.close(); second = undefined;
     await first.close(); first = undefined;
     assert.ok(caches.every(cache => !existsSync(cache)), 'Closed previews remove their temporary caches');
-    await writeFile(path.join(out, 'report.json'), JSON.stringify({caches,heldShader:heldUrl,mainCacheUnchanged:true,firstCacheUnchanged:true,restartPassed:true,lateShaderLoaded:true,cleanupPassed:true,errors}, null, 2)+'\n');
+    await writeFile(path.join(out, 'report.json'), JSON.stringify({caches,heldShader:heldUrl,optimizerFilesMatch:true,shaderVersioned:true,mainCacheUnchanged:true,firstCacheUnchanged:true,restartPassed:true,lateShaderLoaded:true,cleanupPassed:true,errors}, null, 2)+'\n');
     console.log(JSON.stringify({out,errors}));
 } finally {
     releaseShader?.();
