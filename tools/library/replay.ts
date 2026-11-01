@@ -1,5 +1,5 @@
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createService} from '../../src/core/service';
+import {createService,serviceConfiguration} from '../../src/core/service';
 import {serviceDrivingCommands} from '../../src/core/serviceReplay';
 import type {ContentLibrary} from '../../src/content/library';
 import type {ImportedService,ContentManifest} from '../../src/content/imported';
@@ -10,7 +10,7 @@ for(const launch of catalog.launches){
  const manifest:ContentManifest=JSON.parse(readFileSync(`public${launch.manifestUrl}`,'utf8'));
  const service:ImportedService=JSON.parse(readFileSync(`public${manifest.serviceUrl}`,'utf8'));
  const train:ImportedTrain=JSON.parse(readFileSync(`public${manifest.trainUrl}`,'utf8'));
- const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals};
+ const configuration=serviceConfiguration(service);
  const sim=createService(service.route,train,configuration);
  let interventions=0,maxOverspeedMps=0;
  const departureCues:string[]=[];

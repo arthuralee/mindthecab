@@ -56,6 +56,7 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  const extra:ImportDiagnostic[]=[];
  const note=(operation:CsvSourceOperation,code:string,message:string,severity:ImportDiagnostic['severity']='warning')=>extra.push({file:options.sourceFile,line:operation.line,scope:operation.distanceMeters<=end?'service':'outside-service',severity,code,message});
  const commands:RouteCommand[]=[],stationData=new Map<number,CsvSourceOperation>(),signalData:CsvSourceOperation[]=[],nativeSignalData:CsvSourceOperation[]=[],sections:CsvNormalizedRoute['sourceOperations']['sections']=[],ambientSounds:NonNullable<CsvNormalizedRoute['sourceOperations']['ambientSounds']>=[];
+ const bufferStops:NonNullable<CsvNormalizedRoute['bufferStops']>=[],destinationEvents:NonNullable<CsvNormalizedRoute['destinationEvents']>=[];
  const objectKinds=new Set(['rail','walll','wallr','dikel','diker','ground','back','freeobj','forml','formr','formcl','formcr','roofl','roofr','roofcl','roofcr','crackl','crackr']);
  const declarations=parsed.declarations.filter(d=>objectKinds.has(d.name)||/^pole:\d+$/.test(d.name));
  const exactSource=options.sourceSha256==='fd4c76b49dde06c079c646c4a5b79d5a213d7fc4e695ed8941c2f7e6313cc3a2';
@@ -80,6 +81,23 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  const speedLimitEvents:{positionMeters:number;speedMps:number}[]=[],runSoundEvents:{positionMeters:number;runIndex:number}[]=[];
  for(const operation of parsed.operations) {
   const {name,args,distanceMeters,line}=operation;
+  if(name==='buffer'){if(distanceMeters<=end)bufferStops.push({positionMeters:distanceMeters,sourceLine:line});continue;}
+  if(['tr','transponder','pattern'].includes(name)){
+   const numbers=args.map(value=>Number(value||0));
+   if(numbers.some(value=>!Number.isFinite(value))||!Number.isInteger(numbers[0]??0))throw new Error(`CSV line ${line}: invalid native plugin ${name}`);
+   if(distanceMeters<=end)note(operation,'SOURCE_NATIVE_PLUGIN_BEACON',`Native ${name} ${args.join(';')} retained in source IR; native ATS behavior is unimplemented and the existing training safety system applies.`);
+   continue;
+  }
+  if(name==='destination'){
+   const values=args.map(value=>Number(value||0));
+   const [type=0,structure=0,forwardCode=0,backwardCode=0,once=0]=values;
+   if(values.some(value=>!Number.isFinite(value))||![type,structure,forwardCode,backwardCode,once].every(Number.isSafeInteger)||![-1,0,1].includes(type)||![0,1].includes(once))throw new Error(`CSV line ${line}: invalid destination event`);
+   if(distanceMeters<=end){
+    destinationEvents.push({id:`destination-${line}-${destinationEvents.length}`,positionMeters:distanceMeters,appliesTo:type===-1?'ai':type===1?'player':'all',forwardCode,backwardCode,triggerOnce:once===1,sourceLine:line});
+    const declaration=parsed.declarations.find(d=>d.name==='beacon'&&d.index===structure);
+    if(declaration){const key=200000000+structure;if(!declarations.some(d=>d.name==='freeobj'&&d.index===key))declarations.push({section:'object',name:'freeobj',index:key,value:declaration.value,line:declaration.line});commands.push({name:'freeobj',args:['0',String(key),...args.slice(5)],distanceMeters,line});}
+   }continue;
+  }
   if(name==='sta') {stationData.set(line,operation);commands.push({name:'sta',args,distanceMeters,line});continue;}
   if(name==='doppler'){
    const xMeters=Number(args[1]||0),yMeters=Number(args[2]||0);
@@ -178,6 +196,8 @@ export function importCsvRoute(text:string,options:RouteImportOptions & {readSig
  normalized.speedLimitEvents=speedLimitEvents.sort((a,b)=>a.positionMeters-b.positionMeters);
  normalized.runSoundEvents=runSoundEvents.filter(e=>e.positionMeters<=end).sort((a,b)=>a.positionMeters-b.positionMeters);
  normalized.sourceOperations={sections,signals:signalOperations,stationSounds,...(ambientSounds.length?{ambientSounds}:{})};
+ if(bufferStops.length)normalized.bufferStops=bufferStops.sort((a,b)=>a.positionMeters-b.positionMeters);
+ if(destinationEvents.length)normalized.destinationEvents=destinationEvents.sort((a,b)=>a.positionMeters-b.positionMeters);
  if(exactSource){
   for(const change of compatibilityChanges){const count=normalized.placements.filter(p=>p.assetId===change.key).length;if(!count)continue;const empty=normalizePath(change.original).endsWith('/nothing.b3d')||normalizePath(change.original).endsWith('/null.b3d');normalized.report.overrides.push({id:empty&&change.key==='rail:0'?'nyc-f-missing-null-rail':`nyc-f-compatibility-${change.key}`,reason:`${count} placements: missing ${change.original} → ${change.replacement}. ${empty?'Verified bundled empty geometry, four coincident vertices and no faces.':'Bundled same-name compatibility substitute of inspected intended object type; not verified identical to missing original.'}`,source:{file:options.sourceFile,line:change.line}});}
   const omitted=new Map<string,number>();

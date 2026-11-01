@@ -4,7 +4,7 @@ import type {
   RouteDefinition,
   SimulationState,
 } from "./contracts";
-import type { ImportedAnnouncement, ImportedStop } from "../content/imported";
+import type { ImportedAnnouncement, ImportedStop, ImportedService } from "../content/imported";
 import { accelerationAt, type ImportedTrain } from "../import/train";
 import { stepRouteSignals, type RouteSignalDefinition, type RouteSignalState } from "./routeSignals";
 import { straightAirBrakeStep } from "./straightAirBrake";
@@ -37,6 +37,8 @@ export interface ServiceConfiguration {
   /** Demo-only supervisor, absent from the imported historical route. */
   trainingOverspeedProtection?: boolean;
   adhesionEvents?: { positionMeters: number; multiplier: number }[];
+  bufferStops?: ImportedService['bufferStops'];
+  destinationEvents?: ImportedService['destinationEvents'];
 }
 export type ServiceEventType =
   | "arrivalCue"
@@ -88,6 +90,8 @@ export interface ServiceState extends SimulationState {
   signalAspect: "none" | "stop" | "clear";
   occupiedSectionIds: string[];
   constantSpeed: boolean;
+  destinationCode?: number;
+  bufferCollision?: {positionMeters:number;impactSpeedMps:number};
 }
 export interface ServiceSimulation {
   readonly state: Readonly<ServiceState>;
@@ -149,6 +153,11 @@ export function electricBrakePressureStep(
   return pressurePa;
 }
 
+/** Keep the player and offline/browser replays on the same saved operating fields. */
+export function serviceConfiguration(service:ImportedService):ServiceConfiguration {
+ return {startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals,adhesionEvents:service.adhesionEvents,bufferStops:service.bufferStops,destinationEvents:service.destinationEvents};
+}
+
 /** Shared aggregate service model; normalized train data supplies handling parameters. */
 export function createService(
   route: RouteDefinition,
@@ -179,6 +188,11 @@ export function createService(
   const limits = [...(configuration.speedLimits ?? [])].sort(
     (a, b) => a.positionMeters - b.positionMeters,
   );
+  const buffers=[...(configuration.bufferStops??[])].sort((a,b)=>a.positionMeters-b.positionMeters);
+  const destinations=[...(configuration.destinationEvents??[])].sort((a,b)=>a.positionMeters-b.positionMeters);
+  if(buffers.some(b=>!Number.isFinite(b.positionMeters)||b.positionMeters<0)||destinations.some(e=>!Number.isFinite(e.positionMeters)||e.positionMeters<0||!['all','player','ai'].includes(e.appliesTo)||![e.forwardCode,e.backwardCode].every(Number.isSafeInteger)))throw Error('Invalid normalized buffer/destination event');
+  const playerDestinations=destinations.filter(e=>e.appliesTo!=='ai');
+  const destinationAt=(position:number)=>playerDestinations.filter(e=>e.positionMeters<=position&&e.forwardCode!==-1).at(-1)?.forwardCode??0;
   let state: ServiceState;
   let routeSignalTimers: Record<string, number> = {};
   let departureCues = new Set<string>();
@@ -211,6 +225,7 @@ export function createService(
     completedStopIds: [...state.completedStopIds],
     missedStopIds: [...state.missedStopIds],
     occupiedSectionIds: [...state.occupiedSectionIds],
+    ...(state.bufferCollision?{bufferCollision:{...state.bufferCollision}}:{}),
   });
   const reset = () => {
     epoch++;
@@ -262,6 +277,7 @@ export function createService(
       signalAspect: configuration.trainingSignal ? "stop" : "none",
       occupiedSectionIds: [],
       constantSpeed: false,
+      ...(configuration.destinationEvents?.length?{destinationCode:destinationAt(configuration.startPositionMeters)}:{}),
     };
     if (configuration.initialSpeedMps !== undefined) {
       state.doorsOpen = false;
@@ -302,6 +318,7 @@ export function createService(
     state.tick = Math.max(0, Math.ceil(stop.arrivalSeconds / FIXED_DT_SECONDS - 1e-9));
     state.timeSeconds = state.tick * FIXED_DT_SECONDS;
     state.positionMeters = stop.positionMeters;
+    if(destinations.length)state.destinationCode=destinationAt(stop.positionMeters);
     state.speedMps = 0;
     state.accelerationMps2 = 0;
     state.powerNotch = state.actualPowerNotch = 0;
@@ -717,12 +734,20 @@ export function createService(
       distance = 0;
       speed = 0;
     }
+    const buffer=buffers.find(b=>b.positionMeters>=oldPosition&&b.positionMeters<=oldPosition+distance);
+    if(buffer&&distance>0){
+      distance=Math.max(0,buffer.positionMeters-oldPosition);
+      state.bufferCollision={positionMeters:buffer.positionMeters,impactSpeedMps:Math.sqrt(Math.max(0,oldSpeed**2+2*acceleration*distance))};
+      speed=0;state.powerNotch=0;state.actualPowerNotch=0;state.motorAccelerationMps2=0;
+      intervene('Source buffer stop collision');
+    }
     state.positionMeters = Math.min(length, state.positionMeters + distance);
     if (state.positionMeters >= length) speed = 0;
     state.speedMps = speed;
     state.accelerationMps2 = (speed - oldSpeed) / dt;
     state.tick++;
     state.timeSeconds = state.tick * dt;
+    for(const event of playerDestinations)if(event.forwardCode!==-1&&oldPosition<event.positionMeters&&state.positionMeters>=event.positionMeters)state.destinationCode=event.forwardCode;
     for (const announcement of configuration.announcements ?? [])
       if (
         oldPosition < announcement.positionMeters &&

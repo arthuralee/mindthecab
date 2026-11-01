@@ -6,7 +6,7 @@ import type {ImportedService} from '../../src/content/imported';
 import type {ImportedTrain} from '../../src/import/train';
 import type {ContentLibrary} from '../../src/content/library';
 import type {RoutePackage,TrainPackage,RouteFamilyPackage,TrainFamilyPackage} from '../../src/content/packages';
-import {createService,type ServiceConfiguration} from '../../src/core/service';
+import {createService,serviceConfiguration,type ServiceConfiguration} from '../../src/core/service';
 import {serviceDrivingCommands} from '../../src/core/serviceReplay';
 
 interface SourceCommand {name:string;args:string[];distanceMeters:number;line:number}
@@ -48,7 +48,7 @@ export function verifyServiceSemantics(service:ImportedService,ir:SourceIr,decla
  return {stopCount:stops.length,firstStop:stops[0].name,lastStop:stops.at(-1)!.name,firstStopMeters:stops[0].positionMeters,lastStopMeters:stops.at(-1)!.positionMeters,declaredEndMeters:declaredEnd,geometryEndMeters:geometryEnd,signalCount:service.routeSignals?.length??0,timetableEndSeconds:stops.at(-1)!.departureSeconds};
 }
 export function replayService(service:ImportedService,train:ImportedTrain,maxTicks=1500000,onProgress?:(completedStops:number,positionMeters:number)=>void){
- const configuration:ServiceConfiguration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,speedLimits:service.speedLimitEvents,routeSignals:service.routeSignals,adhesionEvents:service.adhesionEvents};
+ const configuration:ServiceConfiguration=serviceConfiguration(service);
  const started=performance.now();
  const sim=createService(service.route,train,configuration);let lastProgressTick=0,progress=0;const arrivals:{id:string;errorMeters:number}[]=[];let reportedStops=0;let state=sim.state;
  for(let tick=0;tick<maxTicks&&state.phase!=='completed';tick++){
@@ -87,7 +87,7 @@ export function verifySavedServices(options:{root?:string;replay?:'none'|'sample
    Object.assign(row,{publishedLaunchId:launch.id,trainId:train.definition.id});
    assert(service.serviceStops.length===saved.normalized.serviceStops.length,'Published service truncates normalized stops');
    const {id:trainIdentity,name:trainName,...trainDefinition}=train.definition;
-   const signature=createHash('sha256').update(JSON.stringify({segments:service.route.segments.map(({id,...segment})=>segment),geometry:service.geometry,stops:service.serviceStops.map(({sourceLine,...stop})=>stop),signals:service.routeSignals?.map(({id,sourceLine,placementId,modelIndex,...signal})=>signal),limits:service.speedLimitEvents,adhesion:service.adhesionEvents,train:{definition:trainDefinition,accelerationCurves:train.accelerationCurves,delays:train.delays,jerk:train.jerk,brake:train.brake,car:train.car,serviceDecelerationMps2:train.serviceDecelerationMps2,staticFriction:train.staticFriction,rollingCoefficient:train.rollingCoefficient,aerodynamicCoefficient:train.aerodynamicCoefficient}})).digest('hex');
+   const signature=createHash('sha256').update(JSON.stringify({segments:service.route.segments.map(({id,...segment})=>segment),geometry:service.geometry,stops:service.serviceStops.map(({sourceLine,...stop})=>stop),bufferStops:service.bufferStops,destinationEvents:service.destinationEvents,signals:service.routeSignals?.map(({id,sourceLine,placementId,modelIndex,...signal})=>signal),limits:service.speedLimitEvents,adhesion:service.adhesionEvents,train:{definition:trainDefinition,accelerationCurves:train.accelerationCurves,delays:train.delays,notchDelays:train.notchDelays,jerk:train.jerk,brake:train.brake,car:train.car,serviceDecelerationMps2:train.serviceDecelerationMps2,staticFriction:train.staticFriction,rollingCoefficient:train.rollingCoefficient,aerodynamicCoefficient:train.aerodynamicCoefficient}})).digest('hex');
    const sample=variant.sourceFile.includes('Island Line - Sheung Wan')||(/NYC Subway F/.test(variant.sourceFile)&&/SMEE\/F \[CI To 179 - Culver LCL - 6 Av LCL - Queens EXP\]\.csv$/.test(variant.sourceFile));
    if(options.replay==='unique'||(options.replay==='sample'&&sample)){
     if(replayed.has(signature))row.replayEquivalentTo=replayed.get(signature);else{console.log(`Replay ${variant.id}: ${service.serviceStops.length} stops, ${row.geometryEndMeters}m`);row.replay=replayService(service,train,1500000,(count,position)=>console.log(`  ${variant.id}: ${count}/${service.serviceStops.length} stops, ${position.toFixed(1)}m`));replayed.set(signature,variant.id);}

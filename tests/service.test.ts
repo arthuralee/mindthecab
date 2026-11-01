@@ -72,6 +72,21 @@ function rolling(extra: Partial<ServiceConfiguration> = {}) {
 }
 
 describe("A246 source-derived aggregate dynamics", () => {
+  it('prevents crossing an authored buffer even when a single frame would travel past it',()=>{
+    const sim=rolling({bufferStops:[{positionMeters:445.05,sourceLine:7}]});
+    sim.step();expect(sim.state.positionMeters).toBe(445.05);expect(sim.state.speedMps).toBe(0);
+    expect(sim.state.emergencyBrake).toBe(true);expect(sim.state.bufferCollision?.impactSpeedMps).toBeGreaterThan(9);
+    expect(sim.drainEvents().some(e=>e.type==='intervention'&&e.message==='Source buffer stop collision')).toBe(true);
+    step(sim,120);expect(sim.state.positionMeters).toBe(445.05);
+    sim.reset();expect(sim.state.bufferCollision).toBeUndefined();
+  });
+  it('applies player destination changes, preserves disabled codes and restores the code on station navigation',()=>{
+    const event=(id:string,positionMeters:number,forwardCode:number,appliesTo:'ai'|'all'|'player'='all')=>({id,positionMeters,forwardCode,backwardCode:-1,appliesTo,triggerOnce:true,sourceLine:1});
+    const sim=rolling({destinationEvents:[event('before',400,2),event('next',445.05,5,'player'),event('ai',445.08,9,'ai'),event('disabled',445.09,-1),event('later',1000,7)]});
+    expect(sim.state.destinationCode).toBe(2);sim.step();expect(sim.state.destinationCode).toBe(5);
+    sim.jumpToStop('central');expect(sim.state.destinationCode).toBe(7);sim.reset();expect(sim.state.destinationCode).toBe(2);
+    expect(()=>rolling({bufferStops:[{positionMeters:NaN,sourceLine:1}]})).toThrow('Invalid normalized');
+  });
   it('indexes per-notch handle delays by the actual notch and extends the final source value',()=>{
     const perNotch=structuredClone(train);perNotch.notchDelays={powerUp:[.5,.1],powerDown:[.7,.2],brakeUp:[.3,.05]};
     const sim=createService(route,perNotch,{...config,initialSpeedMps:10});

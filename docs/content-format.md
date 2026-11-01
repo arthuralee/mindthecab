@@ -30,6 +30,18 @@ Source adapters currently cover the validated RW/CSV route subsets, B3D/CSV obje
 
 Saved service JSON carries speed restrictions in metres per second, source signal definitions and their glTF placement bindings, and station arrival/departure cue asset IDs and departure cue durations. Arrival cues fire once per aligned station stop and reset with the service. Train JSON carries resolved sound roles and the supported brake/formation data. Source filenames may remain as diagnostic provenance; playback and signal behavior depend on normalized fields and package resources.
 
+## Saved source operating extensions
+
+CSV source text supports BOM-marked Unicode, argument wrappers, native declaration indices and character escapes. Offline conversion compiles weighted includes and random selections to hash-pinned saved choices with original-file/line mappings; packaging and the browser never expand source directives.
+
+Optional train `sourceFormatVersion` preserves an OpenBVE 1.x numeric header suffix. Optional `notchDelays` supplies power/brake delay arrays indexed by the actual notch before the change, extending the final value for higher notches. Existing scalar `delays` remain compatible. Unversioned OpenBVE and versioned electric-versus-locomotive delay fields retain their native interpretation.
+
+Route signal `genericPosition` supplies finite x/y metre offsets and yaw/pitch/roll radians for disclosed native compatibility heads. SigF defaults 0–8 preserve source section offsets and station departure holds; undeclared higher indexes follow native rejection rather than invented signal behavior. Custom animated signal rules still require a supported finite source mapping.
+
+Optional `bufferStops` contains `{positionMeters, sourceLine}` records on the main alignment. The aggregate service prevents the train front from crossing a buffer, records impact speed and applies an emergency intervention. It does not model car deformation, derailment or rebound. Optional `destinationEvents` contains stable IDs, positions, player/AI/all applicability, forward/backward integer codes, trigger-once flags and source lines. Forward player services apply applicable forward codes, retaining `-1` as disabled; reset/station navigation restores the appropriate code. Backward codes and AI-only events remain saved for their own service scopes; this does not add reverse driving or moving AI trains.
+
+The player and service/audio replay tools use `serviceConfiguration` to consume the same saved operating fields. Native `.Tr`, `.Transponder` and `.Pattern` records retain the existing explicit ATS/plugin limitation; they are not rewritten into ordinary speed limits and no native code executes.
+
 ## Audio delivery encoding
 
 New hosting publications use native **16-bit FLAC** for all recordings, including one-frame silence, even when a particular file grows. The browser keeps the ordinary `fetch` → `decodeAudioData` path; no format negotiation, alternate decoder or route-specific behavior is introduced. Asset IDs, source paths/hashes, train sound-role names and arrival/departure cue bindings remain source identities. A source role such as `Motor0.wav` can therefore select an asset whose delivery URL is `assets/<sha256>.flac`; never rename source references or use extension fallback to select a different recording.

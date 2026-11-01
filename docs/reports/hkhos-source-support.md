@@ -36,6 +36,16 @@ For an undeclared index beyond the built-in range, the adapter records native re
 
 Five focused CSV, generic-head, signal-state and bulk-publication files pass **42 tests**, including non-default source pose, exact section offset/departure binding and native invalid-reference behavior. Typechecking passes. Saved packages and source byte hashes are unchanged at this work-area checkpoint.
 
+## Saved route events and replay parity
+
+The shared CSV adapter and service now retain main-alignment buffer stops and typed destination-code events. Buffers stop the aggregate front at the declared position, record speed at impact and apply an emergency intervention; detailed derailment/rebound physics are not claimed. Forward player destination events honor player/all/AI applicability and disabled forward codes. Reset and station navigation restore source codes. Backward codes remain saved; the existing service is forward-driving, and moving AI trains are not added by this change.
+
+Legacy `.Tr`, `.Transponder` and `.Pattern` commands now retain their explicit native-plugin diagnostic under the existing training-system limitation, rather than becoming unknown required commands or being misread as ordinary speed restrictions. No native DLL runs.
+
+The player, full-service replay, audio-layer verifier and browser audio capture now use the same generic `serviceConfiguration` helper, preventing verification from accidentally omitting newly supported operating events. Replay de-duplication also includes buffer/destination data and per-notch delays. Six focused source/service/replay/fixture files pass **78 tests**, including an imported-CSV → player-configuration → collision/destination integration test. Typechecking and the hosted production build pass.
+
+The small fixture was deliberately regenerated through its normal authoring tool after the train-parser change. Its existing unversioned OpenBVE rows 4/5 are locomotive delays, so electric motor delay is now correctly zero. Only five saved JSON files change; all geometry/audio assets remain exact. Source/tool hashes and build IDs are refreshed. Both reproducibility/full-driving tests and the committed browser check pass on the refreshed **79,368-byte** fixture, with evidence under `test-results/content-service-6X62nF/`. The earlier broad check identified the expected stale fixture pins plus the known LT1973 test; the fixture mismatch is now resolved by the focused rerun.
+
 ## Work remaining
 
-The first restored text pass is a parser work area, not completed route conversion or a remaster. Native buffer/destination operations and remaining source input issues still need resolution and a fresh full import. Use new converted/report roots and preserve the first audited pass and the original archives. In particular, optional-resource omission approval does not justify dropping references that were merely wrapped incorrectly.
+The first restored text pass is a parser work area, not completed route conversion or a remaster. The fresh full import is running in independent `converted-v2` / `reports-v2` roots. Remaining source-data corrections require the user’s decision recorded in `content/source-batches/hkhos-source-corrections.json`; no correction is active while that plan is pending. Use new converted/report roots and preserve the first audited pass and the original archives. In particular, optional-resource omission approval does not justify dropping references that were merely wrapped incorrectly.

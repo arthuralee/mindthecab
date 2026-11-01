@@ -4,7 +4,7 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadAnnouncementCandidate, applyAnnouncementLayer} from '../content/announcement-layer';
-import {createService} from '../../src/core/service';
+import {createService,serviceConfiguration} from '../../src/core/service';
 import {serviceDrivingCommands} from '../../src/core/serviceReplay';
 
 export function verifyAnnouncementLayer(root: string, candidateRoot: string, reportFile: string) {
@@ -19,7 +19,7 @@ export function verifyAnnouncementLayer(root: string, candidateRoot: string, rep
       const trainOwner = JSON.parse(readFileSync(path.join(root, launch.trainManifestUrl), 'utf8'));
       const train = JSON.parse(readFileSync(path.join(root, trainOwner.variants[launch.trainId].trainUrl), 'utf8'));
       const service = {...source, ...launch.scenarioOverride};
-      const configuration = {startPositionMeters: service.scenario.startPositionMeters, stops: service.serviceStops, announcements: service.announcements, speedLimits: service.speedLimitEvents, routeSignals: service.routeSignals, adhesionEvents: service.adhesionEvents};
+      const configuration = serviceConfiguration(service);
       const simulation = createService(service.route, train, configuration), calls: any[] = [], overlaps: any[] = [], expected = new Map<string, string>();
       for (const binding of variant.stationBindings) {
         expected.set('arrivalCue|' + binding.stopId, candidate.resources[binding.arrivalSequence].id);

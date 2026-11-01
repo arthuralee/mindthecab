@@ -24,10 +24,10 @@ try {
  for (const serviceId of serviceIds) {
   console.log('Capturing', serviceId);
   const result = cuePlan?await capturePlannedCues(page,serviceId,cuePlan.filter(c=>c.serviceId===serviceId)):await page.evaluate(async ({serviceId,maximumTicks}) => {
-   const [{ TrainAudio }, { createService }, { serviceDrivingCommands }] = await Promise.all([import('/src/client/audio.ts'), import('/src/core/service.ts'), import('/src/core/serviceReplay.ts')]);
+   const [{ TrainAudio }, { createService, serviceConfiguration }, { serviceDrivingCommands }] = await Promise.all([import('/src/client/audio.ts'), import('/src/core/service.ts'), import('/src/core/serviceReplay.ts')]);
    const {loadSessionContent}=await import('/src/client/sessionContent.ts');
    const {manifest,service,train}=await loadSessionContent('?service='+encodeURIComponent(serviceId));
-   const configuration={startPositionMeters:service.scenario.startPositionMeters,stops:service.serviceStops,announcements:service.announcements,adhesionEvents:service.adhesionEvents};
+   const configuration=serviceConfiguration(service);
    const sim=createService(service.route,train,configuration), frames=[], commands=[];
    let arrivedTick=null, events=sim.drainEvents();
    while(sim.state.tick<maximumTicks) {

@@ -5,7 +5,7 @@ import { createSourceCab } from './sourceCab';
 import { hasSourceCab } from '../import/legacyPanel';
 import './style.css';
 import type { ImportedService } from '../content/imported';
-import { createService, type ServiceCommand } from '../core/service';
+import { createService, serviceConfiguration, type ServiceCommand } from '../core/service';
 import { serviceDrivingCommands } from '../core/serviceReplay';
 import { createFixedStepRunner } from '../core/simulation';
 import { sampleImportedTrack } from '../import/track';
@@ -90,7 +90,7 @@ async function boot() {
     let recording = false;
     let player: ReturnType<typeof mountPlayerExperience> | null = null;
     let resultsShown = false;
-    const configuration = () => ({ startPositionMeters: service.scenario.startPositionMeters, stops: service.serviceStops, announcements: service.announcements, speedLimits: service.speedLimitEvents, routeSignals: service.routeSignals, adhesionEvents: service.adhesionEvents });
+    const configuration = () => serviceConfiguration(service);
     const makeSimulation = () => createService(service.route, train, {...configuration(), signalEnforcement});
     let sim = makeSimulation();
     sim.dispatch({ type: 'pause' });

@@ -116,6 +116,8 @@ export interface ImportedService {
   platformDoors?: import('./scenery').PlatformDoorBinding[];
   audioEnvironment?: import('./audio').AudioEnvironment;
   routeSignals?: import("../core/routeSignals").RouteSignalDefinition[];
+  bufferStops?: {positionMeters:number;sourceLine:number}[];
+  destinationEvents?: {id:string;positionMeters:number;appliesTo:'all'|'player'|'ai';forwardCode:number;backwardCode:number;triggerOnce:boolean;sourceLine:number}[];
   signalVisualBindings?: {signalId: string; states: {visualState: number; placementIds: string[]}[]}[];
 }
 export interface ContentManifest {

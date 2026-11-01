@@ -5,6 +5,10 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {importCsvRoute,tokenizeCsvRoute} from '../src/import/csvRoute';
 import {routes} from '../tools/library/config';
+import {createService,serviceConfiguration} from '../src/core/service';
+import {parseTrainDat} from '../src/import/train';
+import {a246Characteristics} from './fixtures/a246-characteristics';
+import type {ImportedService} from '../src/content/imported';
 const options={sourceFile:'fixture.csv',sourceSha256:'fixture',encoding:'utf8',endMeters:200,service:{id:'fixture',title:'Fixture',routeId:'csv-fixture',routeName:'Fixture',trainId:'r46',startMeters:25,lastStopMeters:150}};
 const source=`Route.Gauge 1435
 Train.Folder R46
@@ -26,6 +30,26 @@ With Track
 150,.stop 0,.dikeend 0,.announce arrival.wav
 `;
 describe('CSV source adapter to shared route IR',()=>{
+ it('carries imported operating events through the same configuration used by the player and replays',()=>{
+  const text='With Track\n0,.Sta A;00.00;00.01\n25,.Stop 0\n25.01,.Destination 1;-1;5;-1;1\n25.05,.Buffer\n100,.Sta B;00.02;00.03\n150,.Stop 0';
+  const imported=importCsvRoute(text,options),configuration=serviceConfiguration(imported as unknown as ImportedService);
+  const sim=createService(imported.route,parseTrainDat(a246Characteristics),{...configuration,initialSpeedMps:10});
+  sim.step();expect(sim.state.destinationCode).toBe(5);expect(sim.state.positionMeters).toBe(25.05);expect(sim.state.bufferCollision).toBeDefined();
+ });
+ it('retains buffer collisions and typed destination events, including their supplied trackside structures',()=>{
+  const route=importCsvRoute(source.replace('With Track','With Structure\n.Beacon(2) destination.csv\nWith Track')+'175,.Destination 1;2;4;3;1;2;3\n190,.Buffer\n',options);
+  expect(route.destinationEvents).toEqual([{id:'destination-21-0',positionMeters:175,appliesTo:'player',forwardCode:4,backwardCode:3,triggerOnce:true,sourceLine:21}]);
+  expect(route.bufferStops).toEqual([{positionMeters:190,sourceLine:22}]);
+  expect(route.placements.some(p=>p.assetId==='freeobj:200000002'&&p.positionMeters===175)).toBe(true);
+  expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);
+  expect(()=>importCsvRoute(source+'175,.Destination 7;0;1;2;1',options)).toThrow('invalid destination');
+ });
+ it('retains native transponder/pattern commands under the existing explicit plugin limitation without changing route speed limits',()=>{
+  const route=importCsvRoute(source+'175,.Tr 3\n180,.Transponder 1;1;0\n185,.Pattern 0;25\n',options);
+  expect(route.report.diagnostics.filter(d=>d.code==='SOURCE_NATIVE_PLUGIN_BEACON')).toHaveLength(3);
+  expect(route.speedLimitEvents).toEqual([{positionMeters:25,speedMps:10}]);
+  expect(route.report.diagnostics.filter(d=>d.severity==='error')).toEqual([]);
+ });
  it('uses native built-in SigF fallback indices with their source pose and section offset',()=>{
   const route=importCsvRoute(source.replace('Signal(31).Load Culver\\Elevated\\El_SignalSingleG.animated','').replace('.SigF 31;1;2;3','.SigF 2;1;-1;-1;90;10;20'),options);
   expect(route.routeSignals![0]).toMatchObject({modelIndex:2,sectionIndex:1,sectionOffset:1,clearAspect:4,departureStopId:route.serviceStops[0].id,genericPosition:{xMeters:-1,yMeters:4.8,yawRadians:Math.PI/2,pitchRadians:Math.PI/18,rollRadians:Math.PI/9}});
