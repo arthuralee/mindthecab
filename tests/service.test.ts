@@ -72,6 +72,20 @@ function rolling(extra: Partial<ServiceConfiguration> = {}) {
 }
 
 describe("A246 source-derived aggregate dynamics", () => {
+  it('indexes per-notch handle delays by the actual notch and extends the final source value',()=>{
+    const perNotch=structuredClone(train);perNotch.notchDelays={powerUp:[.5,.1],powerDown:[.7,.2],brakeUp:[.3,.05]};
+    const sim=createService(route,perNotch,{...config,initialSpeedMps:10});
+    sim.dispatch({type:'setPower',notch:1});step(sim,29);expect(sim.state.actualPowerNotch).toBe(0);
+    step(sim,5);expect(sim.state.actualPowerNotch).toBe(1);
+    sim.dispatch({type:'setPower',notch:2});step(sim,5);expect(sim.state.actualPowerNotch).toBe(1);
+    step(sim,4);expect(sim.state.actualPowerNotch).toBe(2);
+    sim.dispatch({type:'setPower',notch:3});step(sim,9);expect(sim.state.actualPowerNotch).toBe(3);
+    sim.dispatch({type:'setPower',notch:0});step(sim,11);expect(sim.state.actualPowerNotch).toBe(3);
+    step(sim,4);expect(sim.state.actualPowerNotch).toBe(0);
+    sim.dispatch({type:'setBrake',notch:1});step(sim,17);expect(sim.state.actualBrakeNotch).toBe(0);
+    step(sim,4);expect(sim.state.actualBrakeNotch).toBe(1);
+    sim.dispatch({type:'setBrake',notch:2});step(sim,5);expect(sim.state.actualBrakeNotch).toBe(2);
+  });
   it("uses independently expected coasting resistance", () => {
     const sim = rolling();
     const frontal = 0.65 * 2.6 * 3.6 + 7 * 0.2 * 2.6 * 3.6;

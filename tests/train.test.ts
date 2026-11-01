@@ -9,6 +9,22 @@ import {
 import { a246Characteristics } from "./fixtures/a246-characteristics";
 
 describe("selected A246 BVE2060000 import", () => {
+  it('retains versioned OpenBVE per-notch delays without treating locomotive delays as electric braking',()=>{
+    const source=a246Characteristics.replace('BVE2060000','OPENBVE1534').replace(/#DELAY[\s\S]*?#MOVE/,'#DELAY\n0.5,0.1,0\n0.2,0.05\n0.4,0.1\n0.3\n7\n8\n#MOVE');
+    const t=parseTrainDat(source);
+    expect(t.sourceFormat).toBe('OPENBVE');expect(t.sourceFormatVersion).toBe(1534);
+    expect(t.notchDelays).toEqual({powerUp:[.5,.1,0],powerDown:[.2,.05],brakeUp:[.4,.1]});
+    expect(t.delays).toEqual({powerUp:.5,powerDown:.2,brakeUp:.4,brakeDown:.3,motorBrakeUp:0,motorBrakeDown:0});
+    const later=parseTrainDat(source.replace('OPENBVE1534','OPENBVE15311'));
+    expect(later.sourceFormatVersion).toBe(15311);expect(later.delays.motorBrakeUp).toBe(7);expect(later.delays.motorBrakeDown).toBe(8);
+    expect(()=>parseTrainDat(source.replace('0.5,0.1,0','0.5,NaN,0'),'notches.dat')).toThrow(/notches.dat:10: #delay/);
+    expect(()=>parseTrainDat(source.replace('0.5,0.1,0','0.5,-1,0'))).toThrow('nonnegative');
+  });
+  it('uses native scalar delay parsing for unversioned OpenBVE rather than inventing a version',()=>{
+    const t=parseTrainDat(a246Characteristics.replace('BVE2060000','OPENBVE').replace('#DELAY\n0.1','#DELAY\n0.7,0,0'));
+    expect(t.delays.powerUp).toBe(.7);expect(t.notchDelays).toBeUndefined();expect(t.sourceFormatVersion).toBeUndefined();
+    expect(t.delays.motorBrakeUp).toBe(0);
+  });
   it("retains BVE2000000 physics and direct acceleration exponents without rewriting its source header", () => {
     const modern = parseTrainDat(a246Characteristics);
     const old = parseTrainDat(a246Characteristics.replace("BVE2060000", "BVE2000000"));

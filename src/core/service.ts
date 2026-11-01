@@ -451,14 +451,11 @@ export function createService(
     kind: "power" | "brake",
   ): number => {
     const queue = handleQueues[kind];
-    const delay = (up: boolean) =>
-      kind === "power"
-        ? up
-          ? train.delays.powerUp
-          : train.delays.powerDown
-        : up
-          ? train.delays.brakeUp
-          : train.delays.brakeDown;
+    const delay = (up: boolean) => {
+      const key = kind === 'power' ? up ? 'powerUp' : 'powerDown' : up ? 'brakeUp' : 'brakeDown';
+      const values = train.notchDelays?.[key];
+      return values?.length ? values[Math.min(actual, values.length - 1)] : train.delays[key];
+    };
     const add = (value: number, up: boolean) =>
       queue.push({ value, time: state.timeSeconds + delay(up) });
     if (!queue.length) {

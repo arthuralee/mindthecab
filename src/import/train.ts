@@ -15,11 +15,16 @@ export interface MotorEntry {
   gain: number;
 }
 export type MotorTableName = "p1" | "p2" | "b1" | "b2";
+export type HandleDelayName = 'powerUp' | 'powerDown' | 'brakeUp' | 'brakeDown';
 export interface ImportedTrain {
     /** Saved train mix; sample preparation happens offline. */
     playback?: { outputGain: number };
   schemaVersion: 1;
   sourceFormat: "BVE2000000" | "BVE2060000" | "OPENBVE";
+  /** Exact numeric minimum-version suffix, when present in the source header. */
+  sourceFormatVersion?: number;
+  /** Delay indexed by the actual notch before the change; the last entry extends to later notches. */
+  notchDelays?: Partial<Record<HandleDelayName, number[]>>;
   formation?: TrainFormation;
   definition: TrainDefinition;
   accelerationCurves: AccelerationCurve[];
@@ -104,7 +109,11 @@ export function parseTrainDat(
   options: { cabSectionAlias?: boolean; nativeAccelerationRecovery?: boolean } = {},
 ): ImportedTrain {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
-  const sourceFormat = lines[0]?.trim().toUpperCase();
+  const header = lines[0]?.trim().toUpperCase();
+  // Current supported OpenBVE 1.x identifiers; unknown future formats remain rejected.
+  const version = /^OPENBVE(1\d{3,5})$/.exec(header ?? '');
+  const sourceFormat = version ? 'OPENBVE' : header;
+  const sourceFormatVersion = version ? Number(version[1]) : 0;
   if (sourceFormat !== "BVE2000000" && sourceFormat !== "BVE2060000" && sourceFormat !== "OPENBVE")
     throw new Error(`${sourceName}:1: expected selected BVE2000000, BVE2060000 or OPENBVE format`);
   const sections: Record<string, { text: string; line: number }[]> = {};
@@ -137,9 +146,23 @@ export function parseTrainDat(
     performance = required("#performance", 2);
   const brake = required("#brake", 3),
     pressure = required("#pressure", 4),
-    delay = required("#delay", 4),
     move = required("#move", 6),
     device = required("#device", 8);
+  const delayRows = sections['#delay'] ?? [];
+  if (delayRows.length < 4) throw new Error(`${sourceName}: #delay requires 4 values`);
+  const notchDelays: Partial<Record<HandleDelayName, number[]>> = {};
+  const delayNames: HandleDelayName[] = ['powerUp','powerDown','brakeUp','brakeDown'];
+  const delay = delayRows.slice(0,8).map((row, index) => {
+    const cells = row.text.split(',');
+    const perNotch = sourceFormat === 'OPENBVE' && sourceFormatVersion >= 1534 && index < 4;
+    const values = (perNotch ? cells : cells.slice(0,1)).map(cell => {
+      const value = Number(cell.trim());
+      if (!cell.trim() || !Number.isFinite(value) || value < 0) throw new Error(`${sourceName}:${row.line}: #delay expected nonnegative finite number`);
+      return value;
+    });
+    if (perNotch && values.length > 1) notchDelays[delayNames[index]] = values;
+    return values[0];
+  });
   if (handle[0] !== 1 || ![0, 1].includes(brake[0]!))
     throw new Error(
       `${sourceName}: selected combined handle and electromagnetic straight-air or electric-command brake required`,
@@ -210,6 +233,8 @@ export function parseTrainDat(
   return {
     schemaVersion: 1,
     sourceFormat,
+    ...(version ? { sourceFormatVersion } : {}),
+    ...(Object.keys(notchDelays).length ? { notchDelays } : {}),
     definition: {
       schemaVersion: 1,
       id: identity?.id ?? "a246",
@@ -239,8 +264,8 @@ export function parseTrainDat(
       powerDown: delay[1]!,
       brakeUp: delay[2]!,
       brakeDown: delay[3]!,
-      motorBrakeUp: delay[4] ?? 0,
-      motorBrakeDown: delay[5] ?? 0,
+      motorBrakeUp: sourceFormat === 'OPENBVE' ? (sourceFormatVersion >= 1830 ? delay[4] ?? 0 : 0) : delay[6] ?? delay[4] ?? 0,
+      motorBrakeDown: sourceFormat === 'OPENBVE' ? (sourceFormatVersion >= 1830 ? delay[5] ?? 0 : 0) : delay[7] ?? delay[5] ?? 0,
     },
     jerk: {
       powerUp: move[0]! * 0.01,
