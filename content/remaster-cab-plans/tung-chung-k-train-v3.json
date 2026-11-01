@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "tung-chung-k-train",
+  "targetFamily": "tung-chung-k-train-remastered",
+  "sourceManifestSha256": "86caa6df9f80b0eb66beac4fe0c393e4b080b132726a9e6a49babb6677c3813a",
+  "title": "Tung Chung K-Train [Remastered cab]",
+  "image": {
+    "file": "reference-content/remaster/candidates/ktrain-photo-v1/cab.png",
+    "sha256": "9ef3a9d6bf490192d9ddb68ab63e338a90ec4fd9b47101b31e907b7a2a28a377",
+    "width": 1448,
+    "height": 1086
+  },
+  "generation": {
+    "file": "reference-content/remaster/candidates/ktrain-photo-v1/generation.json",
+    "sha256": "905198848cc14a311fe355eeeb0a8c3a70f67f295f958ca5253c31502b4716f6"
+  },
+  "variants": [
+    {
+      "sourceId": "train-tung-chung-line-k-train-25m",
+      "id": "train-tung-chung-line-k-train-25m-remastered",
+      "title": "Tung Chung Line K-Train 25m · Photographic cab"
+    }
+  ],
+  "speed": {
+    "center": [
+      713,
+      942
+    ],
+    "radius": 62,
+    "maximum": 120,
+    "angleDegrees": 42
+  },
+  "pressure": {
+    "center": [
+      910,
+      942
+    ],
+    "radius": 62,
+    "maximum": 1000,
+    "angleDegrees": 45
+  },
+  "doors": {
+    "position": [
+      420,
+      965
+    ],
+    "size": [
+      170,
+      34
+    ]
+  },
+  "principalPoint": [
+    724,
+    521
+  ],
+  "limitations": "The Tung Chung source has no normalized source cab. This shared K-Train-inspired photographic interpretation is not independently verified Tung Chung hardware or a measured reconstruction. Exact code-authored 0–120 km/h speed, 0–10 bar MR/BC and live door displays replace the generic source presentation through existing typed bindings. Physical controller and push buttons remain static artwork. Native plugins/ATC and source damping remain limited. Complete source recordings, sound roles, motor tables and handling are retained after source-bound ADPCM recovery. No authored source route pairing exists; private test pairing does not establish route compatibility. User visual and listening acceptance are pending."
+}

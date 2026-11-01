@@ -18,6 +18,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Stage/activate source cue, marker or train-audio restoration | `tools/content/restore-route-media.ts`, `tools/content/restore-train-audio.ts`; [commands and guards](bulk/README.md#saved-source-media-decoding) |
 | Stage/activate a saved sibling route family | `node --import tsx tools/remaster/route-sibling.ts stage <saved-candidate> <fresh-work-root> [public-root]`; after review, `activate <work-root>`; source/output hashes, operations and nonvisual bytes are guarded |
 | Author selected route materials from explicit source pins | `node --import tsx tools/remaster/author-route-materials.ts <public-root> <pinned-plan> <fresh-candidate> [verified-texture-cache]`; [plans, cache and review](remaster/route-materials.md) |
+| Author/stage/activate a saved photographic cab sibling | `tools/remaster/photo-cab.ts author|stage|activate`; [explicit inputs, compatibility and current candidates](remaster/photo-cabs.md) |
 | Check full-service semantics and driving | `npm run bulk:verify-services` |
 | Verify the installed library | `npm run verify:library` |
 | Preview any saved complete stage or partial owner overlay | `node --import tsx tools/content/preview.ts <saved-public-root> [port] [--isolated] [--cache-dir <directory>]`; use a separate ignored cache directory for concurrent previews to avoid stale shader/dependency imports |

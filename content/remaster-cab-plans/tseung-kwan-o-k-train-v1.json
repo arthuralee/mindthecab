@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "tseung-kwan-o-k-train",
+  "targetFamily": "tseung-kwan-o-k-train-remastered",
+  "sourceManifestSha256": "7f68a7551c2720528c989c085448208e7c03d0956bc176243cd05571ce5d084f",
+  "title": "Tseung Kwan O K-Train [Remastered cab]",
+  "image": {
+    "file": "reference-content/remaster/candidates/ktrain-photo-v1/cab.png",
+    "sha256": "9ef3a9d6bf490192d9ddb68ab63e338a90ec4fd9b47101b31e907b7a2a28a377",
+    "width": 1448,
+    "height": 1086
+  },
+  "generation": {
+    "file": "reference-content/remaster/candidates/ktrain-photo-v1/generation.json",
+    "sha256": "905198848cc14a311fe355eeeb0a8c3a70f67f295f958ca5253c31502b4716f6"
+  },
+  "variants": [
+    {
+      "sourceId": "train-tseung-kwan-o-line-k-train-25m-a301-302",
+      "id": "train-tseung-kwan-o-line-k-train-25m-a301-302-remastered",
+      "title": "Tseung Kwan O Line K-Train 25m (A301-302) · Photographic cab"
+    },
+    {
+      "sourceId": "train-tseung-kwan-o-line-k-train-25m-a307-308",
+      "id": "train-tseung-kwan-o-line-k-train-25m-a307-308-remastered",
+      "title": "Tseung Kwan O Line K-Train 25m (A307-308) · Photographic cab"
+    },
+    {
+      "sourceId": "train-tseung-kwan-o-line-k-train-25m-a315-316",
+      "id": "train-tseung-kwan-o-line-k-train-25m-a315-316-remastered",
+      "title": "Tseung Kwan O Line K-Train 25m (A315-316) · Photographic cab"
+    },
+    {
+      "sourceId": "train-tseung-kwan-o-line-k-train-25m-a319-320",
+      "id": "train-tseung-kwan-o-line-k-train-25m-a319-320-remastered",
+      "title": "Tseung Kwan O Line K-Train 25m (A319-320) · Photographic cab"
+    },
+    {
+      "sourceId": "train-tseung-kwan-o-line-k-train-25m-a325-326",
+      "id": "train-tseung-kwan-o-line-k-train-25m-a325-326-remastered",
+      "title": "Tseung Kwan O Line K-Train 25m (A325-326) · Photographic cab"
+    }
+  ],
+  "speed": {
+    "center": [
+      713,
+      942
+    ],
+    "radius": 62,
+    "maximum": 120,
+    "angleDegrees": 42
+  },
+  "pressure": {
+    "center": [
+      910,
+      942
+    ],
+    "radius": 62,
+    "maximum": 1000,
+    "angleDegrees": 45
+  },
+  "doors": {
+    "position": [
+      420,
+      965
+    ],
+    "size": [
+      170,
+      34
+    ]
+  },
+  "principalPoint": [
+    724,
+    521
+  ],
+  "limitations": "Photographic K-Train-inspired interpretation, not measured hardware. Exact code-authored displays replace source instrument artwork: 0–120 km/h speed, 0–10 bar MR/BC, and live doors. Source pressure art was static; this sibling uses existing shared typed pressure subjects. Physical controller and push buttons remain static artwork. Native plugins/ATC, source cab damping and inherited import omissions remain limited. No audio treatment or listening acceptance is claimed."
+}

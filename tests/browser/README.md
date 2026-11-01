@@ -57,6 +57,8 @@ The analyzer accepts one or more capture paths, optional repeated `--loop` paths
 
 ## Retained regression coverage
 
+`BASE_URL=<preview> node tests/browser/review-content-services.mjs <review-plan.json> <fresh-evidence-directory>` reviews explicit saved-library launches. The JSON array selects `{serviceId,cabFormat?,drive?,powerNotches?,driveSeconds?,inspectMeters?}`. `driveSeconds` optionally holds ordinary power for 0–30 seconds after reaching 1 m/s, before emergency braking. `fromLibrary:true` additionally requires explicit `familyId`/`routeId` and uses the ordinary family/route/train selectors. It checks runtime, resource and audio errors; driving checks real displacement and pressure response. Normalized-cab comparisons read the actual transparent cab canvas so moving scenery cannot make a static instrument pass. Screenshots/reports are evidence, not full-route or listening acceptance. Content choices belong in the supplied plan.
+
 | Area | Scripts |
 | --- | --- |
 | Library grouping, labels, layout and remembered selection | `library-*.mjs` |

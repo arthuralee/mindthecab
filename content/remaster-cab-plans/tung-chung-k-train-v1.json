@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "tung-chung-k-train",
+  "targetFamily": "tung-chung-k-train-remastered",
+  "sourceManifestSha256": "c267bd6bbd90531c865084edfba812c6cb7e77d1debf7017f3da0d4ce18d1bf7",
+  "title": "Tung Chung K-Train [Remastered cab]",
+  "image": {
+    "file": "reference-content/remaster/candidates/ktrain-photo-v1/cab.png",
+    "sha256": "9ef3a9d6bf490192d9ddb68ab63e338a90ec4fd9b47101b31e907b7a2a28a377",
+    "width": 1448,
+    "height": 1086
+  },
+  "generation": {
+    "file": "reference-content/remaster/candidates/ktrain-photo-v1/generation.json",
+    "sha256": "905198848cc14a311fe355eeeb0a8c3a70f67f295f958ca5253c31502b4716f6"
+  },
+  "variants": [
+    {
+      "sourceId": "train-tung-chung-line-k-train-25m",
+      "id": "train-tung-chung-line-k-train-25m-remastered",
+      "title": "Tung Chung Line K-Train 25m · Photographic cab"
+    }
+  ],
+  "speed": {
+    "center": [
+      713,
+      942
+    ],
+    "radius": 62,
+    "maximum": 120,
+    "angleDegrees": 42
+  },
+  "pressure": {
+    "center": [
+      910,
+      942
+    ],
+    "radius": 62,
+    "maximum": 1000,
+    "angleDegrees": 45
+  },
+  "doors": {
+    "position": [
+      420,
+      965
+    ],
+    "size": [
+      170,
+      34
+    ]
+  },
+  "principalPoint": [
+    724,
+    521
+  ],
+  "limitations": "Photographic K-Train-inspired interpretation, not measured hardware. Exact code-authored displays replace source instrument artwork: 0–120 km/h speed, 0–10 bar MR/BC, and live doors. Source pressure art was static; this sibling uses existing shared typed pressure subjects. Physical controller and push buttons remain static artwork. Native plugins/ATC, source cab damping and inherited import omissions remain limited. No audio treatment or listening acceptance is claimed."
+}
