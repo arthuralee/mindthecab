@@ -1,0 +1,12 @@
+{
+  "label": "Balanced lighting experiment",
+  "environmentIntensity": 0.85,
+  "maxActiveLights": 4,
+  "rendering": {
+    "exposure": 1.1,
+    "contrast": 1.08,
+    "toneMapping": "aces",
+    "bloom": { "weight": 0.14, "threshold": 1.1, "kernel": 48, "scale": 0.5 },
+    "ambientOcclusion": { "strength": 0.65, "radius": 0.65, "samples": 16, "ratio": 0.5 }
+  }
+}

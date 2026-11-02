@@ -8,6 +8,12 @@ import {sha256,localRead,pinnedRead} from '../content/saved-inputs';
 import {withAtlasAlpha} from './textureAlpha';
 
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
+/** Keep inherited JSON evidence exact/recoverable without presenting old owner URLs as runtime dependencies. */
+export function archiveInheritedEvidence(bytes:Buffer,targetPrefix:string){
+ const document=JSON.parse(bytes.toString());
+ const external=(v:any):boolean=>typeof v==='string'?v.startsWith('/content/')&&!v.startsWith(targetPrefix):Array.isArray(v)?v.some(external):v&&typeof v==='object'?Object.entries(v).some(([k,x])=>!['sources','provenance'].includes(k)&&external(x)):false;
+ return external(document)?json({schemaVersion:1,provenance:{inheritedEvidenceSha256:sha256(bytes),originalBytesBase64:bytes.toString('base64'),document}}):bytes;
+}
 export interface MaterialTreatment {
  sourceUrl:string;sourceSha256:string;recipe:'concrete'|'aggregate'|'ribs'|'mosaic'|'perforated';
  color:[number,number,number];width:number;height:number;columns?:number;rows?:number;
@@ -113,7 +119,7 @@ export async function authorRouteMaterials(publicRoot:string,planFile:string,des
   service.id=id;service.title=original.title+(p.variantTitleSuffix??' [Remastered]');service.route.id=id;service.scenario.id=id;service.scenario.routeId=id;
   for(const [key,a]of Object.entries(service.assets)as [string,any][]){const t=p.textures.find(t=>t.sourceUrl===original.assets[key].url);if(t){a.width=t.width;a.height=t.height;}const pin=outputs.get(a.url);if(pin){a.bytes=pin.bytes;if('sha256'in a)a.sha256=pin.sha256;}}
   assert.deepEqual(service.placements,original.placements);for(const key of Object.keys(original).filter(k=>!['id','title','route','scenario','assets'].includes(k)))assert.deepEqual(service[key],original[key]);
-  const vp=prefix+`variants/${id}/`,evidence:Record<string,string>={};for(const [name,url]of Object.entries(v.evidence??{})as [string,string][])evidence[name]=put(vp+name,read(url));
+  const vp=prefix+`variants/${id}/`,evidence:Record<string,string>={};for(const [name,url]of Object.entries(v.evidence??{})as [string,string][]){const original=read(url);evidence[name]=put(vp+name,name.endsWith('.json')&&!name.startsWith('IMPORT-REPORT')?archiveInheritedEvidence(original,prefix):original);}
   const changed=new Set(meshMappings.map(m=>m.sourceUrl)),summary={sourceId,id,sourceServiceSha256:sha256(read(v.serviceUrl)),placements:original.placements.length,changedPlacements:original.placements.filter((x:any)=>changed.has(original.assets[x.assetId].url)).length,stops:original.serviceStops.length};coverage.push(summary);
   evidence['REMASTER.md']=put(vp+'REMASTER.md',Buffer.from(`# ${p.title}\n\nSource: ${p.sourceFamily}/${sourceId}. Sibling: ${p.targetFamily}/${id}.\n\n${p.description}\n\nFull original extent and ${summary.stops} service stops retained. ${summary.changedPlacements}/${summary.placements} placements use treated mesh materials. Source geometry buffers, UVs, poses, signs, station artwork, train, handling, operations and recordings are unchanged. Material alpha envelopes are retained.\n\nLimitations: ${p.limitations}\n\nStatus: awaiting runtime and user visual review. Exact source/output mappings: MATERIALS.json. Source dependencies: DEPENDENCY-PREFLIGHT.json. Saved output bytes are authoritative; publication does not generate art.\n`));
   evidence['MATERIALS.json']=prefix+'material-evidence/mappings.json';evidence['DEPENDENCY-PREFLIGHT.json']=prefix+'material-evidence/dependencies.json';evidence['approval.json']=prefix+'material-evidence/approval.json';

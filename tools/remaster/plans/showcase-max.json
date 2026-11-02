@@ -1,0 +1,12 @@
+{
+  "label": "Maximum-quality experiment",
+  "environmentIntensity": 0.85,
+  "maxActiveLights": 8,
+  "rendering": {
+    "exposure": 1.1,
+    "contrast": 1.08,
+    "toneMapping": "aces",
+    "bloom": { "weight": 0.18, "threshold": 1.1, "kernel": 64, "scale": 0.5 },
+    "ambientOcclusion": { "strength": 0.65, "radius": 0.65, "samples": 32, "ratio": 1 }
+  }
+}

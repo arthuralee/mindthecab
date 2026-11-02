@@ -77,6 +77,10 @@ Arthur requires local testing before production: `content/audio-delivery-review.
 
 ## Shared offline modules
 
+For saved architectural lighting studies, `remaster/island-showcase.ts prepare <public-root> <pinned-plan.json> <fresh-work>` creates source-pinned glTF bake inputs. Run Blender 4.5 with `--background --factory-startup --python-exit-code 1 --python tools/remaster/bake-scene-lighting.py -- <work>/bake.json`, then `remaster/island-showcase.ts finish <work> <fresh-candidate> <rendering-profile.json>`. Run TypeScript commands with `node --import tsx`. Authoring uses the shared remaster Sharp module (`REMASTER_SHARP_MODULE` overrides its runtime location). The specific Island authoring recipe is content tooling; the Blender baker and `encode-environment.ts` accept explicit scene/radiance inputs and are reusable. Saved bakes are authoritative, so profile comparisons and publication never rerun Blender or image generation.
+
+The baker splits static target surfaces from the lighting context, unwraps one atlas per chunk, verifies per-surface coverage with a separate white-emission pass, and bakes a joined proxy once. Keep unrelated detail out of the atlas and use the coverage pass to catch missing surface data before publication. It saves linear EXR, encoded raw diffuse data, per-original-node geometry/UV data, six HDR probe faces, a reference render, a `.blend` and a hash-bound report. The assembler preserves game node poses/hierarchy and excludes moving leaves. Stage and locally activate only the completed saved candidate through `remaster/route-sibling.ts`; visual overrides require exact source/target scenery hashes and cannot authorize operational changes.
+
 | Module | Responsibility |
 | --- | --- |
 | `content/saved-inputs.ts` | Confined saved-file reads, hashes, pin validation and typed cab-control validation |

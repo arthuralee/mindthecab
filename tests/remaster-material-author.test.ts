@@ -4,12 +4,16 @@ import {tmpdir}from 'node:os';
 import path from 'node:path';
 import {sharp}from '../tools/f-remaster/surfaces';
 import {sha256}from '../tools/content/saved-inputs';
-import {authorMaterial,authorRouteMaterials,materialCacheKey,type MaterialTreatment}from '../tools/remaster/author-route-materials';
+import {authorMaterial,authorRouteMaterials,materialCacheKey,archiveInheritedEvidence,type MaterialTreatment}from '../tools/remaster/author-route-materials';
 import {stageRouteSibling}from '../tools/remaster/route-sibling';
 it('reuses identical recipes across owner URLs and invalidates source, recipe and tool changes',()=>{
  const t:MaterialTreatment={sourceUrl:'/content/routes/a/x.png',sourceSha256:'a'.repeat(64),recipe:'concrete',color:[80,80,80],width:512,height:512,reason:'First owner'};
  expect(materialCacheKey({...t,sourceUrl:'/content/routes/b/y.png',reason:'Another owner'})).toBe(materialCacheKey(t));
  for(const change of [{sourceSha256:'b'.repeat(64)},{color:[81,80,80]as[number,number,number]},{preserveDarkPixels:16}])expect(materialCacheKey({...t,...change})).not.toBe(materialCacheKey(t));expect(materialCacheKey(t,'next-version')).not.toBe(materialCacheKey(t));
+});
+it('retains byte-recoverable ancestry without making old owner URLs runtime dependencies',()=>{
+ const source=Buffer.from('{"output":"/content/routes/old/assets/old.gltf", "approval":"pending"}\n'),next=archiveInheritedEvidence(source,'/content/routes/new/'),v=JSON.parse(next.toString());
+ expect(Buffer.from(v.provenance.originalBytesBase64,'base64')).toEqual(source);expect(v.provenance.inheritedEvidenceSha256).toBe(sha256(source));expect(v.provenance.document.output).toContain('/old/');expect(archiveInheritedEvidence(next,'/content/routes/new/')).toEqual(next);
 });
 it('retains the full alpha envelope and authored atlas borders when changing aspect ratio',async()=>{
  const rgba=Buffer.from([100,110,120,0,150,160,170,255,20,30,40,128,50,60,70,255]);const src=await sharp(rgba,{raw:{width:2,height:2,channels:4}}).png().toBuffer();

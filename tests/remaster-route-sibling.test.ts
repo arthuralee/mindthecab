@@ -5,6 +5,14 @@ import path from 'node:path';
 import {sha256} from '../tools/content/saved-inputs';
 import {stageRouteSibling,activateRouteSibling} from '../tools/remaster/route-sibling';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
+function changeService(s:ReturnType<typeof setup>,change:(service:any,record:any)=>void){
+ const recordFile=path.join(s.candidate,'candidate.json'),record=JSON.parse(readFileSync(recordFile,'utf8'));
+ const pin=record.outputs.find((p:any)=>p.url.endsWith('/manifest.json')),manifestFile=path.join(s.candidate,'public',pin.url),manifest=JSON.parse(readFileSync(manifestFile,'utf8'));
+ const url=manifest.variants['harbour-test-remastered'].serviceUrl,file=path.join(s.candidate,'public',url),service=JSON.parse(readFileSync(file,'utf8'));
+ change(service,record);const b=json(service);writeFileSync(file,b);
+ for(const pins of [record.outputs,manifest.files])Object.assign(pins.find((p:any)=>p.url===url),{bytes:b.length,sha256:sha256(b)});
+ const m=json(manifest);writeFileSync(manifestFile,m);Object.assign(pin,{bytes:m.length,sha256:sha256(m)});record.manifestSha256=sha256(m);writeFileSync(recordFile,json(record));
+}
 function setup(){
  const work=mkdtempSync(path.join(tmpdir(),'route-sibling-')),live=path.join(work,'live'),candidate=path.join(work,'candidate');
  cpSync(path.resolve('fixtures/development'),live,{recursive:true});
@@ -23,6 +31,23 @@ it('publishes only the saved sibling and preserves source, train, launch and def
   stageRouteSibling(s.candidate,stage,s.live);activateRouteSibling(stage);
   const after=JSON.parse(readFileSync(path.join(s.live,'content/catalog.json'),'utf8'));
   expect(readFileSync(s.sourceFile)).toEqual(before);expect(after.trains).toEqual(catalog.trains);expect(after.defaultLaunchId).toBe(catalog.defaultLaunchId);expect(after.launches[0]).toEqual(catalog.launches[0]);expect(after.launches[1].trainId).toBe(catalog.launches[0].trainId);expect(after.routes).toHaveLength(2);
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});
+it('requires exact source and target pins for a scoped scenery change',()=>{
+ const s=setup();try{
+  let original:any;
+  changeService(s,service=>{original=structuredClone(service.scenery);service.scenery.rendering={exposure:1.1};});
+  expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'unscoped'),s.live)).toThrow('Changed source service field scenery');
+  changeService(s,(service,record)=>{record.sceneryOverrides=[{sourceId:'harbour-test',id:'harbour-test-remastered',sourceSha256:sha256(json(original)),targetSha256:sha256(json(service.scenery)),reason:'Saved lighting study'}];});
+  expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'scoped'),s.live)).not.toThrow();
+  changeService(s,service=>{service.scenery.rendering.exposure=1.2;});
+  expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'stale'),s.live)).toThrow('Changed candidate scenery settings');
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});
+it('rejects newly added operational fields even with a valid visual scope',()=>{
+ const s=setup();try{
+  changeService(s,(service,record)=>{record.sceneryOverrides=[{sourceId:'harbour-test',id:'harbour-test-remastered',sourceSha256:sha256(json(service.scenery)),targetSha256:sha256(json(service.scenery)),reason:'Visual only'}];service.adhesionEvents=[{positionMeters:20,value:.1}];});
+  expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'stage'),s.live)).toThrow('Changed source service field adhesionEvents');
  }finally{rmSync(s.work,{recursive:true,force:true});}
 });
 it('rejects changed source inputs and a catalog changed during review',()=>{

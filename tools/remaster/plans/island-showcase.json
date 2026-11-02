@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "island-line-fidelity-pilot",
+  "targetFamily": "island-line-showcase",
+  "sourceManifestSha256": "5d8c4ecbbae7f5ade62573f69e528720991932227e9135094d637213880c6c4b",
+  "title": "Island Line \u2014 Sheung Wan lighting showcase",
+  "description": "Experimental offline-baked Sheung Wan with saved station reflections, detailed architectural finishes and optional photographic rendering. Complete service and unchanged A246 retained.",
+  "limitations": "Art-directed source-fitted station; incidental artwork is newly authored. Full user visual acceptance and performance tuning pending.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-fidelity-pilot-2026-11-01/input/dependency-preflight.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "textures": [],
+  "variantIdSuffix": "-showcase",
+  "variantTitleSuffix": " [Lighting showcase]",
+  "inputRoot": "reference-content/remaster/studies/island-showcase-2026-11-02",
+  "ads": [
+    {
+      "file": "inputs/cosmetics.png",
+      "sha256": "9a4fd49dca809e547f21872d9a45fb89cb6bece644c33b3f895e7a1a72eed100",
+      "bytes": 2090335
+    },
+    {
+      "file": "inputs/harbour.png",
+      "sha256": "53980a0e247887a371421e095fe2a3758ae10d57ceb128b5acaeebc71a898f42",
+      "bytes": 2634980
+    }
+  ],
+  "chunks": [
+    150,
+    300
+  ],
+  "bakeChunks": [
+    150,
+    300
+  ],
+  "atlasSize": 4096,
+  "samples": 256,
+  "catalog": {
+    "routeTitle": "Island Line \u2014 Sheung Wan lighting showcase",
+    "launchIdSuffix": "-showcase",
+    "launchTitleSuffix": " [Lighting showcase]",
+    "description": "Offline-baked architectural lighting, saved station reflections and upgraded finishes at Sheung Wan.",
+    "note": "Sheung Wan lighting showcase \u2014 experimental",
+    "presentation": {
+      "familyTitle": "Island Line \u2014 Lighting showcase",
+      "routeTitle": "Sheung Wan lighting showcase"
+    }
+  }
+}
