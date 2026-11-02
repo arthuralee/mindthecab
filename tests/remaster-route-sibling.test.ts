@@ -56,3 +56,10 @@ it('refuses to replace a layered remaster when its live parent has changed',()=>
   expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'second'),s.live)).toThrow('Live remaster changed');
  }finally{rmSync(s.work,{recursive:true,force:true});}
 });
+it('publishes explicit experiment labels and rejects launch IDs owned by another family',()=>{
+ const s=setup();try{
+  const file=path.join(s.candidate,'candidate.json'),record=JSON.parse(readFileSync(file,'utf8'));record.catalog={launchIdSuffix:'-pilot',launchTitleSuffix:' [Pilot]',routeTitle:'Fidelity pilot',presentation:{familyTitle:'Pilot'}};writeFileSync(file,json(record));
+  const stage=stageRouteSibling(s.candidate,path.join(s.work,'stage'),s.live),c=JSON.parse(readFileSync(path.join(stage.stage,'content/catalog.json'),'utf8'));expect(c.routes[1].title).toBe('Fidelity pilot');expect(c.routes[1].familyTitle).toBe('Pilot');expect(c.launches[1].id).toBe(c.launches[0].id+'-pilot');expect(c.launches[1].title).toBe(c.launches[0].title+' [Pilot]');
+  const live=path.join(s.live,'content/catalog.json'),catalog=JSON.parse(readFileSync(live,'utf8'));catalog.launches.push({...catalog.launches[0],id:c.launches[1].id});writeFileSync(live,json(catalog));expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'collision'),s.live)).toThrow('Launch suffix collides');
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});

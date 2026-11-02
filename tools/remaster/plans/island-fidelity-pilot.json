@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "island-line-remastered",
+  "targetFamily": "island-line-fidelity-pilot",
+  "sourceManifestSha256": "42537419978a6fbf03ff04196dd8807b19188ae077ea0341cbf553078f77e8b1",
+  "title": "Island Line — Sheung Wan fidelity pilot",
+  "description": "Experimental content-only visual upgrade at Sheung Wan and its adjoining tunnel; complete Island service and accepted remaster retained.",
+  "limitations": "Artistic hardware and baked-light approximation, not a surveyed reconstruction. Passenger cutouts remain static billboards; old station artwork/advertisements retained. Existing lighting and streaming range retained. Desktop Chrome performance must be measured; no mobile performance claim.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-fidelity-pilot-2026-11-01/input/dependency-preflight.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "textures": [],
+  "variantIdSuffix": "-fidelity-pilot",
+  "variantTitleSuffix": " [Sheung Wan fidelity pilot]",
+  "inputs": {
+    "concrete": {
+      "file": "input/concrete-albedo.png",
+      "sha256": "5496516bcd42b706394113874016ed9fdee4a8949a5f6c14e102262852728e12",
+      "bytes": 3883125
+    },
+    "normal": {
+      "file": "input/maps/concrete-normal.png",
+      "sha256": "934f8b3a5f7329dfc637a73b3a46cc8871c6878969a9b3ac7cd3b7f2894495a4",
+      "bytes": 345131
+    },
+    "orm": {
+      "file": "input/maps/concrete-orm.png",
+      "sha256": "1335ce5beaffed579da7ecafd159c63adf95a878e093f7de0d4b8d311946a98d",
+      "bytes": 156069
+    },
+    "tileNormal": {
+      "file": "input/maps/tile-normal.png",
+      "sha256": "c7c2414e95e7647ce5ca06f7ec6ca94cf915c0a15e10795558d4512dca5b6cae",
+      "bytes": 82623
+    },
+    "tileOrm": {
+      "file": "input/maps/tile-orm.png",
+      "sha256": "482b51ee7b0f670025e1e2e7c15709dfb50766a143c05bf97cecf2e5a34524c8",
+      "bytes": 44658
+    },
+    "people": {
+      "file": "input/commuters-atlas.png",
+      "sha256": "3b65fe0d37202b4c765ba1aeaeb290bfeb81b791ece388f58135a88e53ca92f5",
+      "bytes": 1179345
+    }
+  },
+  "meshes": [
+    {
+      "assetId": "scene/island-full-150",
+      "sha256": "cb8235f095a64ab27c1e4e9bb19a0ade5afe214289dcef4d045997488f4afb37"
+    },
+    {
+      "assetId": "scene/island-full-300",
+      "sha256": "e76abb63c0fa3ef218c13771c14ff7cfdae132b22bd6972daf8ad8115aa1b63a"
+    },
+    {
+      "assetId": "scene/island-full-450",
+      "sha256": "d15ac5b8fec5f8f78ed9bb98c6103fc19628a4b13a28c852699d463d00f428cf"
+    },
+    {
+      "assetId": "scene/island-full-600",
+      "sha256": "2db587d086cd0135567dcdf72e888fa03f42cff3ce85eb0fc7101396b4f25652"
+    },
+    {
+      "assetId": "scene/island-full-750",
+      "sha256": "abe43f22e9d4764b1aec912ec4bde3b9dc71ac8429391149b83b576212207057"
+    }
+  ],
+  "selectors": {
+    "rail": "dimensional polished running rail",
+    "station": "shw_00[234]\\.b3d / structure",
+    "tunnel": "wall_201_[lr]\\.b3d / structure",
+    "people": "ppl_.* / People",
+    "floor": "shw_form\\.bmp|shw_exit_floor\\.bmp"
+  },
+  "catalog": {
+    "routeTitle": "Island Line — Sheung Wan fidelity pilot",
+    "launchIdSuffix": "-fidelity-pilot",
+    "launchTitleSuffix": " [Sheung Wan fidelity pilot]",
+    "description": "Experimental higher-detail Sheung Wan and adjacent tunnel. Full service, existing A246 train. Pending visual review.",
+    "note": "Sheung Wan fidelity pilot — experimental",
+    "presentation": {
+      "familyTitle": "Island Line — Fidelity pilot",
+      "routeTitle": "Sheung Wan + tunnel pilot"
+    }
+  },
+  "inputRoot": "reference-content/remaster/studies/island-fidelity-pilot-2026-11-01"
+}

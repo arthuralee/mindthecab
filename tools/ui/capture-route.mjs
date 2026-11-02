@@ -6,7 +6,7 @@ import path from 'node:path';
 import {chromium} from '@playwright/test';
 const [serviceId, positions='0', destination]=process.argv.slice(2);
 if(!serviceId||serviceId==='--help'){
- console.log('Usage: node tools/ui/capture-route.mjs <service-id> [distance,distance,...] [new-evidence-directory]\nEnvironment: BASE_URL, BROWSER_EXECUTABLE, HEADLESS=1, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, CAPTURE_CAB=0|1, CAPTURE_HUD=0|1, CAPTURE_PROFILE=1');
+ console.log('Usage: node tools/ui/capture-route.mjs <service-id> [distance,distance,...] [new-evidence-directory]\nEnvironment: BASE_URL, BROWSER_EXECUTABLE, HEADLESS=1, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, CAPTURE_CAB=0|1, CAPTURE_HUD=0|1, CAPTURE_PROFILE=1, CAPTURE_CLEAN=1');
  process.exit(serviceId==='--help'?0:1);
 }
 const distances=positions.split(',').map(Number),width=Number(process.env.VIEWPORT_WIDTH??1440),height=Number(process.env.VIEWPORT_HEIGHT??900);
@@ -35,6 +35,10 @@ try{
    assert(!headless,'Performance review requires a visible browser');await page.getByRole('button',{name:'Measure performance',exact:true}).click();const output=page.getByLabel('Performance sample');await output.waitFor({state:'visible',timeout:30000});performanceSample=JSON.parse(await output.textContent());assert.equal(performanceSample.backgrounded,false,'Performance sample was backgrounded');
   }
   const file=`${index+1}-${distance}m.png`;await page.screenshot({path:path.join(out,file)});
+  if(process.env.CAPTURE_CLEAN==='1'){
+   const style=await page.addStyleTag({content:'.route-scanner,.route-scanner-heading { visibility:hidden !important; }'});
+   await page.screenshot({path:path.join(out,`${index+1}-${distance}m-clean.png`)});await style.evaluate(n=>n.remove());
+  }
   const canvas=await page.locator('#world').screenshot();
   captures.push({distanceMeters:distance,file,worldSha256:createHash('sha256').update(canvas).digest('hex'),report,...(performanceSample?{performanceSample}:{})});
  }

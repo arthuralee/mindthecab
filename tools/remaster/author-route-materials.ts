@@ -17,6 +17,7 @@ export interface RouteMaterialPlan {
  schemaVersion:1;sourceFamily:string;targetFamily:string;sourceManifestSha256:string;
  title:string;description:string;limitations:string;dependencyPreflight:{file:string;sha256:string};
  textures:MaterialTreatment[];
+ variantIdSuffix?:string;variantTitleSuffix?:string;
 }
 const noise=(x:number,y:number,seed=0)=>{let n=Math.imul(x+seed*937,374761393)^Math.imul(y+seed*233,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;};
 const clamp=(v:number)=>Math.max(0,Math.min(255,Math.round(v)));
@@ -69,6 +70,7 @@ export async function authorRouteMaterials(publicRoot:string,planFile:string,des
  assert(!existsSync(out),'Use a fresh candidate directory');assert.equal(p.schemaVersion,1);
  for(const f of [p.sourceFamily,p.targetFamily])assert(/^[a-z0-9][a-z0-9_-]*$/.test(f),'Unsafe family');
  assert.notEqual(p.sourceFamily,p.targetFamily);
+ assert(p.variantIdSuffix===undefined||/^-[a-z0-9][a-z0-9_-]*$/.test(p.variantIdSuffix),'Unsafe variant suffix');
  const auditBytes=readFileSync(p.dependencyPreflight.file);assert.equal(sha256(auditBytes),p.dependencyPreflight.sha256,'Changed dependency preflight');
  const audit=JSON.parse(auditBytes.toString());
  const sourcePrefix=`/content/routes/${p.sourceFamily}/`,prefix=`/content/routes/${p.targetFamily}/`;
@@ -107,8 +109,8 @@ export async function authorRouteMaterials(publicRoot:string,planFile:string,des
  }
  const variants:Record<string,any>={},coverage:any[]=[];
  for(const [sourceId,v]of Object.entries(source.variants)as [string,any][]){
-  const original=JSON.parse(read(v.serviceUrl).toString()),service=rewrite(original),id=sourceId+'-remastered';
-  service.id=id;service.title=original.title+' [Remastered]';service.route.id=id;service.scenario.id=id;service.scenario.routeId=id;
+  const original=JSON.parse(read(v.serviceUrl).toString()),service=rewrite(original),id=sourceId+(p.variantIdSuffix??'-remastered');
+  service.id=id;service.title=original.title+(p.variantTitleSuffix??' [Remastered]');service.route.id=id;service.scenario.id=id;service.scenario.routeId=id;
   for(const [key,a]of Object.entries(service.assets)as [string,any][]){const t=p.textures.find(t=>t.sourceUrl===original.assets[key].url);if(t){a.width=t.width;a.height=t.height;}const pin=outputs.get(a.url);if(pin){a.bytes=pin.bytes;if('sha256'in a)a.sha256=pin.sha256;}}
   assert.deepEqual(service.placements,original.placements);for(const key of Object.keys(original).filter(k=>!['id','title','route','scenario','assets'].includes(k)))assert.deepEqual(service[key],original[key]);
   const vp=prefix+`variants/${id}/`,evidence:Record<string,string>={};for(const [name,url]of Object.entries(v.evidence??{})as [string,string][])evidence[name]=put(vp+name,read(url));

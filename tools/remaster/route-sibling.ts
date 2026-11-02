@@ -11,6 +11,8 @@ export function stageRouteSibling(candidate:string,work:string,publicRoot=path.r
  candidate=path.resolve(candidate);work=path.resolve(work);publicRoot=path.resolve(publicRoot);
  assert(!existsSync(work),'Use a fresh stage directory');
  const record=parse(path.join(candidate,'candidate.json'));
+ const labels=record.catalog??{},launchSuffix=labels.launchIdSuffix??'-route-remastered';
+ assert(/^-[a-z0-9][a-z0-9_-]*$/.test(launchSuffix),'Unsafe launch suffix');
  for(const family of [record.sourceFamily,record.targetFamily])assert(/^[a-z0-9][a-z0-9_-]*$/.test(family),'Invalid family');
  assert.notEqual(record.sourceFamily,record.targetFamily);
  const sourceUrl=`/content/routes/${record.sourceFamily}/manifest.json`,prefix=`/content/routes/${record.targetFamily}/`,targetUrl=prefix+'manifest.json';
@@ -40,12 +42,13 @@ export function stageRouteSibling(candidate:string,work:string,publicRoot=path.r
    for(let i=0;i<deps.length;i++)if(deps[i].startsWith('/content/'))assert(nextDeps[i].startsWith(prefix),'Dependency escaped sibling');else assert.equal(nextDeps[i],deps[i],'Changed dependency identity');
    if(!['mesh','texture'].includes(a.kind))assert.equal(sha256(readFileSync(path.join(publicRoot,a.url))),sha256(readFileSync(path.join(stage,next.url))),'Changed nonvisual asset');
   }
-  catalog.routes=catalog.routes.filter((r:any)=>r.id!==id);catalog.routes.push({...original,id,title:original.title,familyId:record.targetFamily,baseFamilyId:record.sourceFamily,edition:'remastered',manifestUrl:targetUrl,presentation:{...original.presentation,remasterNote:'Saved route visual remaster'}});
+  catalog.routes=catalog.routes.filter((r:any)=>r.id!==id);catalog.routes.push({...original,id,title:labels.routeTitle??original.title,familyTitle:labels.presentation?.familyTitle??original.familyTitle,familyId:record.targetFamily,baseFamilyId:record.sourceFamily,edition:'remastered',manifestUrl:targetUrl,presentation:{...original.presentation,...labels.presentation,remasterNote:labels.note??'Saved route visual remaster'}});
   for(const launch of sourceLaunches.filter((l:any)=>l.routeId===coverage.sourceId)){
-   const launchId=launch.id+'-route-remastered',override=structuredClone(launch.scenarioOverride);
+   const launchId=launch.id+launchSuffix,override=structuredClone(launch.scenarioOverride);
+   const collision=catalog.launches.find((l:any)=>l.id===launchId);assert(!collision||collision.routeFamilyId===record.targetFamily,'Launch suffix collides with another family');
    if(override?.scenario){override.scenario.id=launchId;override.scenario.routeId=id;}
    catalog.launches=catalog.launches.filter((l:any)=>l.id!==launchId);
-   catalog.launches.push({...launch,id:launchId,title:launch.title+' [Remastered route]',routeId:id,routeFamilyId:record.targetFamily,routeManifestUrl:targetUrl,manifestUrl:targetUrl,scenarioOverride:override,description:'Saved visual remaster; original train, operations and recordings retained.'});
+   catalog.launches.push({...launch,id:launchId,title:launch.title+(labels.launchTitleSuffix??' [Remastered route]'),routeId:id,routeFamilyId:record.targetFamily,routeManifestUrl:targetUrl,manifestUrl:targetUrl,scenarioOverride:override,description:labels.description??'Saved visual remaster; original train, operations and recordings retained.'});
   }
  }
  assert.equal(newIds.size,Object.keys(target.variants).length,'Candidate coverage mismatch');
