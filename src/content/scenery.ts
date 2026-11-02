@@ -7,6 +7,13 @@ export interface SceneLighting {
   lateralMeters: number;
 }
 export interface ScenerySettings {
+  /** Authored, owner-pinned reflection radiance and optional photographic finish. */
+  rendering?: {
+    environment?: { url:string; intensity:number; rotationY?:number; range?:{startMeters:number;endMeters:number;fadeMeters:number} };
+    exposure?:number; contrast?:number; toneMapping?:'aces';
+    bloom?: { weight:number; threshold:number; kernel:number; scale:number };
+    ambientOcclusion?: { strength:number; radius:number; samples:number; ratio:number };
+  };
   clearColor: Rgb;
   farClipMeters: number;
   fog: { density: number; color: Rgb };
@@ -16,6 +23,7 @@ export interface ScenerySettings {
     default: SceneLighting;
     zones: ({ id: string; name: string; startMeters: number; endMeters: number } & SceneLighting)[];
     rig: { offsetsMeters: number[]; heightMeters: number; rangeMeters: number; startMeters: number; endMeters: number };
+    fixtures?: {maxActive:number; lights:{distanceMeters:number;position:Rgb;color:Rgb;intensity:number;rangeMeters:number}[]};
   };
 }
 export interface PlatformDoorBinding {
@@ -33,6 +41,18 @@ export function validateScenery(settings:ScenerySettings) {
   for(const values of [lighting.default,...lighting.zones])if(!values||!finite([values.ambient,values.pointIntensity,values.lateralMeters])||values.ambient<0||values.pointIntensity<0||!color(values.pointColor))throw Error('Invalid saved route lighting');
   for(const zone of lighting.zones)if(!finite([zone.startMeters,zone.endMeters])||zone.endMeters<=zone.startMeters)throw Error('Invalid saved route lighting range');
   if(settings.textureFiltering&&(!Number.isInteger(settings.textureFiltering.anisotropy)||settings.textureFiltering.anisotropy<1||settings.textureFiltering.anisotropy>16||typeof settings.textureFiltering.fxaa!=='boolean'))throw Error('Invalid saved route filtering');
+  const r=settings.rendering;
+  const range=(n:number,min:number,max:number)=>Number.isFinite(n)&&n>=min&&n<=max;
+  if(r){
+    if(r.environment&&(!/^\/content\/[^?#\\]+\.env$/.test(r.environment.url)||!range(r.environment.intensity,0,8)||!range(r.environment.rotationY??0,-Math.PI*2,Math.PI*2)))throw Error('Invalid authored reflection environment');
+    const envRange=r.environment?.range;
+    if(envRange&&(!finite([envRange.startMeters,envRange.endMeters,envRange.fadeMeters])||envRange.endMeters<=envRange.startMeters||envRange.fadeMeters<0||envRange.fadeMeters>(envRange.endMeters-envRange.startMeters)/2))throw Error('Invalid authored reflection range');
+    if(r.exposure!==undefined&&!range(r.exposure,.05,8)||r.contrast!==undefined&&!range(r.contrast,.1,3)||r.toneMapping!==undefined&&r.toneMapping!=='aces')throw Error('Invalid authored image processing');
+    if(r.bloom&&(!range(r.bloom.weight,0,1)||!range(r.bloom.threshold,0,10)||!range(r.bloom.kernel,1,128)||!range(r.bloom.scale,.1,1)))throw Error('Invalid authored bloom');
+    if(r.ambientOcclusion&&(!range(r.ambientOcclusion.strength,0,3)||!range(r.ambientOcclusion.radius,.01,5)||!Number.isInteger(r.ambientOcclusion.samples)||!range(r.ambientOcclusion.samples,4,64)||!range(r.ambientOcclusion.ratio,.25,1)))throw Error('Invalid authored ambient occlusion');
+  }
+  const fixtures=lighting.fixtures;
+  if(fixtures&&(!Number.isInteger(fixtures.maxActive)||!range(fixtures.maxActive,1,8)||!Array.isArray(fixtures.lights)||fixtures.lights.length>512||fixtures.lights.some(l=>!finite([l.distanceMeters,...l.position])||l.position.length!==3||!color(l.color)||!range(l.intensity,0,10000)||!range(l.rangeMeters,.1,200))))throw Error('Invalid authored light fixtures');
 }
 
 export function validateSceneryWindow(settings:SceneryWindowSettings) {

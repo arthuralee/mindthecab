@@ -153,6 +153,7 @@ async function loadOwnedPackages(launch: LibraryLaunch, labels: {service: string
   if (!trainPackage.panelUrl) throw new Error('Selected train package is missing its panel.');
   const panel = await trainReader.json<ImportedPanel>(trainPackage.panelUrl);
   if(source.scenery)validateScenery(source.scenery);
+  if(source.scenery?.rendering?.environment)routeReader.own(source.scenery.rendering.environment.url);
   if(source.sceneryWindow)validateSceneryWindow(source.sceneryWindow);
   if(source.platformDoors)validatePlatformDoors(source.platformDoors,source.placements);
   if(source.audioEnvironment)validateAudioEnvironment(source.audioEnvironment);
