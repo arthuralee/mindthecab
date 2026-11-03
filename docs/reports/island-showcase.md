@@ -1,5 +1,7 @@
 # Island Line lighting showcase
 
+The 3 November [static passenger depth pass](island-showcase-depth.md) updates this same experimental library entry. This page records the preceding v11 lighting checkpoint; consult the newer report and current manifest for installed figures, image budgets and recovery pins.
+
 Arthur authorized a maximum-fidelity experiment in a separate route copy, including shared renderer support, after reviewing the first fidelity pilot. This work adds a third local Island offering: **Island Line — Lighting showcase**, launch `island-line-full-remastered-a246-remastered-fidelity-pilot-showcase`. The accepted full line, earlier pilot, default selection and unchanged A246 remain available. This is a local experiment awaiting user visual acceptance; no hosting publication is authorized or performed.
 
 The strongest treatment is Sheung Wan, approximately 250–450 m. Two scene chunks spanning 150–450 m carry offline diffuse lighting; saved station reflection radiance fades over 200–490 m. The full 0–7900 m service remains. Other stations retain the inherited scenery and lighting; photographic postprocessing applies across this experimental route, including its cab.

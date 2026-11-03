@@ -1,0 +1,27 @@
+{
+  "sourceManifestSha256": "e8352e4ec14c789d4d6445c9daef201509cd34888210320146e4999cb7d866d8",
+  "inputRoot": "reference-content/remaster/studies/island-showcase-depth-2026-11-03",
+  "figures": {
+    "file": "figures-v2/figures.json",
+    "sha256": "5f6fd3627c6b4e6993fe179779389c9a46b049af3f52b5ec306041aa3785ed55",
+    "bytes": 2625677
+  },
+  "sourcePins": {
+    "file": "inputs/rocketbox-pins.json",
+    "sha256": "902510d6ce9a9b5e9adaff86ad20cf192001bcf1951c0c74d96e4312eeeca655",
+    "bytes": 8123
+  },
+  "license": {
+    "file": "inputs/ROCKETBOX-LICENSE.md",
+    "sha256": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352",
+    "bytes": 1066
+  },
+  "meshAssetIds": [
+    "scene/island-full-150",
+    "scene/island-full-300"
+  ],
+  "passengerMaterialPattern": " / ppl_001_l\\.b3d /",
+  "triangleBudget": 2400,
+  "description": "Replace Sheung Wan passenger cards with source-positioned, posed static 3D commuters while retaining the saved station lighting and complete service. Use 3072px runtime diffuse-lighting images filtered in floating-point linear light from the retained 4K source bake.",
+  "lightingAtlasMaxSize": 3072
+}
