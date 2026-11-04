@@ -1,5 +1,7 @@
 # Island showcase: static passenger depth pass
 
+The subsequent [tunnel horizon correction](island-tunnel-fade.md) retains this pass's assets and operations while changing only the showcase's saved fog/background and far clip. Its newer manifest is the currently installed checkpoint.
+
 Arthur requested continuing the maximum-fidelity experiment on 3 November 2026. This updates the existing experimental **Lighting showcase**; it does not add another library entry or alter the accepted full line, earlier pilot, A246, default or service operations. User visual acceptance remains pending. No production upload is performed.
 
 ## Appearance and source

@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {sha256} from '../tools/content/saved-inputs';
 import {stageRouteSibling,activateRouteSibling} from '../tools/remaster/route-sibling';
+import {authorRouteScenery} from '../tools/remaster/author-route-scenery';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 function changeService(s:ReturnType<typeof setup>,change:(service:any,record:any)=>void){
  const recordFile=path.join(s.candidate,'candidate.json'),record=JSON.parse(readFileSync(recordFile,'utf8'));
@@ -31,6 +32,15 @@ it('publishes only the saved sibling and preserves source, train, launch and def
   stageRouteSibling(s.candidate,stage,s.live);activateRouteSibling(stage);
   const after=JSON.parse(readFileSync(path.join(s.live,'content/catalog.json'),'utf8'));
   expect(readFileSync(s.sourceFile)).toEqual(before);expect(after.trains).toEqual(catalog.trains);expect(after.defaultLaunchId).toBe(catalog.defaultLaunchId);expect(after.launches[0]).toEqual(catalog.launches[0]);expect(after.launches[1].trainId).toBe(catalog.launches[0].trainId);expect(after.routes).toHaveLength(2);
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});
+it('layers only selected scenery settings and preserves binary assets and source operations',()=>{
+ const s=setup();try{
+  const record=JSON.parse(readFileSync(path.join(s.candidate,'candidate.json'),'utf8')),file=path.join(s.work,'appearance.json'),settings={clearColor:[0,0,0],farClipMeters:180,fog:{density:.011,color:[0,0,0]}};
+  writeFileSync(file,json({sourceManifestSha256:record.manifestSha256,variantIds:['harbour-test-remastered'],settings,reason:'Repair a clipped tunnel horizon'}));const out=path.join(s.work,'appearance');authorRouteScenery(s.candidate,file,out);
+  const next=JSON.parse(readFileSync(path.join(out,'candidate.json'),'utf8'));for(const pin of record.outputs.filter((p:any)=>/\.(bin|png|wav)$/.test(p.url)))expect(next.outputs.find((p:any)=>p.url===pin.url)).toEqual(pin);
+  const stage=stageRouteSibling(out,path.join(s.work,'stage'),s.live),manifest=JSON.parse(readFileSync(path.join(stage.stage,'content/routes/harbour-test-remastered/manifest.json'),'utf8')),url=manifest.variants['harbour-test-remastered'].serviceUrl,a=JSON.parse(readFileSync(path.join(s.candidate,'public',url),'utf8')),b=JSON.parse(readFileSync(path.join(out,'public',url),'utf8'));expect(b.scenery.farClipMeters).toBe(180);for(const key of Object.keys(a).filter(k=>k!=='scenery'))expect(b[key]).toEqual(a[key]);
+  writeFileSync(file,json({sourceManifestSha256:record.manifestSha256,variantIds:['harbour-test-remastered'],settings:{serviceStops:[]},reason:'Invalid scope'}));expect(()=>authorRouteScenery(s.candidate,file,path.join(s.work,'invalid'))).toThrow('Unsupported scenery setting');
  }finally{rmSync(s.work,{recursive:true,force:true});}
 });
 it('requires exact source and target pins for a scoped scenery change',()=>{

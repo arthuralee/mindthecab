@@ -1,6 +1,14 @@
 # Island remaster tooling
 
-Follow the [content workflow](../../docs/content-workflow.md#remastered-content) for the content-only boundary, publication and approval rules. These tools implement the saved Island candidate; they are not a universal remaster command. Shared presentation fields are documented in [the format](../../docs/content-format.md#shared-presentation-data).
+Follow the [content workflow](../../docs/content-workflow.md#remastered-content) for the content-only boundary, publication and approval rules. The Island authoring commands below implement the saved Island candidate; they are not a universal remaster command. Shared presentation fields are documented in [the format](../../docs/content-format.md#shared-presentation-data).
+
+## Saved appearance settings
+
+`node --import tsx tools/remaster/author-route-scenery.ts <saved-base-candidate> <pinned-plan.json> <fresh-candidate>` layers existing scenery fields into explicitly selected variants of any saved sibling candidate. The plan supplies `sourceManifestSha256`, unique `variantIds`, a nonempty `reason` and `settings`. Supported top-level settings are `clearColor`, `farClipMeters`, `fog`, `textureFiltering`, `lighting` and `rendering`; each supplied field replaces that entire field. Other scenery fields are retained. Runtime schema validation and the ordinary saved-sibling publication guards still apply. Operational fields are rejected.
+
+The layer hash-verifies and copies the original outputs, then rewrites selected service settings, notes and the manifest. Asset bytes remain exact. It saves before/after settings, plan/tool hashes, separate pending visual approval and the previous approval pointer. Existing original-source scenery hashes remain intact for layered publication. It writes a fresh candidate only; review it, then use `route-sibling.ts stage` and `activate`. Publication consumes saved files and does not rerun authoring. See [the tunnel correction plan](plans/island-showcase-tunnel-fade.json) and [review evidence](../../docs/reports/island-tunnel-fade.md).
+
+For tunnel review, match the fog and uncovered background, place the far clip beyond the useful contrast fade, and check the scenery prefetch window. Review a matching station view, the dark tunnel and a moving station/chunk transition. Distance fog can hide an exposed cutoff without blurring nearby signs or adding a full-screen blur pass. A longer far clip still submits additional geometry: measure that cost. Choose settings from the saved environment; black tunnel settings are not a universal outdoor conversion policy.
 
 ## Saved inputs and publication
 

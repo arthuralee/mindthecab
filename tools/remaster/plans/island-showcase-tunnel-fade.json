@@ -1,0 +1,10 @@
+{
+  "sourceManifestSha256": "d83235f4b456b48f5932fe5b5bb6ee02e507d34c6abc9d6b7b682cabfdad368f",
+  "variantIds": ["island-line-full-remastered-fidelity-pilot-showcase"],
+  "settings": {
+    "clearColor": [0, 0, 0],
+    "farClipMeters": 180,
+    "fog": {"density": 0.011, "color": [0, 0, 0]}
+  },
+  "reason": "Repair the reported flat gray tunnel horizon: let geometry continue beyond the old 100 m cutoff and fade distant contrast to the source tunnel's black background. Keep foreground detail sharp through the existing distance-fog shader."
+}
