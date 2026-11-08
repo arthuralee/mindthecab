@@ -43,6 +43,30 @@ The catalog is the sole activation pointer. A running game keeps the package ver
 
 ## Build and deploy the application
 
+### Browser analytics
+
+PostHog initializes once from the common application entry point in production builds.
+It captures pageviews (including history navigation) and ordinary click interactions;
+session replay and surveys are disabled. Development and fixture servers do not load
+the SDK, even when analytics environment variables are present. Analytics loading is
+asynchronous and a failure does not prevent the library or player from starting.
+
+Set `VITE_POSTHOG_PROJECT_TOKEN` and `VITE_POSTHOG_HOST` in the Cloudflare **build**
+environment before running `npm run build:hosted`. For local production builds, put
+them in ignored `.env.production.local`. Get both values from the intended PostHog
+project's settings; Mind The Cab is project **694046**. These values are public browser
+configuration, not R2 credentials or a PostHog personal API key. Builds without both
+values omit tracking. Worker runtime secrets cannot configure an already-built Vite
+bundle, so changes require rebuilding and deploying the application.
+
+After deployment, load the production site in a clean browser, check that the event
+ingestion request succeeds, then verify `$pageview` in that project's live events.
+Keep diagnostic visits identifiable by a unique URL query parameter. Do not interpret
+an HTTP ingestion response alone as confirmation that the event is queryable.
+See [PostHog's JavaScript guide](https://posthog.com/docs/libraries/js).
+
+### Deployment commands
+
 For large content families, `--concurrency 16` increases parallel upload/readback workers; the default remains 4 and the supported range is 1–16. Every object still passes SHA-256 and byte-count verification before the conditional catalog switch. An interrupted upload can be rerun with the same selected packages; verified immutable objects are reused.
 
 Interrupted GET response bodies are read again from the beginning, with a fresh digest, for at most three body attempts. Short bounded backoff complements the SDK's request retries, which stop once response headers arrive. Access errors, different immutable bytes and digest mismatches still fail publication; catalog writes retain their separate conditional/ambiguous-response handling.

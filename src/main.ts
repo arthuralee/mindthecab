@@ -1,3 +1,7 @@
+import {initializeAnalytics} from './client/analytics';
+
+void initializeAnalytics();
+
 const params = new URLSearchParams(location.search);
 if (params.get('demo') === 'synthetic') {
   void import('./client/syntheticMain');

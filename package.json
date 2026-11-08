@@ -41,7 +41,8 @@
   },
   "dependencies": {
     "@babylonjs/core": "^8.0.0",
-    "@babylonjs/loaders": "^8.56.2"
+    "@babylonjs/loaders": "^8.56.2",
+    "posthog-js": "^1.447.3"
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1156.0",
