@@ -54,6 +54,25 @@ it('requires exact source and target pins for a scoped scenery change',()=>{
   expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'stale'),s.live)).toThrow('Changed candidate scenery settings');
  }finally{rmSync(s.work,{recursive:true,force:true});}
 });
+it('requires a validated, hash-bound cab appearance scope without exempting operations',()=>{
+ const s=setup();try{
+  const events=[{positionMeters:0,value:.6,sourceLine:0},{positionMeters:40,value:.85,sourceLine:0}];
+  changeService(s,service=>{service.brightnessEvents=events;});
+  expect(()=>stageRouteSibling(s.candidate,path.join(s.work,'unscoped-cab'),s.live)).toThrow('Changed source service field brightnessEvents');
+  // Restore the fixture source curve before authoring a saved layer.
+  const sourceManifest=JSON.parse(readFileSync(s.sourceFile,'utf8')),source=JSON.parse(readFileSync(path.join(s.live,sourceManifest.variants['harbour-test'].serviceUrl),'utf8'));
+  changeService(s,service=>{if(source.brightnessEvents===undefined)delete service.brightnessEvents;else service.brightnessEvents=source.brightnessEvents;});
+  const record=JSON.parse(readFileSync(path.join(s.candidate,'candidate.json'),'utf8')),plan=path.join(s.work,'cab-plan.json'),out=path.join(s.work,'cab');
+  writeFileSync(plan,json({sourceManifestSha256:record.manifestSha256,variantIds:['harbour-test-remastered'],settings:{},cabBrightnessEvents:events,reason:'Readable cab under saved station lighting'}));authorRouteScenery(s.candidate,plan,out);
+  expect(()=>stageRouteSibling(out,path.join(s.work,'scoped-cab'),s.live)).not.toThrow();
+  const layered={...s,candidate:out};changeService(layered,service=>{service.brightnessEvents[0].value=.7;});
+  expect(()=>stageRouteSibling(out,path.join(s.work,'stale-cab'),s.live)).toThrow('Changed candidate cab brightness');
+  changeService(layered,service=>{service.brightnessEvents[0].value=.6;service.serviceStops[0].positionMeters+=2;});
+  expect(()=>stageRouteSibling(out,path.join(s.work,'cab-operational-drift'),s.live)).toThrow('Changed source service field serviceStops');
+  writeFileSync(plan,json({sourceManifestSha256:record.manifestSha256,variantIds:['harbour-test-remastered'],settings:{},cabBrightnessEvents:[{positionMeters:0,value:1.1,sourceLine:0}],reason:'Invalid brightness'}));
+  expect(()=>authorRouteScenery(s.candidate,plan,path.join(s.work,'invalid-cab'))).toThrow('Invalid route brightness events');
+ }finally{rmSync(s.work,{recursive:true,force:true});}
+});
 it('rejects newly added operational fields even with a valid visual scope',()=>{
  const s=setup();try{
   changeService(s,(service,record)=>{record.sceneryOverrides=[{sourceId:'harbour-test',id:'harbour-test-remastered',sourceSha256:sha256(json(service.scenery)),targetSha256:sha256(json(service.scenery)),reason:'Visual only'}];service.adhesionEvents=[{positionMeters:20,value:.1}];});

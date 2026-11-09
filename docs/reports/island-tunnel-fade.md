@@ -1,5 +1,7 @@
 # Island showcase tunnel horizon correction
 
+The subsequent [steady-lighting correction](island-steady-lighting.md) preserves this tunnel fade and all assets while removing the rolling fixture pool and authoring cab brightness independently. Its newer manifest is the installed checkpoint.
+
 Arthur reported a distant tunnel artifact at 317.5 m on 3 November 2026. The existing experimental Lighting showcase exposed a flat gray-green patch at its 100 m camera cutoff. Its saved background and EXP2 fog shared `[0.025, 0.033, 0.028]`; the source tunnel panorama is black and lies beyond that cutoff. Matching before/after views confirm that the saved appearance correction removes the patch.
 
 The selected service now uses black fog/background and a 180 m far clip, retaining density `0.011`. Distant contrast fades into darkness through the existing material fog shader; nearby detail remains sharp. No new blur, postprocessing pass, texture, mesh or runtime capability is added. The existing 220 m ahead prefetch window remains larger than the far clip. Its 105 m visible-readiness window is unchanged, so the extra distance should be reviewed again under constrained delivery; this local check does not establish cold-network behavior.

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {sha256,pinnedRead,savedName} from '../content/saved-inputs';
 import {verifyCanonicalContent} from '../content/verify';
 import {validateScenery} from '../../src/content/scenery';
+import {validateBrightnessEvents} from '../../src/content/brightness';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const parse=(file:string)=>JSON.parse(readFileSync(file,'utf8'));
 export function stageRouteSibling(candidate:string,work:string,publicRoot=path.resolve('public')) {
@@ -37,7 +38,9 @@ export function stageRouteSibling(candidate:string,work:string,publicRoot=path.r
   assert.equal(service.id,id);assert.deepEqual({...service.route,id:originalService.route.id},originalService.route);assert.deepEqual({...service.scenario,id:originalService.scenario.id,routeId:originalService.scenario.routeId},originalService.scenario);
   const visual=record.sceneryOverrides?.find((v:any)=>v.sourceId===coverage.sourceId&&v.id===id);
   if(visual){assert.equal(sha256(json(originalService.scenery)),visual.sourceSha256,'Changed source scenery settings');assert.equal(sha256(json(service.scenery)),visual.targetSha256,'Changed candidate scenery settings');assert(typeof visual.reason==='string'&&visual.reason.length>0,'Missing visual-setting scope');validateScenery(service.scenery);}
-  const preserved=new Set([...Object.keys(originalService),...Object.keys(service)].filter(k=>!['id','title','route','scenario','assets',...(visual?['scenery']:[])].includes(k)));
+  const cabVisual=record.cabBrightnessOverrides?.find((v:any)=>v.sourceId===coverage.sourceId&&v.id===id);
+  if(cabVisual){assert.equal(sha256(json(originalService.brightnessEvents??[])),cabVisual.sourceSha256,'Changed source cab brightness');assert.equal(sha256(json(service.brightnessEvents??[])),cabVisual.targetSha256,'Changed candidate cab brightness');assert(typeof cabVisual.reason==='string'&&cabVisual.reason.length>0,'Missing cab brightness scope');assert(Array.isArray(service.brightnessEvents),'Missing saved cab brightness curve');validateBrightnessEvents(service.brightnessEvents);}
+  const preserved=new Set([...Object.keys(originalService),...Object.keys(service)].filter(k=>!['id','title','route','scenario','assets',...(visual?['scenery']:[]),...(cabVisual?['brightnessEvents']:[])].includes(k)));
   for(const key of preserved)assert.deepEqual(service[key],originalService[key],`Changed source service field ${key}`);
   assert.deepEqual(Object.keys(service.assets).sort(),Object.keys(originalService.assets).sort(),'Changed asset identities');
   for(const [assetId,a]of Object.entries(originalService.assets)as [string,any][]){
