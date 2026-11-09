@@ -7,6 +7,16 @@ export interface SceneLighting {
   pointColor: Rgb;
   lateralMeters: number;
 }
+export interface HeadlightSettings {
+  heightMeters: number;
+  lateralMeters: number;
+  rangeMeters: number;
+  intensity: number;
+  color: Rgb;
+  innerAngleRadians: number;
+  outerAngleRadians: number;
+  dipRadians: number;
+}
 export interface ScenerySettings {
   /** Authored, owner-pinned reflection radiance and optional photographic finish. */
   rendering?: {
@@ -26,6 +36,8 @@ export interface ScenerySettings {
     default: SceneLighting;
     zones: ({ id: string; name: string; startMeters: number; endMeters: number } & SceneLighting)[];
     rig: { offsetsMeters: number[]; heightMeters: number; rangeMeters: number; startMeters: number; endMeters: number };
+    /** One shadowless beam mounted at the simulation's train front. */
+    headlight?: HeadlightSettings;
     fixtures?: {maxActive:number; lights:{distanceMeters:number;position:Rgb;color:Rgb;intensity:number;rangeMeters:number}[]};
   };
 }
@@ -46,6 +58,15 @@ export function validateScenery(settings:ScenerySettings) {
   if(settings.textureFiltering&&(!Number.isInteger(settings.textureFiltering.anisotropy)||settings.textureFiltering.anisotropy<1||settings.textureFiltering.anisotropy>16||typeof settings.textureFiltering.fxaa!=='boolean'))throw Error('Invalid saved route filtering');
   const r=settings.rendering;
   const range=(n:number,min:number,max:number)=>Number.isFinite(n)&&n>=min&&n<=max;
+  const headlight = lighting.headlight;
+  if (headlight !== undefined) {
+    if (!headlight || !color(headlight.color) || !range(headlight.heightMeters, 0, 8) || !range(headlight.lateralMeters, -5, 5) ||
+      !range(headlight.rangeMeters, .1, 200) || !range(headlight.intensity, 0, 10000) ||
+      !range(headlight.outerAngleRadians, .01, Math.PI / 2) || !range(headlight.innerAngleRadians, 0, headlight.outerAngleRadians) ||
+      headlight.innerAngleRadians === headlight.outerAngleRadians || !range(headlight.dipRadians, 0, Math.PI / 4)) {
+      throw Error('Invalid authored train headlight');
+    }
+  }
   if(r){
     if(r.environments!==undefined&&(!Array.isArray(r.environments)||!r.environments.length||r.environments.length>64||r.environment!==undefined))throw Error('Invalid authored reflection sections');
     let previousEnd=-Infinity;

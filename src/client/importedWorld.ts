@@ -94,6 +94,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     // Analytic sky/ground radiance, owned by this renderer; no authoring viewer dependency.
     const environment = daylight ? createSceneryEnvironment(scene) : null;
     const authoredRendering=createRouteRendering(scene,camera,service.scenery?.rendering);
+    const authoredLighting=service.scenery?.lighting;
     // Install the saved environment's antialiasing after the optional finish passes.
     const environmentRig=service.scenery?createSceneEnvironment(scene,camera,service.scenery,sample):null;
     const platformLeaves=new Map<string,{node:TransformNode;closed:Vector3}>();
@@ -137,7 +138,17 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
         for (const material of container.materials) {
             if (material instanceof PBRMaterial) {
                 if (!preservePbr) material.unlit = true;
-                else { savedPbrMaterials.push(material); if (environment) { material.reflectionTexture = environment; material.environmentIntensity = .85; } authoredRendering?.prepare(material); if(service.scenery?.lighting.fixtures)material.maxSimultaneousLights=service.scenery.lighting.fixtures.maxActive+service.scenery.lighting.rig.offsetsMeters.length+1; }
+                else {
+                    savedPbrMaterials.push(material);
+                    if (environment) { material.reflectionTexture = environment; material.environmentIntensity = .85; }
+                    authoredRendering?.prepare(material);
+                    if (authoredLighting?.fixtures || authoredLighting?.headlight) {
+                        const routeLights = 1 + authoredLighting.rig.offsetsMeters.length + (authoredLighting.fixtures?.maxActive ?? 0);
+                        material.maxSimultaneousLights = authoredLighting.headlight
+                            ? Math.max(material.maxSimultaneousLights, routeLights + 1 + (daylight ? 2 : 0))
+                            : routeLights;
+                    }
+                }
                 if (material.metadata?.gltf?.extras?.sourceBlendMode === 'additive') {
                     additiveMaterials++;
                     material.alphaMode = Constants.ALPHA_ADD;
