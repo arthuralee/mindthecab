@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "publicationParentManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Carry the accepted tunnel concrete, normal/roughness response, rail fasteners and source-fitted cable supports through the remaining nonstation chunks. Preserve all accepted and newly baked station meshes, lighting, static figures, source geometry storage/poses, fog, train, operations and recordings. Reuse saved owned material prototypes; no image generation or live lighting.",
+  "prototype": {
+    "assetId": "scene/island-full-600",
+    "sha256": "b86053e5acbcce62f07d3893b08441e84c9eae0c259beaa366cacbb1e6d5f29e",
+    "materials": {
+      "wall": "Island / wall_201_l.b3d / structure",
+      "sleeper": "Island / concrete sleeper",
+      "dark": "Fidelity pilot / blackened clips and service brackets",
+      "steel": "Fidelity pilot / brushed steel fixture edges"
+    }
+  },
+  "selectors": {
+    "wall": " / wall_201_[lr]\\.b3d / structure$",
+    "sleeper": "concrete sleeper$",
+    "rail": "dimensional polished running rail"
+  },
+  "track": {
+    "firstMeters": 0.54,
+    "pitchMeters": 0.65,
+    "railXs": [
+      -0.75,
+      0.75
+    ]
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-0",
+      "sha256": "d034ce12870cd764dca33684a2ce3db937a748329333f26b682fd900514ed70b",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-900",
+      "sha256": "da20f1c571f5e150833dbedb036b5b0c24a38d1b661f397fa3193ec6f6e4f327",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-1050",
+      "sha256": "b9ebe808c7dfc194d888a59ca6085b56657afaa114433ab5cecfda9ce576ad3f",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-1500",
+      "sha256": "885b9a8b0db00f2c1fd05bca06b606b1b98ae760b261aaae4bd3ec96cce50ae1",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-1650",
+      "sha256": "43491ea4412ef45043145ed5aeb8d97c458b48a15979510795d38aabc8df636b",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-1800",
+      "sha256": "4dfdd29894bf707bed61cacc19dcf397e5f6e9238520be45efd2e21ea2d74e06",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-2400",
+      "sha256": "ce207ffba747d00795da6380a8b3581d03d6e77d88cc01bb9e8e5bd0546449e8",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-2550",
+      "sha256": "e629c1fad050a62620fb6583b4b49d0d4cc68ed6d087c6fd41b83b71cdc3f7b7",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-2700",
+      "sha256": "880f7666e89ec827da3f7c5f4fe2e1f7aaf60d7b90d052f31b42bbe8b486283f",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-3150",
+      "sha256": "bdcdb2d04085d354721ff083b5c79d6070ecc3202d03ae3da942f25e06618500",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-3300",
+      "sha256": "22650acc4974e4ab5189cc772ed9b11075d089a8da92af89f55f9716397506cb",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-3450",
+      "sha256": "0300557bc2699798e4d5d1297f2aee1bca89e6d8215f25a39ba82447010588db",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-3600",
+      "sha256": "ae4c81d2a954cd5b9c6673215851896cc318cb14eb6c40f670195fa983ab67ba",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-3750",
+      "sha256": "1316ca8d4de564cfb80cf0401ff9f359a7c92b902771cfdce6b927e49b87cf7c",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-4200",
+      "sha256": "adf9865568c1c337585519931adc7998c2be4311af92f25361000feb5c1eddee",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-4350",
+      "sha256": "5e96f0431b91eb5161c383a17e66f59aeebcfcdb787b75297fc0f5e0d92cd661",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-4500",
+      "sha256": "48725ccf134c1b805460de9d17289dfb7497b8da6dd0123cc991acf920c815d7",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-4650",
+      "sha256": "8220e180d7fb013376820edb5f78fa7ca6b1ce89353511467c6230833b53df3d",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-4800",
+      "sha256": "223026dbf13116e80ef8dea70f6131ab71864ad96512a18efe4c9554a0e23cd0",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-5250",
+      "sha256": "aa4d94140660adec515a2d3d2915a8727dc4184be446fc2bf0c21c5bfb3fd2bb",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-5400",
+      "sha256": "c942c4844a9d0e801d7c49730383aacf4c714a9cd8d0f9bdc52705336b87cdb0",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-5550",
+      "sha256": "a6993f7197ae8a0c99721257bbc1855be1136bae724f20661ff55f74d3ec3f91",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-6000",
+      "sha256": "182966175a80ba38ed69db38b35270d9f1924e680cd6c5bedf34891e62016a41",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-6150",
+      "sha256": "7eb08af930808bde594b21f5025179468e71c0fcf157f8464f7bc6d37e0b6b2c",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-6300",
+      "sha256": "0b6a02dfac89ea3480d8cad0088642a79908e1a26c40cd76ef07fe1671876e59",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-6450",
+      "sha256": "8e96f33be16d76486d63dfa531385088f934d82ce814f1b70f8cee5e0c3cb2ab",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-6600",
+      "sha256": "92b75e6ae192250edd8e5a96453305b2e302492d5fa746fa64b60cae40c80fad",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-6750",
+      "sha256": "205ffa300434e5e5c2b4aacf1ddc9d84030541a31cdd588bd6ab07849fef7745",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-7200",
+      "sha256": "f538b013777018875c8f5907272f8cc33f8b4f4f537d248b6cef3d7d8ac10b55",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-7350",
+      "sha256": "3f1cc8781f5f3af46d00ce736810d909d9007ff1d11a1d847100bdbcc13aa91c",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-7500",
+      "sha256": "eb5f45cf231c51faa6c6bfa0d84cd6cfb26992b8a2b468cf44629ac1b95c0446",
+      "bake": false
+    }
+  ],
+  "presentation": {
+    "title": "Island Line — Full-route lighting showcase",
+    "catalog": {
+      "routeTitle": "Island Line — Full-route lighting showcase",
+      "description": "Nine passenger stations through Quarry Bay with saved architectural lighting, local reflections, crisp finishes and static 3D commuters; consistent tunnel materials and fixed trackside detail. Experimental, awaiting full-route visual review.",
+      "note": "Full-route lighting showcase — experimental",
+      "presentation": {
+        "familyTitle": "Island Line — Lighting showcase",
+        "routeTitle": "Full-route lighting showcase"
+      }
+    }
+  }
+}
