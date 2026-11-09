@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {Matrix,Vector3} from '@babylonjs/core/Maths/math.vector';
 import {sha256,pinnedRead} from '../content/saved-inputs';
 import {sampleImportedTrack} from '../../src/import/track';
+import type {ImportedTrackBlock} from '../../src/content/imported';
 import {validateScenery} from '../../src/content/scenery';
 import {SceneDetail,type V} from './sceneDetail';
 import {accessor} from './railProfiles';
@@ -18,6 +19,13 @@ import {addPlatformCoverage,platformTriangles,platformPointCovered,type Platform
 import {resampleSavedLightmaps} from './savedLightmaps';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const parse=(f:string)=>JSON.parse(readFileSync(f,'utf8'));
+/** Interior-facing bake references stop at the supplied track boundaries. */
+export function stationInteriorReferences(geometry:ImportedTrackBlock[],startMeters:number,endMeters:number){
+ const last=geometry.at(-1),length=last?last.startMeters+last.lengthMeters:0;
+ assert(last&&Number.isFinite(startMeters)&&Number.isFinite(endMeters)&&startMeters>=0&&endMeters>startMeters&&endMeters<=length,'Station range outside supplied track');
+ const start=Math.max(0,startMeters-50),end=Math.min(length,endMeters+50);
+ return Array.from({length:Math.ceil((end-start)/5)+1},(_,i)=>{const pose=sampleImportedTrack(geometry,Math.min(end,start+i*5));return[pose.position.x,pose.position.y+2.5,pose.position.z];});
+}
 interface Plan {
  sourceManifestSha256:string;variantId:string;description:string;dependencyPreflight:{file:string;sha256:string};sourceGeometryReview?:{file:string;sha256:string};
  station:{id:string;startMeters:number;endMeters:number;cameraMeters:number;floorHeight:number;ceilingHeight:number;ambient:number;lightColor:V;wall:StationWallStyle;concreteColor?:V;wallWashEnergy?:number;platformLighting?:PlatformLighting;platformSide?:1|-1;advertisementWallX?:number;doorHeaderHeight?:number;ceilingPanelWidth?:number};
@@ -95,7 +103,7 @@ export async function prepareStationLighting(base:string,planFile:string,work:st
  }
  for(const source of surfaces.keys())assert(surfaceMatches.has(source),'Unused/changed station surface');
  put(serviceUrl,json(service));const pose=sampleImportedTrack(service.geometry,p.station.cameraMeters-.7),pitch=.191986217719376,camera={position:[pose.position.x+Math.cos(pose.headingRadians)*.73,pose.position.y+2.5,pose.position.z-Math.sin(pose.headingRadians)*.73],forward:[Math.sin(pose.headingRadians)*Math.cos(pitch),-Math.sin(pitch),Math.cos(pose.headingRadians)*Math.cos(pitch)]};
- const interiorReferences=Array.from({length:Math.ceil((p.station.endMeters-p.station.startMeters+100)/5)+1},(_,i)=>{const pose=sampleImportedTrack(service.geometry,p.station.startMeters-50+i*5);return[pose.position.x,pose.position.y+2.5,pose.position.z];});
+ const interiorReferences=stationInteriorReferences(service.geometry,p.station.startMeters,p.station.endMeters);
  writeFileSync(path.join(work,'bake.json'),json({schemaVersion:1,scenes,fixtures,camera,interiorReferences,atlasSize:p.atlasSize,samples:p.samples,output:path.join(work,'baked'),radianceScale:4}));
  writeFileSync(path.join(work,'preparation.json'),json({base,plan:path.join(work,'authoring-plan.json'),originalPlan:path.resolve(planFile),figurePlan:path.join(work,'figure-input-plan.json'),planSha256:sha256(planBytes),record,prefix,candidate,outputs:[...outputs.values()],serviceUrl,scenes,coverage,retainedFixtureCount:fixtures.filter(f=>f.layer!=='platform-coverage-v1').length,surfaceMatches:[...surfaceMatches]}));return{work,scenes:scenes.filter(v=>v.bake).map(v=>v.chunk),fixtures:fixtures.length};
 }
