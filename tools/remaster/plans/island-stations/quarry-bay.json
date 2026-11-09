@@ -1,0 +1,129 @@
+{
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Extend the accepted saved showcase to Quarry Bay: retain the source right platform, colours, station envelope, moving leaves and foot anchors; add crisp bilingual finishes, full-platform offline illumination, steady fittings, saved reflections and the retained static 3D commuters. Preserve every other station, train and operating field.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/dependencies.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "sourceGeometryReview": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/source-geometry.json",
+    "sha256": "2d90177b1d1c29b6a78eb7ff5148c040d9f89431c38e00f5d1d0fdabf5000662"
+  },
+  "station": {
+    "id": "quarry-bay",
+    "startMeters": 7700,
+    "endMeters": 7900,
+    "cameraMeters": 7815,
+    "floorHeight": 1,
+    "ceilingHeight": 5,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "platformSide": -1,
+    "advertisementWallX": 2.8,
+    "doorHeaderHeight": 4.04,
+    "ceilingPanelWidth": 3.6,
+    "wall": {
+      "han": "鰂魚涌",
+      "latin": "Quarry Bay",
+      "background": "#188087",
+      "base": "#316369",
+      "grout": "#1a6972",
+      "highlight": "#3a9da2",
+      "largeText": "#173b41",
+      "smallText": "#eef1e8",
+      "largeTextSize": 470
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70,
+    "platformLighting": {
+      "spacingX": 4,
+      "spacingZ": 5,
+      "energy": 140,
+      "ceilingFillFraction": 0.3,
+      "existingClearance": 1.2
+    }
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-7500",
+      "sha256": "eb5f45cf231c51faa6c6bfa0d84cd6cfb26992b8a2b468cf44629ac1b95c0446",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-7650",
+      "sha256": "72fb979bf440dd115ec7ac530914d20ca6d60d0556b524ae71a9ee61049d1eaa",
+      "bake": true,
+      "atlasSize": 4096
+    },
+    {
+      "id": "scene/island-full-7800",
+      "sha256": "30aad471f7f3d3eade72dd57d6eb479daa914c7ff02f8664b1511ede62af51e0",
+      "bake": true,
+      "atlasSize": 4096
+    }
+  ],
+  "surfaces": [
+    {
+      "sourceSha256": "12476830b80afaf3930628c563a12415e8e78d8c3202b1dbda4a2183ae925dfb",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "e25acb8b06605f1f46e02f9327340b3ef5e29d99cfc7b120fbcf7cfd191e02dc",
+      "recipe": "platform",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "64a8616ba3465b070602b18962a15c64403c2d2095a68eea9b70ff038eba475c",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "d02c1660e34efa4d01a4e87bbe55b7da6c14db8d57f3f7362d0f129d9d4b1fba",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "4b38f4dc41cf41e3e984259d818af7ebb342fdc0eda926b31498035a1d5e84e6",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    }
+  ],
+  "ads": [
+    {
+      "url": "/content/routes/island-line-showcase/assets/db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8.png",
+      "sha256": "db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8"
+    },
+    {
+      "url": "/content/routes/island-line-showcase/assets/766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384.png",
+      "sha256": "766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384"
+    }
+  ],
+  "modulePattern": " / qub_00[1-5]\\.b3d / structure",
+  "bakePattern": " / qub_| / wall_201_|Saved station / ceiling",
+  "atlasSize": 4096,
+  "samples": 256,
+  "figuresPlan": {
+    "file": "tools/remaster/plans/island-stations/quarry-bay-figures.json",
+    "sha256": "a373c177d6b2e863c353cc3a30515bc80d29f0f7cfdd72ef13f7c45ae6dd8c90"
+  }
+}

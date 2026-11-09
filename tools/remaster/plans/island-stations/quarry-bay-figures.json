@@ -1,0 +1,28 @@
+{
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "inputRoot": "reference-content/remaster/studies/island-showcase-depth-2026-11-03",
+  "figures": {
+    "file": "figures-v2/figures.json",
+    "sha256": "5f6fd3627c6b4e6993fe179779389c9a46b049af3f52b5ec306041aa3785ed55",
+    "bytes": 2625677
+  },
+  "sourcePins": {
+    "file": "inputs/rocketbox-pins.json",
+    "sha256": "902510d6ce9a9b5e9adaff86ad20cf192001bcf1951c0c74d96e4312eeeca655",
+    "bytes": 8123
+  },
+  "license": {
+    "file": "inputs/ROCKETBOX-LICENSE.md",
+    "sha256": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352",
+    "bytes": 1066
+  },
+  "meshAssetIds": [
+    "scene/island-full-7650",
+    "scene/island-full-7800"
+  ],
+  "passengerMaterialPattern": " / ppl_001_r\\.b3d /",
+  "triangleBudget": 2400,
+  "description": "Replace only Quarry Bay source passenger cards with the saved eight posed Microsoft Rocketbox commuters; preserve every source foot anchor and hierarchy, and share the existing 2K atlas. Keep new runtime lightmaps at most 3072px. Explicitly face the right-platform figures toward the track (+X local), preserving their approach-facing component.",
+  "lightingAtlasMaxSize": 3072,
+  "facingX": 1
+}

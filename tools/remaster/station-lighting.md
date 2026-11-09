@@ -1,6 +1,6 @@
 # Saved station lighting layers
 
-Use this workflow to extend an inspected saved remaster while retaining its earlier station assets, source service, train and evidence. It does not publish or change renderer capabilities. The current architectural recipe expects the reviewed 25 m left-platform Island modules; another source layout/side requires geometry review and an adapted recipe. Module/material patterns and identities are offline plan data, never runtime content detection.
+Use this workflow to extend an inspected saved remaster while retaining its earlier station assets, source service, train and evidence. It does not publish or change renderer capabilities. The architectural recipe supports the reviewed 25 m Island modules, including mirrored platforms and explicit ceiling/header heights. Another source layout requires geometry review and an adapted recipe. Module/material patterns and identities are offline plan data, never runtime content detection.
 
 ```sh
 node --import tsx tools/remaster/author-station-lighting.ts prepare \
@@ -20,6 +20,24 @@ node --import tsx tools/remaster/route-sibling.ts stage \
 ```
 
 The [Central plan](plans/central-lighting.json) pins the base manifest, exact mesh/image inputs, dependency review, saved posters and [prepared figure plan](plans/central-static-passengers.json). Preparation verifies all copied output pins, snapshots the plans, preserves unselected chunks and creates separate glTF bake inputs with source-node/material identifiers. Context chunks close the lighting surroundings without becoming authoring targets. Saved vector surfaces retain the source image envelopes, names, palettes and platform markings. Source node poses, original geometry buffers/accessors and moving-door bindings remain intact; glass is appended to its original moving leaf mesh.
+
+`station.platformSide` is glTF local +1/−1, not an inferred runtime station side. It mirrors the reviewed door rows, header/coffer positions, glass offset/normals and wall washes. `advertisementWallX`, `doorHeaderHeight` and `ceilingPanelWidth` fit those details to the source station. End fittings are clipped to the paired floor/ceiling footprint. An optional pinned `sourceGeometryReview` must cover every selected baked mesh hash. A selected mesh may specify `atlasSize`; the baker records its actual size in both the mesh output and report. This avoids allocating a main-platform atlas to a short end section; the common runtime filter still limits large maps to 3072px.
+
+For a source texture shared across curved wall/ceiling strips, review its UV bands before drawing lettering. `station.wall.largeTextSize` permits a source-fitted calligraphy size without changing the accepted flat-wall template. The later Island stations use 470 px in the 3072×1128 artwork; Central/Sheung Wan retain their 670 px treatment. Saved PNG outputs remain authoritative. Right-platform figure plans separately declare `facingX: 1`; lighting-side metadata never changes people or doors at runtime.
+
+## Authorized station batches
+
+After the user authorizes extending a reviewed treatment across a set of stations, use the [Island station plans](plans/island-stations/batch.json) and resumable runner:
+
+```sh
+node --import tsx tools/remaster/run-station-batch.ts \
+  <pinned-batch-plan.json> <batch-study-directory> <blender-executable> \
+  --through <last-station-to-review>
+```
+
+Omit `--through` to finish the authorized set. Each template pins the accepted original manifest and exact station meshes, surfaces, figure inputs and dependency/geometry review. The runner binds only its source-manifest field to the preceding verified layer, refusing any changed selected bytes. It prepares, bakes and assembles sequentially, audits each layer, and saves progress. Resuming verifies pinned plans, prepared inputs, bake configuration and finished candidates; completed bakes are consumed, never regenerated. A partial failed bake remains for explicit recovery instead of being deleted or silently retried. `jobs[].work` can name an already prepared workspace inside the study, with the same guards.
+
+The runner stops at an optional review boundary without publishing. After all jobs pass, it creates `saved-candidate/` with the complete history, earlier evidence, a separate accepted-source receipt and a new pending batch approval. The final publication parent is the originally installed checkpoint; per-layer parent/audit evidence remains saved. It rejects overlapping station selections and verifies unchanged operations, unselected meshes, accepted reflection sections and unrelated scenery. Use ordinary `route-sibling.ts stage|activate` after in-game review. The runner never activates, uploads or edits the renderer. New geometry families still require their own matching-view review; one authorization for the set does not imply that all newly generated art has already been accepted.
 
 The shared offline coverage helper now samples the **intersection of source floor and ceiling triangles**, including gaps, across the full module width. The two reviewed door rows remain; additional rows fill wider platform sections. Upward area fill illuminates ceiling surfaces, representing reflected fixture light. `station.platformLighting` saves cross/longitudinal spacing, downward energy, ceiling-fill fraction and clearance from existing rows. Defaults are 4×5 m, 140 W, 30% upward fill and 1.2 m clearance; these are artistic bake settings, not measured station photometry. An absent paired footprint or invalid grid fails rather than guessing. Visible extra diffusers are batched saved geometry; all emitters remain offline.
 

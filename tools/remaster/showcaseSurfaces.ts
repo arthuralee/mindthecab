@@ -2,13 +2,13 @@
 import {sharp} from '../f-remaster/surfaces';
 const svg=(body:string,w:number,h:number)=>sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)).png().toBuffer() as Promise<Buffer>;
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]!));
-export interface StationWallStyle {han:string;latin:string;background:string;base:string;grout:string;highlight:string;largeText:string;smallText:string}
+export interface StationWallStyle {han:string;latin:string;background:string;base:string;grout:string;highlight:string;largeText:string;smallText:string;largeTextSize?:number}
 export function stationWall(p:StationWallStyle={han:'上環',latin:'Sheung Wan',background:'#cb8317',base:'#57564d',grout:'#775626',highlight:'#e4a943',largeText:'#682b13',smallText:'#33281a'}){
  let b=`<rect width="3072" height="1128" fill="${p.background}"/>`;
  b+=`<rect width="3072" height="188" fill="#272725"/><rect y="895" width="3072" height="233" fill="${p.base}"/>`;
  for(let x=0;x<3072;x+=256)b+=`<path d="M${x} 190V895" stroke="${p.grout}" stroke-width="5"/><path d="M${x+6} 190V895" stroke="${p.highlight}" stroke-opacity=".6" stroke-width="2"/>`;
  for(let y=0;y<1128;y+=94)b+=`<path d="M0 ${y}H3072" stroke="#65491b" stroke-opacity=".13" stroke-width="2"/>`;
- b+=`<text x="555" y="755" font-size="670" font-family="PingFang TC,Heiti TC,sans-serif" fill="${p.largeText}" font-weight="600">${escape(p.han)}</text>`;
+ b+=`<text x="555" y="755" font-size="${p.largeTextSize??670}" font-family="PingFang TC,Heiti TC,sans-serif" fill="${p.largeText}" font-weight="600">${escape(p.han)}</text>`;
  for(const x of[265,1890,2405,2910])b+=`<g fill="${p.smallText}" text-anchor="middle"><text x="${x}" y="600" font-size="79" font-family="PingFang TC,Heiti TC,sans-serif">${escape(p.han)}</text><text x="${x}" y="665" font-size="38" font-family="Arial,sans-serif">${escape(p.latin)}</text></g>`;
  return svg(b,3072,1128);
 }

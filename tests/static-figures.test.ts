@@ -14,6 +14,10 @@ it('retains card foot anchors and facing while rejecting unexpected source geome
  const a=cardAnchors([...quad,...quad]);expect(a).toHaveLength(1);expect(a[0].foot).toEqual([3.5,1,.5]);expect(a[0].height).toBe(1.75);expect(a[0].yaw).toBeCloseTo(-3*Math.PI/4);
  expect(()=>cardAnchors(quad.slice(0,5))).toThrow('Expected saved passenger quads');expect(()=>cardAnchors(quad.map(v=>[v[0]+v[1]*.2,v[1],v[2]]))).toThrow('nonvertical');
 });
+it('faces mirrored platform figures toward the track while retaining the approach direction',()=>{
+ const left=cardAnchors(quad)[0],right=cardAnchors(quad.map(v=>[-v[0],v[1],v[2]]),1)[0];
+ expect(right.foot).toEqual([-left.foot[0],left.foot[1],left.foot[2]]);expect(right.height).toBe(left.height);expect(Math.sin(left.yaw)).toBeLessThan(0);expect(Math.sin(right.yaw)).toBeGreaterThan(0);expect(Math.cos(left.yaw)).toBeLessThan(0);expect(Math.cos(right.yaw)).toBeLessThan(0);
+});
 it('keeps hair overscan inside a padded atlas tile instead of clamping source repeat UVs',()=>{
  const tile={x:512,y:1024,size:512,overscan:.0254};const left=atlasUv([-.015,.5],tile),edge=atlasUv([0,.5],tile);
  expect(left[0]).toBeLessThan(edge[0]);expect(left[0]).toBeGreaterThan(512/2048);expect(()=>atlasUv([1.03,0],tile)).toThrow('leaves its pinned tile');

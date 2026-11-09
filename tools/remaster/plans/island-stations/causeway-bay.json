@@ -1,0 +1,134 @@
+{
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Extend the accepted saved showcase to Causeway Bay: retain the source left platform, colours, station envelope, moving leaves and foot anchors; add crisp bilingual finishes, full-platform offline illumination, steady fittings, saved reflections and the retained static 3D commuters. Preserve every other station, train and operating field.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/dependencies.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "sourceGeometryReview": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/source-geometry.json",
+    "sha256": "2d90177b1d1c29b6a78eb7ff5148c040d9f89431c38e00f5d1d0fdabf5000662"
+  },
+  "station": {
+    "id": "causeway-bay",
+    "startMeters": 4000,
+    "endMeters": 4200,
+    "cameraMeters": 4115,
+    "floorHeight": 1,
+    "ceilingHeight": 5,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "platformSide": 1,
+    "advertisementWallX": -2.8,
+    "doorHeaderHeight": 4.04,
+    "ceilingPanelWidth": 3.6,
+    "wall": {
+      "han": "銅鑼灣",
+      "latin": "Causeway Bay",
+      "background": "#94429b",
+      "base": "#663b70",
+      "grout": "#773a80",
+      "highlight": "#b169b7",
+      "largeText": "#24142c",
+      "smallText": "#f4ebf3",
+      "largeTextSize": 470
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70,
+    "platformLighting": {
+      "spacingX": 4,
+      "spacingZ": 5,
+      "energy": 140,
+      "ceilingFillFraction": 0.3,
+      "existingClearance": 1.2
+    }
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-3750",
+      "sha256": "1316ca8d4de564cfb80cf0401ff9f359a7c92b902771cfdce6b927e49b87cf7c",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-3900",
+      "sha256": "3950de756edfccc431829ed27748cb5b330b91e6672488734aee5dd0c5649a59",
+      "bake": true,
+      "atlasSize": 2048
+    },
+    {
+      "id": "scene/island-full-4050",
+      "sha256": "aae204124571cf52b6e8ae3edcd7c104db1ed0303ba927f128705d323e32d5f3",
+      "bake": true,
+      "atlasSize": 4096
+    },
+    {
+      "id": "scene/island-full-4200",
+      "sha256": "adf9865568c1c337585519931adc7998c2be4311af92f25361000feb5c1eddee",
+      "bake": false
+    }
+  ],
+  "surfaces": [
+    {
+      "sourceSha256": "82fe17f94a48e298eaa18711425db6ca4a2eee723e8313fdb26905d23934a4c3",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "c1c43c17f7453a133685348b5c8499f8c5a4ba0ef7edd49b15a3b18c434d34b9",
+      "recipe": "platform",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "5f77333d40fd9c2f5a3fda32b7108f462de9203a4130ba60671adfd2c0f0c5a9",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "5f96164528cd7cf62b822e8a3660abb359479772bff484f92248dfa44f3a22a8",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "14a93082460e66aca224173bc272218ac6a63ff47087e09c91835bc042ac472d",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    }
+  ],
+  "ads": [
+    {
+      "url": "/content/routes/island-line-showcase/assets/db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8.png",
+      "sha256": "db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8"
+    },
+    {
+      "url": "/content/routes/island-line-showcase/assets/766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384.png",
+      "sha256": "766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384"
+    }
+  ],
+  "modulePattern": " / cab_00[1-5]\\.b3d / structure",
+  "bakePattern": " / cab_| / wall_201_|Saved station / ceiling",
+  "atlasSize": 4096,
+  "samples": 256,
+  "figuresPlan": {
+    "file": "tools/remaster/plans/island-stations/causeway-bay-figures.json",
+    "sha256": "2e7e1e52550c6f45c26c00ea6809269964d9a0f2fa29c9b6f5365aa17873d539"
+  }
+}

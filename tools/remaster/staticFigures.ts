@@ -31,7 +31,8 @@ export async function figureAtlas(figures:StaticFigure[],root:string){
  const png:Buffer=await sharp({create:{width:SIZE,height:SIZE,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(composite).png().toBuffer();
  return{png,tiles,shadowTile:{x:0,y:1536,size:512},width:SIZE,height:SIZE,sharpVersion:sharp.versions.sharp};
 }
-export function cardAnchors(positions:number[][]):CardAnchor[]{
+export function cardAnchors(positions:number[][],facingX:1|-1=-1):CardAnchor[]{
+ assert(facingX===1||facingX===-1,'Invalid reviewed passenger facing');
  assert(positions.length>0&&positions.length%6===0&&positions.every(v=>v.length===3&&v.every(Number.isFinite)),'Expected saved passenger quads');
  const anchors:CardAnchor[]=[],seen=new Set<string>();
  for(let i=0;i<positions.length;i+=6){
@@ -39,7 +40,7 @@ export function cardAnchors(positions:number[][]):CardAnchor[]{
   assert(height>1.3&&height<2.2,'Review source passenger height');
   const foot=[(min[0]+max[0])/2,min[1],(min[2]+max[2])/2],key=foot.map(n=>n.toFixed(4)).join(',');if(seen.has(key))continue;seen.add(key);
   let normal=Vector3.Cross(Vector3.FromArray(q[1]).subtract(Vector3.FromArray(q[0])),Vector3.FromArray(q[2]).subtract(Vector3.FromArray(q[0]))).normalize();
-  assert(Math.abs(normal.y)<.001&&Math.hypot(normal.x,normal.z)>.99,'Review a nonvertical source passenger sheet');if(normal.x>0||(normal.x===0&&normal.z>0))normal=normal.negate();
+  assert(Math.abs(normal.y)<.001&&Math.hypot(normal.x,normal.z)>.99,'Review a nonvertical source passenger sheet');if(normal.x*facingX<0||(normal.x===0&&normal.z>0))normal=normal.negate();
   anchors.push({foot,height,yaw:Math.atan2(normal.x,normal.z)});
  }
  return anchors;

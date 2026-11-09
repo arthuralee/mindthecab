@@ -1,0 +1,143 @@
+{
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Extend the accepted saved showcase to North Point: retain the source right platform, colours, station envelope, moving leaves and foot anchors; add crisp bilingual finishes, full-platform offline illumination, steady fittings, saved reflections and the retained static 3D commuters. Preserve every other station, train and operating field.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/dependencies.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "sourceGeometryReview": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/source-geometry.json",
+    "sha256": "2d90177b1d1c29b6a78eb7ff5148c040d9f89431c38e00f5d1d0fdabf5000662"
+  },
+  "station": {
+    "id": "north-point",
+    "startMeters": 6900,
+    "endMeters": 7100,
+    "cameraMeters": 7015,
+    "floorHeight": 1,
+    "ceilingHeight": 5,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "platformSide": -1,
+    "advertisementWallX": 2.8,
+    "doorHeaderHeight": 4.04,
+    "ceilingPanelWidth": 3.6,
+    "wall": {
+      "han": "北角",
+      "latin": "North Point",
+      "background": "#cd8b1a",
+      "base": "#7a5a29",
+      "grout": "#ac7529",
+      "highlight": "#e4ab41",
+      "largeText": "#35200c",
+      "smallText": "#35280e",
+      "largeTextSize": 470
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70,
+    "platformLighting": {
+      "spacingX": 4,
+      "spacingZ": 5,
+      "energy": 140,
+      "ceilingFillFraction": 0.3,
+      "existingClearance": 1.2
+    }
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-6750",
+      "sha256": "205ffa300434e5e5c2b4aacf1ddc9d84030541a31cdd588bd6ab07849fef7745",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-6900",
+      "sha256": "8ffd3dacb63dc2407ebb704d6dda52e5f65d39a01eba4d3bc99144bb0f7ee0d8",
+      "bake": true,
+      "atlasSize": 4096
+    },
+    {
+      "id": "scene/island-full-7050",
+      "sha256": "7cadf85df2e149bd4663097987e2a40bc7e2e03e22a34ce3500b297626d52fd7",
+      "bake": true,
+      "atlasSize": 2048
+    },
+    {
+      "id": "scene/island-full-7200",
+      "sha256": "f538b013777018875c8f5907272f8cc33f8b4f4f537d248b6cef3d7d8ac10b55",
+      "bake": false
+    }
+  ],
+  "surfaces": [
+    {
+      "sourceSha256": "47eab7566c25e577925cfa0f51fc562e73900fde3a43efb22576bad4994f3766",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "f19cd276cc9774e5f822daeb8221e3cad8cb1ab35b4e2f376f8ca060fbf0d9b9",
+      "recipe": "platform",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "776c41574dda58ef506a743146285511b773fe47b5ad6056a9975a23bc0c784f",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "8973bc85863e445918c0d8285563f6175b6103b74242377f872f7c037ce94d89",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "04eb4dd3b97393f185895df548be7a95c163e51aca1e6d82a1d2d285ccbb13e8",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "ba0bef1ff43d83433ba4779b9118440bf4c78cc896e790f4a2b4667fa9305fd6",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    }
+  ],
+  "ads": [
+    {
+      "url": "/content/routes/island-line-showcase/assets/db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8.png",
+      "sha256": "db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8"
+    },
+    {
+      "url": "/content/routes/island-line-showcase/assets/766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384.png",
+      "sha256": "766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384"
+    }
+  ],
+  "modulePattern": " / nop_00[1-5]\\.b3d / structure",
+  "bakePattern": " / nop_| / wall_201_|Saved station / ceiling",
+  "atlasSize": 4096,
+  "samples": 256,
+  "figuresPlan": {
+    "file": "tools/remaster/plans/island-stations/north-point-figures.json",
+    "sha256": "61b0c2fc4f5b41099d07719b15b597c83730b44114cead4ce39eef95d92639ac"
+  }
+}

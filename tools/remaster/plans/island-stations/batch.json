@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "base": "reference-content/remaster/candidates/island-central-showcase-v4",
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "sourceReview": {
+    "status": "user-accepted",
+    "manifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+    "userEvidence": "Arthur: “perfect. lets move forward” after reviewing the installed full-platform Central correction.",
+    "scope": "Extend the accepted treatment across the remaining Island Line showcase; no production upload or runtime changes."
+  },
+  "jobs": [
+    {
+      "id": "admiralty",
+      "file": "tools/remaster/plans/island-stations/admiralty.json",
+      "sha256": "4da97347ec7e1b9228207bffe6189bfa7b8cbac5d45b81f51be252a26044edfd",
+      "work": "admiralty-work"
+    },
+    {
+      "id": "wan-chai",
+      "file": "tools/remaster/plans/island-stations/wan-chai.json",
+      "sha256": "ae6961d690396f7b161a51abed88bbd03c0a85d10563d03b19819539c897a9d2"
+    },
+    {
+      "id": "causeway-bay",
+      "file": "tools/remaster/plans/island-stations/causeway-bay.json",
+      "sha256": "53e84b92533c8a1c6852be1862bbab18740ef84b0889658c10f46e62fb59e9a7"
+    },
+    {
+      "id": "tin-hau",
+      "file": "tools/remaster/plans/island-stations/tin-hau.json",
+      "sha256": "f4176a5417eff5ed1ae7b53c4894caecb35a674e4f34398a94366ff1075539e2"
+    },
+    {
+      "id": "fortress-hill",
+      "file": "tools/remaster/plans/island-stations/fortress-hill.json",
+      "sha256": "3c86af0e29534c00c9b75e7b7cceadbf3b4177e9ae175746eff2693f9c44a46b"
+    },
+    {
+      "id": "north-point",
+      "file": "tools/remaster/plans/island-stations/north-point.json",
+      "sha256": "a34af16dfb29bda4eba94bd8563cde6d532f03ae786bfef3743a778a6957aa16"
+    },
+    {
+      "id": "quarry-bay",
+      "file": "tools/remaster/plans/island-stations/quarry-bay.json",
+      "sha256": "ed6c99ff9a952b9903cef36398efa391c0be005cd34cc08d5611e4cac2277f4e"
+    }
+  ]
+}

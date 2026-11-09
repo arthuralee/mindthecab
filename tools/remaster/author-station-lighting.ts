@@ -14,14 +14,14 @@ import {assembleSavedLighting} from './savedLighting';
 import {encodeEnvironment} from './encode-environment';
 import {authorStaticPassengers} from './author-static-passengers';
 import {prepareStationRelighting} from './prepare-station-relighting';
-import {addPlatformCoverage,type PlatformLighting} from './stationPlatformLights';
+import {addPlatformCoverage,platformTriangles,platformPointCovered,type PlatformLighting} from './stationPlatformLights';
 import {resampleSavedLightmaps} from './savedLightmaps';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 const parse=(f:string)=>JSON.parse(readFileSync(f,'utf8'));
 interface Plan {
- sourceManifestSha256:string;variantId:string;description:string;dependencyPreflight:{file:string;sha256:string};
- station:{id:string;startMeters:number;endMeters:number;cameraMeters:number;floorHeight:number;ceilingHeight:number;ambient:number;lightColor:V;wall:StationWallStyle;concreteColor?:V;wallWashEnergy?:number;platformLighting?:PlatformLighting};
- meshes:{id:string;sha256:string;bake:boolean}[];
+ sourceManifestSha256:string;variantId:string;description:string;dependencyPreflight:{file:string;sha256:string};sourceGeometryReview?:{file:string;sha256:string};
+ station:{id:string;startMeters:number;endMeters:number;cameraMeters:number;floorHeight:number;ceilingHeight:number;ambient:number;lightColor:V;wall:StationWallStyle;concreteColor?:V;wallWashEnergy?:number;platformLighting?:PlatformLighting;platformSide?:1|-1;advertisementWallX?:number;doorHeaderHeight?:number;ceilingPanelWidth?:number};
+ meshes:{id:string;sha256:string;bake:boolean;atlasSize?:number}[];
  surfaces:{sourceSha256:string;recipe:'wall'|'mosaic'|'label'|'floor'|'platform';color?:V}[];
  ads:{url:string;sha256:string}[];modulePattern:string;bakePattern:string;atlasSize:number;samples:number;figuresPlan:{file:string;sha256:string};lightingAtlasMaxSize?:number;
 }
@@ -37,12 +37,14 @@ export async function prepareStationLighting(base:string,planFile:string,work:st
  const service=JSON.parse(sourceRead(serviceUrl).toString());
  assert(p.meshes.length&&new Set(p.meshes.map(v=>v.id)).size===p.meshes.length,'Duplicate/empty station meshes');
  for(const selected of p.meshes){const a=service.assets[selected.id];assert(a?.kind==='mesh');assert.equal(sha256(sourceRead(a.url)),selected.sha256,'Changed station mesh');}
+ if(p.sourceGeometryReview){const bytes=readFileSync(p.sourceGeometryReview.file);assert.equal(sha256(bytes),p.sourceGeometryReview.sha256,'Changed station geometry review');const review=JSON.parse(bytes.toString());for(const selected of p.meshes.filter(v=>v.bake))assert(review.modules.some((v:any)=>v.assetId===selected.id&&v.assetSha256===selected.sha256),'Unreviewed station module selection');}
  const candidate=path.join(work,'prepared');mkdirSync(work,{recursive:true});writeFileSync(path.join(work,'authoring-plan.json'),planBytes);
  const figurePlanBytes=readFileSync(p.figuresPlan.file);assert.equal(sha256(figurePlanBytes),p.figuresPlan.sha256,'Changed saved figure plan');writeFileSync(path.join(work,'figure-input-plan.json'),figurePlanBytes);
  for(const pin of record.outputs){const f=path.join(candidate,'public',pin.url);mkdirSync(path.dirname(f),{recursive:true});writeFileSync(f,sourceRead(pin.url));}
  const outputs=new Map(pins),put=(url:string,b:Buffer)=>{assert(url.startsWith(prefix));const f=path.join(candidate,'public',url);mkdirSync(path.dirname(f),{recursive:true});writeFileSync(f,b);outputs.set(url,{url,bytes:b.length,sha256:sha256(b)});return url;},asset=(b:Buffer,ext:string)=>put(prefix+'assets/'+sha256(b)+ext,b);
  const surfaces=new Map<string,string>();for(const s of p.surfaces){assert(!surfaces.has(s.sourceSha256),'Duplicate source surface');surfaces.set(s.sourceSha256,asset(s.recipe==='wall'?await stationWall(p.station.wall):await stationTiles(s.color!,s.recipe,{han:p.station.wall.han,latin:p.station.wall.latin}),'.png'));}
  const doors=asset(await doorAtlas(),'.png'),ads=p.ads.map(a=>{assert.equal(sha256(sourceRead(a.url)),a.sha256,'Changed saved poster');return a.url;});
+ const side=p.station.platformSide??1;assert(side===1||side===-1,'Invalid station platform side');
  const fixtures:any[]=[],scenes:any[]=[],coverage:any[]=[],surfaceMatches=new Map<string,number>(),bakeDir=path.join(work,'bake-input');mkdirSync(bakeDir);
  for(const selected of p.meshes){
   const a=service.assets[selected.id],g=JSON.parse(sourceRead(a.url).toString()),originalNodes=structuredClone(g.nodes),buffers=g.buffers.map((v:any)=>sourceRead(v.uri)),d=new SceneDetail(g);
@@ -63,15 +65,16 @@ export async function prepareStationLighting(base:string,planFile:string,work:st
    for(const mesh of g.meshes)for(const q of [...mesh.primitives]){
     delete q.attributes.COLOR_0;if(!/psd_001\.bmp/.test(g.materials[q.material].name??''))continue;
     const positions=accessor(g,buffers,q.attributes.POSITION),uv=accessor(g,buffers,q.attributes.TEXCOORD_0),indices=q.indices===undefined?positions.map((_:any,i:number)=>i):accessor(g,buffers,q.indices).flat(),vertices:number[][]=[];
-    for(let i=0;i+5<indices.length;i+=6){const ix=indices.slice(i,i+6),v=ix.map((j:number)=>positions[j]);if(Math.min(...ix.map((j:number)=>uv[j][1]))<.249)continue;const y0=Math.min(...v.map((v:number[])=>v[1]))+.03,y1=Math.max(...v.map((v:number[])=>v[1]))-.03,z0=Math.min(...v.map((v:number[])=>v[2]))+.025,z1=Math.max(...v.map((v:number[])=>v[2]))-.025,x=v[0][0]-.008;if(y1>y0&&z1>z0)vertices.push([x,y0,z0],[x,y1,z0],[x,y1,z1],[x,y0,z0],[x,y1,z1],[x,y0,z1]);}
-    if(vertices.length)mesh.primitives.push({attributes:{POSITION:d.attribute(vertices),NORMAL:d.attribute(vertices.map(()=>[-1,0,0]))},material:glass,mode:4});
+    for(let i=0;i+5<indices.length;i+=6){const ix=indices.slice(i,i+6),v=ix.map((j:number)=>positions[j]);if(Math.min(...ix.map((j:number)=>uv[j][1]))<.249)continue;const y0=Math.min(...v.map((v:number[])=>v[1]))+.03,y1=Math.max(...v.map((v:number[])=>v[1]))-.03,z0=Math.min(...v.map((v:number[])=>v[2]))+.025,z1=Math.max(...v.map((v:number[])=>v[2]))-.025,x=v[0][0]-side*.008;if(y1>y0&&z1>z0)vertices.push([x,y0,z0],[x,y1,z0],[x,y1,z1],[x,y0,z0],[x,y1,z1],[x,y0,z1]);}
+    if(vertices.length)mesh.primitives.push({attributes:{POSITION:d.attribute(vertices),NORMAL:d.attribute(vertices.map(()=>[-side,0,0]))},material:glass,mode:4});
    }
    let modules=0;const visit=(index:number,parent:Matrix)=>{
     const n=originalNodes[index],world=(n.matrix?Matrix.FromArray(n.matrix):Matrix.Translation(...(n.translation??[0,0,0]) as V)).multiply(parent);
     if(n.mesh!==undefined){const mesh=g.meshes[n.mesh],names=mesh.primitives.map((q:any)=>g.materials[q.material].name??'').join('\n');
      if(new RegExp(p.modulePattern).test(names)){modules++;const origin=Vector3.TransformCoordinates(Vector3.Zero(),world),near=service.geometry.reduce((a:any,b:any)=>Math.hypot(a.position.x+origin.x,a.position.z-origin.z)<Math.hypot(b.position.x+origin.x,b.position.z-origin.z)?a:b);
-      for(let z=2.5;z<25;z+=5){d.box([4.1,p.station.ceilingHeight-.025,z],[3.95,.04,4.94],panel,world);d.box([1.915,p.station.floorHeight+2.43,z],[.04,.055,1.8],lens,world);for(const x of[2.4,4.5]){d.box([x,p.station.ceilingHeight-.10,z],[.12,.055,3.4],lens,world);const v=Vector3.TransformCoordinates(new Vector3(x,p.station.ceilingHeight-.20,z),world);fixtures.push({distanceMeters:near.startMeters+z,position:[-v.x,v.y,v.z],color:p.station.lightColor});}
-       if(p.station.wallWashEnergy)for(const[x,dx,energy]of[[4.75,.8,p.station.wallWashEnergy],[-1.2,-.8,p.station.wallWashEnergy*.5]]){const v=Vector3.TransformCoordinates(new Vector3(x,p.station.ceilingHeight-.45,z),world),direction=Vector3.TransformNormal(new Vector3(dx,-.8,0),world).normalize();fixtures.push({distanceMeters:near.startMeters+z,position:[-v.x,v.y,v.z],direction:[-direction.x,direction.y,direction.z],color:p.station.lightColor,energy,size:[.4,3]});}
+      const footprint=platformTriangles(g,mesh,buffers);
+      for(let z=2.5;z<25;z+=5){const rows=[2.4*side,4.5*side].filter(x=>platformPointCovered(footprint,x,z,p.station.floorHeight,p.station.ceilingHeight));if(!rows.length)continue;if(platformPointCovered(footprint,side*4.1,z,p.station.floorHeight,p.station.ceilingHeight))d.box([side*4.1,p.station.ceilingHeight-.025,z],[p.station.ceilingPanelWidth??3.95,.04,4.94],panel,world);d.box([side*1.915,p.station.doorHeaderHeight??p.station.floorHeight+2.43,z],[.04,.055,1.8],lens,world);for(const x of rows){d.box([x,p.station.ceilingHeight-.10,z],[.12,.055,3.4],lens,world);const v=Vector3.TransformCoordinates(new Vector3(x,p.station.ceilingHeight-.20,z),world);fixtures.push({distanceMeters:near.startMeters+z,position:[-v.x,v.y,v.z],color:p.station.lightColor});}
+       if(p.station.wallWashEnergy)for(const[x,dx,energy]of[[4.75*side,.8*side,p.station.wallWashEnergy],[(p.station.advertisementWallX??-1.9*side)+.7*side,-.8*side,p.station.wallWashEnergy*.5]]){const v=Vector3.TransformCoordinates(new Vector3(x,p.station.ceilingHeight-.45,z),world),direction=Vector3.TransformNormal(new Vector3(dx,-.8,0),world).normalize();fixtures.push({distanceMeters:near.startMeters+z,position:[-v.x,v.y,v.z],direction:[-direction.x,direction.y,direction.z],color:p.station.lightColor,energy,size:[.4,3]});}
       }
       coverage.push({assetId:selected.id,node:index,...addPlatformCoverage(g,mesh,buffers,d,world,lens,p.station,near.startMeters,fixtures)});
       for(const q of mesh.primitives.filter((q:any)=>/adv_/.test(g.materials[q.material].name??''))){const pos=accessor(g,buffers,q.attributes.POSITION),ix=q.indices===undefined?pos.map((_:any,i:number)=>i):accessor(g,buffers,q.indices).flat();for(let i=0;i+5<ix.length;i+=6){const v=ix.slice(i,i+6).map((j:number)=>pos[j]),lo=[0,1,2].map(k=>Math.min(...v.map((v:number[])=>v[k]))),hi=[0,1,2].map(k=>Math.max(...v.map((v:number[])=>v[k]))),z=(lo[2]+hi[2])/2,y=(lo[1]+hi[1])/2,x=lo[0]+.025;for(const yy of[lo[1],hi[1]])d.box([x,yy,z],[.075,.035,hi[2]-lo[2]+.055],steel,world);for(const zz of[lo[2],hi[2]])d.box([x,y,zz],[.075,hi[1]-lo[1],.035],steel,world);}}
@@ -88,7 +91,7 @@ export async function prepareStationLighting(base:string,planFile:string,work:st
   for(const resource of[...bake.buffers,...bake.images])if(!resource.uri.startsWith('data:'))resource.uri=path.relative(bakeDir,path.join(candidate,'public',resource.uri));
   const input=path.join(bakeDir,`${chunk}.gltf`);writeFileSync(input,json(bake));const dynamicNodes:number[]=[];
   const moving=(i:number,held=false)=>{const n=g.nodes[i],active=held||(/(?:psd\/|psd-added\/)/.test(n.name??'')&&/\/(?:left|right)$/.test(n.name??''));if(active)dynamicNodes.push(i);for(const c of n.children??[])moving(c,active);};for(const i of g.scenes[g.scene??0].nodes)moving(i);
-  scenes.push({chunk,assetId:selected.id,url,bake:selected.bake,input,inputSha256:sha256(json(bake)),bakeMaterials,dynamicNodes});
+  scenes.push({chunk,assetId:selected.id,url,bake:selected.bake,...(selected.atlasSize?{atlasSize:selected.atlasSize}:{}),input,inputSha256:sha256(json(bake)),bakeMaterials,dynamicNodes});
  }
  for(const source of surfaces.keys())assert(surfaceMatches.has(source),'Unused/changed station surface');
  put(serviceUrl,json(service));const pose=sampleImportedTrack(service.geometry,p.station.cameraMeters-.7),pitch=.191986217719376,camera={position:[pose.position.x+Math.cos(pose.headingRadians)*.73,pose.position.y+2.5,pose.position.z-Math.sin(pose.headingRadians)*.73],forward:[Math.sin(pose.headingRadians)*Math.cos(pitch),-Math.sin(pitch),Math.cos(pose.headingRadians)*Math.cos(pitch)]};

@@ -1,0 +1,134 @@
+{
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Extend the accepted saved showcase to Fortress Hill: retain the source right platform, colours, station envelope, moving leaves and foot anchors; add crisp bilingual finishes, full-platform offline illumination, steady fittings, saved reflections and the retained static 3D commuters. Preserve every other station, train and operating field.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/dependencies.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "sourceGeometryReview": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/source-geometry.json",
+    "sha256": "2d90177b1d1c29b6a78eb7ff5148c040d9f89431c38e00f5d1d0fdabf5000662"
+  },
+  "station": {
+    "id": "fortrnees-hill",
+    "startMeters": 5700,
+    "endMeters": 5900,
+    "cameraMeters": 5815,
+    "floorHeight": 1,
+    "ceilingHeight": 5,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "platformSide": -1,
+    "advertisementWallX": 2.8,
+    "doorHeaderHeight": 4.04,
+    "ceilingPanelWidth": 3.6,
+    "wall": {
+      "han": "炮台山",
+      "latin": "Fortress Hill",
+      "background": "#25853d",
+      "base": "#365d55",
+      "grout": "#246b36",
+      "highlight": "#4caa59",
+      "largeText": "#12331a",
+      "smallText": "#edf0db",
+      "largeTextSize": 470
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70,
+    "platformLighting": {
+      "spacingX": 4,
+      "spacingZ": 5,
+      "energy": 140,
+      "ceilingFillFraction": 0.3,
+      "existingClearance": 1.2
+    }
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-5550",
+      "sha256": "a6993f7197ae8a0c99721257bbc1855be1136bae724f20661ff55f74d3ec3f91",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-5700",
+      "sha256": "e4d938148c1ea921d0ef1c4eaf0de03f3c142cc16d8fa3caff042a1ec74abb74",
+      "bake": true,
+      "atlasSize": 4096
+    },
+    {
+      "id": "scene/island-full-5850",
+      "sha256": "d865493b2447849cd2b0dd41868e96df467914d6e49566efc3b945d167fad106",
+      "bake": true,
+      "atlasSize": 2048
+    },
+    {
+      "id": "scene/island-full-6000",
+      "sha256": "182966175a80ba38ed69db38b35270d9f1924e680cd6c5bedf34891e62016a41",
+      "bake": false
+    }
+  ],
+  "surfaces": [
+    {
+      "sourceSha256": "964e17097926e6b850bbce09bdd917860c558222badfe7d74534857ef50d6dd5",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "1dab8a74fb855e210ad7d3ac23dd26a23f8d05cc29598b26f683b1d9cd408c21",
+      "recipe": "platform",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "39b3cb4642dbb2446637f4c7ca7de25efcf1dc3c68981b2e0fa87dbf5417c1c7",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "237b7fb1ce27f349431a0bfbc4bb89c08f37976d4a22d5dc86bf8fe7a4171989",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "9d940f0e4ace7fcf4993175fc9264bb6554c9a0465404d26ae145c1a4bdef769",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    }
+  ],
+  "ads": [
+    {
+      "url": "/content/routes/island-line-showcase/assets/db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8.png",
+      "sha256": "db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8"
+    },
+    {
+      "url": "/content/routes/island-line-showcase/assets/766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384.png",
+      "sha256": "766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384"
+    }
+  ],
+  "modulePattern": " / foh_00[1-5]\\.b3d / structure",
+  "bakePattern": " / foh_| / wall_201_|Saved station / ceiling",
+  "atlasSize": 4096,
+  "samples": 256,
+  "figuresPlan": {
+    "file": "tools/remaster/plans/island-stations/fortress-hill-figures.json",
+    "sha256": "1054fb11a8ba5d66233e19081fadcb23bcc6e19f2e5a47ba13c5d994790ae44b"
+  }
+}

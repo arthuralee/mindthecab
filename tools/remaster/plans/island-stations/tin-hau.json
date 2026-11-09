@@ -1,0 +1,134 @@
+{
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Extend the accepted saved showcase to Tin Hau: retain the source left platform, colours, station envelope, moving leaves and foot anchors; add crisp bilingual finishes, full-platform offline illumination, steady fittings, saved reflections and the retained static 3D commuters. Preserve every other station, train and operating field.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/dependencies.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "sourceGeometryReview": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/source-geometry.json",
+    "sha256": "2d90177b1d1c29b6a78eb7ff5148c040d9f89431c38e00f5d1d0fdabf5000662"
+  },
+  "station": {
+    "id": "tin-hau",
+    "startMeters": 5000,
+    "endMeters": 5200,
+    "cameraMeters": 5115,
+    "floorHeight": 1,
+    "ceilingHeight": 5,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "platformSide": 1,
+    "advertisementWallX": -2.8,
+    "doorHeaderHeight": 4.04,
+    "ceilingPanelWidth": 3.6,
+    "wall": {
+      "han": "天后",
+      "latin": "Tin Hau",
+      "background": "#ce8c19",
+      "base": "#785c29",
+      "grout": "#a57226",
+      "highlight": "#e4ab42",
+      "largeText": "#34210c",
+      "smallText": "#332610",
+      "largeTextSize": 470
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70,
+    "platformLighting": {
+      "spacingX": 4,
+      "spacingZ": 5,
+      "energy": 140,
+      "ceilingFillFraction": 0.3,
+      "existingClearance": 1.2
+    }
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-4800",
+      "sha256": "223026dbf13116e80ef8dea70f6131ab71864ad96512a18efe4c9554a0e23cd0",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-4950",
+      "sha256": "8991c00ec745a3b0638f15526664f66845e8b8d8988528afb03352dc6ad1af8e",
+      "bake": true,
+      "atlasSize": 4096
+    },
+    {
+      "id": "scene/island-full-5100",
+      "sha256": "3bf7818bfb0ce4be9af37872fd8c13d9720b7fda8eb7ab5ff86a0e672d3107d0",
+      "bake": true,
+      "atlasSize": 4096
+    },
+    {
+      "id": "scene/island-full-5250",
+      "sha256": "aa4d94140660adec515a2d3d2915a8727dc4184be446fc2bf0c21c5bfb3fd2bb",
+      "bake": false
+    }
+  ],
+  "surfaces": [
+    {
+      "sourceSha256": "ee270e4eae0fab042215a2041a0637ab5333126b23ad2df79ef634fac83c4b0a",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "3a3db0f9cf9e824c534c1d76cc1933dffd390591a4c26b3e52a21731999253a6",
+      "recipe": "platform",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "9a6e089c73e9936537756caaa37c61010110663e3bd710fab32d305885547dbe",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "34c64208ab10b7f9ef3b5e5b0f9d19afeaad01090b13d1a63beb7468efeb2f57",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "8ec7d17f76d348a14419dfc78c038bdfa04e3e8e82ec4bff588cc751e77b00da",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    }
+  ],
+  "ads": [
+    {
+      "url": "/content/routes/island-line-showcase/assets/db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8.png",
+      "sha256": "db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8"
+    },
+    {
+      "url": "/content/routes/island-line-showcase/assets/766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384.png",
+      "sha256": "766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384"
+    }
+  ],
+  "modulePattern": " / (?:tih|cab)_00[1-5]\\.b3d / structure",
+  "bakePattern": " / (?:tih|cab)_| / wall_201_|Saved station / ceiling",
+  "atlasSize": 4096,
+  "samples": 256,
+  "figuresPlan": {
+    "file": "tools/remaster/plans/island-stations/tin-hau-figures.json",
+    "sha256": "a0997d59d650b9c341c042b401fe79d8ff333c010ae7bb0e2446847825d98687"
+  }
+}

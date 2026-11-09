@@ -1,0 +1,144 @@
+{
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Extend the accepted saved showcase to Admiralty: retain the source left platform, colours, station envelope, moving leaves and foot anchors; add crisp bilingual finishes, full-platform offline illumination, steady fittings, saved reflections and the retained static 3D commuters. Preserve every other station, train and operating field.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/dependencies.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "sourceGeometryReview": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/source-geometry.json",
+    "sha256": "2d90177b1d1c29b6a78eb7ff5148c040d9f89431c38e00f5d1d0fdabf5000662"
+  },
+  "station": {
+    "id": "admiralty",
+    "startMeters": 2075,
+    "endMeters": 2275,
+    "cameraMeters": 2190,
+    "floorHeight": 1,
+    "ceilingHeight": 4,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "platformSide": 1,
+    "advertisementWallX": -1.9,
+    "doorHeaderHeight": 3.43,
+    "ceilingPanelWidth": 2.6,
+    "wall": {
+      "han": "金鐘",
+      "latin": "Admiralty",
+      "background": "#174fbe",
+      "base": "#243c79",
+      "grout": "#254e9c",
+      "highlight": "#447cdb",
+      "largeText": "#102d63",
+      "smallText": "#f2f0e8"
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70,
+    "platformLighting": {
+      "spacingX": 4,
+      "spacingZ": 5,
+      "energy": 140,
+      "ceilingFillFraction": 0.3,
+      "existingClearance": 1.2
+    }
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-1800",
+      "sha256": "4dfdd29894bf707bed61cacc19dcf397e5f6e9238520be45efd2e21ea2d74e06",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-1950",
+      "sha256": "87bed19ccbf30f041e0322c9e2ff3bcf132dc4cc79da03b06042151edc4b234e",
+      "bake": true,
+      "atlasSize": 2048
+    },
+    {
+      "id": "scene/island-full-2100",
+      "sha256": "dd9ad9e6dcb3159070baf787ebde6f3740cfddeac788623b41766dbad66354de",
+      "bake": true,
+      "atlasSize": 4096
+    },
+    {
+      "id": "scene/island-full-2250",
+      "sha256": "94699b3312decdf45779ab52ca8128ab1fde8ae4f6b81b827cc4c6f453a3b02d",
+      "bake": true,
+      "atlasSize": 2048
+    },
+    {
+      "id": "scene/island-full-2400",
+      "sha256": "ce207ffba747d00795da6380a8b3581d03d6e77d88cc01bb9e8e5bd0546449e8",
+      "bake": false
+    }
+  ],
+  "surfaces": [
+    {
+      "sourceSha256": "f2814700d3d4325212da6e71d5202a9887042dba0d8466993e0dd8201b5c9ee1",
+      "recipe": "platform",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "e5cfffe0e0b31b1bb75f1b523f38c0430c2defe33d5cd79be0cd4853413f0887",
+      "recipe": "label",
+      "color": [
+        32,
+        69,
+        172
+      ]
+    },
+    {
+      "sourceSha256": "5f10a083b81fe067138d2d547e27c4269e7e9c0fcf20cc2f6aed309d5b5399b2",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "d893e2e052c15839d1dfdad627b1fc7c71a6d47dae203c8ad98261925257b78a",
+      "recipe": "mosaic",
+      "color": [
+        32,
+        69,
+        172
+      ]
+    },
+    {
+      "sourceSha256": "e0e6a9531b5fc0bf70fa3237950e64078d7821ed00ac29be461f7f60a7157712",
+      "recipe": "wall"
+    }
+  ],
+  "ads": [
+    {
+      "url": "/content/routes/island-line-showcase/assets/db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8.png",
+      "sha256": "db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8"
+    },
+    {
+      "url": "/content/routes/island-line-showcase/assets/766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384.png",
+      "sha256": "766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384"
+    }
+  ],
+  "modulePattern": " / adm_00[1-5]\\.b3d / structure",
+  "bakePattern": " / adm_| / wall_201_|Saved station / ceiling",
+  "atlasSize": 4096,
+  "samples": 256,
+  "figuresPlan": {
+    "file": "tools/remaster/plans/island-stations/admiralty-figures.json",
+    "sha256": "803413cb29c740a499a5ba2e62282e2865ae4be49362f4b216ebe0db9f9e3940"
+  }
+}

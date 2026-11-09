@@ -1,0 +1,130 @@
+{
+  "sourceManifestSha256": "406bcc1d9d4906d59437642c845edca1db1d56c9276c15b56d506ead1b329e43",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Extend the accepted saved showcase to Wan Chai: retain the source right platform, colours, station envelope, moving leaves and foot anchors; add crisp bilingual finishes, full-platform offline illumination, steady fittings, saved reflections and the retained static 3D commuters. Preserve every other station, train and operating field.",
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/dependencies.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "sourceGeometryReview": {
+    "file": "reference-content/remaster/studies/island-full-showcase-2026-11-08/source-geometry.json",
+    "sha256": "2d90177b1d1c29b6a78eb7ff5148c040d9f89431c38e00f5d1d0fdabf5000662"
+  },
+  "station": {
+    "id": "wan-chai",
+    "startMeters": 2850,
+    "endMeters": 3050,
+    "cameraMeters": 2965,
+    "floorHeight": 1,
+    "ceilingHeight": 5,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "platformSide": -1,
+    "advertisementWallX": 2.8,
+    "doorHeaderHeight": 4.04,
+    "ceilingPanelWidth": 3.6,
+    "wall": {
+      "han": "灣仔",
+      "latin": "Wan Chai",
+      "background": "#b5cd37",
+      "base": "#6d762e",
+      "grout": "#8eaa31",
+      "highlight": "#cee158",
+      "largeText": "#1c2a15",
+      "smallText": "#28391e",
+      "largeTextSize": 470
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70,
+    "platformLighting": {
+      "spacingX": 4,
+      "spacingZ": 5,
+      "energy": 140,
+      "ceilingFillFraction": 0.3,
+      "existingClearance": 1.2
+    }
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-2700",
+      "sha256": "880f7666e89ec827da3f7c5f4fe2e1f7aaf60d7b90d052f31b42bbe8b486283f",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-2850",
+      "sha256": "c49e4755c8909fe76df14de633b2b01084775271f295cf8908975cd06bc8f892",
+      "bake": true,
+      "atlasSize": 4096
+    },
+    {
+      "id": "scene/island-full-3000",
+      "sha256": "a994feae31af305c5ed94e21f2e19aa13b1e44dbd1d83b65bee5c93c1824ac41",
+      "bake": true,
+      "atlasSize": 2048
+    },
+    {
+      "id": "scene/island-full-3150",
+      "sha256": "bdcdb2d04085d354721ff083b5c79d6070ecc3202d03ae3da942f25e06618500",
+      "bake": false
+    }
+  ],
+  "surfaces": [
+    {
+      "sourceSha256": "21cf8ca25d64bbe50640aa582394800e2afe0abf2267d863b181a7db3a5f7fd2",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "bb43b7cf56fd596ac3265e337ec795a76a73291240fb73e4561e60244abf13fd",
+      "recipe": "platform",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "1931d7e0d4cb571504b738ee18ebfb20ede44a11120a8b3239c4b59657b237e2",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "21482d37ba97abbc452d0881c735761f89c999db20c946e544ddff4ef41240ae",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    }
+  ],
+  "ads": [
+    {
+      "url": "/content/routes/island-line-showcase/assets/db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8.png",
+      "sha256": "db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8"
+    },
+    {
+      "url": "/content/routes/island-line-showcase/assets/766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384.png",
+      "sha256": "766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384"
+    }
+  ],
+  "modulePattern": " / wac_00[1-5]\\.b3d / structure",
+  "bakePattern": " / wac_| / wall_201_|Saved station / ceiling",
+  "atlasSize": 4096,
+  "samples": 256,
+  "figuresPlan": {
+    "file": "tools/remaster/plans/island-stations/wan-chai-figures.json",
+    "sha256": "bf9a8f4deeb950a25f14f6d41a240a93679669f004170a1b399716c9c9184284"
+  }
+}
