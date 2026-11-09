@@ -21,6 +21,7 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Author selected route materials from explicit source pins | `node --import tsx tools/remaster/author-route-materials.ts <public-root> <pinned-plan> <fresh-candidate> [verified-texture-cache]`; [plans, cache and review](remaster/route-materials.md) |
 | Author the source-bound Island fidelity pilot | `node --import tsx tools/remaster/author-island-fidelity.ts public tools/remaster/plans/island-fidelity-pilot.json <fresh-candidate>`; [saved inputs, scope and publication](remaster/README.md#sheung-wan-fidelity-experiment) |
 | Prepare and layer saved static 3D passengers | `remaster/prepare-static-figures.py`, `remaster/author-static-passengers.ts`; [source pins, posing, atlas budgets and review](remaster/static-passengers.md) |
+| Extend a saved remaster with an inspected station lighting layer | `remaster/author-station-lighting.ts prepare|finish`; `remaster/verify-station-layer.ts` audits preservation; [plans, bake, reflections and review](remaster/station-lighting.md) |
 | Author/stage/activate a saved photographic cab sibling | `tools/remaster/photo-cab.ts author|stage|activate`; [explicit inputs, compatibility and current candidates](remaster/photo-cabs.md) |
 | Check full-service semantics and driving | `npm run bulk:verify-services` |
 | Verify the installed library | `npm run verify:library` |

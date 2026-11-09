@@ -44,10 +44,10 @@ for item in cfg['scenes']:
 
 def to_blender(v): return Vector((-v[0],-v[2],v[1]))
 for i, f in enumerate(cfg['fixtures']):
-    data=bpy.data.lights.new('authored area '+str(i),'AREA'); data.energy=140; data.color=f['color']; data.shape='RECTANGLE'; data.size=.16; data.size_y=2.5
+    data=bpy.data.lights.new('authored area '+str(i),'AREA'); data.energy=f.get('energy',140); data.color=f['color']; data.shape='RECTANGLE'; data.size=f.get('size',[.16,2.5])[0]; data.size_y=f.get('size',[.16,2.5])[1]
     obj=bpy.data.objects.new(data.name,data); scene.collection.objects.link(obj); obj.location=to_blender(f['position'])
     # Area emitters point along local -Z, toward the floor in Blender's Z-up coordinates.
-    obj.rotation_euler=(0,0,0)
+    obj.rotation_euler=to_blender(f['direction']).to_track_quat('-Z','Y').to_euler() if 'direction' in f else (0,0,0)
 
 def material_id(material,chunk):
     prefix='s'+str(chunk)+'-m'; return int(material.name[len(prefix):].split('.')[0]) if material and material.name.startswith(prefix) else -1

@@ -1,0 +1,121 @@
+{
+  "sourceManifestSha256": "626660a3e099a25a535d59d3078a0441d0c8feafa141addb1dfc75e0cb74a869",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Extend the accepted showcase treatment to Central only: preserve its red wall identity and station envelope, author crisp bilingual finishes, steady luminous fittings, offline architectural lighting, saved local reflections and posed static commuters. Preserve Sheung Wan, the full continuation, source operations, doors, A246 and recordings.",
+  "dependencyPreflight": {
+    "file": "reference-content/bulk-conversion/dependency-preflight.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "station": {
+    "id": "central",
+    "startMeters": 1225,
+    "endMeters": 1425,
+    "cameraMeters": 1295,
+    "floorHeight": 1,
+    "ceilingHeight": 4,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "wall": {
+      "han": "中環",
+      "latin": "Central",
+      "background": "#b71920",
+      "base": "#872025",
+      "grout": "#791b23",
+      "highlight": "#d84a48",
+      "largeText": "#171818",
+      "smallText": "#f5eee3"
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-1050",
+      "sha256": "b9ebe808c7dfc194d888a59ca6085b56657afaa114433ab5cecfda9ce576ad3f",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-1200",
+      "sha256": "dccd6271b217fc3a74a932fdbca1d3ab3d17ace6128c0d8280733bde3c208812",
+      "bake": true
+    },
+    {
+      "id": "scene/island-full-1350",
+      "sha256": "c13dd7b0e4246059dba050d64a7ca92552c0b4d2d8d2ed7a0ea8f17dfaa7a724",
+      "bake": true
+    },
+    {
+      "id": "scene/island-full-1500",
+      "sha256": "885b9a8b0db00f2c1fd05bca06b606b1b98ae760b261aaae4bd3ec96cce50ae1",
+      "bake": false
+    }
+  ],
+  "surfaces": [
+    {
+      "sourceSha256": "1fb04b1df1dc0a727c0274d8e9397b5dc2ae11f51975778f514b4785652abf17",
+      "recipe": "wall"
+    },
+    {
+      "sourceSha256": "29a4dbf96a7f1bf6284640368551dc0bdab5cae71299dc6ab488cf92279890d4",
+      "recipe": "label",
+      "color": [
+        168,
+        25,
+        31
+      ]
+    },
+    {
+      "sourceSha256": "c2ea4c359709315bdebb174fac0a057b74a57334fc4c6db10b371a444d9ada87",
+      "recipe": "mosaic",
+      "color": [
+        168,
+        25,
+        31
+      ]
+    },
+    {
+      "sourceSha256": "9072d680d0fe337c5d42568467561299eeb15820a9df6eb726b76f12361a1738",
+      "recipe": "platform",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    },
+    {
+      "sourceSha256": "9bc97ec74d0220ad7557fb98120fba49e69e7b78479e9e87ddc34cbde752d6a3",
+      "recipe": "floor",
+      "color": [
+        181,
+        182,
+        175
+      ]
+    }
+  ],
+  "ads": [
+    {
+      "url": "/content/routes/island-line-showcase/assets/db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8.png",
+      "sha256": "db81cd584192c85c08f13776d519adca8c1388b3739466cc10a7b85900d520c8"
+    },
+    {
+      "url": "/content/routes/island-line-showcase/assets/766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384.png",
+      "sha256": "766fdeaa2400ecfdf3403ac63c8c8fb3323c6a919c550169fe548b8594981384"
+    }
+  ],
+  "modulePattern": " / cen_00[1-5]\\.b3d / structure",
+  "bakePattern": " / cen_| / wall_201_|Saved station / ceiling",
+  "atlasSize": 4096,
+  "samples": 256,
+  "figuresPlan": {
+    "file": "tools/remaster/plans/central-static-passengers.json",
+    "sha256": "56ef1ace67c0a9a97a2845845b4c40698223e8aa3870f945a4766681177d5455"
+  }
+}

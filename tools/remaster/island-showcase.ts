@@ -13,6 +13,7 @@ import {stationWall,doorAtlas,ceramicFloor} from './showcaseSurfaces';
 import {sharp} from '../f-remaster/surfaces';
 import {encodeEnvironment} from './encode-environment';
 import {validateScenery} from '../../src/content/scenery';
+import {assembleSavedLighting} from './savedLighting';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 type Plan=RouteMaterialPlan&{inputRoot:string;ads:{file:string;sha256:string;bytes:number}[];catalog:unknown;chunks:number[];bakeChunks:number[];atlasSize:number;samples:number};
 const parse=(f:string)=>JSON.parse(readFileSync(f,'utf8'));
@@ -109,38 +110,7 @@ export async function finishShowcase(work:string,destination:string,profileFile:
  const put=(url:string,b:Buffer)=>{assert(url.startsWith(prep.prefix));const f=path.join(destination,'public',url);mkdirSync(path.dirname(f),{recursive:true});writeFileSync(f,b);outputs.set(url,{url,sha256:sha256(b),bytes:b.length});return url;};
  const asset=(b:Buffer,ext:string)=>put(prep.prefix+'assets/'+sha256(b)+ext,b);
  const environment=asset(await encodeEnvironment(bake),'.env'),manifest=JSON.parse(read(prep.prefix+'manifest.json').toString()),service=JSON.parse(read(prep.serviceUrl).toString()),sourceScenery=structuredClone(service.scenery),mappings:any[]=[];
- for(const item of prep.scenes){
-  if(!item.bake)continue;
-  const g=JSON.parse(read(item.url).toString()),oldNodes=structuredClone(g.nodes),result=parse(path.join(bake,`mesh-${item.chunk}.json`)),d=new SceneDetail(g),raw=readFileSync(path.join(bake,`diffuse-${item.chunk}.rgb`));
-  assert.equal(raw.length,result.size*result.size*3);const atlas=asset(await sharp(raw,{raw:{width:result.size,height:result.size,channels:3}}).png().toBuffer(),'.png');
-  const image=g.images.length;g.images.push({uri:atlas});const texture=g.textures.length;g.textures.push({source:image,sampler:0});const materials=new Map<number,number>();
-  for(const m of g.materials)if(/adv_00[1-9]\.bmp/.test(m.name??'')){m.extras={...m.extras,emissionOnly:true};m.emissiveFactor=[.5,.5,.5];}
-  const bakedMaterial=(original:number)=>{
-   if(materials.has(original))return materials.get(original)!;const next=g.materials.length,m=structuredClone(g.materials[original]);m.name+=' / saved diffuse transport';m.emissiveTexture={index:texture,texCoord:2};m.emissiveFactor=[1,1,1];m.extensions={...m.extensions,KHR_materials_emissive_strength:{emissiveStrength:result.radianceScale}};m.extras={...m.extras,bakedDiffuse:true};g.materials.push(m);materials.set(original,next);return next;
-  };
-  let triangles=0;
-  for(const object of result.meshes){
-   assert(!item.dynamicNodes.includes(object.node),'Moving source leaf entered diffuse bake');
-   const node=g.nodes[object.node],original=g.meshes[node.mesh],replaced=new Set(object.primitives.map((v:any)=>v.material)),primitives=original.primitives.filter((q:any)=>!replaced.has(q.material));
-   for(const q of object.primitives){
-    assert(item.bakeMaterials.includes(q.material),'Unselected material entered bake');const length=q.position.length;assert(length>0&&length%3===0&&['normal','uv0','uv1','uv2'].every(k=>q[k].length===length),'Invalid baked mesh attributes');
-    const buffers=g.buffers.map((v:any)=>read(v.uri)),source:number[][]=[];
-    for(const primitive of original.primitives.filter((v:any)=>v.material===q.material)){
-     const positions=accessor(g,buffers,primitive.attributes.POSITION),indices=primitive.indices===undefined?positions.map((_:any,i:number)=>i):accessor(g,buffers,primitive.indices).flat();
-     source.push(...indices.map((i:number)=>positions[i]));
-    }
-    const order=(a:number[],b:number[])=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2],saved=[...q.position].sort(order);source.sort(order);
-    assert.equal(saved.length,source.length,'Baked source vertex count changed');
-    assert(saved.every((v:number[],i:number)=>v.every((n:number,k:number)=>Math.abs(n-source[i][k])<1e-4)),'Baked source positions changed');
-    primitives.push({attributes:{POSITION:d.attribute(q.position),NORMAL:d.attribute(q.normal),TEXCOORD_0:d.attribute(q.uv0,'VEC2'),TEXCOORD_1:d.attribute(q.uv1,'VEC2'),TEXCOORD_2:d.attribute(q.uv2,'VEC2')},material:bakedMaterial(q.material),mode:4});triangles+=length/3;
-   }
-   node.mesh=g.meshes.length;g.meshes.push({...original,name:original.name+'/baked-node-'+object.node,primitives});
-  }
-  d.finish(b=>asset(b,'.bin'));
-  for(let i=0;i<oldNodes.length;i++){const{mesh:a,...next}=g.nodes[i],{mesh:b,...old}=oldNodes[i];assert.equal(a===undefined,b===undefined);assert.deepEqual(next,old,'Source node pose/hierarchy changed during bake');}
-  const b=json(g),url=asset(b,'.gltf'),a=service.assets[item.assetId];a.url=url;a.bytes=b.length;if('sha256'in a)a.sha256=sha256(b);
-  mappings.push({chunk:item.chunk,sourcePreparedUrl:item.url,outputUrl:url,atlasUrl:atlas,atlasSize:result.size,bakedNodes:result.meshes.length,bakedMaterials:materials.size,bakedTriangles:triangles});
- }
+ mappings.push(...await assembleSavedLighting(prep.scenes,bake,service,read,asset));
  const profile=parse(profileFile);
  service.scenery={...service.scenery,rendering:{...profile.rendering,environment:{url:environment,intensity:profile.environmentIntensity,range:{startMeters:200,endMeters:490,fadeMeters:35}}},lighting:{...service.scenery.lighting,zones:service.scenery.lighting.zones.map((z:any)=>z.startMeters<490&&z.endMeters>200?{...z,ambient:.16,pointIntensity:0}:z),fixtures:{maxActive:profile.maxActiveLights,lights:prep.fixtures}}};
  validateScenery(service.scenery);put(prep.serviceUrl,json(service));

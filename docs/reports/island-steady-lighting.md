@@ -1,5 +1,7 @@
 # Island showcase: steady station lighting and cab readability
 
+The subsequent [Central checkpoint](island-central-showcase.md) preserves this treatment and extends the same experimental owner to Central. Its newer manifest is the installed checkpoint.
+
 Arthur's 8 November 2026 review identified an excessively dark cab and lights above the screen doors appearing to switch on sequentially. This content-only correction updates the existing experimental Lighting showcase. Its new appearance awaits user review; no production upload or `src/` changes occur.
 
 ## Findings and selected treatment

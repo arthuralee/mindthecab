@@ -22,6 +22,8 @@ Every source file is hash/size checked. Inspection records actual meshes, materi
 
 The authoritative saved figure JSON/PNGs, rather than repeating FBX processing, are pinned by each route authoring plan. Retain the exact executed preparation source as provenance when maintaining an existing saved study.
 
+Each new layer saves figures/approval/license evidence under a plan-hash subdirectory of `static-passengers/`. It retains the preceding lighting approval role and a distinct `FIGURES-BASE-APPROVAL-<hash>.json` pointer, so extending another station does not overwrite the earlier station's evidence. Existing saved legacy paths remain authoritative and are not migrated during publication.
+
 ## Layer and compare
 
 ```sh
