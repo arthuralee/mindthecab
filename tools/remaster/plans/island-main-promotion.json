@@ -1,0 +1,24 @@
+{
+  "source": {
+    "family": "island-line-showcase",
+    "variant": "island-line-full-remastered-fidelity-pilot-showcase",
+    "manifestSha256": "ff4bc5f9d58d2dae1c1610dea79afd9708ec0cc98f8a2c4a07fbada9bd34ead4"
+  },
+  "target": {
+    "family": "island-line-remastered",
+    "variant": "island-line-full-remastered",
+    "manifestSha256": "42537419978a6fbf03ff04196dd8807b19188ae077ea0341cbf553078f77e8b1"
+  },
+  "launchId": "island-line-full-remastered-a246-remastered",
+  "archivedFamilies": {
+    "island-line-fidelity-pilot": "5d8c4ecbbae7f5ade62573f69e528720991932227e9135094d637213880c6c4b",
+    "island-line-showcase": "ff4bc5f9d58d2dae1c1610dea79afd9708ec0cc98f8a2c4a07fbada9bd34ead4"
+  },
+  "title": "Island Line",
+  "description": "Remastered BVE route from Sheung Wan to Quarry Bay, with baked platform lighting and screen doors at all nine passenger stations, detailed tunnels, and a working A246 headlight.",
+  "review": {
+    "date": "2026-11-09",
+    "by": "Arthur",
+    "evidence": "this is perfect. any learnings for future remasters? / ok so can we uplevel this to the main island line route? we have all these different variants"
+  }
+}

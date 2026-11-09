@@ -1,10 +1,11 @@
 import {it,expect} from 'vitest';
-import {mkdtempSync,cpSync,readFileSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
+import {mkdtempSync,cpSync,existsSync,readFileSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {sha256} from '../tools/content/saved-inputs';
 import {stageRouteSibling,activateRouteSibling} from '../tools/remaster/route-sibling';
 import {authorRouteScenery} from '../tools/remaster/author-route-scenery';
+import {authorRoutePromotion} from '../tools/remaster/promote-route';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 function changeService(s:ReturnType<typeof setup>,change:(service:any,record:any)=>void){
  const recordFile=path.join(s.candidate,'candidate.json'),record=JSON.parse(readFileSync(recordFile,'utf8'));
@@ -33,6 +34,40 @@ it('publishes only the saved sibling and preserves source, train, launch and def
   const after=JSON.parse(readFileSync(path.join(s.live,'content/catalog.json'),'utf8'));
   expect(readFileSync(s.sourceFile)).toEqual(before);expect(after.trains).toEqual(catalog.trains);expect(after.defaultLaunchId).toBe(catalog.defaultLaunchId);expect(after.launches[0]).toEqual(catalog.launches[0]);expect(after.launches[1].trainId).toBe(catalog.launches[0].trainId);expect(after.routes).toHaveLength(2);
  }finally{rmSync(s.work,{recursive:true,force:true});}
+});
+
+it('promotes the saved sibling under the main route and archives it while preserving its link', () => {
+ const s=setup();
+ try {
+  const first=path.join(s.work,'first');
+  stageRouteSibling(s.candidate,first,s.live);
+  activateRouteSibling(first);
+  const main=JSON.parse(readFileSync(s.sourceFile,'utf8'));
+  main.edition='remastered';
+  writeFileSync(s.sourceFile,json(main));
+  const catalogPath=path.join(s.live,'content/catalog.json');
+  const before=JSON.parse(readFileSync(catalogPath,'utf8'));
+  const experiment='harbour-test-remastered';
+  const experimentPath=path.join('content/routes',experiment,'manifest.json');
+  const approved=readFileSync(path.join(s.live,experimentPath));
+  const plan=path.join(s.work,'promotion.json'), candidate=path.join(s.work,'promoted'), stage=path.join(s.work,'stage');
+  writeFileSync(plan,json({
+   source:{family:experiment,variant:experiment,manifestSha256:sha256(approved)},
+   target:{family:main.id,variant:main.id,manifestSha256:sha256(json(main))},
+   launchId:before.defaultLaunchId,archivedFamilies:{[experiment]:sha256(approved)},
+   title:'Harbour Line',description:'Remastered BVE route.',review:{date:'2026-11-09',by:'Reviewer',evidence:'Promote this route'},
+  }));
+  authorRoutePromotion(s.live,plan,candidate);
+  stageRouteSibling(candidate,stage,s.live);
+  const activation=activateRouteSibling(stage);
+  const after=JSON.parse(readFileSync(catalogPath,'utf8'));
+  expect(after.routes.map((item:any)=>item.id)).toEqual([main.id]);
+  expect(after.launches.map((item:any)=>[item.id,item.routeId])).toEqual(before.launches.map((item:any)=>[item.id,main.id]));
+  expect(after.trains).toEqual(before.trains);
+  expect(after.defaultLaunchId).toBe(before.defaultLaunchId);
+  expect(existsSync(path.join(s.live,experimentPath))).toBe(false);
+  expect(readFileSync(path.join(activation.backup,'routes',experiment,'manifest.json'))).toEqual(approved);
+ } finally {rmSync(s.work,{recursive:true,force:true});}
 });
 it('layers only selected scenery settings and preserves binary assets and source operations',()=>{
  const s=setup();try{

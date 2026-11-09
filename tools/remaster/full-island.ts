@@ -40,11 +40,12 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
  const bounds=JSON.parse(candidateBytes('route.json').toString());
  const errors=validateRangeOverrides(service,ranges,ranges.map(r=>r.resourceId),{startMeters:0,endMeters:service.route.segments.reduce((n,s)=>n+s.lengthMeters,0)});
  if(errors.length)throw Error(errors.join('\n'));
+ const manifest=parse(publicRoot,prefix+'manifest.json');
+ assert(!manifest.variants[FULL_ISLAND_ID]?.evidence?.['PROMOTION.json'],'Main Island route has a saved promotion; use its saved package');
  const stage=path.join(workRoot,'staged-public');
  if(existsSync(stage))throw Error('Use a fresh staging work directory');
  mkdirSync(path.join(stage,prefix),{recursive:true});
  cpSync(path.join(publicRoot,prefix),path.join(stage,prefix),{recursive:true});
- const manifest=parse(publicRoot,prefix+'manifest.json');
  const originalTargetSha256=sha256(read(publicRoot,prefix+'manifest.json'));
  const pins=new Map<string,any>(manifest.files.map((f:any)=>[f.url,f]));
  const put=(url:string,bytes:Buffer)=>{const file=path.join(stage,url);if(existsSync(file)&&!readFileSync(file).equals(bytes)&&url.startsWith(prefix+'assets/'))throw Error(`Immutable asset conflict ${url}`);mkdirSync(path.dirname(file),{recursive:true});writeFileSync(file,bytes);pins.set(url,{url,bytes:bytes.length,sha256:sha256(bytes)});return url;};

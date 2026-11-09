@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {applyFServiceSelection} from './fServiceSelection';
 export const ISLAND_ROUTE_RETIREMENT={
  replacementId:'island-line-full-remastered',replacementLaunchId:'island-line-full-remastered-a246-remastered',
- sourceIds:['island-line','island-line-remastered','route-1d9108616e2c03da'],retiredFamilyId:'island-line',familyId:'island-line-remastered',
+ sourceIds:['island-line','island-line-remastered','route-1d9108616e2c03da','island-line-full-remastered-fidelity-pilot','island-line-full-remastered-fidelity-pilot-showcase'],retiredFamilyId:'island-line',familyId:'island-line-remastered',
  archivePublicRoot:'reference-content/route-retirements/island-line/original-public',
  acceptedCandidateSha256:'0f527104bdda06b00cdfa414a819712782270c158038406c88d9dc075e8d437b',
  userEvidence:'so remastered-island line is looking perfect and is the full line. so we can delete all the other variants of island line right?',
@@ -64,6 +64,8 @@ export function pruneRetiredIslandOwner(root:string,catalog:ContentLibrary){
  const policy=ISLAND_ROUTE_RETIREMENT,prefix=`/content/routes/${policy.familyId}/`,file=path.join(root,prefix,'manifest.json');
  if(!existsSync(file))throw Error('Accepted full Island owner is missing');
  const manifest=JSON.parse(readFileSync(file,'utf8')),variant=manifest.variants?.[policy.replacementId];if(!variant)throw Error('Accepted full Island variant is missing');
+ // A promoted owner is already a complete, source-pinned replacement. Keep its review record.
+ if(variant.evidence?.['PROMOTION.json']&&Object.keys(manifest.variants).length===1)return;
  const previousPins=new Map<string,any>(manifest.files.map((p:any)=>[p.url,p]));
  const read=(url:string)=>{const pin=previousPins.get(url),bytes=readFileSync(path.join(root,url));if(!pin||sha(bytes)!==pin.sha256||bytes.length!==pin.bytes)throw Error(`Changed Island retirement input ${url}`);return bytes;};
  const changed=new Map<string,Buffer>();
