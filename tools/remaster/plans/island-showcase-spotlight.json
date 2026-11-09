@@ -1,0 +1,185 @@
+{
+  "sourceManifestSha256": "e41615e3e36a40582c6c71e4bb74326a59de0e0308609aaa8b7dedfe3435032d",
+  "variantIds": [
+    "island-line-full-remastered-fidelity-pilot-showcase"
+  ],
+  "reason": "Arthur requested replacing the moving point light with a train-mounted spotlight. A single shadowless beam starts at the train nose, dips toward the rails, and stays on through station approaches. Baked station surfaces retain their authored lighting.",
+  "settings": {
+    "lighting": {
+      "direction": [
+        0.3,
+        1,
+        -0.2
+      ],
+      "diffuse": [
+        0.82,
+        0.79,
+        0.68
+      ],
+      "ground": [
+        0.06,
+        0.065,
+        0.06
+      ],
+      "default": {
+        "ambient": 0.085,
+        "pointIntensity": 0,
+        "pointColor": [
+          1,
+          0.97,
+          0.91
+        ],
+        "lateralMeters": 0
+      },
+      "zones": [
+        {
+          "id": "sheung-wan",
+          "name": "Sheung Wan",
+          "startMeters": 225,
+          "endMeters": 475,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "central",
+          "name": "Central",
+          "startMeters": 1225,
+          "endMeters": 1425,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "admiralty",
+          "name": "Admiralty",
+          "startMeters": 2075,
+          "endMeters": 2275,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "wan-chai",
+          "name": "Wan Chai",
+          "startMeters": 2850,
+          "endMeters": 3050,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": 3.2
+        },
+        {
+          "id": "causeway-bay",
+          "name": "Causeway Bay",
+          "startMeters": 4000,
+          "endMeters": 4200,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "tin-hau",
+          "name": "Tin Hau",
+          "startMeters": 5000,
+          "endMeters": 5200,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "fortrnees-hill",
+          "name": "Fortrnees Hill",
+          "startMeters": 5700,
+          "endMeters": 5900,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": 3.2
+        },
+        {
+          "id": "north-point",
+          "name": "North Point",
+          "startMeters": 6900,
+          "endMeters": 7100,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": 3.2
+        },
+        {
+          "id": "quarry-bay",
+          "name": "Quarry Bay",
+          "startMeters": 7700,
+          "endMeters": 7900,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": 3.2
+        }
+      ],
+      "rig": {
+        "offsetsMeters": [],
+        "heightMeters": 1.55,
+        "rangeMeters": 34,
+        "startMeters": 2,
+        "endMeters": 7896
+      },
+      "headlight": {
+        "heightMeters": 1.25,
+        "lateralMeters": 0,
+        "rangeMeters": 55,
+        "intensity": 240,
+        "color": [
+          1,
+          0.97,
+          0.91
+        ],
+        "innerAngleRadians": 0.45,
+        "outerAngleRadians": 0.7,
+        "dipRadians": 0.05235987755982988
+      }
+    }
+  }
+}
