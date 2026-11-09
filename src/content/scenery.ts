@@ -1,5 +1,6 @@
 /** Shared scene settings authored into route packages. No route identities or presets. */
 export type Rgb = [number, number, number];
+export interface ReflectionEnvironment {url:string;intensity:number;rotationY?:number;range?:{startMeters:number;endMeters:number;fadeMeters:number}}
 export interface SceneLighting {
   ambient: number;
   pointIntensity: number;
@@ -9,7 +10,9 @@ export interface SceneLighting {
 export interface ScenerySettings {
   /** Authored, owner-pinned reflection radiance and optional photographic finish. */
   rendering?: {
-    environment?: { url:string; intensity:number; rotationY?:number; range?:{startMeters:number;endMeters:number;fadeMeters:number} };
+    environment?: ReflectionEnvironment;
+    /** Ordered, nonoverlapping local probes; mutually exclusive with environment. */
+    environments?: ReflectionEnvironment[];
     exposure?:number; contrast?:number; toneMapping?:'aces';
     bloom?: { weight:number; threshold:number; kernel:number; scale:number };
     ambientOcclusion?: { strength:number; radius:number; samples:number; ratio:number };
@@ -44,9 +47,15 @@ export function validateScenery(settings:ScenerySettings) {
   const r=settings.rendering;
   const range=(n:number,min:number,max:number)=>Number.isFinite(n)&&n>=min&&n<=max;
   if(r){
-    if(r.environment&&(!/^\/content\/[^?#\\]+\.env$/.test(r.environment.url)||!range(r.environment.intensity,0,8)||!range(r.environment.rotationY??0,-Math.PI*2,Math.PI*2)))throw Error('Invalid authored reflection environment');
-    const envRange=r.environment?.range;
-    if(envRange&&(!finite([envRange.startMeters,envRange.endMeters,envRange.fadeMeters])||envRange.endMeters<=envRange.startMeters||envRange.fadeMeters<0||envRange.fadeMeters>(envRange.endMeters-envRange.startMeters)/2))throw Error('Invalid authored reflection range');
+    if(r.environments!==undefined&&(!Array.isArray(r.environments)||!r.environments.length||r.environments.length>64||r.environment!==undefined))throw Error('Invalid authored reflection sections');
+    let previousEnd=-Infinity;
+    for(const environment of r.environments??(r.environment?[r.environment]:[])){
+      if(!environment||!/^\/content\/[^?#\\]+\.env$/.test(environment.url)||!range(environment.intensity,0,8)||!range(environment.rotationY??0,-Math.PI*2,Math.PI*2))throw Error('Invalid authored reflection environment');
+      const envRange=environment.range;
+      if(r.environments&&!envRange)throw Error('Local reflection requires a range');
+      if(envRange&&(!finite([envRange.startMeters,envRange.endMeters,envRange.fadeMeters])||envRange.startMeters<0||envRange.endMeters<=envRange.startMeters||envRange.fadeMeters<0||envRange.fadeMeters>(envRange.endMeters-envRange.startMeters)/2||envRange.startMeters<previousEnd))throw Error('Invalid authored reflection range');
+      previousEnd=envRange?.endMeters??Infinity;
+    }
     if(r.exposure!==undefined&&!range(r.exposure,.05,8)||r.contrast!==undefined&&!range(r.contrast,.1,3)||r.toneMapping!==undefined&&r.toneMapping!=='aces')throw Error('Invalid authored image processing');
     if(r.bloom&&(!range(r.bloom.weight,0,1)||!range(r.bloom.threshold,0,10)||!range(r.bloom.kernel,1,128)||!range(r.bloom.scale,.1,1)))throw Error('Invalid authored bloom');
     if(r.ambientOcclusion&&(!range(r.ambientOcclusion.strength,0,3)||!range(r.ambientOcclusion.radius,.01,5)||!Number.isInteger(r.ambientOcclusion.samples)||!range(r.ambientOcclusion.samples,4,64)||!range(r.ambientOcclusion.ratio,.25,1)))throw Error('Invalid authored ambient occlusion');

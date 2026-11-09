@@ -165,6 +165,7 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
                     const glow = original?.metadata?.gltf?.extras?.sourceGlow;
                     if (original instanceof PBRMaterial && glow && glow.halfDistanceMeters > 0 && (glow.exponent === 2 || glow.exponent === 4)) {
                         const material = cloneSceneryGlowMaterial(original, `${placement.id}/${original.name}/glow`);
+                        if(preservePbr)authoredRendering?.prepare(material);
                         mesh.material = material;
                         if (mesh.material !== material) throw new Error('Source glow material requires an independent mesh');
                         glowMaterials.push({material, node: mesh, halfDistanceMeters: glow.halfDistanceMeters, exponent: glow.exponent});
