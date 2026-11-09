@@ -1,5 +1,5 @@
 import {displayName,escapeHtml} from './displayNames';
-import {itemBaseFamily, libraryFamilies, libraryTrainChoices, selectLibraryRoute} from './libraryGroups';
+import {itemBaseFamily, itemEdition, libraryFamilies, libraryTrainChoices, selectLibraryRoute} from './libraryGroups';
 import {isShortenedTestRoute, libraryRouteLabel, libraryVariantLabel} from './libraryLabels';
 import './library.css';
 import { CONTENT_LIBRARY_URL, resolveLibraryLaunch, withCompatibleRemasteredTrains, type ContentLibrary } from '../content/library';
@@ -31,6 +31,13 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         const families = libraryFamilies(playableRoutes, catalog.launches.find(launch => launch.id === catalog.defaultLaunchId)?.routeId);
         const selectedRoute = catalog.routes.find(route => route.id === selected?.routeId);
         const selectedFamily = families.find(family => family.id === (selectedRoute && itemBaseFamily(selectedRoute)));
+        const routeOptions = (routes: typeof catalog.routes) => routes.map(route => `<option value="${escapeHtml(route.id)}" ${route.id === selected.routeId ? 'selected' : ''}>${escapeHtml(libraryRouteLabel(route))}${isShortenedTestRoute(route) ? ' · Shortened test route' : ''}</option>`).join('');
+        const routeVariants = selectedFamily?.items ?? [];
+        const originalRoutes = routeVariants.filter(route => itemEdition(route) === 'original');
+        const remasteredRoutes = routeVariants.filter(route => itemEdition(route) === 'remastered');
+        const variantOptions = originalRoutes.length && remasteredRoutes.length
+            ? `<optgroup label="Original routes">${routeOptions(originalRoutes)}</optgroup><optgroup label="Remastered routes">${routeOptions(remasteredRoutes)}</optgroup>`
+            : routeOptions(routeVariants);
         const trainChoices = selected ? libraryTrainChoices(catalog,selected.routeId) : [];
         root.innerHTML = `<main class="rail-library ${routeClass}">
       <div class="library-backdrop" style="background-image:url('${selected ? routeImage(selected.routeId) : ''}')" aria-hidden="true">
@@ -62,11 +69,12 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <div class="library-service-panel">
       <div class="library-service-meta">
       ${selectedRoute && isShortenedTestRoute(selectedRoute) ? '<span class="library-route-scope">Shortened test route</span>' : ''}
+      ${selectedRoute?.edition === 'remastered' ? '<span class="library-route-edition">Remastered BVE route</span>' : ''}
       <span class="library-extent">${selected.distanceMeters !== undefined ? `${(selected.distanceMeters / 1000).toFixed(2)} KM` : ''}${selected.durationSeconds !== undefined ? ` / ${Math.ceil(selected.durationSeconds / 60)} MIN` : ''}</span>
       </div>${selected.stops?.length ? `<ol class="library-stops${selected.stops.length>4?' library-stops-many':''}"${selected.stops.length>4?' tabindex="0" aria-label="Route stops, scroll horizontally to view all"':''}>${selected.stops.map(stop => `<li>${escapeHtml(displayName(stop))}</li>`).join('')}</ol>${selected.stops.length>4?`<p class="library-stop-scroll-hint">${selected.stops.length} stops · Scroll to view all</p>`:''}` : ''}<div class="library-configuration">
       <div class="library-route-configuration">
       <label for="library-variant">ROUTE VARIANT</label>
-      <select id="library-variant">${(selectedFamily?.items ?? []).map(route => `<option value="${escapeHtml(route.id)}" ${route.id === selected.routeId ? 'selected' : ''}>${escapeHtml(libraryVariantLabel(route, libraryRouteLabel(route)))}${isShortenedTestRoute(route) ? ' · Shortened test route' : ''}</option>`).join('')}</select>
+      <select id="library-variant">${variantOptions}</select>
       </div><div class="library-train-configuration"><label for="library-train">TRAIN / CONFIGURATION</label>
       <select id="library-train">${libraryFamilies(catalog.trains.filter(train => trainChoices.some(launch => launch.trainId === train.id))).map(family => `<optgroup label="${escapeHtml(family.title)}">${trainChoices.filter(launch => family.items.some(train => train.id === launch.trainId)).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.trainId === selected.trainId ? 'selected' : ''}>${escapeHtml(libraryVariantLabel(catalog.trains.find(train => train.id === launch.trainId)!))}</option>`).join('')}</optgroup>`).join('')}</select>
       </div>

@@ -209,6 +209,11 @@ html:has(.rail-library),body:has(.rail-library),#app:has(.rail-library) {
   letter-spacing:1px;
   color:#e0e7eb;
 }
+.library-route-edition {
+  margin-right:auto;
+  color:#b7c5cf;
+  font-size:11px;
+}
 .library-route-scope {
   margin-right:auto;
   color:var(--lime);
