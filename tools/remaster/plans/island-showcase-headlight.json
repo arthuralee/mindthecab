@@ -1,0 +1,173 @@
+{
+  "sourceManifestSha256": "c545d7a5f12f6da96a62d6e0ca671e50e3919130ac78b3cc5ca9960e3cd4da2a",
+  "variantIds": [
+    "island-line-full-remastered-fidelity-pilot-showcase"
+  ],
+  "reason": "Replace the three moving tunnel fill lights with one low, warm-white light projected ahead of the train. This shadowless headlight approximation casts a soft pool on the rails and nearby tunnel walls. Station lighting remains baked, with the moving light off inside station zones.",
+  "settings": {
+    "lighting": {
+      "direction": [
+        0.3,
+        1,
+        -0.2
+      ],
+      "diffuse": [
+        0.82,
+        0.79,
+        0.68
+      ],
+      "ground": [
+        0.06,
+        0.065,
+        0.06
+      ],
+      "default": {
+        "ambient": 0.085,
+        "pointIntensity": 14,
+        "pointColor": [
+          1,
+          0.97,
+          0.91
+        ],
+        "lateralMeters": 0
+      },
+      "zones": [
+        {
+          "id": "sheung-wan",
+          "name": "Sheung Wan",
+          "startMeters": 225,
+          "endMeters": 475,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "central",
+          "name": "Central",
+          "startMeters": 1225,
+          "endMeters": 1425,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "admiralty",
+          "name": "Admiralty",
+          "startMeters": 2075,
+          "endMeters": 2275,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "wan-chai",
+          "name": "Wan Chai",
+          "startMeters": 2850,
+          "endMeters": 3050,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": 3.2
+        },
+        {
+          "id": "causeway-bay",
+          "name": "Causeway Bay",
+          "startMeters": 4000,
+          "endMeters": 4200,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "tin-hau",
+          "name": "Tin Hau",
+          "startMeters": 5000,
+          "endMeters": 5200,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": -3.2
+        },
+        {
+          "id": "fortrnees-hill",
+          "name": "Fortrnees Hill",
+          "startMeters": 5700,
+          "endMeters": 5900,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": 3.2
+        },
+        {
+          "id": "north-point",
+          "name": "North Point",
+          "startMeters": 6900,
+          "endMeters": 7100,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": 3.2
+        },
+        {
+          "id": "quarry-bay",
+          "name": "Quarry Bay",
+          "startMeters": 7700,
+          "endMeters": 7900,
+          "ambient": 0.16,
+          "pointIntensity": 0,
+          "pointColor": [
+            1,
+            0.87,
+            0.66
+          ],
+          "lateralMeters": 3.2
+        }
+      ],
+      "rig": {
+        "offsetsMeters": [
+          10.5
+        ],
+        "heightMeters": 1.55,
+        "rangeMeters": 34,
+        "startMeters": 2,
+        "endMeters": 7896
+      }
+    }
+  }
+}
