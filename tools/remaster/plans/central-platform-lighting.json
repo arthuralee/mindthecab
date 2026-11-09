@@ -1,0 +1,76 @@
+{
+  "sourceManifestSha256": "c645858ede95c2d1bbdb66bab50a108d467cfbe596bc1c3ec8b91d83963e6971",
+  "variantId": "island-line-full-remastered-fidelity-pilot-showcase",
+  "description": "Illuminate Central across the full paired source platform and ceiling footprint, including the deep platform beyond the screen doors. Add saved ceiling fill and steady back-platform fittings while preserving source geometry, moving doors, existing finishes, static figures, all other stations, train and operations.",
+  "dependencyPreflight": {
+    "file": "reference-content/bulk-conversion/dependency-preflight.json",
+    "sha256": "0abbbb76dcc40878d56114003101c7ed337f54f74e8212414dd2df12ecb0537c"
+  },
+  "station": {
+    "id": "central",
+    "startMeters": 1225,
+    "endMeters": 1425,
+    "cameraMeters": 1295,
+    "floorHeight": 1,
+    "ceilingHeight": 4,
+    "ambient": 0.16,
+    "lightColor": [
+      1,
+      0.91,
+      0.75
+    ],
+    "wall": {
+      "han": "中環",
+      "latin": "Central",
+      "background": "#b71920",
+      "base": "#872025",
+      "grout": "#791b23",
+      "highlight": "#d84a48",
+      "largeText": "#171818",
+      "smallText": "#f5eee3"
+    },
+    "concreteColor": [
+      0.22,
+      0.215,
+      0.2
+    ],
+    "wallWashEnergy": 70,
+    "platformLighting": {
+      "spacingX": 4,
+      "spacingZ": 5,
+      "energy": 140,
+      "ceilingFillFraction": 0.3,
+      "existingClearance": 1.2
+    }
+  },
+  "meshes": [
+    {
+      "id": "scene/island-full-1050",
+      "sha256": "b9ebe808c7dfc194d888a59ca6085b56657afaa114433ab5cecfda9ce576ad3f",
+      "bake": false
+    },
+    {
+      "id": "scene/island-full-1200",
+      "sha256": "1b55fa19ad930cae13c40789be2b1190b7e287b798f4e1c5c450f9a73b05ade5",
+      "bake": true
+    },
+    {
+      "id": "scene/island-full-1350",
+      "sha256": "fe4f25daec9c2de63f2a0b67b6c6ab20aa7161f8f2804490289409fc823fc782",
+      "bake": true
+    },
+    {
+      "id": "scene/island-full-1500",
+      "sha256": "885b9a8b0db00f2c1fd05bca06b606b1b98ae760b261aaae4bd3ec96cce50ae1",
+      "bake": false
+    }
+  ],
+  "modulePattern": " / cen_00[1-5]\\.b3d / structure",
+  "atlasSize": 4096,
+  "samples": 256,
+  "savedBake": {
+    "file": "reference-content/remaster/studies/island-central-2026-11-08/work-v2/bake.json",
+    "sha256": "2882c7be7c44e0fcb1bac7616012e5fafdc474cfabf070d3d442670581364f10"
+  },
+  "lightingAtlasMaxSize": 3072
+}

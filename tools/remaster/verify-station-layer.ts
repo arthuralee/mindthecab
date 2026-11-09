@@ -23,18 +23,22 @@ export function verifyStationLayer(base:string,candidate:string){
  const permitted=new Set([a.prefix+'manifest.json',a.prefix+'REMASTER.md',sourceUrl]);let retainedFiles=0;
  for(const pin of a.record.outputs)if(!permitted.has(pin.url)){const next=b.pins.get(pin.url);assert(next&&next.sha256===pin.sha256&&next.bytes===pin.bytes,'Changed historical file '+pin.url);retainedFiles++;}
  const originalEnvironments=before.scenery.rendering?.environments??(before.scenery.rendering?.environment?[before.scenery.rendering.environment]:[]),newEnvironments=after.scenery.rendering.environments;
- assert.equal(newEnvironments.length,originalEnvironments.length+1);assert.deepEqual(newEnvironments.slice(0,originalEnvironments.length),originalEnvironments);assert.equal(newEnvironments.at(-1).url,proof.environmentUrl);
+ if(proof.operation==='relight'){
+  assert.equal(newEnvironments.length,originalEnvironments.length);assert.equal(originalEnvironments.filter((v:any)=>v.url===a.record.stationLighting.environmentUrl).length,1);
+  assert.deepEqual(newEnvironments,originalEnvironments.map((v:any)=>v.url===a.record.stationLighting.environmentUrl?{...v,url:proof.environmentUrl}:v));assert.deepEqual(b.record.staticPassengers,a.record.staticPassengers,'Relighting changed saved figures');
+ }else{assert.equal(newEnvironments.length,originalEnvironments.length+1);assert.deepEqual(newEnvironments.slice(0,originalEnvironments.length),originalEnvironments);assert.equal(newEnvironments.at(-1).url,proof.environmentUrl);}
  const scenery=structuredClone(after.scenery);delete scenery.rendering.environments;
  if(before.scenery.rendering?.environment)scenery.rendering.environment=before.scenery.rendering.environment;else if(before.scenery.rendering?.environments)scenery.rendering.environments=before.scenery.rendering.environments;else if(!before.scenery.rendering)delete scenery.rendering;
  const expected=before.scenery.lighting.zones.map((z:any)=>z.id===proof.station.id?{...z,ambient:proof.station.ambient,pointIntensity:0}:z);assert.deepEqual(after.scenery.lighting.zones,expected);scenery.lighting.zones=before.scenery.lighting.zones;assert.deepEqual(scenery,before.scenery);validateScenery(after.scenery);
- const selected=new Set<string>(b.record.staticPassengers.mappings.map((m:any)=>m.assetId)),changedMeshes:any[]=[];assert.deepEqual(Object.keys(after.assets).sort(),Object.keys(before.assets).sort());let unchangedMeshes=0;
+ const selected=new Set<string>(proof.mappings.map((m:any)=>after.placements.find((v:any)=>v.positionMeters===m.chunk)?.assetId)),changedMeshes:any[]=[];assert(!selected.has(undefined as any),'Missing lighting placement');assert.deepEqual(Object.keys(after.assets).sort(),Object.keys(before.assets).sort());let unchangedMeshes=0;
  for(const[assetId,source]of Object.entries(before.assets) as [string,any][]){
   const next=after.assets[assetId];if(!selected.has(assetId)){assert.deepEqual(next,source,'Changed unselected asset '+assetId);if(source.kind==='mesh')unchangedMeshes++;continue;}
   assert.equal(source.kind,'mesh');const{url:u,bytes:n,sha256:h,...sourceIdentity}=source,{url:v,bytes:m,sha256:j,...nextIdentity}=next;assert.deepEqual(nextIdentity,sourceIdentity);
   const old=JSON.parse(a.read(source.url).toString()),g=JSON.parse(b.read(next.url).toString());
   for(const key of['buffers','bufferViews','accessors'])assert.deepEqual(g[key].slice(0,old[key].length),old[key],'Changed original geometry storage');
   const placement=after.placements.find((p:any)=>p.assetId===assetId),lighting=proof.mappings.find((m:any)=>m.chunk===placement.positionMeters),figures=b.record.staticPassengers.mappings.find((m:any)=>m.assetId===assetId);
-  assert(lighting&&figures);const remapped=new Set([...lighting.bakedNodeIds,...figures.groups.map((g:any)=>g.node)]);let movingLeaves=0;
+  assert(lighting&&figures);const remapped=new Set([...lighting.bakedNodeIds,...(proof.operation==='relight'?[]:figures.groups.map((g:any)=>g.node))]);let movingLeaves=0;
+  if(proof.operation==='relight')for(const group of figures.groups)assert.equal(g.nodes[group.node].mesh,old.nodes[group.node].mesh,'Relighting remapped a saved passenger');
   for(let i=0;i<old.nodes.length;i++){const{mesh:x,...pose}=old.nodes[i],{mesh:y,...newPose}=g.nodes[i];assert.deepEqual(newPose,pose,'Changed source node pose/hierarchy');if(!remapped.has(i))assert.equal(y,x,'Unselected node remapped');if(/\/(left|right)$/.test(pose.name??'')){assert.equal(y,x);movingLeaves++;}}
   for(let i=0;i<old.meshes.length;i++)for(let p=0;p<old.meshes[i].primitives.length;p++){const source=old.meshes[i].primitives[p],next=g.meshes[i].primitives[p],{COLOR_0:color,...attrs}=source.attributes,{COLOR_0:color2,...newAttrs}=next.attributes;assert.deepEqual(newAttrs,attrs,'Changed source mesh coordinates');assert.deepEqual(next.indices,source.indices);assert.equal(next.material,source.material);}
   changedMeshes.push({assetId,originalNodes:old.nodes.length,sourcePoseHierarchyExact:true,originalGeometryStorageExact:true,movingLeaves,passengers:figures.passengers});
