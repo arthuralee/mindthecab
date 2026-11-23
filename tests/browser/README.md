@@ -78,4 +78,12 @@ The analyzer accepts one or more capture paths, optional repeated `--loop` paths
 
 Package-specific checks retain their explicit source/layout expectations. They are regression checks for those packages, not conversion tools for arbitrary content. General loader, source preservation, publication policies and geometry tests run through `npm test`.
 
+`station-jump-f-line.mjs` defaults to Play → pause menu → Stations and checks Jay
+Street, West 4th Street, the terminal and a backward jump. It requires completed
+scenery loading, advancing simulation, resumed audio and responsive menus. Use
+`SERVICE_ID` for an explicit retained F service, `JUMP_STATIONS='name|name'` for an
+explicit station list, and `START_FIRST=0` to exercise a jump directly from Start.
+`EVIDENCE_DIR` saves initial/arrival reports and captures a stalled report/screenshot
+if the dialog or destination scenery times out.
+
 Milestone snapshots, retired short/original service captures and completed one-time retirement/recovery checks were removed in the [script audit](../../docs/reports/script-tooling-audit.md). Their saved measurements remain evidence; use current feature regressions for new changes.

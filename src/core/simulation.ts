@@ -10,6 +10,8 @@ import type {
 } from "./contracts";
 
 export const FIXED_DT_SECONDS = 1 / 60;
+export const FRAME_STALL_THRESHOLD_SECONDS = 0.25;
+export const STALL_ADVANCE_SECONDS = 0.1;
 export const STOP_TOLERANCE_METERS = 5;
 export const STOP_SPEED_MPS = 0.05;
 export interface Simulation {
@@ -206,11 +208,11 @@ export function createFixedStepRunner(
     },
     advance(deltaSeconds: number) {
       if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) return 0;
-      if (deltaSeconds > 0.25) {
-        // A rendering hitch must not become a player pause or physics catch-up.
-        // Visibility/focus handlers explicitly pause when the player leaves.
+      if (deltaSeconds > FRAME_STALL_THRESHOLD_SECONDS) {
+        // Discard the long gap, but retain a bounded step budget so sustained
+        // slow rendering cannot starve simulation forever. Physics stays fixed-step.
         accumulated = 0;
-        return 0;
+        deltaSeconds = STALL_ADVANCE_SECONDS;
       }
       if (simulation.state.paused || simulation.state.phase === "completed") {
         accumulated = 0;

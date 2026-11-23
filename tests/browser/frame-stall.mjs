@@ -21,16 +21,22 @@ try {
         console.log('Testing stalls', query);
         await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
         for (const stallMs of [350, 750, 1500]) {
-            const held = await page.evaluate(ms => {
+            const held = await page.evaluate(ms => new Promise(resolve => {
                 const before = window.mindthecabDebug.snapshot();
                 const start = performance.now();
                 while (performance.now() - start < ms) { /* Deliberate main-thread stall. */ }
-                return {before, after: window.mindthecabDebug.snapshot()};
-            }, stallMs);
+                const after=window.mindthecabDebug.snapshot();
+                // Sample in this same task/RAF sequence: a second CDP roundtrip
+                // can include additional slow frames and invalidate a tick bound.
+                requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({before,after,resumed:window.mindthecabDebug.snapshot()})));
+            }), stallMs);
             assert.deepEqual(held.after, held.before, 'No simulation steps occur during the blocked task');
-            const after = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(window.mindthecabDebug.snapshot())))));
+            const after=held.resumed;
             assert.equal(after.paused, false, 'A slow frame must not open the pause menu');
-            assert.ok(after.tick - held.before.tick < 15, 'Stalled wall time is discarded');
+            assert.ok(after.tick>held.before.tick,'Slow rendering must not starve simulation');
+            // At most six steps for the stalled frame plus fifteen for a normal
+            // frame at the 250 ms threshold, rather than replaying the whole gap.
+            assert.ok(after.tick - held.before.tick <= 21, 'Recovery admits bounded simulation work');
             assert.equal(await page.locator('dialog[open]').count(), 0);
             results.push({query, stallMs, ticksAfterStall: after.tick - held.before.tick});
             console.log('Recovered', query, stallMs, 'ms');

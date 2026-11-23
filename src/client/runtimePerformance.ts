@@ -1,3 +1,5 @@
+import {FRAME_STALL_THRESHOLD_SECONDS, STALL_ADVANCE_SECONDS} from '../core/simulation';
+
 /** Fixed-size samples: diagnostic cost and memory must not grow with a journey. */
 export class FrameSeries {
     private values: Float64Array;
@@ -64,8 +66,8 @@ export class RuntimePerformance {
         }
     }
     frame(frameMs: number, context: FrameContext) {
-        const discarded = frameMs > 250 && context.running;
-        if (discarded) { this.discardedFrames++; this.discardedSeconds += frameMs / 1000; }
+        const discarded = frameMs > FRAME_STALL_THRESHOLD_SECONDS * 1000 && context.running;
+        if (discarded) { this.discardedFrames++; this.discardedSeconds += frameMs / 1000 - STALL_ADVANCE_SECONDS; }
         if (frameMs >= 100) {
             this.slowFrames.push({...context, frameMs, discarded, workMs: this.intervalWork});
             if (this.slowFrames.length > 80) this.slowFrames.shift();

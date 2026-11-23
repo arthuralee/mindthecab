@@ -209,15 +209,15 @@ describe("station and driver controls", () => {
     expect(sim.state.positionMeters).toBe(40);
     expect(sim.state.speedMps).toBe(0);
   });
-  it("discards a rendering stall and resumes stepping without a player pause or catchup", () => {
+  it("bounds a rendering stall without a player pause or accumulated catchup", () => {
     const sim = moving(),
       runner = createFixedStepRunner(sim);
     runner.advance(1 / 120);
-    runner.advance(2);
-    expect(sim.state.tick).toBe(0);
+    expect(runner.advance(2)).toBe(6);
+    expect(sim.state.tick).toBe(6);
     expect(sim.state.paused).toBe(false);
     runner.advance(1 / 60);
-    expect(sim.state.tick).toBe(1);
+    expect(sim.state.tick).toBe(7);
   });
   it("never resumes an explicit pause after a rendering stall", () => {
     const sim = moving(), runner = createFixedStepRunner(sim);
@@ -229,5 +229,14 @@ describe("station and driver controls", () => {
     sim.dispatch({type: 'resume'});
     runner.advance(1 / 60);
     expect(sim.state.tick).toBe(held.tick + 1);
+  });
+  it("keeps advancing under sustained slow rendering without replaying the full wall time", () => {
+    const sim = moving(), runner = createFixedStepRunner(sim);
+    for (let frame = 0; frame < 5; frame++) {
+      expect(runner.advance(1)).toBe(6);
+    }
+    expect(sim.state.tick).toBe(30);
+    expect(sim.state.paused).toBe(false);
+    expect(runner.interpolationAlpha).toBeCloseTo(0);
   });
 });

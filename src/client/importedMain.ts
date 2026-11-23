@@ -236,7 +236,7 @@ async function boot() {
         frames.reset(); movingFrames.reset(); traversalFrames.reset(); traversalStreamingFrames.reset();
         last = performance.now();
         world.update(sim.state.positionMeters, 0);
-        renderVisuals(sim.state.positionMeters);
+        // Destination scenery streams while held; its first frame is drawn when ready.
         renderUi();
     }
     function action(name: string) {
@@ -483,7 +483,9 @@ async function boot() {
         else runner.reset();
         events.push(...sim.drainEvents());
         const s = sim.state;
-        runtimePerformance.measure('render', () => renderVisuals(comparisonDistance ?? (previous.positionMeters + (s.positionMeters - previous.positionMeters) * runner.interpolationAlpha), comparisonDistance === null ? s.timeSeconds - timeBeforeAdvance : undefined));
+        // Drawing a partially loaded large scene can starve the imports that release
+        // this hold. Keep the last complete frame, as the route scanner does.
+        if (contentReady) runtimePerformance.measure('render', () => renderVisuals(comparisonDistance ?? (previous.positionMeters + (s.positionMeters - previous.positionMeters) * runner.interpolationAlpha), comparisonDistance === null ? s.timeSeconds - timeBeforeAdvance : undefined));
         runtimePerformance.measure('audio', () => {
             audio.setDeliveryHeld(!contentReady);
             audio.setEnvironment(s.positionMeters);
