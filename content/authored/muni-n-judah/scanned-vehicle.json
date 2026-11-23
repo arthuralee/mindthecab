@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "inputs": {
+    "geometry": {
+      "file": "car/FIN_CAR.obj",
+      "sha256": "20162b5ec8595ae00a09d70cd0d263e2592b9154b7d2a53c175c7fa6815091d4",
+      "bytes": 650734268
+    },
+    "baseColor": {
+      "file": "car/textures/Model_BaseColor.png",
+      "sha256": "54ffe6d1350e1d2331aafd73dc7067dae8e9f112785137267120a42c8c2d21d3",
+      "bytes": 73387448
+    },
+    "metallic": {
+      "file": "car/textures/Model_Metallic.png",
+      "sha256": "3e5e65ae740020a745cefecb574f4b8c4a7d9618dbe44167319289b93d52e614",
+      "bytes": 1726417
+    },
+    "roughness": {
+      "file": "car/textures/Model_Roughness.png",
+      "sha256": "3920160c92bb259f2608fc07f062d066e7a1c0cd4378862763b86b33067b94ab",
+      "bytes": 17743040
+    },
+    "normal": {
+      "file": "car/textures/Model_Normal.png",
+      "sha256": "a1c411f10fa16006774afedd566bb8b1f94f8d69ce8704f9442bd4b3378299b5",
+      "bytes": 158095785
+    },
+    "occlusion": {
+      "file": "car/textures/Model_AO.png",
+      "sha256": "decc21c3c453cf89296fe86d17d8829768a7ecc7bd16eb09fc3ed40a02dab831",
+      "bytes": 22764550
+    },
+    "license": {
+      "file": "car/license.txt",
+      "sha256": "4211d679dceb5d5e7d11541db839c2cbafcd7a5fa746c903da36b30c369178cc",
+      "bytes": 17471
+    }
+  },
+  "source": {
+    "title": "Car \u2014 BMW i8 photographic/structured-light scan",
+    "author": "Artec Group inc. / Artec 3D",
+    "sourcePage": "https://www.artec3d.com/3d-models/car",
+    "url": "https://cdn.artec3d.com/content-hub-3dmodels/car_pbr.zip?VersionId=1Lp6IRqf206Efx79y89CEUesGyliWR7S",
+    "archiveSha256": "3e47e017d63c9f45cee3bf675640b0d16bb33ad1ee31df2c7e1d1ab0d035fa60",
+    "archiveBytes": 473760675,
+    "license": "CC-BY-3.0 (included license.txt); publisher page also offers CC-BY-4.0",
+    "attribution": "Car by Artec 3D \u2014 https://www.artec3d.com/3d-models/car",
+    "changes": "Reduced scan mesh and resized PBR maps; transformed to meters and ground-centered. Original photographic wrap and scan detail retained."
+  },
+  "metersPerUnit": 0.001,
+  "headingDegrees": 0,
+  "targetTriangles": 50000,
+  "textureMaxSize": 2048,
+  "clearcoat": 0
+}

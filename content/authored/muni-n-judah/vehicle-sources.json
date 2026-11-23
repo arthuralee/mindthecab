@@ -88,6 +88,40 @@
         0.13,
         1
       ]
+    },
+    {
+      "id": "photo-car",
+      "file": "photo-car.glb",
+      "sha256": "7ab5386fd45a02490c2149880a75694514247b5314903d9356d9caf8782e2809",
+      "bytes": 33083592,
+      "url": "https://cdn.artec3d.com/content-hub-3dmodels/car_pbr.zip?VersionId=1Lp6IRqf206Efx79y89CEUesGyliWR7S",
+      "author": "Artec Group inc. / Artec 3D",
+      "license": "CC-BY-3.0 \u2014 https://creativecommons.org/licenses/by/3.0/",
+      "sourcePage": "https://www.artec3d.com/3d-models/car",
+      "lod": 0,
+      "sourceTriangles": 49999,
+      "paintNames": [],
+      "paintColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "codec": "plain-glb",
+      "scale": 1.0525396344059355,
+      "preparation": {
+        "file": "scanned-car-preparation.json",
+        "sha256": "092b907ad3443e6a5c0b5368d7b9082330a69a9069467e53093c1a490a573e9a",
+        "bytes": 3272
+      },
+      "licenseFile": {
+        "file": "scanned-car-license.txt",
+        "sha256": "4211d679dceb5d5e7d11541db839c2cbafcd7a5fa746c903da36b30c369178cc",
+        "bytes": 17471
+      },
+      "description": "Single photographic BMW i8 scan study. Pinned GLB is a local derivative of the original Artec OBJ/photogrammetric PBR maps; original inputs and reduction recorded in preparation report. Scaled to nominal 4.689 m full length. Advertising wrap retained. Not a verified SF parked vehicle or complete replacement fleet.",
+      "rotationYRadians": 3.141592653589793,
+      "textureEncoding": "png8"
     }
   ],
   "glass": {

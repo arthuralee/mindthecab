@@ -6,9 +6,10 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {pinnedRead,localRead,sha256,savedName,type Pin} from '../content/saved-inputs';
+import {sharp} from '../f-remaster/surfaces';
 import {RGBE_ReadHeader,RGBE_ReadPixels} from '@babylonjs/core/Misc/HighDynamicRange/hdr.js';
 import {encodeEnvironment,cubeDirection} from '../remaster/encode-environment';
-interface ModelSource extends Pin {id:string;file:string;url:string;author:string;license:string;sourcePage:string;lod:number;sourceTriangles:number;paintNames:string[];paintColor:number[]}
+interface ModelSource extends Pin {id:string;file:string;url:string;author:string;license:string;sourcePage:string;lod:number;sourceTriangles:number;paintNames:string[];paintColor:number[];codec?:'plain-glb';scale?:number;rotationYRadians?:number;textureEncoding?:'png8';preparation?:Pin&{file:string};licenseFile?:Pin&{file:string}}
 interface PropPlan {schemaVersion:1;models:ModelSource[];glass:{names:string[];color:number[];metallic:number;roughness:number;treatment:string};environment:Pin&{file:string;size:number;samples:number;exposure:number;author:string;sourcePage:string;url:string;license:string}}
 export interface PreparedProp {id:string;document:string;source:ModelSource;triangles:number;primitives:number;bounds:{min:number[];max:number[]};files:({name:string}&Pin)[]}
 export interface PropReport {schemaVersion:1;models:PreparedProp[];environment:{name:string}&Pin;files:({name:string}&Pin)[];[key:string]:unknown}
@@ -23,8 +24,12 @@ export async function prepareStaticProps(inputRoot:string,planFile:string,output
  mkdirSync(output);const files:({name:string}&Pin)[]=[],models:PreparedProp[]=[],pin=(name:string)=>{const bytes=localRead(output,name),row={name,sha256:sha256(bytes),bytes:bytes.length};files.push(row);return row;};
  for(const source of plan.models){
   const folder=path.join(output,source.id);mkdirSync(folder);const decoded=path.join(folder,'decoded.glb');
-  execFileSync(path.join(runtime,'node_modules/.bin/gltf-transform'),['ktxdecompress',path.resolve(inputRoot,source.file),path.resolve(decoded)],{env:{...process.env,PATH:path.resolve(ktxDirectory)+path.delimiter+process.env.PATH},stdio:'pipe',timeout:120000});
+  for(const [key,name] of [['preparation','SOURCE-PREPARATION.json'],['licenseFile','SOURCE-LICENSE.txt']] as const){const input=source[key];if(input){writeFileSync(path.join(folder,name),pinnedRead(inputRoot,input.file,input));}}
+  if(source.codec==='plain-glb')writeFileSync(decoded,pinnedRead(inputRoot,source.file,source));else execFileSync(path.join(runtime,'node_modules/.bin/gltf-transform'),['ktxdecompress',path.resolve(inputRoot,source.file),path.resolve(decoded)],{env:{...process.env,PATH:path.resolve(ktxDirectory)+path.delimiter+process.env.PATH},stdio:'pipe',timeout:120000});
   const doc=await io.read(decoded),root=doc.getRoot();assert(!root.listAnimations().length&&!root.listSkins().length,'Review animated source before static preparation');
+  if(source.rotationYRadians!==undefined){const a=source.rotationYRadians;assert(Number.isFinite(a),'Invalid source orientation');for(const scene of root.listScenes()){const children=scene.listChildren(),wrapper=doc.createNode('authored source orientation').setRotation([0,Math.sin(a/2),0,Math.cos(a/2)]);for(const node of children){scene.removeChild(node);wrapper.addChild(node);}scene.addChild(wrapper);}}
+  if(source.textureEncoding==='png8')for(const texture of root.listTextures()){const bytes=texture.getImage();if(bytes&&texture.getMimeType()==='image/png')texture.setImage(await sharp(bytes).png().toBuffer());}
+  if(source.scale!==undefined){const scale=source.scale;assert(Number.isFinite(scale)&&scale>0,'Invalid prop scale');for(const scene of root.listScenes())for(const node of scene.listChildren())node.setScale(node.getScale().map((v:number)=>v*scale));}
   for(const material of root.listMaterials()){
    if(source.paintNames.includes(material.getName()))material.setBaseColorFactor(source.paintColor).setMetallicFactor(.35).setRoughnessFactor(.27);
    if(plan.glass.names.includes(material.getName())){material.getExtension('KHR_materials_transmission')?.dispose();material.setBaseColorFactor(plan.glass.color).setAlphaMode('OPAQUE').setMetallicFactor(plan.glass.metallic).setRoughnessFactor(plan.glass.roughness);}
@@ -48,7 +53,7 @@ export async function prepareStaticProps(inputRoot:string,planFile:string,output
   for(let k=0;k<3;k++)bytes.writeFloatLE(sky[at+k]*plan.environment.exposure,(y*size+x)*16+k*4);bytes.writeFloatLE(1,(y*size+x)*16+12);
  }writeFileSync(path.join(radiance,`probe-${face}.rgba32f`),bytes);pin(`radiance/probe-${face}.rgba32f`);}
  writeFileSync(path.join(output,'overcast.env'),await encodeEnvironment(radiance,size,plan.environment.samples));const environment=pin('overcast.env');
- const credits=plan.models.map(m=>`${m.id}: ${m.author}, ${m.sourcePage}, ${m.license}; source ${m.url}. Static derivative: decoded, ground-centered, material-adjusted and batched; source geometry retained.`).join('\n');writeFileSync(path.join(output,'CREDITS.txt'),credits+`\nReflection: ${plan.environment.author}, ${plan.environment.sourcePage}, ${plan.environment.license}; source ${plan.environment.url}. Exposure-adjusted and convolved offline.\n`);pin('CREDITS.txt');
+ const credits=plan.models.map(m=>`${m.id}: ${m.author}, ${m.sourcePage}, ${m.license}; source ${m.url}. Static derivative: decoded, ground-centered, material-adjusted and batched; prepared geometry retained; any earlier scan reduction is recorded separately.`).join('\n');writeFileSync(path.join(output,'CREDITS.txt'),credits+`\nReflection: ${plan.environment.author}, ${plan.environment.sourcePage}, ${plan.environment.license}; source ${plan.environment.url}. Exposure-adjusted and convolved offline.\n`);pin('CREDITS.txt');
  const report:PropReport={schemaVersion:1,models,environment,files,planSha256:sha256(planBytes),toolSha256:sha256(readFileSync(new URL(import.meta.url))),node:process.version,gltfTransform:JSON.parse(readFileSync(path.join(runtime,'node_modules/@gltf-transform/cli/package.json'),'utf8')).version,ktx:execFileSync(path.join(ktxDirectory,'ktx'),['--version'],{encoding:'utf8'}).trim(),materialTreatment:plan.glass.treatment,environmentSource:plan.environment,environmentTreatment:'Pinned photographic urban HDR radiance, exposure-adjusted, resampled to a static cube and GGX-convolved offline. Generic London street reflection, not an SF capture or live reflection. Diffuse irradiance suppressed.',status:'awaiting-user-visual-review'};
  for(const source of plan.models)pinnedRead(inputRoot,source.file,source);
  writeFileSync(path.join(output,'prepared.json'),json(report));return {output,preparedSha256:sha256(readFileSync(path.join(output,'prepared.json'))),models:models.map(m=>({id:m.id,triangles:m.triangles,primitives:m.primitives,bounds:m.bounds}))};
@@ -57,7 +62,8 @@ export function loadStaticProps(directory:string,policyBytes:Buffer){
  const policy=JSON.parse(policyBytes.toString()),reportBytes=localRead(directory,'prepared.json');assert(policy.schemaVersion===1&&policy.preparedSha256===sha256(reportBytes),'Changed prepared prop report');const report=JSON.parse(reportBytes.toString()) as PropReport;
  assert(report.schemaVersion===1&&Array.isArray(report.models)&&report.models.length&&Array.isArray(policy.mix)&&policy.mix.length,'Invalid prepared prop bundle');
  const pins=new Map<string,Pin>();for(const p of report.files){savedName(p.name);assert(!pins.has(p.name),'Duplicate prop file');pinnedRead(directory,p.name,p);pins.set(p.name,p);}
- const ids=new Set(report.models.map(m=>m.id));assert(ids.size===report.models.length&&policy.mix.every((id:string)=>ids.has(id)),'Invalid prop selection');
+ const ids=new Set(report.models.map(m=>m.id));assert(ids.size===report.models.length&&[...policy.mix,...Object.values(policy.placementOverrides??{})].every(id=>typeof id==='string'&&ids.has(id)),'Invalid prop selection');
+ for(const id of Object.keys(policy.placementOverrides??{}))assert(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(id),'Invalid prop placement override');
  for(const model of report.models){assert(/^[a-z][a-z0-9-]*$/.test(model.id),'Unsafe prop identity');const g=JSON.parse(pinnedRead(directory,model.document,pins.get(model.document)).toString());assert(!g.animations?.length&&!g.skins?.length,'Unexpected dynamic prop');for(const resource of [...g.buffers??[],...g.images??[]]){savedName(resource.uri);const name=path.posix.join(path.posix.dirname(model.document),resource.uri);assert(model.files.some(p=>p.name===name),'Unowned prop dependency');pinnedRead(directory,name,pins.get(name));}}
  return {policy,report,reportBytes,pins,read:(name:string)=>pinnedRead(directory,name,pins.get(name))};
 }

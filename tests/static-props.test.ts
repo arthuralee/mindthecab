@@ -27,3 +27,10 @@ it('rejects dependency traversal and symlinks rather than substituting a placeho
   rmSync(model);symlinkSync(path.join(b.root,'CREDITS.txt'),model);expect(()=>loadStaticProps(b.root,b.policyBytes())).toThrow('Symlink');
  }finally{rmSync(b.root,{recursive:true,force:true});}
 });
+
+it('validates a single-prop study override against the same pinned model set',()=>{
+ const b=bundle();try{
+  const policy={...b.policy,placementOverrides:{'parked-vehicle-7':'sedan'}};expect(loadStaticProps(b.root,Buffer.from(JSON.stringify(policy))).policy.placementOverrides['parked-vehicle-7']).toBe('sedan');
+  policy.placementOverrides['parked-vehicle-7']='missing';expect(()=>loadStaticProps(b.root,Buffer.from(JSON.stringify(policy)))).toThrow('selection');
+ }finally{rmSync(b.root,{recursive:true,force:true});}
+});

@@ -49,3 +49,8 @@ These bounded steady-state measurements show the cost on this machine and do not
 Typechecking passes. Eleven focused tests pass across authored route replay/package guards, saved-prop dependency integrity/traversal/symlink refusal, recorded train sound and geometry finishing. No application files changed, so no application fixture/browser regression is claimed for this content-only fix. The private evidence includes `verification.json`, matching `before-176.png` / `after-176.png`, close views, ordinary cab captures and performance JSON.
 
 The reusable preparation/assembly workflow is documented in [the authoring guide](../../tools/muni-n-judah/README.md#saved-vehicle-prototypes). Source binaries, decoded models, generated reflection maps and screenshots remain ignored. They are authoritative saved assets, not promised regeneration from prose. Visual review must reject conspicuous unfinished props before handoff even when geometry verification and performance pass.
+
+
+## Rejected visual result
+
+Arthur rejected this replacement as still looking terrible. This report’s passing package/driving/frame checks did not establish visual quality. The four flat-color models remain rejected for close-range photorealism. See [the subsequent one-car photographic study](muni-n-judah-photographic-car-study.md) for the next concrete test; it does not claim a completed fleet fix.

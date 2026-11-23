@@ -1,12 +1,15 @@
 {
   "schemaVersion": 1,
-  "preparedSha256": "58b886b7b7ecbaf013141533e06609e6641f9cc0dadc9d21a9635d35d9b824fa",
+  "preparedSha256": "28a8342a51a99b2424a393e66b1200db484831be026b1f1757c26a0b9b4ae20f",
   "mix": [
     "sedan",
     "suv",
     "hatchback",
     "pickup"
   ],
-  "status": "awaiting-user-visual-review",
-  "description": "Replace all 42 visual-scene placeholder cars with four pinned CC0 vehicle prototypes. Saved material treatment uses reflective opaque tinted glazing and parked lights off; no live refraction or probes."
+  "status": "single-photographic-prop-study-awaiting-visual-review",
+  "description": "Photographic car study: replace only parked-vehicle-7 at 194 m with a reduced Artec BMW i8 scan and its photographic PBR maps. Original advertising wrap retained. The other 41 generic vehicles remain rejected for close-range photorealism; this is not a completed fleet fix.",
+  "placementOverrides": {
+    "parked-vehicle-7": "photo-car"
+  }
 }
