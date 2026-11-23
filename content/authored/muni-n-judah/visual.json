@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "contextSha256": "5101954674c1f8e99a95dad4957654c889087ec7b0850d1ba961545881e80d88",
+  "planSha256": "5fc7e46063b11d2f75a81313265066734e478cd02c098111c2a4c9bcc11ce401",
+  "status": "awaiting-user-visual-review",
+  "method": "DataSF footprints, building heights, five-foot contours, active street centerlines and deduplicated street-tree inventory; authored photographic facade/foliage treatments.",
+  "sources": [
+    {
+      "url": "https://data.sf.gov/d/ynuv-fyni",
+      "use": "SF16 footprints and median building heights"
+    },
+    {
+      "url": "https://data.sf.gov/d/6d73-6c4f",
+      "use": "Five-foot contours, converted to meters for relative relief"
+    },
+    {
+      "url": "https://data.sf.gov/d/3psu-pn9h",
+      "use": "Active street centerlines and cross streets"
+    },
+    {
+      "url": "https://data.sf.gov/d/tkzw-k3nq",
+      "use": "Current street tree locations and species"
+    }
+  ],
+  "referenceImages": [
+    {
+      "url": "https://ktransit.com/transit/NAmerica/uscalifornia/sanfrancisco/muni/metro/Photos/sfo-lr-N-SunsetE-121514-03.jpg",
+      "sha256": "3f21def530d47f39cfe6f5a5451f02e9c11c76579d31fb2770e13c3c738426d3",
+      "use": "Terracotta east portal, cut walls and fencing; reference only, not redistributed."
+    },
+    {
+      "url": "https://www.sfmta.com/sites/default/files/pictures/120723_049_SunsetTunnel.jpg",
+      "sha256": "0558716a0b00cd3e5896cf136e199e8ea98b2b8ed0995426f88cbca827357629",
+      "use": "Cream west portal, molded panels and date inscription; reference only."
+    }
+  ],
+  "limitations": [
+    "The retained railway uses rounded SFMTA anchors; GIS placement has local offset and clearances are guarded rather than claimed surveyed.",
+    "Terrain is smoothed contour interpolation tied to the retained track datum, not a railway grade resurvey.",
+    "Footprint outlines and median heights are data-derived; facade identities, architectural detail and supplemental park foliage are interpretations.",
+    "Traffic is static. Photographic tree cutouts are crossed planes. No claim of photogrammetry or exact reconstruction of each address."
+  ]
+}

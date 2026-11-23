@@ -9,7 +9,8 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Serve the tiny isolated development library | `npm run dev:fixture`; see [cloud development](../docs/cloud-development.md) |
 | Prepare dependencies and verify cloud development | `bash tools/cloud/setup.sh` |
 | Rebuild the saved development fixture into a fresh root | `node --import tsx tools/fixtures/build.ts <source-directory> <new-public-root>` |
-| Author an original N Judah/Siemens preview into a fresh isolated library | `node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory]`; see [original route authoring](muni-n-judah/README.md) |
+| Author an original N Judah/Siemens preview into a fresh isolated library | `node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory] [saved-city-context.json]`; see [original route authoring](muni-n-judah/README.md) |
+| Prepare bounded DataSF context for an authored alignment | `node --import tsx tools/authored/city-context.ts <extract-directory> <authored-plan.json> <new-context.json>`; [inputs and visual candidate assembly](muni-n-judah/README.md#city-data-visual-refinement) |
 | Extract downloads, preserving source identities | `python3 tools/extract-bve-library.py --help` |
 | Audit source route syntax | `python3 tools/audit-bve-routes.py <source-library> --output <new-report.json>` |
 | Convert, publish and verify saved imports | `npm run bulk:convert`, `bulk:publish`, `bulk:verify`; see [bulk guidance](bulk/README.md) |
@@ -88,6 +89,7 @@ The baker splits static target surfaces from the lighting context, unwraps one a
 
 | Module | Responsibility |
 | --- | --- |
+| `authored/finish-geometry.ts` | Linear RGBA8 vertex illumination, exact attribute-tuple welding and 16-bit indices for authored static glTF; triangle-stream/UV/normal preservation tests in `tests/authored-geometry-finish.test.ts` |
 | `content/saved-inputs.ts` | Confined saved-file reads, hashes, pin validation and typed cab-control validation |
 | `content/package.ts`, `families.ts`, `verify.ts` | Canonical owner assembly, reconciled publication and closure verification |
 | `remaster/railProfiles.ts` | Append rail head/web/foot detail to source glTF quads while retaining original geometry |

@@ -36,6 +36,21 @@ This needs FFmpeg and the existing FLAC encoder dependencies. Packaging only ver
 
 ## Review and evidence
 
+### City-data visual refinement
+
+The visual refinement uses a separate `materials-visual.json` and `visual.json`, retaining the earlier material manifest and saved candidates. Download bounded DataSF JSON extracts into an explicit private research directory: building footprints/median heights (`ynuv-fyni`, spatial field `shape`), five-foot contours (`6d73-6c4f`, `the_geom`), active street centerlines (`3psu-pn9h`, `line`) and current street trees (`tkzw-k3nq`, latitude/longitude). The worked extract covers longitude −122.456…−122.427, latitude 37.764…37.771. Preserve request URLs, raw bytes and metadata; do not assume the older archived tree feed is current.
+
+```sh
+node --import tsx tools/authored/city-context.ts reference-content/muni-n-judah/research-visual-2026-11-23 content/authored/muni-n-judah/plan.json reference-content/muni-n-judah/new-city-context.json
+node --import tsx tools/muni-n-judah/build.ts content/authored/muni-n-judah reference-content/muni-n-judah/new-visual-candidate reference-content/muni-n-judah/materials-visual-v1 reference-content/muni-n-judah/audio-v1 reference-content/muni-n-judah/research-visual-2026-11-23/city-context.json
+```
+
+Preparation projects source coordinates into the retained track frame and records source hashes. `visual.json` pins the exact prepared context and alignment plan. A changed context requires an explicit new policy/candidate; assembly never fetches or rebuilds it. The scene uses footprint outlines and median heights, continuous facade projection over bay faces, photographic foliage cards, contour-derived surrounding relief, cross-street openings and distinct reference-guided portals. Rounded railway anchors require local building clearance adjustments; relative scenery relief is tied to the retained railway datum. These are authored interpretations rather than a surveyed digital twin.
+
+`visualScene.ts` creates the Muni-specific scene recipes. `tools/authored/finish-geometry.ts` is reusable: it bakes optional linear RGB attenuation into normalized RGBA8 `COLOR_0`, welds exact attribute tuples and uses 16-bit indices where possible. It preserves UV/normal discontinuities and indexed triangle order; it does not quantize positions. Material batching, masked foliage, opaque receiver shading and compact static geometry keep the new depth/detail out of per-frame authoring work. Warm tunnel bands and vehicle/base contact shade are artistic approximations. Check performance with foreground inspector measurements and motion separately.
+
+Saved new images under `materials-visual-v1/` are built-in ImageGen outputs; exact prompts, actual dimensions and hashes are in `materials-visual.json`. They include facade/shop atlases, foliage with true alpha, ballast, grass and sky; earlier cab/asphalt/concrete/siding are retained. Online portal photographs guide geometry and colors and are not redistributed as textures. See [visual refinement evidence](../../docs/reports/muni-n-judah-visual-refinement.md) for the selected candidate, measurements and limits.
+
 Use the existing route capture tool with a running isolated preview:
 
 ```sh

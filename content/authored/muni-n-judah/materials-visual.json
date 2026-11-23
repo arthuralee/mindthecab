@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "tool": "Built-in image_gen.imagegen",
+  "status": "Saved photographic material candidates; user visual acceptance pending",
+  "generatedOn": "2026-10-27",
+  "textures": [
+    {
+      "id": "asphalt",
+      "file": "asphalt.png",
+      "sha256": "b31e811573fa3d6fd45fb34902821fa0981e836627f64863daed753078e79158",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless base-color surface texture for a real-time San Francisco street-running light rail simulator. Primary request: a flat orthographic photographic material scan of worn charcoal-grey urban asphalt, fine exposed aggregate, subtle old repair variation and faint hairline cracks. Entire square is only asphalt. Neutral diffuse overcast lighting, no directional shadows, no baked highlights, no perspective, no street markings, no rails, no objects, no text or borders. Restrained medium-dark grey, not nearly black. Tile seamlessly at all four edges. Material scale: approximately 4 meters square. Output a square 1024px texture. This will be applied to authored 3D street geometry, not used as a scene illustration."
+    },
+    {
+      "id": "siding",
+      "file": "siding.png",
+      "sha256": "e7d7e4f03f9556e3587e519b386da3fc57f39667fa7ebc74b7b38c4d04f4651a",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless photographic base-color material for the exterior walls of San Francisco Victorian row houses in a railway simulator. Generate a square straight-on orthographic scan of lightly weathered pale warm ivory painted horizontal narrow wooden clapboard siding, fine real paint grain and modest grime at overlapping board lips. Approximately 4 meters of wall across with about 36 narrow courses vertically. Soft uniform overcast illumination, no directional shadows. ONLY siding, no windows, doors, trim, decorations, text, roof or objects. Absolutely flat elevation and seamless on all four edges. Natural restrained photographic realism, not a drawing or stylized render. Square 1024px. This texture will be tinted subtly and mapped to dimensionally authored houses with separate bay windows."
+    },
+    {
+      "id": "concrete",
+      "file": "concrete.png",
+      "sha256": "7be61be0d23188a2bf8da74dd8493e1d8d70222dead1182077c8bd74af11ed1d",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless base-color surface texture for a real-time San Francisco Sunset Tunnel and sidewalk material. Generate a square orthographic photographic scan of aged warm-grey concrete, fine aggregate, subtle water stains, small pores, faint irregular hairline cracks, believable 1920s concrete surface maintained in modern times. Medium grey diffuse value with low contrast, not dark. ONLY concrete, no masonry courses, signs, rails, dramatic damage, text, people, objects or perspective. Uniform diffuse lighting without directional shadows or highlights. Seamless at every edge. Material scale approximately 3 meters square. Square 1024px texture to be applied on actual curved tunnel geometry."
+    },
+    {
+      "id": "cab",
+      "file": "cab.png",
+      "sha256": "85e862d73dbaa0b55f3c4821b4ac709bf3320202e9e0b5ca3479d38d2009a2ea",
+      "reference": "SFCTA February 2020 packet PDF page 97, Exhibits 19/20; reference for equipment, not exact measured geometry.",
+      "prompt": "Transform the two cab photographs on the supplied reference document page into a new full-width photorealistic driver-eye cab panel asset for a San Francisco Muni Siemens LRV4 simulator. The document page is REFERENCE FOR EQUIPMENT ONLY: discard all page layout, captions, white margins and paragraphs. Reconstruct the modern Siemens cab from its actual grey wraparound console, left-hand grey T master controller, dark central console display to the left of a red emergency mushroom, and a smaller grey keypad/radio panel to the right. This is a modern tram cab, NO steering wheel, NO analog pressure or speed gauges, NO subway-style old black desk. Natural worn molded grey plastic, rubber window seals, real screws, believable photographic grain, softly lit overcast daylight. Camera centered at the seated operator's eye, looking straight forward with very slight downward tilt; symmetrical broad windshield and slim grey pillars at far sides. Console occupies only the LOWER 28 percent of the image. The UPPER 72 percent must be a genuinely transparent windshield opening, with alpha=0, so a live 3D world will be visible through it. No scenery, no opaque glass, no reflection or white fill in that opening. Main windshield extends almost full width. Keep all equipment below the window sill. Main rectangular screen is dark inactive navy with room for a later live digital-speed overlay, no baked speed numbers. Subtle authentic buttons and small labels, no large invented titles. No hands or people. Output a wide high-resolution 1536x1024 RGBA PNG, transparent background. Photographic cab art to layer over a game, not a rendered scene or an illustrated concept."
+    },
+    {
+      "id": "facades-detailed",
+      "file": "facades-detailed.png",
+      "sha256": "3af386d4f75516d059f165d15e2ee8c8c7c3e41127c7b85b1fe952aa6458fc26",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: photorealistic-natural. Asset type: high-resolution rectified building facade texture atlas for an actual 3D San Francisco N Judah driving simulator. Create exactly SIX complete distinct Victorian and Edwardian facades in a strict 3-column by 2-row equal grid, each cell exactly one third width and one half height. Every cell filled flush with a straight-on photographic elevation of one narrow 3-storey residential building, from sidewalk at cell bottom to cornice at cell top. Authentic Duboce Triangle/Cole Valley details: realistic projecting bay windows, ornate painted wooden cornices, sash windows with muted sky reflections, varied wood siding and plaster, recessed doors and garages on bottom floor, detailed trim and modest aging. Top row sage green, cream, dusty blue. Bottom row ochre taupe, warm grey, muted burgundy. Buildings have different window rhythms, not palette swaps. Each cell contains entire separate building front, no margins or gaps. Orthographic elevation, no perspective, no sides or roof view. Soft overcast natural exposure, realistic dark window recesses and subtle self shadow, high photographic material detail. No sky, no people, no cars, no trees, no street foreground, no typography, no watermark, no gutters or borders. Photographic asset rather than illustrated game render. Output landscape PNG, as high resolution as possible, ideally 3072x2048."
+    },
+    {
+      "id": "foliage",
+      "file": "foliage.png",
+      "sha256": "5eded61b268572781b0804c5fde131a27d07736d5a7c24c1ec411aa94a9da584",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: photorealistic-natural. Asset type: RGBA foliage cutout atlas for 3D San Francisco street scenery. Exactly TWO full mature urban broadleaf trees arranged side by side, each centered in its own equal half of a wide landscape canvas. Left a dense California evergreen ficus with irregular rounded crown, right a tall mature eucalyptus with branching asymmetrical airy crown. Photographic realism: thousands of distinguishable small natural leaves in muted deep olive and sage, finely branching limbs, believable textured trunks; no polygonal blobs. Trees from ground line at bottom to crown near top. Each entire tree isolated, no branches touching any edge or each other. Soft overcast daylight, dark inner foliage and subtle natural light/shadow depth. True alpha transparent background through sky gaps, around foliage and under trees. Absolutely no landscape, no ground patch, no sky, no grass, no people, no text, no border, no baked rectangular backdrop, no studio white. These will be applied as alpha-tested multi-angle trees alongside a train route. Output 1536x1024 or higher landscape PNG with true transparency."
+    },
+    {
+      "id": "ballast",
+      "file": "ballast.png",
+      "sha256": "f1251633f0c5bb53bf02fdf402e99eb3082363f2d205d1c9add1cd0da287a0b3",
+      "width": 1254,
+      "height": 1254,
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless railway ballast base-color texture for a real-time San Francisco Sunset Tunnel route. A flat orthographic photographic scan of worn grey angular crushed railway ballast, 3 to 6 cm stones, with occasional dark oily staining, fine grit, subtle green moss and sparse tiny weeds. Full square only stone material. Soft diffuse uniform light, no directional shadows, no perspective, no rails, no sleepers, no objects, no text, no border. Physically believable mid grey with enough small-scale contrast to read individual stones, no extreme black or white. Tile seamlessly on all sides. Material covers about 2 meters square. High-resolution PNG."
+    },
+    {
+      "id": "grass",
+      "file": "grass.png",
+      "sha256": "67bba0ceff6d795e99341c6efe27d11d7be628dc759120254b74f34fcf6700f0",
+      "width": 1254,
+      "height": 1254,
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless base-color grass material scan for a San Francisco park in a 3D train simulator. Flat orthographic straight-down photograph of closely mown mixed coastal park grass, olive and sage green blades, subtle dry straw patches, tiny leaves, natural irregularity. Entire square only grass. Covers four meters square. Soft uniform overcast illumination; no directional shadows, no perspective, no horizon, no objects, no flowers, no people, no border, no text. Real photographed fine texture, no illustrated strokes or synthetic repeating shapes. Seamless on all edges. High resolution square PNG."
+    },
+    {
+      "id": "sky",
+      "file": "sky.png",
+      "sha256": "260e57bd4cbb8dccb0dd2a0aa5a6070ca6be52a4627b79ddea26697a130cb1d7",
+      "width": 2172,
+      "height": 724,
+      "prompt": "Use case: photorealistic-natural. Asset type: 360-degree horizontally seamless sky panorama texture for San Francisco outdoor train simulation. Wide 3:1 landscape PNG photograph of a bright marine-layer sky breaking up, soft off-white and pale grey stratocumulus with gentle blue-grey openings toward the upper part. Diffuse late morning light, understated natural dynamic range, no dramatic storm, no glaring sun or hot highlights. Lower half lighter hazy pearl grey at horizon, upper half faint cool pale blue with complex delicate cloud structure. Only sky throughout entire image, no land, no ocean, no city, no skyline, no objects, no text. Left and right edges must blend seamlessly when repeated horizontally on a cylindrical backdrop. Photographic and restrained, not a painting. High-resolution landscape 3072x1024 if possible."
+    },
+    {
+      "id": "shops",
+      "file": "shops.png",
+      "sha256": "1db5c5c7783fb7690f91ac04005946d0383686bdc7028517c799d3fdf290ef06",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: photorealistic-natural. Asset type: rectified commercial facade texture atlas for San Francisco Cole Valley in a 3D train simulator. Exactly TWO complete different narrow three-story Edwardian mixed-use buildings, equal halves side by side. Each front fills one half edge to edge from sidewalk at bottom to ornate cornice at top. Left building pale warm cream clapboard with white projecting bay windows on upper two floors, ground floor a real-looking neighborhood cafe: burgundy fabric awning, dark timber framed glass storefront and inset doorway, subtle interior tables visible through windows. Right building muted sage grey stucco with white bay windows on upper floors, ground floor corner grocery with charcoal awning, warm interior shelving and a dark green framed glass entrance. Do NOT bake readable store names or any text; signage will be authored separately. Perfect straight-on orthographic architectural photographic elevation, no perspective or sides, realistic paint grain, carved brackets, reflections and soft self-shadow under bays and awnings. Overcast natural daylight. No sky, road, foreground, people, trees, cars, borders or gutters. Both buildings align at same ground/cornice lines. Asset only, not a rendered street. Landscape high resolution PNG."
+    }
+  ]
+}

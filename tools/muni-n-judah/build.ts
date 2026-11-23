@@ -10,6 +10,9 @@ import {sampleImportedTrack} from '../../src/import/track';
 import {parseTrainDat} from '../../src/import/train';
 import {photoCabPanel,type PhotoCabLayout} from './photoCab';
 import {loadRecordedTrainAudio} from '../content/recorded-train-audio';
+import {buildVisualScene} from './visualScene';
+import type {CityContext} from '../authored/city-context';
+import {finishAuthoredGeometry,type VertexShade} from '../authored/finish-geometry';
 import type {LegacyMesh,MeshMaterial} from '../../src/import/b3d';
 import type {ImportedAsset,ImportedService,ImportedStop} from '../../src/content/imported';
 import type {CabDeliveryManifest,SavedCabControl} from '../../src/content/delivery';
@@ -27,21 +30,21 @@ export interface AuthoringPlan {
 const basePalette={road:material(.28,.29,.30),concrete:material(.65,.64,.59),edge:material(.89,.70,.24),rail:material(.48,.50,.51),groove:material(.10,.11,.11),ballast:material(.33,.31,.28),wood:material(.30,.25,.19),white:material(.88,.86,.79),trim:material(.78,.75,.67),glass:material(.22,.32,.35),red:material(.61,.17,.13),black:material(.08,.10,.11),green:material(.19,.28,.17),grass:material(.38,.44,.27),bark:material(.32,.28,.21),leaf:material(.22,.32,.19),tunnel:material(.26,.25,.23),lamp:material(.76,.75,.62)};
 const houseColors=[[.65,.68,.64],[.72,.64,.53],[.57,.64,.64],[.66,.56,.52],[.77,.72,.60],[.64,.67,.58]];
 
-export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,materialDirectory?:string,audioDirectory?:string) {
+export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,materialDirectory?:string,audioDirectory?:string,cityContextFile?:string) {
  const source=path.resolve(sourceDirectory),output=path.resolve(outputDirectory),planBytes=readFileSync(path.join(source,'plan.json')),referencesBytes=readFileSync(path.join(source,'references.json'));
  const p=JSON.parse(planBytes.toString()) as AuthoringPlan;
  if(p.schemaVersion!==1||[p.id,p.trainId].some(id=>!/^[a-z0-9][a-z0-9-]*$/.test(id)))throw Error('Invalid authoring identity');
  const alignment=authoredAlignment(p.waypoints,p.blockMeters,p.tunnel),{geometry,length}=alignment,t=alignment.tunnel;
  if(p.stops.length<2||p.stops.some(s=>!Number.isFinite(s.dwellSeconds)||s.dwellSeconds<0))throw Error('Invalid authored stops');
  const repository=fileURLToPath(new URL('../../',import.meta.url));
- const inputs=['tools/muni-n-judah/build.ts','tools/muni-n-judah/photoCab.ts','tools/content/recorded-train-audio.ts','tools/c341-remaster/art.ts','tools/authored/geometry.ts','tools/authored/alignment.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/track.ts','src/import/train.ts','src/import/png.ts'];
+ const inputs=['tools/muni-n-judah/build.ts','tools/muni-n-judah/photoCab.ts','tools/muni-n-judah/visualScene.ts','tools/authored/city-context.ts','tools/authored/finish-geometry.ts','tools/remaster/railProfiles.ts','tools/content/recorded-train-audio.ts','tools/c341-remaster/art.ts','tools/authored/geometry.ts','tools/authored/alignment.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/track.ts','src/import/train.ts','src/import/png.ts'];
  const sources=[{path:'plan.json',sha256:sha(planBytes)},{path:'references.json',sha256:sha(referencesBytes)},...inputs.map(file=>({path:file,sha256:sha(readFileSync(path.join(repository,file)))}))];
  const materialInputs=materialDirectory?(()=>{
-  const root=realpathSync(materialDirectory),manifest=readFileSync(path.join(source,'materials.json')),doc=JSON.parse(manifest.toString());
+  const root=realpathSync(materialDirectory),manifest=readFileSync(path.join(source,cityContextFile?'materials-visual.json':'materials.json')),doc=JSON.parse(manifest.toString());
   if(doc.schemaVersion!==1||!Array.isArray(doc.textures))throw Error('Invalid saved material manifest');
-  sources.push({path:'materials.json',sha256:sha(manifest)});
+  sources.push({path:cityContextFile?'materials-visual.json':'materials.json',sha256:sha(manifest)});
   return doc.textures.map((texture:{id:string;file:string;sha256:string})=>{
-   if(!['asphalt','siding','concrete','facades','cab'].includes(texture.id)||!/^[a-z0-9-]+\.png$/.test(texture.file))throw Error('Invalid saved texture identity');
+   if(!['asphalt','siding','concrete','facades','cab','facades-detailed','foliage','ballast','grass','sky','shops'].includes(texture.id)||!/^[a-z0-9-]+\.png$/.test(texture.file))throw Error('Invalid saved texture identity');
    const file=realpathSync(path.join(root,texture.file));if(!file.startsWith(root+path.sep))throw Error('Escaped texture input');
    const bytes=readFileSync(file);if(sha(bytes)!==texture.sha256)throw Error('Changed saved material '+texture.id);
    if(!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Expected PNG material');
@@ -54,8 +57,10 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  if(photoLayoutBytes)sources.push({path:'cab-layout.json',sha256:sha(photoLayoutBytes)});
  const audioPolicyBytes=audioDirectory?readFileSync(path.join(source,'audio.json')):undefined;
  const recorded=audioDirectory?loadRecordedTrainAudio(audioDirectory,audioPolicyBytes!):undefined;
+ const cityBytes=cityContextFile?readFileSync(cityContextFile):undefined,city=cityBytes?JSON.parse(cityBytes.toString()) as CityContext:undefined;
+ if(city){const policyBytes=readFileSync(path.join(source,'visual.json')),policy=JSON.parse(policyBytes.toString());if(city.schemaVersion!==1||policy.contextSha256!==sha(cityBytes!)||policy.planSha256!==sha(planBytes)||['facades-detailed','foliage','ballast','grass','sky','shops'].some(id=>!materialInputs.find(m=>m.id===id)))throw Error('Changed or incomplete city visual inputs');sources.push({path:'city-context.json',sha256:sha(cityBytes!)},{path:'visual.json',sha256:sha(policyBytes)});}
  if(recorded){sources.push({path:'audio.json',sha256:sha(audioPolicyBytes!)},...recorded.sources);if(recorded.policy.routeAnchors?.tunnelStartMeters!==t.startMeters||recorded.policy.routeAnchors?.tunnelEndMeters!==t.endMeters)throw Error('Recorded route acoustics need updated tunnel anchors');}
- const review:Record<string,string>={...p.review,audio:recorded?.policy.description??p.review.audio};
+ const review:Record<string,string>={...p.review,audio:recorded?.policy.description??p.review.audio,...(city?{status:'visual-refinement-awaiting-user-review',geography:'DataSF footprint outlines, median heights, street centerlines, five-foot contour relief and tree locations guide the surrounding city. Facades, vegetation cards and local clearance/datum adjustments are authored interpretations; the original rounded railway alignment and grades are retained.'}:{})};
  const buildId=`authored-${sha(json(sources)).slice(0,20)}`;
  const palette=Object.fromEntries(Object.entries(basePalette).map(([key,m])=>[key,{...m}])) as typeof basePalette;
  // Refuse live trees and existing stages; assembly cannot overwrite saved review candidates.
@@ -63,10 +68,15 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  const routeRoot=`/content/routes/${p.id}`,trainRoot=`/content/trains/${p.trainId}`;
  const pins=new Map<string,{url:string;sha256:string;bytes:number}[]>();
  const put=(owner:string,name:string,b:Uint8Array)=>{const url=`${owner}/${name}`,file=path.join(output,url);mkdirSync(path.dirname(file),{recursive:true});writeFileSync(file,b);const pin={url,sha256:sha(b),bytes:b.length};pins.set(owner,[...pins.get(owner)??[],pin]);return pin;};
- const asset=(owner:string,name:string,groups:{name:string;meshes:LegacyMesh[]}[]):ImportedAsset=>{
-  const result=exportScene(groups,name+'.bin'),buffer=put(owner,name+'.bin',result.binary),pin=put(owner,name+'.gltf',json(result.json));
+ const geometryReports:ReturnType<typeof finishAuthoredGeometry>['report'][]=[];
+ const asset=(owner:string,name:string,groups:{name:string;meshes:LegacyMesh[]}[],shade?:VertexShade):ImportedAsset=>{
+  const bounded=city&&owner===routeRoot?groups.flatMap(group=>{const parts:typeof groups=[];let meshes:LegacyMesh[]=[],vertices=0;for(const mesh of group.meshes){if(vertices+mesh.vertices.length>20000&&meshes.length){parts.push({name:group.name+'-'+parts.length,meshes});meshes=[];vertices=0;}meshes.push(mesh);vertices+=mesh.vertices.length;}if(meshes.length)parts.push({name:group.name+'-'+parts.length,meshes});return parts;}):groups;
+  let result=exportScene(bounded,name+'.bin');
+  if(city&&owner===routeRoot){const finished=finishAuthoredGeometry(result.json,result.binary,shade);result=finished;geometryReports.push(finished.report);}
+  if(city&&owner===routeRoot){const doc=result.json as any;for(const m of doc.materials){delete m.extensions?.KHR_materials_unlit;m.pbrMetallicRoughness.roughnessFactor=.88;}doc.extensionsUsed=[];}
+  const buffer=put(owner,name+'.bin',result.binary),pin=put(owner,name+'.gltf',json(result.json));
   const textures=[...new Set(groups.flatMap(group=>group.meshes.flatMap(mesh=>mesh.faces.flatMap(face=>face.material.texture?[face.material.texture]:[]))))];
-  return {id:name,url:pin.url,kind:'mesh',sourcePath:`authored/${name}`,sourceSha256:pin.sha256,bytes:pin.bytes,dependencies:[buffer.url,...textures]};
+  return {id:name,url:pin.url,kind:'mesh',sourcePath:`authored/${name}`,sourceSha256:pin.sha256,bytes:pin.bytes,dependencies:[buffer.url,...textures],...(city&&owner===routeRoot?{materialMode:'pbr' as const}:{})};
  };
  const sample=(s:number)=>sampleImportedTrack(geometry,Math.max(0,Math.min(length,s)));
  const point=(s:number,x:number,y:number):V=>{const pose=sample(s);return [pose.position.x+Math.cos(pose.headingRadians)*x,pose.position.y+y,pose.position.z-Math.sin(pose.headingRadians)*x];};
@@ -77,7 +87,7 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  const textureUrls=new Map<string,string>();
  for(const input of materialInputs.filter(t=>t.id!=='cab')){const pin=put(routeRoot,'assets/'+input.sha256+'.png',input.bytes);textureUrls.set(input.id,pin.url);assets['texture-'+input.id]={id:'texture-'+input.id,url:pin.url,kind:'texture',sourcePath:'authored/materials/'+input.file,sourceSha256:input.sha256,bytes:pin.bytes,dependencies:[],width:input.width,height:input.height};}
  if(materialInputs.length){palette.road={...material(.92,.92,.92),texture:textureUrls.get('asphalt')};palette.concrete={...material(.95,.94,.90),texture:textureUrls.get('concrete')};palette.tunnel={...material(.55,.54,.52),texture:textureUrls.get('concrete')};}
- const place=(name:string,meshes:LegacyMesh[],start:number,end:number)=>{if(!meshes.length)return;const a=asset(routeRoot,name,[{name,meshes}]);assets[a.id]=a;placements.push({id:name,assetId:a.id,positionMeters:start,endMeters:end,position:{x:0,y:0,z:0},yawRadians:0,pitchRadians:0,rollRadians:0,kind:'free',sourceLine:0});};
+ const place=(name:string,meshes:LegacyMesh[],start:number,end:number,shade?:VertexShade)=>{if(!meshes.length)return;const a=asset(routeRoot,name,[{name,meshes}],shade);assets[a.id]=a;placements.push({id:name,assetId:a.id,positionMeters:start,endMeters:end,position:{x:0,y:0,z:0},yawRadians:0,pitchRadians:0,rollRadians:0,kind:'free',sourceLine:0});};
  const tree=(s:number,x:number,seed:number)=>{
   const meshes=[b(0,2.8,0,.32,5.6,.32,palette.bark)];
   for(let k=0;k<3;k++)meshes.push(...ellipsoid([Math.sin(seed+k)*.7,4.5+k*.85,Math.cos(seed+k)*.6],[2.1-k*.35,1.6,2-k*.3],k%2?palette.green:palette.leaf));
@@ -113,7 +123,7 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
   meshes.push(b(-.55,.7,2.17,.35,.15,.03,palette.white),b(.55,.7,2.17,.35,.15,.03,palette.white));
   return moved(meshes,s,x);
  };
- for(let start=0;start<length;start+=40){
+ if(!city)for(let start=0;start<length;start+=40){
   const end=Math.min(length,start+40),meshes:LegacyMesh[]=[];
   for(let s=start;s<end;s+=5){const next=Math.min(end,s+5),underground=s>=t.startMeters&&s<t.endMeters;
    meshes.push(ribbon(s,next,underground?-6:-45,underground?3:45,-.12,underground?palette.ballast:palette.grass));
@@ -163,7 +173,7 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
   for(let k=0;k<10;k++)meshes.push(...moved([b(-2.5+k*.7,.035,5,.4,.012,2.8,palette.white)],s));
   place(`stop-${stop.id}`,meshes,Math.max(0,s-80),Math.min(length,s+50));
  }
- for(const [s,name,reverse]of [[t.startMeters,'SUNSET TUNNEL',false],[t.endMeters,'SUNSET TUNNEL',true]] as const){
+ if(!city)for(const [s,name,reverse]of [[t.startMeters,'SUNSET TUNNEL',false],[t.endMeters,'SUNSET TUNNEL',true]] as const){
   const local:LegacyMesh[]=[],r=4.1,center=-1.625;
   for(let k=0;k<24;k++){const a=k*Math.PI/24,c=(k+1)*Math.PI/24;local.push(quad([[center+Math.cos(a)*r,1.4+Math.sin(a)*r,0],[center+Math.cos(c)*r,1.4+Math.sin(c)*r,0],[center+Math.cos(c)*(r+.7),1.4+Math.sin(c)*(r+.7),0],[center+Math.cos(a)*(r+.7),1.4+Math.sin(a)*(r+.7),0]],palette.concrete));}
   local.push(b(center,6.2,0,10,1,.9,palette.concrete),...lettering(name,[center,6.25,-.46],.36,palette.black));
@@ -179,16 +189,28 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
   }
   place(`portal-${reverse?'west':'east'}`,hillside,Math.max(0,s-160),Math.min(length,s+160));
  }
+ const visualReport=city?buildVisualScene(city,geometry,length,t,textureUrls,place):undefined;
+ if(cityBytes)put(routeRoot,'CITY-CONTEXT.json',cityBytes);
+ if(city)put(routeRoot,'VISUAL.json',readFileSync(path.join(source,'visual.json')));
  const level={ambient:1,pointIntensity:0,pointColor:[1,1,1] as [number,number,number],lateralMeters:0};
  const speedLimitEvents=[{positionMeters:0,speedMps:8.94},{positionMeters:Math.max(0,t.startMeters-130),speedMps:4.47},{positionMeters:t.startMeters+30,speedMps:11.17},{positionMeters:t.endMeters-90,speedMps:4.47},{positionMeters:stops[2].positionMeters+35,speedMps:8.94}];
  const service:Omit<ImportedService,'trainUrl'>={schemaVersion:2,id:p.id,title:p.title,route:{schemaVersion:1,id:p.id,name:p.title,speedLimitMps:11.17,segments:alignment.states.map((state,i)=>({id:`track-${i}`,lengthMeters:p.blockMeters,curvaturePerMeter:state.radiusMeters?1/state.radiusMeters:0,gradient:state.gradient})),stations:stops.map(s=>({id:s.id,name:s.name,stopPositionMeters:s.positionMeters,platformSide:s.doorSide==='left'?'left':'right',dwellSeconds:s.dwellSeconds}))},scenario:{schemaVersion:1,id:p.id,routeId:p.id,trainId:'',startPositionMeters:stops[0].positionMeters,destinationStationId:stops.at(-1)!.id},serviceStops:stops,geometry,placements,assets,announcements:[],markers:[],routeSignals:[],speedLimitEvents,sceneryWindow:{behindMeters:180,aheadMeters:400,visibleBehindMeters:100,visibleAheadMeters:320,concurrency:3},brightnessEvents:[{positionMeters:0,value:1,sourceLine:0},{positionMeters:t.startMeters-5,value:1,sourceLine:0},{positionMeters:t.startMeters+8,value:.24,sourceLine:0},{positionMeters:t.endMeters-8,value:.24,sourceLine:0},{positionMeters:t.endMeters+12,value:1,sourceLine:0}],scenery:{clearColor:[.68,.73,.75],farClipMeters:320,fog:{density:.0022,color:[.68,.73,.75]},textureFiltering:{anisotropy:4,fxaa:true},lighting:{direction:[.2,1,-.3],diffuse:[1,.97,.90],ground:[.3,.32,.34],default:level,zones:[{...level,id:'sunset-tunnel',name:'Sunset Tunnel',startMeters:t.startMeters,endMeters:t.endMeters,ambient:.2}],rig:{offsetsMeters:[],heightMeters:4,rangeMeters:20,startMeters:0,endMeters:length}}},report:{importerVersion:'original-authored-muni-1',sourceSha256:sha(planBytes),sourceEncoding:'utf8',diagnostics:Object.entries(p.review).filter(([key])=>key!=='status').map(([code,message])=>({file:'plan.json',line:0,severity:'info' as const,code,message,scope:'service' as const})),supportedCommands:[],overrides:[]}};
  service.report.diagnostics=service.report.diagnostics.map(d=>d.code==='audio'?{...d,message:review.audio}:d);
+ if(city){
+  service.scenery!.clearColor=[.72,.77,.80];service.scenery!.fog={density:.0009,color:[.72,.77,.80]};service.scenery!.farClipMeters=900;service.backgroundAssetId='texture-sky';
+  service.scenery!.textureFiltering={anisotropy:8,fxaa:true};service.scenery!.lighting.default.ambient=1.35;service.scenery!.lighting.ground=[.55,.59,.62];service.scenery!.lighting.zones[0].ambient=.65;
+  service.scenery!.rendering={exposure:1.12,contrast:1.12,toneMapping:'aces',ambientOcclusion:{strength:.7,radius:1.1,samples:8,ratio:.5}};
+  service.sceneryWindow={behindMeters:220,aheadMeters:510,visibleBehindMeters:150,visibleAheadMeters:450,concurrency:3};
+  service.scenery!.lighting.headlight={heightMeters:1.2,lateralMeters:0,rangeMeters:65,intensity:7,color:[1,.91,.76],innerAngleRadians:.28,outerAngleRadians:.65,dipRadians:.05};
+ }
  if(recorded?.policy.environment)service.audioEnvironment=recorded.policy.environment;
  const variantRoot=`variants/${p.id}`;put(routeRoot,variantRoot+'/service.json',json(service));
  // Original authored parameters use the shared train adapter solely as a unit-normalizing authoring tool.
  const a=p.train.maximumAccelerationMps2*3.6;
  const trainText=`OPENBVE\n#ACCELERATION\n${a*.25},${a*.25},25,50,2\n${a*.5},${a*.5},25,50,2\n${a*.75},${a*.75},25,50,2\n${a},${a},25,50,2\n#PERFORMANCE\n${p.train.serviceDecelerationMps2*3.6}\n0.3\n#DELAY\n0.15\n0.15\n0.2\n0.15\n0.2\n0.15\n#MOVE\n100\n100\n100\n100\n300\n300\n#BRAKE\n1\n0\n0\n#PRESSURE\n320\n350\n700\n780\n#HANDLE\n1\n4\n4\n4\n#COCKPIT\n0\n2200\n0\n#CAR\n${p.train.unitMassKg/1000}\n${p.train.units}\n0\n0\n${p.train.unitLengthMeters}\n0\n#DEVICE\n0\n0\n0\n0\n0\n0\n0\n0\n`;
  const train=parseTrainDat(trainText+'#MOTOR_P1\n-1,100,0\n#MOTOR_P2\n-1,100,0\n#MOTOR_B1\n-1,100,0\n#MOTOR_B2\n-1,100,0\n','authored-lrv4.dat',{id:p.trainId,name:p.trainTitle});
+ // Retain the first drive's authored controller delays across importer revisions.
+ train.delays.motorBrakeUp=.2;train.delays.motorBrakeDown=.15;
  train.definition.maxSpeedMps=p.train.maximumSpeedMps;train.car.widthMeters=p.train.widthMeters;train.car.exposedAreaM2=8.5;train.definition.dragCoefficient=2.5;train.sounds={};train.motorTables={p1:[],p2:[],b1:[],b2:[]};
  train.formation={lengthMeters:p.train.units*p.train.unitLengthMeters,physicalCarCount:p.train.units,units:Array.from({length:p.train.units},(_,i)=>({lengthMeters:p.train.unitLengthMeters,centerFromFrontMeters:(i+.5)*p.train.unitLengthMeters,axles:[-7.5,7.5]})),couplerDistancesMeters:[0]};
  if(recorded){train.sounds=recorded.sounds;train.motorTables=recorded.motorTables;train.playback={outputGain:recorded.policy.outputGain};}
@@ -227,10 +249,10 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  }
  put(trainRoot,trainVariant+'/train.json',json(train));
  const cabNote=photo?'Saved photographic interpretation of the Siemens console with transparent windshield and live MPH/door-status overlays. Physical handle, wiper and switch art is static. Imagegen reference reconstruction, not a measured photograph of a particular vehicle.':'Dimensional cab blockout with moving controller, speed indicator and door lamp.';
- const report={schemaVersion:1,buildId,status:p.review.status,review,cab: cabNote,materials:materialInputs.map(({bytes,...metadata})=>metadata),geographicLengthMeters:alignment.geographicLengthMeters,trackLengthMeters:length,tunnel:t,stops:stops.map((stop,i)=>({...stop,sourceStopCode:p.stops[i].sourceStopCode,coordinates:p.stops[i].coordinates})),audioAssets:recorded?.clips.length??0,geometryAssets:Object.values(assets).filter(a=>a.kind==='mesh').length,method:'Original authored scenery and cab; SFMTA route/stop anchors. No imported BVE assets or runtime route branches.'};
- for(const owner of [routeRoot,trainRoot]){put(owner,'AUTHORING.json',json(report));put(owner,'PLAN.json',planBytes);put(owner,'REFERENCES.json',referencesBytes);if(photoLayoutBytes)put(owner,'CAB-LAYOUT.json',photoLayoutBytes);if(materialDirectory)put(owner,'MATERIALS.json',readFileSync(path.join(source,'materials.json')));put(owner,'AUTHORING.md',Buffer.from(`# ${owner===routeRoot?p.title:p.trainTitle}\n\nEarly drivable review milestone.\n\n${cabNote}\n\n${Object.entries(review).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\nSee REFERENCES.json for source attribution and AUTHORING.json for exact scope.\n`));}
+ const report={schemaVersion:1,buildId,status:review.status,review,cab: cabNote,...(visualReport?{visual:visualReport,geometryFinish:geometryReports.reduce((a,b)=>({beforeVertices:a.beforeVertices+b.beforeVertices,afterVertices:a.afterVertices+b.afterVertices,inputBytes:a.inputBytes+b.inputBytes,outputBytes:a.outputBytes+b.outputBytes}),{beforeVertices:0,afterVertices:0,inputBytes:0,outputBytes:0})}:{}),materials:materialInputs.map(({bytes,...metadata})=>metadata),geographicLengthMeters:alignment.geographicLengthMeters,trackLengthMeters:length,tunnel:t,stops:stops.map((stop,i)=>({...stop,sourceStopCode:p.stops[i].sourceStopCode,coordinates:p.stops[i].coordinates})),audioAssets:recorded?.clips.length??0,geometryAssets:Object.values(assets).filter(a=>a.kind==='mesh').length,method:'Original authored scenery and cab; SFMTA route/stop anchors. No imported BVE assets or runtime route branches.'};
+ for(const owner of [routeRoot,trainRoot]){put(owner,'AUTHORING.json',json(report));put(owner,'PLAN.json',planBytes);put(owner,'REFERENCES.json',referencesBytes);if(photoLayoutBytes)put(owner,'CAB-LAYOUT.json',photoLayoutBytes);if(materialDirectory)put(owner,'MATERIALS.json',readFileSync(path.join(source,city?'materials-visual.json':'materials.json')));put(owner,'AUTHORING.md',Buffer.from(`# ${owner===routeRoot?p.title:p.trainTitle}\n\nEarly drivable review milestone.\n\n${cabNote}\n\n${Object.entries(review).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\nSee REFERENCES.json for source attribution and AUTHORING.json for exact scope.\n`));}
  const base={schemaVersion:2 as const,buildId,sources,referenceCommit:'original-authored-content',edition:'original' as const};
- const routeOwner:RouteFamilyPackage={...base,id:p.id,baseFamilyId:p.id,title:p.title,kind:'route',files:pins.get(routeRoot)!,variants:{[p.id]:{id:p.id,title:p.title,serviceUrl:routeRoot+'/'+variantRoot+'/service.json'}}};
+ const routeOwner:RouteFamilyPackage={...base,id:p.id,baseFamilyId:p.id,title:p.title,kind:'route',files:pins.get(routeRoot)!,variants:{[p.id]:{id:p.id,title:p.title,serviceUrl:routeRoot+'/'+variantRoot+'/service.json',...(city?{presentation:{cabKind:'source' as const,assetSourcePrefix:'authored/',sourceBackground:{repeatX:1,keepAspectRatio:false}}}:{})}}};
  const trainOwner:TrainFamilyPackage={...base,id:p.trainId,baseFamilyId:p.trainId,title:p.trainTitle,kind:'train',files:pins.get(trainRoot)!,variants:{[p.trainId]:{id:p.trainId,title:p.trainTitle,trainUrl:trainRoot+'/'+trainVariant+'/train.json',panelUrl:trainRoot+'/'+trainVariant+'/panel.json',assets:trainAssets,...(!photo?{cabDeliveryManifestUrl:trainRoot+'/cab-delivery.json'}:{}),presentation:{cabKind:'source',assetSourcePrefix:'authored/',cameraEye:{xMeters:0,yMeters:2.2,zMeters:0},cameraPitchRadians:3*Math.PI/180}}}};
  for(const [owner,root]of [[routeOwner,routeRoot],[trainOwner,trainRoot]] as const)writeFileSync(path.join(output,root,'manifest.json'),json(owner));
  const launchId=p.id+'-'+p.trainId,routeManifestUrl=routeRoot+'/manifest.json',trainManifestUrl=trainRoot+'/manifest.json';
@@ -238,4 +260,4 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  writeFileSync(path.join(output,'content/catalog.json'),json(catalog));
  return {output,buildId,report};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [source,output,materials,audio]=process.argv.slice(2);if(!source||!output)throw Error('Usage: node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory]');console.log(JSON.stringify(buildMuniRoute(source,output,materials,audio)));}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [source,output,materials,audio,city]=process.argv.slice(2);if(!source||!output)throw Error('Usage: node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory] [saved-city-context.json]');console.log(JSON.stringify(buildMuniRoute(source,output,materials,audio,city)));}
