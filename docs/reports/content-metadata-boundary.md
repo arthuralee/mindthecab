@@ -22,3 +22,31 @@ Validation includes 67 focused metadata/labels/session/family/hosting tests, ful
 Final production Worker: `15566a35-19a9-4379-a04d-4b1cf8b17c24`. Catalog SHA-256: `9846209a028b7c85d7d3ef0321ec959bf995aea307be29cf77db16d4a31e367b`. All 37 current dependency-graph files passed the content-name/authoring-table audit; six critical JavaScript/CSS files match the frozen build over production HTTP. Production library inspection confirmed all 12 F choices, both announcement styles, both R46 formations and the authored city/title fields. The earlier production start-screen inspection confirmed the same catalog-supplied session names. Package versions, launch bindings and the default remain exactly unchanged.
 
 The project boundary is now explicit in `AGENTS.md`, the workflow and content-format contract. Completed one-off F upload/review launchers were removed; saved assets, provenance, catalog backups and verification evidence remain. Private local/remote readback, bundle audits and deployment records are under `reference-content/library-metadata-correction/`, including `production-verification-final.json`, `active-runtime-audit-final.json`, `production-v2/` and `evidence/production-catalog-labels.png`. No preview server remains running from this work.
+
+## Clean titles and separate edition information
+
+On 23 November 2026 Arthur requested consistent naming after dropping
+“[Remastered]” from route titles. The shared train dropdown now also renders the
+authored title without a prefix, and displays “Remastered BVE cab” below the
+selection using explicit edition metadata. The existing “Remastered BVE route”
+detail and original/remastered route grouping remain. Authored 1973 Stock and
+A279 titles/group labels drop the remaining “Remastered cab” wording.
+
+The local metadata publication verifies all 235 launches and 39 owners without
+changing owner bytes. The scoped production metadata update changes only the
+1973 Stock title and its six launch titles: all production titles are now free
+of remaster tags. IDs, default, service links and every package version remain
+exact, including the just-published Island package. Catalog SHA-256 is
+`1d6e905b04a4b99b4b8deb15e82d6d832ccebeb7a92efea9a2d1488de8f03701`.
+Worker `5b312ffa-db39-453a-acfe-c53e4063240f` retains all preceding application
+resources; all 102 released files pass production HTTP hash verification.
+
+Nineteen focused metadata/label/group tests, hosted build/typechecking, both
+fixture tests and the committed fixture browser check pass. The unrelated
+Settings test edits remain untouched; the temporary committed-test launcher was
+removed. The fixture screenshot and actual production Island library were
+visually checked. Private evidence/recovery is under
+`reference-content/catalog-naming-2026-11-23/` and
+`test-results/catalog-naming-2026-11-23/`; fixture evidence is
+`test-results/content-service-5hghN5/`. No package upload or new preview server
+was needed.

@@ -10,8 +10,8 @@ it('renders authored titles verbatim regardless of identities and source naming 
  expect(libraryRouteLabel({...item,title:'A newly authored label'})).toBe('A newly authored label');
  expect(libraryRouteLabel({...item,title:'CI LCL.csv'})).toBe('CI LCL.csv');
 });
-it('uses explicit edition metadata without interpreting names or IDs',()=>{
- expect(libraryVariantLabel({...item,edition:'remastered'})).toBe('[Remastered] '+item.title);
+it('keeps edition metadata out of titles without interpreting names or IDs',()=>{
+ expect(libraryVariantLabel({...item,edition:'remastered'})).toBe(item.title);
  expect(libraryVariantLabel({...item,id:'looks-remastered',edition:'original'})).toBe(item.title);
  expect(libraryVariantLabel({...item,id:'looks-remastered'})).toBe(item.title);
  expect(itemEdition({...item,id:'looks-remastered'})).toBe('original');

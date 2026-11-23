@@ -246,7 +246,7 @@
       "title": "Kwun Tong Line A279-A262"
     },
     "train-lt1973-remastered": {
-      "title": "London Underground 1973 Stock · Remastered cab"
+      "title": "London Underground 1973 Stock · cab"
     },
     "train-r46-2014-4-car-remastered": {
       "title": "R46 · 4 cars"
@@ -255,10 +255,12 @@
       "title": "R46 · 8 cars"
     },
     "a279-remastered": {
-      "title": "MTR A279–A262 · Remastered cab"
+      "title": "MTR A279–A262 · cab",
+      "familyTitle": "MTR A279–A262"
     },
     "train-kwun-tong-line-a279-a262-remastered": {
-      "title": "Kwun Tong Line A279–A262 · Remastered cab"
+      "title": "Kwun Tong Line A279–A262 · cab",
+      "familyTitle": "Kwun Tong Line A279–A262"
     },
     "train-trt-c341-remastered": {
       "title": "TRT C341 · Photoreal cab"

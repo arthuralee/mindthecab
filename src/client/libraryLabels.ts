@@ -7,7 +7,7 @@ export function isShortenedTestRoute(route: LibraryItem): boolean {
 export function libraryRouteLabel(route: LibraryItem): string {
  return route.title;
 }
-/** Edition decoration is shared UI, independent of any package or naming convention. */
+/** Edition information is displayed separately from authored titles. */
 export function libraryVariantLabel(item: LibraryItem, label = item.title): string {
- return item.edition === 'remastered' ? `[Remastered] ${label}` : label;
+ return label;
 }

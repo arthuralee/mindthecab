@@ -30,6 +30,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
         const playableRoutes = catalog.routes.filter(route => catalog.launches.some(launch => launch.routeId === route.id));
         const families = libraryFamilies(playableRoutes, catalog.launches.find(launch => launch.id === catalog.defaultLaunchId)?.routeId);
         const selectedRoute = catalog.routes.find(route => route.id === selected?.routeId);
+        const selectedTrain = catalog.trains.find(train => train.id === selected?.trainId);
         const selectedFamily = families.find(family => family.id === (selectedRoute && itemBaseFamily(selectedRoute)));
         const routeOptions = (routes: typeof catalog.routes) => routes.map(route => `<option value="${escapeHtml(route.id)}" ${route.id === selected.routeId ? 'selected' : ''}>${escapeHtml(libraryRouteLabel(route))}${isShortenedTestRoute(route) ? ' · Shortened test route' : ''}</option>`).join('');
         const routeVariants = selectedFamily?.items ?? [];
@@ -77,6 +78,7 @@ export function renderLibrary(root: HTMLElement, catalog: ContentLibrary) {
       <select id="library-variant">${variantOptions}</select>
       </div><div class="library-train-configuration"><label for="library-train">TRAIN / CONFIGURATION</label>
       <select id="library-train">${libraryFamilies(catalog.trains.filter(train => trainChoices.some(launch => launch.trainId === train.id))).map(family => `<optgroup label="${escapeHtml(family.title)}">${trainChoices.filter(launch => family.items.some(train => train.id === launch.trainId)).map(launch => `<option value="${escapeHtml(launch.id)}" ${launch.trainId === selected.trainId ? 'selected' : ''}>${escapeHtml(libraryVariantLabel(catalog.trains.find(train => train.id === launch.trainId)!))}</option>`).join('')}</optgroup>`).join('')}</select>
+      ${selectedTrain?.edition === 'remastered' ? '<span class="library-route-edition">Remastered BVE cab</span>' : ''}
       </div>
       </div>
       <button class="library-start" id="library-start">Play <span aria-hidden="true">→</span>
