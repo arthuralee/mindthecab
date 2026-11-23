@@ -6,7 +6,7 @@ import type {LegacyMesh,MeshMaterial} from '../../src/import/b3d';
 import {sampleImportedTrack} from '../../src/import/track';
 import type {ImportedService} from '../../src/content/imported';
 import type {VertexShade} from '../authored/finish-geometry';
-export function buildVisualScene(context:CityContext,geometry:ImportedService['geometry'],length:number,tunnel:{startMeters:number;endMeters:number},textures:Map<string,string>,place:(name:string,meshes:LegacyMesh[],start:number,end:number,shade?:VertexShade)=>void){
+export function buildVisualScene(context:CityContext,geometry:ImportedService['geometry'],length:number,tunnel:{startMeters:number;endMeters:number},textures:Map<string,string>,place:(name:string,meshes:LegacyMesh[],start:number,end:number,shade?:VertexShade)=>void,placeVehicle:(s:number,x:number,index:number)=>void){
  const sample=(s:number)=>sampleImportedTrack(geometry,Math.max(0,Math.min(length,s))),terrain=terrainSampler(context);
  const poses=Array.from({length:Math.ceil(length/5)+1},(_,i)=>({s:Math.min(length,i*5),p:sample(i*5)}));
  const nearest=(x:number,z:number)=>{let lo=0,hi=poses.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(poses[mid].p.position.z<z)lo=mid+1;else hi=mid;}let best=poses[lo],error=Infinity;for(let i=Math.max(0,lo-18);i<=Math.min(poses.length-1,lo+18);i++){const p=poses[i],d=(p.p.position.x-x)**2+(p.p.position.z-z)**2;if(d<error){error=d;best=p;}}return best;};
@@ -109,14 +109,10 @@ export function buildVisualScene(context:CityContext,geometry:ImportedService['g
  // Park boundary, lamps and benches establish the real street/park interface.
  for(let s=175;s<440;s+=4){add(s,[bar(point(s,9.9,.55),point(s+4,9.9,.55),.04,.04,iron),bar(point(s,9.9,.04),point(s,9.9,.85),.04,.04,iron)]);}
  for(let s=35;s<length;s+=50)if(outside(s)&&!inCut(s)){const x=park(s)?9.1:8.8;add(s,[bar(point(s,x,.15),point(s,x,6.4),.10,.10,iron),...transform([box(-.35,6.3,0,.9,.13,.35,iron),box(-.35,6.22,0,.7,.03,.25,white)],s,x)]);}
- // Static vehicle silhouettes gain curved bodies, tires, wheel faces, glass and lamps.
+ // Shared saved vehicle prototypes; no visual-scene placeholder fallback.
  let vehicleCount=0;
  for(let s=75;s<length-30;s+=17)if(outside(s)&&!inCut(s)&&Math.abs(s-425)>24&&Math.abs(s-1915)>20&&s%51!==0){
-  const x=-8.7,seed=Math.floor(s/17),colors:V[]=[[.44,.48,.50],[.73,.73,.69],[.17,.22,.28],[.40,.16,.12],[.24,.27,.24]],paint=m(colors[seed%colors.length]),glass=m([.12,.18,.21]),car:LegacyMesh[]=[];
-  const sections=[[-2.25,.50,.72],[-1.90,.73,.91],[-.9,.88,.93],[-.55,1.42,.73],[.80,1.42,.73],[1.40,.87,.91],[2.20,.67,.80]];
-  for(let i=0;i<sections.length-1;i++){const [z,y,w]=sections[i],[zz,yy,ww]=sections[i+1];car.push(quad([[-w,y,z],[w,y,z],[ww,yy,zz],[-ww,yy,zz]],i===2||i===4?glass:paint));for(const side of [-1,1])car.push(quad([[side*w,.35,z],[side*ww,.35,zz],[side*ww,yy,zz],[side*w,y,z]],paint));}
-  for(const side of [-1,1]){car.push(quad([[side*.76,.91,-.78],[side*.76,1.34,-.48],[side*.76,1.34,.72],[side*.88,.91,1.25]],glass));for(const z of [-1.42,1.35]){car.push(box(side*.9,.35,z,.17,.57,.57,dark),box(side*.997,.35,z,.02,.32,.32,rail));}car.push(box(side*.62,.64,-2.24,.38,.14,.025,white),box(side*.62,.60,2.19,.34,.14,.025,m([.55,.07,.04])));}
-  add(s,transform(car,s,x));vehicleCount++;
+  placeVehicle(s,-8.7,vehicleCount++);
  }
  // Distinct, reference-correct terracotta and pale-stone portal facades and deep cuts.
  for(const [s,reverse] of [[tunnel.startMeters,false],[tunnel.endMeters,true]] as const){

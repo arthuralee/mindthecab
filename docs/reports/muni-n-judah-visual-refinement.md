@@ -53,3 +53,8 @@ The display cadence is approximately 60 Hz; these samples show fewer calls/rende
 This is a substantial data-guided visual refinement, not completed photogrammetry or a surveyed digital twin. Rounded railway anchors require local footprint clearance/datum adjustments. Front elevations and shop identities are interpreted, roof triangulation is simplified, parked vehicles are basic dimensional models and trees remain crossed photographic planes. Contact/fixture shading is approximate. Close-up car/foliage quality, local architectural variety and additional measured lighting are the clearest remaining improvements. User visual acceptance is pending; do not label the candidate near-photorealistic solely because the textures or frame-time checks passed.
 
 No application code, live catalog, production hosting or main installed library was changed. No one-off authoring/preview scripts were retained. Saved raw GIS data, images, research, candidate trees and evidence remain private ignored assets; reproducible preparation/assembly and provenance are documented in the [authoring guide](../../tools/muni-n-judah/README.md).
+
+
+## Superseded vehicle review
+
+Arthur rejected the generated cars after this scenery review. The visual-v7 cars are not accepted quality. All 42 have since been replaced with saved licensed vehicle prototypes; see [vehicle replacement](muni-n-judah-vehicle-replacement.md) for matching views, source rights, costs and the current review candidate.

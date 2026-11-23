@@ -9,7 +9,8 @@ Run commands from the repository root. Start with the [content workflow](../docs
 | Serve the tiny isolated development library | `npm run dev:fixture`; see [cloud development](../docs/cloud-development.md) |
 | Prepare dependencies and verify cloud development | `bash tools/cloud/setup.sh` |
 | Rebuild the saved development fixture into a fresh root | `node --import tsx tools/fixtures/build.ts <source-directory> <new-public-root>` |
-| Author an original N Judah/Siemens preview into a fresh isolated library | `node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory] [saved-city-context.json]`; see [original route authoring](muni-n-judah/README.md) |
+| Author an original N Judah/Siemens preview into a fresh isolated library | `node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory] [saved-city-context.json] [saved-prop-directory]`; see [original route authoring](muni-n-judah/README.md) |
+| Prepare pinned static vehicle/prop prototypes and an HDR reflection cube | `node --import tsx tools/authored/static-props.ts <source-root> <plan.json> <fresh-output> <gltf-transform-runtime> <KTX-bin-directory>`; [saved vehicles](muni-n-judah/README.md#saved-vehicle-prototypes) |
 | Prepare bounded DataSF context for an authored alignment | `node --import tsx tools/authored/city-context.ts <extract-directory> <authored-plan.json> <new-context.json>`; [inputs and visual candidate assembly](muni-n-judah/README.md#city-data-visual-refinement) |
 | Extract downloads, preserving source identities | `python3 tools/extract-bve-library.py --help` |
 | Audit source route syntax | `python3 tools/audit-bve-routes.py <source-library> --output <new-report.json>` |

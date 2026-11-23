@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "sedan",
+      "file": "sedan-lod2.glb",
+      "sha256": "5bc150a22f9363ab1551c773282bd5da286cad2534304e2b24f12fbbca1e9d38",
+      "bytes": 122748,
+      "url": "https://tevy.dev/models/family-sedan/v1/lod2.glb",
+      "author": "tevy",
+      "license": "CC0-1.0",
+      "sourcePage": "https://tevy.dev/models/family-sedan",
+      "lod": 2,
+      "sourceTriangles": 5632,
+      "paintNames": [
+        "paint"
+      ],
+      "paintColor": [
+        0.15,
+        0.21,
+        0.29,
+        1
+      ]
+    },
+    {
+      "id": "hatchback",
+      "file": "hatchback-lod1.glb",
+      "sha256": "51816627382232b5d7f0582e2aaff6c5f63c482bd6c859e05022fa129ebdfce0",
+      "bytes": 217424,
+      "url": "https://tevy.dev/models/hatchback/v1/lod1.glb",
+      "author": "tevy",
+      "license": "CC0-1.0",
+      "sourcePage": "https://tevy.dev/models/hatchback",
+      "lod": 1,
+      "sourceTriangles": 10512,
+      "paintNames": [
+        "paint_body",
+        "paint"
+      ],
+      "paintColor": [
+        0.36,
+        0.055,
+        0.035,
+        1
+      ]
+    },
+    {
+      "id": "suv",
+      "file": "suv-lod1.glb",
+      "sha256": "25b58b42925eb7b97cfdd6189b364573c6b951d35caed5ed925c7c02979ccbbc",
+      "bytes": 223020,
+      "url": "https://tevy.dev/models/suv/v1/lod1.glb",
+      "author": "tevy",
+      "license": "CC0-1.0",
+      "sourcePage": "https://tevy.dev/models/suv",
+      "lod": 1,
+      "sourceTriangles": 10902,
+      "paintNames": [
+        "paint_body",
+        "paint"
+      ],
+      "paintColor": [
+        0.19,
+        0.22,
+        0.24,
+        1
+      ]
+    },
+    {
+      "id": "pickup",
+      "file": "pickup-truck-lod1.glb",
+      "sha256": "d3d4a6692263e82a3a05beb10bde995849a488d8e14502a033567c493d912fb5",
+      "bytes": 335284,
+      "url": "https://tevy.dev/models/pickup-truck/v1/lod1.glb",
+      "author": "tevy",
+      "license": "CC0-1.0",
+      "sourcePage": "https://tevy.dev/models/pickup-truck",
+      "lod": 1,
+      "sourceTriangles": 11702,
+      "paintNames": [
+        "paint_body.001",
+        "paint_body",
+        "paint"
+      ],
+      "paintColor": [
+        0.24,
+        0.19,
+        0.13,
+        1
+      ]
+    }
+  ],
+  "glass": {
+    "names": [
+      "glass"
+    ],
+    "color": [
+      0.055,
+      0.075,
+      0.1,
+      1
+    ],
+    "metallic": 0.35,
+    "roughness": 0.14,
+    "treatment": "Opaque reflective tinted glazing for static parked scenery; no real-time refraction pass."
+  },
+  "environment": {
+    "file": "urban-street-01-1k.hdr",
+    "sha256": "4608de4584ad25b20c87944659841ac5d93162d26bbaa5146e379ad36d6227e0",
+    "bytes": 1840705,
+    "size": 128,
+    "samples": 64,
+    "exposure": 1,
+    "author": "Andreas Mischok / Poly Haven",
+    "sourcePage": "https://polyhaven.com/a/urban_street_01",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/urban_street_01_1k.hdr",
+    "license": "CC0-1.0"
+  },
+  "status": "awaiting-in-game-visual-review"
+}

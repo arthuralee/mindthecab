@@ -13,6 +13,7 @@ import {loadRecordedTrainAudio} from '../content/recorded-train-audio';
 import {buildVisualScene} from './visualScene';
 import type {CityContext} from '../authored/city-context';
 import {finishAuthoredGeometry,type VertexShade} from '../authored/finish-geometry';
+import {loadStaticProps} from '../authored/static-props';
 import type {LegacyMesh,MeshMaterial} from '../../src/import/b3d';
 import type {ImportedAsset,ImportedService,ImportedStop} from '../../src/content/imported';
 import type {CabDeliveryManifest,SavedCabControl} from '../../src/content/delivery';
@@ -30,14 +31,14 @@ export interface AuthoringPlan {
 const basePalette={road:material(.28,.29,.30),concrete:material(.65,.64,.59),edge:material(.89,.70,.24),rail:material(.48,.50,.51),groove:material(.10,.11,.11),ballast:material(.33,.31,.28),wood:material(.30,.25,.19),white:material(.88,.86,.79),trim:material(.78,.75,.67),glass:material(.22,.32,.35),red:material(.61,.17,.13),black:material(.08,.10,.11),green:material(.19,.28,.17),grass:material(.38,.44,.27),bark:material(.32,.28,.21),leaf:material(.22,.32,.19),tunnel:material(.26,.25,.23),lamp:material(.76,.75,.62)};
 const houseColors=[[.65,.68,.64],[.72,.64,.53],[.57,.64,.64],[.66,.56,.52],[.77,.72,.60],[.64,.67,.58]];
 
-export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,materialDirectory?:string,audioDirectory?:string,cityContextFile?:string) {
+export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,materialDirectory?:string,audioDirectory?:string,cityContextFile?:string,propDirectory?:string) {
  const source=path.resolve(sourceDirectory),output=path.resolve(outputDirectory),planBytes=readFileSync(path.join(source,'plan.json')),referencesBytes=readFileSync(path.join(source,'references.json'));
  const p=JSON.parse(planBytes.toString()) as AuthoringPlan;
  if(p.schemaVersion!==1||[p.id,p.trainId].some(id=>!/^[a-z0-9][a-z0-9-]*$/.test(id)))throw Error('Invalid authoring identity');
  const alignment=authoredAlignment(p.waypoints,p.blockMeters,p.tunnel),{geometry,length}=alignment,t=alignment.tunnel;
  if(p.stops.length<2||p.stops.some(s=>!Number.isFinite(s.dwellSeconds)||s.dwellSeconds<0))throw Error('Invalid authored stops');
  const repository=fileURLToPath(new URL('../../',import.meta.url));
- const inputs=['tools/muni-n-judah/build.ts','tools/muni-n-judah/photoCab.ts','tools/muni-n-judah/visualScene.ts','tools/authored/city-context.ts','tools/authored/finish-geometry.ts','tools/remaster/railProfiles.ts','tools/content/recorded-train-audio.ts','tools/c341-remaster/art.ts','tools/authored/geometry.ts','tools/authored/alignment.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/track.ts','src/import/train.ts','src/import/png.ts'];
+ const inputs=['tools/muni-n-judah/build.ts','tools/muni-n-judah/photoCab.ts','tools/muni-n-judah/visualScene.ts','tools/authored/city-context.ts','tools/authored/finish-geometry.ts','tools/authored/static-props.ts','tools/remaster/railProfiles.ts','tools/content/recorded-train-audio.ts','tools/c341-remaster/art.ts','tools/authored/geometry.ts','tools/authored/alignment.ts','tools/remaster/meshPrimitives.ts','src/import/gltf.ts','src/import/track.ts','src/import/train.ts','src/import/png.ts'];
  const sources=[{path:'plan.json',sha256:sha(planBytes)},{path:'references.json',sha256:sha(referencesBytes)},...inputs.map(file=>({path:file,sha256:sha(readFileSync(path.join(repository,file)))}))];
  const materialInputs=materialDirectory?(()=>{
   const root=realpathSync(materialDirectory),manifest=readFileSync(path.join(source,cityContextFile?'materials-visual.json':'materials.json')),doc=JSON.parse(manifest.toString());
@@ -58,6 +59,9 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  const audioPolicyBytes=audioDirectory?readFileSync(path.join(source,'audio.json')):undefined;
  const recorded=audioDirectory?loadRecordedTrainAudio(audioDirectory,audioPolicyBytes!):undefined;
  const cityBytes=cityContextFile?readFileSync(cityContextFile):undefined,city=cityBytes?JSON.parse(cityBytes.toString()) as CityContext:undefined;
+ if(city&&!propDirectory)throw Error('Visual city builds require saved vehicle prototypes');
+ const propPolicyBytes=propDirectory?readFileSync(path.join(source,'vehicles.json')):undefined,props=propDirectory?loadStaticProps(propDirectory,propPolicyBytes!):undefined;
+ if(props)sources.push({path:'vehicles.json',sha256:sha(propPolicyBytes!)},{path:'props/prepared.json',sha256:sha(props.reportBytes)},...props.report.files.map(f=>({path:'props/'+f.name,sha256:f.sha256})));
  if(city){const policyBytes=readFileSync(path.join(source,'visual.json')),policy=JSON.parse(policyBytes.toString());if(city.schemaVersion!==1||policy.contextSha256!==sha(cityBytes!)||policy.planSha256!==sha(planBytes)||['facades-detailed','foliage','ballast','grass','sky','shops'].some(id=>!materialInputs.find(m=>m.id===id)))throw Error('Changed or incomplete city visual inputs');sources.push({path:'city-context.json',sha256:sha(cityBytes!)},{path:'visual.json',sha256:sha(policyBytes)});}
  if(recorded){sources.push({path:'audio.json',sha256:sha(audioPolicyBytes!)},...recorded.sources);if(recorded.policy.routeAnchors?.tunnelStartMeters!==t.startMeters||recorded.policy.routeAnchors?.tunnelEndMeters!==t.endMeters)throw Error('Recorded route acoustics need updated tunnel anchors');}
  const review:Record<string,string>={...p.review,audio:recorded?.policy.description??p.review.audio,...(city?{status:'visual-refinement-awaiting-user-review',geography:'DataSF footprint outlines, median heights, street centerlines, five-foot contour relief and tree locations guide the surrounding city. Facades, vegetation cards and local clearance/datum adjustments are authored interpretations; the original rounded railway alignment and grades are retained.'}:{})};
@@ -84,6 +88,16 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  const b=(x:number,y:number,z:number,w:number,h:number,d:number,m:MeshMaterial)=>box(x,y,z,w,h,d,m);
  const ribbon=(s:number,end:number,x1:number,x2:number,y:number,m:MeshMaterial)=>{const mesh=quad([point(s,x1,y),point(s,x2,y),point(end,x2,y),point(end,x1,y)],m);if(m.texture)mesh.vertices.forEach((v,i)=>{v.uv=[(i===0||i===3?x1:x2)/4,(i<2?s:end)/4];});return mesh;};
  const placements:ImportedService['placements']=[],assets:Record<string,ImportedAsset>={};
+ let reflectionUrl:string|undefined;
+ if(props){
+  const resource=(name:string)=>{const bytes=props.read(name),extension=path.extname(name),url=routeRoot+'/assets/'+sha(bytes)+extension;return pins.get(routeRoot)?.find(p=>p.url===url)??put(routeRoot,'assets/'+sha(bytes)+extension,bytes);};
+  for(const model of props.report.models){
+   const g=JSON.parse(props.read(model.document).toString()),dependencies:string[]=[];
+   for(const r of [...g.buffers??[],...g.images??[]]){const name=path.posix.join(path.posix.dirname(model.document),r.uri),pin=resource(name);r.uri=pin.url;dependencies.push(pin.url);if(/\.png$/.test(name)){const bytes=props.read(name),id='vehicle-texture-'+pin.sha256;assets[id]??={id,url:pin.url,kind:'texture',sourcePath:'authored/props/'+name,sourceSha256:pin.sha256,bytes:pin.bytes,dependencies:[],width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)};}}
+   const bytes=json(g),pin=put(routeRoot,'assets/'+sha(bytes)+'.gltf',bytes),id='vehicle-'+model.id;assets[id]={id,url:pin.url,kind:'mesh',materialMode:'pbr',sourcePath:'authored/props/'+model.document,sourceSha256:model.source.sha256,bytes:pin.bytes,dependencies:[...new Set(dependencies)]};
+  }
+  reflectionUrl=resource(props.report.environment.name).url;put(routeRoot,'VEHICLE-PROVENANCE.json',props.reportBytes);put(routeRoot,'VEHICLES.json',propPolicyBytes!);put(routeRoot,'VEHICLE-CREDITS.txt',props.read('CREDITS.txt'));
+ }
  const textureUrls=new Map<string,string>();
  for(const input of materialInputs.filter(t=>t.id!=='cab')){const pin=put(routeRoot,'assets/'+input.sha256+'.png',input.bytes);textureUrls.set(input.id,pin.url);assets['texture-'+input.id]={id:'texture-'+input.id,url:pin.url,kind:'texture',sourcePath:'authored/materials/'+input.file,sourceSha256:input.sha256,bytes:pin.bytes,dependencies:[],width:input.width,height:input.height};}
  if(materialInputs.length){palette.road={...material(.92,.92,.92),texture:textureUrls.get('asphalt')};palette.concrete={...material(.95,.94,.90),texture:textureUrls.get('concrete')};palette.tunnel={...material(.55,.54,.52),texture:textureUrls.get('concrete')};}
@@ -189,7 +203,8 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
   }
   place(`portal-${reverse?'west':'east'}`,hillside,Math.max(0,s-160),Math.min(length,s+160));
  }
- const visualReport=city?buildVisualScene(city,geometry,length,t,textureUrls,place):undefined;
+ const placeVehicle=(s:number,x:number,index:number)=>{if(!props)throw Error('Missing saved vehicles');const pose=sample(s),p=point(s,x,-.025),id=props.policy.mix[index%props.policy.mix.length];placements.push({id:'parked-vehicle-'+index,assetId:'vehicle-'+id,positionMeters:s-4,endMeters:s+4,position:{x:p[0],y:p[1],z:p[2]},yawRadians:pose.headingRadians+Math.PI,pitchRadians:pose.pitchRadians,rollRadians:0,kind:'free',sourceLine:0});};
+ const visualReport=city?buildVisualScene(city,geometry,length,t,textureUrls,place,placeVehicle):undefined;
  if(cityBytes)put(routeRoot,'CITY-CONTEXT.json',cityBytes);
  if(city)put(routeRoot,'VISUAL.json',readFileSync(path.join(source,'visual.json')));
  const level={ambient:1,pointIntensity:0,pointColor:[1,1,1] as [number,number,number],lateralMeters:0};
@@ -200,6 +215,7 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
   service.scenery!.clearColor=[.72,.77,.80];service.scenery!.fog={density:.0009,color:[.72,.77,.80]};service.scenery!.farClipMeters=900;service.backgroundAssetId='texture-sky';
   service.scenery!.textureFiltering={anisotropy:8,fxaa:true};service.scenery!.lighting.default.ambient=1.35;service.scenery!.lighting.ground=[.55,.59,.62];service.scenery!.lighting.zones[0].ambient=.65;
   service.scenery!.rendering={exposure:1.12,contrast:1.12,toneMapping:'aces',ambientOcclusion:{strength:.7,radius:1.1,samples:8,ratio:.5}};
+  if(reflectionUrl)service.scenery!.rendering.environments=[{url:reflectionUrl,intensity:.75,range:{startMeters:0,endMeters:t.startMeters,fadeMeters:30}},{url:reflectionUrl,intensity:.75,range:{startMeters:t.endMeters,endMeters:length,fadeMeters:30}}];
   service.sceneryWindow={behindMeters:220,aheadMeters:510,visibleBehindMeters:150,visibleAheadMeters:450,concurrency:3};
   service.scenery!.lighting.headlight={heightMeters:1.2,lateralMeters:0,rangeMeters:65,intensity:7,color:[1,.91,.76],innerAngleRadians:.28,outerAngleRadians:.65,dipRadians:.05};
  }
@@ -260,4 +276,4 @@ export function buildMuniRoute(sourceDirectory:string,outputDirectory:string,mat
  writeFileSync(path.join(output,'content/catalog.json'),json(catalog));
  return {output,buildId,report};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [source,output,materials,audio,city]=process.argv.slice(2);if(!source||!output)throw Error('Usage: node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory] [saved-city-context.json]');console.log(JSON.stringify(buildMuniRoute(source,output,materials,audio,city)));}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [source,output,materials,audio,city,props]=process.argv.slice(2);if(!source||!output)throw Error('Usage: node --import tsx tools/muni-n-judah/build.ts <authoring-directory> <new-public-root> [saved-material-directory] [saved-audio-directory] [saved-city-context.json] [saved-prop-directory]');console.log(JSON.stringify(buildMuniRoute(source,output,materials,audio,city,props)));}

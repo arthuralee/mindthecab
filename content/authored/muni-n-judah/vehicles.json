@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "preparedSha256": "58b886b7b7ecbaf013141533e06609e6641f9cc0dadc9d21a9635d35d9b824fa",
+  "mix": [
+    "sedan",
+    "suv",
+    "hatchback",
+    "pickup"
+  ],
+  "status": "awaiting-user-visual-review",
+  "description": "Replace all 42 visual-scene placeholder cars with four pinned CC0 vehicle prototypes. Saved material treatment uses reflective opaque tinted glazing and parked lights off; no live refraction or probes."
+}

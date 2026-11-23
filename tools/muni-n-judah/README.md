@@ -42,7 +42,7 @@ The visual refinement uses a separate `materials-visual.json` and `visual.json`,
 
 ```sh
 node --import tsx tools/authored/city-context.ts reference-content/muni-n-judah/research-visual-2026-11-23 content/authored/muni-n-judah/plan.json reference-content/muni-n-judah/new-city-context.json
-node --import tsx tools/muni-n-judah/build.ts content/authored/muni-n-judah reference-content/muni-n-judah/new-visual-candidate reference-content/muni-n-judah/materials-visual-v1 reference-content/muni-n-judah/audio-v1 reference-content/muni-n-judah/research-visual-2026-11-23/city-context.json
+node --import tsx tools/muni-n-judah/build.ts content/authored/muni-n-judah reference-content/muni-n-judah/new-visual-candidate reference-content/muni-n-judah/materials-visual-v1 reference-content/muni-n-judah/audio-v1 reference-content/muni-n-judah/research-visual-2026-11-23/city-context.json reference-content/muni-n-judah/vehicles-v4
 ```
 
 Preparation projects source coordinates into the retained track frame and records source hashes. `visual.json` pins the exact prepared context and alignment plan. A changed context requires an explicit new policy/candidate; assembly never fetches or rebuilds it. The scene uses footprint outlines and median heights, continuous facade projection over bay faces, photographic foliage cards, contour-derived surrounding relief, cross-street openings and distinct reference-guided portals. Rounded railway anchors require local building clearance adjustments; relative scenery relief is tied to the retained railway datum. These are authored interpretations rather than a surveyed digital twin.
@@ -50,6 +50,22 @@ Preparation projects source coordinates into the retained track frame and record
 `visualScene.ts` creates the Muni-specific scene recipes. `tools/authored/finish-geometry.ts` is reusable: it bakes optional linear RGB attenuation into normalized RGBA8 `COLOR_0`, welds exact attribute tuples and uses 16-bit indices where possible. It preserves UV/normal discontinuities and indexed triangle order; it does not quantize positions. Material batching, masked foliage, opaque receiver shading and compact static geometry keep the new depth/detail out of per-frame authoring work. Warm tunnel bands and vehicle/base contact shade are artistic approximations. Check performance with foreground inspector measurements and motion separately.
 
 Saved new images under `materials-visual-v1/` are built-in ImageGen outputs; exact prompts, actual dimensions and hashes are in `materials-visual.json`. They include facade/shop atlases, foliage with true alpha, ballast, grass and sky; earlier cab/asphalt/concrete/siding are retained. Online portal photographs guide geometry and colors and are not redistributed as textures. See [visual refinement evidence](../../docs/reports/muni-n-judah-visual-refinement.md) for the selected candidate, measurements and limits.
+
+### Saved vehicle prototypes
+
+The original generated cars failed the requested visual standard. Current city builds require an explicit saved prop directory and `vehicles.json`; the old visual-scene silhouette recipe has been removed. All 42 curbside anchors now select four shared tevy CC0 models (sedan, SUV, hatchback and pickup). Original model URLs, SHA-256/size, LOD, triangle counts and authored paint are in `vehicle-sources.json`. Source GLBs and original previews remain in private `vehicle-research/`; `vehicles-v4/` is the saved prepared pack. `vehicles-review-v4/` is the isolated review library. Earlier review stages are historical, not current approval.
+
+Prepare source models once into a **fresh** directory:
+
+```sh
+node --import tsx tools/authored/static-props.ts reference-content/muni-n-judah/vehicle-research content/authored/muni-n-judah/vehicle-sources.json reference-content/muni-n-judah/new-vehicles reference-content/tool-runtimes/gltf-transform reference-content/tool-runtimes/ktx-4.4.2/KTX-Software-4.4.2-Darwin-arm64-tools.pkg/Payload/usr/local/bin
+```
+
+The explicit offline runtime contains `@gltf-transform/cli@4.2.1` and its locked SDK dependencies (core/functions/extensions 4.5.1 in this saved runtime); retain its `package-lock.json`. The KTX directory is the tools payload from the official Khronos KTX-Software 4.4.2 Darwin arm64 package, with its sibling `lib/` payload retained. No system installation is needed. Other platforms need their official matching KTX tools. Neither toolchain is required to assemble or play the saved pack.
+
+Preparation decodes Meshopt/KTX2 offline, retains source geometry/UVs/normals/occlusion/tire maps, ground-centers the real-meter models and joins primitives sharing a material. Paint/clearcoat, lamps, trim, wheels and glass remain separate materials. Parked lamps are off; transmission is deliberately replaced with opaque reflective tinted glazing to avoid live refraction. A pinned CC0 Poly Haven *Urban Street 01* HDRI is decoded through the existing Babylon RGBE helper, exposure-adjusted and GGX-convolved with the shared environment encoder into a 128px cube. This is generic overcast London street radiance used for reflections, not photographed San Francisco surroundings. It adds no live reflection capture. Reflection ranges cover the two surface sections; diffuse irradiance is suppressed.
+
+Pin the resulting `prepared.json` SHA-256 in `vehicles.json` before assembling a new candidate. Assembly verifies every saved file, dependency ownership and selection; it never downloads, redecodes or substitutes a vehicle. It copies each prototype once, deduplicates textures by hash and uses ordinary shared-model placements. Sources, material treatments and credits ship as `VEHICLE-PROVENANCE.json`, `VEHICLES.json` and `VEHICLE-CREDITS.txt`. Follow the six-argument city-build example above. Review close views of every model from the cab as well as performance; a large crude foreground prop is a visual failure even if the scenery and frame times pass. See [replacement evidence](../../docs/reports/muni-n-judah-vehicle-replacement.md).
 
 Use the existing route capture tool with a running isolated preview:
 
