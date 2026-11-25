@@ -21,8 +21,11 @@ export function bindStationPlan(template:any,record:any,service:any,read:(url:st
  return{...template,sourceManifestSha256:record.manifestSha256};
 }
 export async function runSavedLightingBake(blender:string,config:string,log:string){
+ return runSavedLightingTool(blender,'tools/remaster/bake-scene-lighting.py',[config],log);
+}
+export async function runSavedLightingTool(blender:string,script:string,args:string[],log:string){
  const fd=openSync(log,'wx');
- try{await new Promise<void>((resolve,reject)=>{const child=spawn(blender,['--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--python','tools/remaster/bake-scene-lighting.py','--',config],{stdio:['ignore',fd,fd]});child.once('error',reject);child.once('exit',(code,signal)=>code===0?resolve():reject(new Error(`Offline station bake failed (${code??signal}); retain ${log}`)));});}
+ try{await new Promise<void>((resolve,reject)=>{const child=spawn(blender,['--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--python',script,'--',...args],{stdio:['ignore',fd,fd]});child.once('error',reject);child.once('exit',(code,signal)=>code===0?resolve():reject(new Error(`Offline lighting tool failed (${code??signal}); retain ${log}`)));});}
  finally{closeSync(fd);}
 }
 export function finalizeStationBatch(base:string,last:string,layers:any[],batch:any,batchSha256:string,destination:string){

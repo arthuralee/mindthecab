@@ -7,7 +7,7 @@ import {SceneDetail} from './sceneDetail';
 import {accessor} from './railProfiles';
 import {sha256} from '../content/saved-inputs';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
-export async function assembleSavedLighting(scenes:any[],bake:string,service:any,read:(url:string)=>Buffer,asset:(b:Buffer,ext:string)=>string){
+export async function assembleSavedLighting(scenes:any[],bake:string,service:any,read:(url:string)=>Buffer,asset:(b:Buffer,ext:string)=>string,finishMaterial?:(material:any,sourceIndex:number)=>void){
  const parse=(file:string)=>JSON.parse(readFileSync(file,'utf8')),mappings:any[]=[];
  for(const item of scenes){
   if(!item.bake)continue;
@@ -16,7 +16,7 @@ export async function assembleSavedLighting(scenes:any[],bake:string,service:any
   const image=g.images.length;g.images.push({uri:atlas});const texture=g.textures.length;g.textures.push({source:image,sampler:0});const materials=new Map<number,number>();
   for(const m of g.materials)if(/adv_00[1-9]\.bmp/.test(m.name??'')){m.extras={...m.extras,emissionOnly:true};m.emissiveFactor=[.5,.5,.5];}
   const bakedMaterial=(original:number)=>{
-   if(materials.has(original))return materials.get(original)!;const next=g.materials.length,m=structuredClone(g.materials[original]);m.name+=' / saved diffuse transport';m.emissiveTexture={index:texture,texCoord:2};m.emissiveFactor=[1,1,1];m.extensions={...m.extensions,KHR_materials_emissive_strength:{emissiveStrength:result.radianceScale}};m.extras={...m.extras,bakedDiffuse:true};g.materials.push(m);materials.set(original,next);return next;
+   if(materials.has(original))return materials.get(original)!;const next=g.materials.length,m=structuredClone(g.materials[original]);m.name+=' / saved diffuse transport';m.emissiveTexture={index:texture,texCoord:2};m.emissiveFactor=[1,1,1];m.extensions={...m.extensions,KHR_materials_emissive_strength:{emissiveStrength:result.radianceScale}};m.extras={...m.extras,bakedDiffuse:true};finishMaterial?.(m,original);g.materials.push(m);materials.set(original,next);return next;
   };
   let triangles=0;
   for(const object of result.meshes){

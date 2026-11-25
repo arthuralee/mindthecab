@@ -25,3 +25,9 @@ it('assembles saved radiance without moving the source node and rejects geometry
 it('refuses to bake moving door nodes',async()=>{
  const f=fixture();try{f.scene.dynamicNodes=[0];await expect(assembleSavedLighting([f.scene],f.work,f.service,f.read,f.asset)).rejects.toThrow('Moving source leaf entered diffuse bake');}finally{rmSync(f.work,{recursive:true,force:true});}
 });
+it('applies an explicit material finish to the baked copy while preserving its source material and radiance binding',async()=>{
+ const f=fixture();try{
+  await assembleSavedLighting([f.scene],f.work,f.service,f.read,f.asset,(material,index)=>{expect(index).toBe(0);material.pbrMetallicRoughness.roughnessFactor=.78;});
+  const g=JSON.parse(f.outputs.get(f.service.assets.wall.url)!.toString());expect(g.materials[0].pbrMetallicRoughness.roughnessFactor).toBeUndefined();expect(g.materials.at(-1).pbrMetallicRoughness.roughnessFactor).toBe(.78);expect(g.materials.at(-1).emissiveTexture.texCoord).toBe(2);
+ }finally{rmSync(f.work,{recursive:true,force:true});}
+});

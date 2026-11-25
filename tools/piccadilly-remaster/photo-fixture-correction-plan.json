@@ -1,0 +1,1170 @@
+{
+  "schemaVersion": 1,
+  "sourceManifestSha256": "e767abb5f90ddbf2561d422dc05ff2bfbcdce6c8b59e529c695f3cf4edaf9874",
+  "sourceReview": {
+    "date": "2026-11-25",
+    "userEvidence": "this is what green park actually looks like photographically. can you make adjustments to match, but apply those adjustments to all stations",
+    "scope": "Complete the authorized photographic refinement by replacing source strip-light cards/brackets with the new continuous fitting in the four reviewed Russell Square/Hyde Park Corner module inputs. Reuse all other completed station maps and preserve the original local publication checkpoint.",
+    "reference": {
+      "file": "reference-content/remaster/studies/piccadilly-photo-reference-2026-11-25/green-park-user-reference.png",
+      "sha256": "8530ec0f6d292ff1fe9d9be003705193b53df8f09eacb93032400580ffcd16e7",
+      "provenance": "User supplied photographic reference; photographer/date unknown. Atmosphere/material guidance, not a measured survey."
+    }
+  },
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/piccadilly-photo-reference-2026-11-25/dependencies-peak.json",
+    "sha256": "cee0c814da4d87063002e31d42141f852b8d821a32a1155d266189dd0180177a"
+  },
+  "geometrySource": {
+    "publicRoot": "public",
+    "family": "piccadilly-line-remastered",
+    "manifestSha256": "a0673657b441851b4dc0a8274159fbdfe972f2fe533604adec061cad2e42d326",
+    "variant": "route-271185886551b137-remastered"
+  },
+  "atlasSize": 3072,
+  "samples": 64,
+  "allVariants": true,
+  "surfaces": [
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/4aa9b9424144c95686dcf22e00906e59563f730fd3c76f38e0f2709f0cd24141.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/4aa9b9424144c95686dcf22e00906e59563f730fd3c76f38e0f2709f0cd24141.png",
+      "sourceSha256": "4aa9b9424144c95686dcf22e00906e59563f730fd3c76f38e0f2709f0cd24141",
+      "recipe": "wall",
+      "station": "Earl's Court",
+      "style": "classic",
+      "trim": "#9a4546",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/c6bb346254d4aa7d807ed09aaaab3d3eeabe6287581fb8c3b4015308f37a7ef5.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/c6bb346254d4aa7d807ed09aaaab3d3eeabe6287581fb8c3b4015308f37a7ef5.png",
+      "sourceSha256": "c6bb346254d4aa7d807ed09aaaab3d3eeabe6287581fb8c3b4015308f37a7ef5",
+      "recipe": "platform-wall",
+      "station": "Earl's Court",
+      "style": "classic",
+      "trim": "#9a4546",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/149e75c3702a564e25a3375f8528b8c302c53f6f300d158e18fdbada83039417.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/149e75c3702a564e25a3375f8528b8c302c53f6f300d158e18fdbada83039417.png",
+      "sourceSha256": "149e75c3702a564e25a3375f8528b8c302c53f6f300d158e18fdbada83039417",
+      "recipe": "nameboard",
+      "station": "Earl's Court",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/924a316767b394800b13b14143c7f63fb91730a033c52afece55b47c2698c89f.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/924a316767b394800b13b14143c7f63fb91730a033c52afece55b47c2698c89f.png",
+      "sourceSha256": "924a316767b394800b13b14143c7f63fb91730a033c52afece55b47c2698c89f",
+      "recipe": "roundel",
+      "station": "Earl's Court",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/7eae33d8729234c7b292e86511f7f66fac10eee86e23af4b45568bc2a9d27dab.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/7eae33d8729234c7b292e86511f7f66fac10eee86e23af4b45568bc2a9d27dab.png",
+      "sourceSha256": "7eae33d8729234c7b292e86511f7f66fac10eee86e23af4b45568bc2a9d27dab",
+      "recipe": "wall",
+      "station": "Gloucester Road",
+      "style": "gloucester",
+      "trim": "#526b50",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/756b976f2cb432f48159b400604cc468730350edb226f35ec9b4ba47fd7801c5.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/756b976f2cb432f48159b400604cc468730350edb226f35ec9b4ba47fd7801c5.png",
+      "sourceSha256": "756b976f2cb432f48159b400604cc468730350edb226f35ec9b4ba47fd7801c5",
+      "recipe": "platform-wall",
+      "station": "Gloucester Road",
+      "style": "gloucester",
+      "trim": "#526b50",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/5a02e6adadb7b34d07c3cde347eb7a16442c72f4857469a1943f4ce01f601498.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/5a02e6adadb7b34d07c3cde347eb7a16442c72f4857469a1943f4ce01f601498.png",
+      "sourceSha256": "5a02e6adadb7b34d07c3cde347eb7a16442c72f4857469a1943f4ce01f601498",
+      "recipe": "nameboard",
+      "station": "Gloucester Road",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/e9ce9300bb69d9b76aa339433e97f0f2c170b8363d11d6081e76a3edc86a7fc1.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/e9ce9300bb69d9b76aa339433e97f0f2c170b8363d11d6081e76a3edc86a7fc1.png",
+      "sourceSha256": "e9ce9300bb69d9b76aa339433e97f0f2c170b8363d11d6081e76a3edc86a7fc1",
+      "recipe": "roundel",
+      "station": "Gloucester Road",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/8f4a3a57231db709c3fc098aea177c9c99ded7b05a5ae100954384fb7ffeebf1.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/8f4a3a57231db709c3fc098aea177c9c99ded7b05a5ae100954384fb7ffeebf1.png",
+      "sourceSha256": "8f4a3a57231db709c3fc098aea177c9c99ded7b05a5ae100954384fb7ffeebf1",
+      "recipe": "wall",
+      "station": "South Kensington",
+      "style": "south-ken",
+      "trim": "#6c81a4",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2898d7ba7869d5d311953337fd57908c843b47f0140a64714316ff753bc8dc23.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2898d7ba7869d5d311953337fd57908c843b47f0140a64714316ff753bc8dc23.png",
+      "sourceSha256": "2898d7ba7869d5d311953337fd57908c843b47f0140a64714316ff753bc8dc23",
+      "recipe": "platform-wall",
+      "station": "South Kensington",
+      "style": "south-ken",
+      "trim": "#6c81a4",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1a4cf377bb352d42823e5b94d2409239c77c7c452a9b7f6e0645ae870c9b43dd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1a4cf377bb352d42823e5b94d2409239c77c7c452a9b7f6e0645ae870c9b43dd.png",
+      "sourceSha256": "1a4cf377bb352d42823e5b94d2409239c77c7c452a9b7f6e0645ae870c9b43dd",
+      "recipe": "nameboard",
+      "station": "South Kensington",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/3247dd7a13d27e87320f8c35d23f9af62569a7c721a6ea4fbf83ca5763afff37.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/3247dd7a13d27e87320f8c35d23f9af62569a7c721a6ea4fbf83ca5763afff37.png",
+      "sourceSha256": "3247dd7a13d27e87320f8c35d23f9af62569a7c721a6ea4fbf83ca5763afff37",
+      "recipe": "roundel",
+      "station": "South Kensington",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/facc4d60517656355a66fabe81e8d9fdba10b14ae8a0388182416bfd33451247.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/facc4d60517656355a66fabe81e8d9fdba10b14ae8a0388182416bfd33451247.png",
+      "sourceSha256": "facc4d60517656355a66fabe81e8d9fdba10b14ae8a0388182416bfd33451247",
+      "recipe": "wall",
+      "station": "Knightsbridge",
+      "style": "classic",
+      "trim": "#787a4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/5549bff0fb43084e4a449f0fb97e4a44240fdeb3577a4d282dfc636b99ae7fef.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/5549bff0fb43084e4a449f0fb97e4a44240fdeb3577a4d282dfc636b99ae7fef.png",
+      "sourceSha256": "5549bff0fb43084e4a449f0fb97e4a44240fdeb3577a4d282dfc636b99ae7fef",
+      "recipe": "platform-wall",
+      "station": "Knightsbridge",
+      "style": "classic",
+      "trim": "#787a4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/7319250c41c3c8aea317255361f6558575a53f99a826e165215111c111aa532d.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/7319250c41c3c8aea317255361f6558575a53f99a826e165215111c111aa532d.png",
+      "sourceSha256": "7319250c41c3c8aea317255361f6558575a53f99a826e165215111c111aa532d",
+      "recipe": "nameboard",
+      "station": "Knightsbridge",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/f13ebfa4b186a72ef0314c3485e9fdecb574cef0b711056608aadb953e14bed2.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/f13ebfa4b186a72ef0314c3485e9fdecb574cef0b711056608aadb953e14bed2.png",
+      "sourceSha256": "f13ebfa4b186a72ef0314c3485e9fdecb574cef0b711056608aadb953e14bed2",
+      "recipe": "roundel",
+      "station": "Knightsbridge",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf.png",
+      "sourceSha256": "2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf",
+      "recipe": "wall",
+      "station": "Hyde Park Corner",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "skirting": "#164b2d",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/55c31c4ef7a29f8ec82e99cdd2e9a77304a2854af33e0fa90db636b8d4a28054.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/55c31c4ef7a29f8ec82e99cdd2e9a77304a2854af33e0fa90db636b8d4a28054.png",
+      "sourceSha256": "55c31c4ef7a29f8ec82e99cdd2e9a77304a2854af33e0fa90db636b8d4a28054",
+      "recipe": "platform-wall",
+      "station": "Hyde Park Corner",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "skirting": "#164b2d",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/b960ef4430235c572fb99e3dd67346d1a14ada64a74b8877dc8da659286103ba.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/b960ef4430235c572fb99e3dd67346d1a14ada64a74b8877dc8da659286103ba.png",
+      "sourceSha256": "b960ef4430235c572fb99e3dd67346d1a14ada64a74b8877dc8da659286103ba",
+      "recipe": "nameboard",
+      "station": "Hyde Park Corner",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/9ad739f1ada38b1551415bd99d995730ed57799ed872a5297c1b1b551b9a1416.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/9ad739f1ada38b1551415bd99d995730ed57799ed872a5297c1b1b551b9a1416.png",
+      "sourceSha256": "9ad739f1ada38b1551415bd99d995730ed57799ed872a5297c1b1b551b9a1416",
+      "recipe": "roundel",
+      "station": "Hyde Park Corner",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/6b0f771a983829bbf516cae637c445b90f46a82f6a9afb4a844c7b51ce7018f0.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/6b0f771a983829bbf516cae637c445b90f46a82f6a9afb4a844c7b51ce7018f0.png",
+      "sourceSha256": "6b0f771a983829bbf516cae637c445b90f46a82f6a9afb4a844c7b51ce7018f0",
+      "recipe": "wall",
+      "station": "Green Park",
+      "style": "green-park",
+      "trim": "#677ca0",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/76f02508accb1c64eaa2c3c8434f76d827c51c0e04460463a773be3defa3ee7b.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/76f02508accb1c64eaa2c3c8434f76d827c51c0e04460463a773be3defa3ee7b.png",
+      "sourceSha256": "76f02508accb1c64eaa2c3c8434f76d827c51c0e04460463a773be3defa3ee7b",
+      "recipe": "platform-wall",
+      "station": "Green Park",
+      "style": "green-park",
+      "trim": "#677ca0",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/259e365c9c6cc6662585f400b6e9af031f6d3c3243dec728156a49c286a3ece6.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/259e365c9c6cc6662585f400b6e9af031f6d3c3243dec728156a49c286a3ece6.png",
+      "sourceSha256": "259e365c9c6cc6662585f400b6e9af031f6d3c3243dec728156a49c286a3ece6",
+      "recipe": "nameboard",
+      "station": "Green Park",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/722a07cf2d2a39b3f864782525abfdefbbeca8098de6d15cc632c9bb54c6beff.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/722a07cf2d2a39b3f864782525abfdefbbeca8098de6d15cc632c9bb54c6beff.png",
+      "sourceSha256": "722a07cf2d2a39b3f864782525abfdefbbeca8098de6d15cc632c9bb54c6beff",
+      "recipe": "roundel",
+      "station": "Green Park",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/cf86c4bc7be15dab96141dad3561ef1047ea76e21f0f661b9927c5924c366394.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/cf86c4bc7be15dab96141dad3561ef1047ea76e21f0f661b9927c5924c366394.png",
+      "sourceSha256": "cf86c4bc7be15dab96141dad3561ef1047ea76e21f0f661b9927c5924c366394",
+      "recipe": "wall",
+      "station": "Piccadilly Circus",
+      "style": "circus",
+      "trim": "#4d8567",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/8cd2431101d0eba9ea0934d6764e20227b8a6fbf7b0260ed979043224d9f5815.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/8cd2431101d0eba9ea0934d6764e20227b8a6fbf7b0260ed979043224d9f5815.png",
+      "sourceSha256": "8cd2431101d0eba9ea0934d6764e20227b8a6fbf7b0260ed979043224d9f5815",
+      "recipe": "platform-wall",
+      "station": "Piccadilly Circus",
+      "style": "circus",
+      "trim": "#4d8567",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/342baf8606ba0e291547ceb4427248ac10e362d8be2d553c4a86b8d6ad9913f2.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/342baf8606ba0e291547ceb4427248ac10e362d8be2d553c4a86b8d6ad9913f2.png",
+      "sourceSha256": "342baf8606ba0e291547ceb4427248ac10e362d8be2d553c4a86b8d6ad9913f2",
+      "recipe": "nameboard",
+      "station": "Piccadilly Circus",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/d882943cfdc933ef0b846b520397b64efd2832c6d14fe092988dbc80b83ab037.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/d882943cfdc933ef0b846b520397b64efd2832c6d14fe092988dbc80b83ab037.png",
+      "sourceSha256": "d882943cfdc933ef0b846b520397b64efd2832c6d14fe092988dbc80b83ab037",
+      "recipe": "roundel",
+      "station": "Piccadilly Circus",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1de86352ccff2add2cf4a714ab9ba52df9a3b4bbf009b6729dfa3ae9bdfc1b41.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1de86352ccff2add2cf4a714ab9ba52df9a3b4bbf009b6729dfa3ae9bdfc1b41.png",
+      "sourceSha256": "1de86352ccff2add2cf4a714ab9ba52df9a3b4bbf009b6729dfa3ae9bdfc1b41",
+      "recipe": "wall",
+      "station": "Leicester Square",
+      "style": "leicester",
+      "trim": "#667ba1",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2c0b180eacdbca5180104f47924ec3622a72eeeed3112c0b1e6558289087c1bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2c0b180eacdbca5180104f47924ec3622a72eeeed3112c0b1e6558289087c1bd.png",
+      "sourceSha256": "2c0b180eacdbca5180104f47924ec3622a72eeeed3112c0b1e6558289087c1bd",
+      "recipe": "platform-wall",
+      "station": "Leicester Square",
+      "style": "leicester",
+      "trim": "#667ba1",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/f3c30701d0836ad22b4332a5e7419fc6365db005215b481670c729f1bfc9e83c.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/f3c30701d0836ad22b4332a5e7419fc6365db005215b481670c729f1bfc9e83c.png",
+      "sourceSha256": "f3c30701d0836ad22b4332a5e7419fc6365db005215b481670c729f1bfc9e83c",
+      "recipe": "nameboard",
+      "station": "Leicester Square",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/5bb44acca3d9330c709561fcf5d63cc88174270c88f69016406dbc93c443bb0a.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/5bb44acca3d9330c709561fcf5d63cc88174270c88f69016406dbc93c443bb0a.png",
+      "sourceSha256": "5bb44acca3d9330c709561fcf5d63cc88174270c88f69016406dbc93c443bb0a",
+      "recipe": "roundel",
+      "station": "Leicester Square",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/e30ab4161a8b92a3b5edd8ee706124407c0d542702741dd6d57cff9df046e011.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/e30ab4161a8b92a3b5edd8ee706124407c0d542702741dd6d57cff9df046e011.png",
+      "sourceSha256": "e30ab4161a8b92a3b5edd8ee706124407c0d542702741dd6d57cff9df046e011",
+      "recipe": "wall",
+      "station": "Covent Garden",
+      "style": "covent",
+      "trim": "#8e782e",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/4c55f0288db2066918976fbd5225c3f83969e4d2d80f9f418b85aa746817805e.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/4c55f0288db2066918976fbd5225c3f83969e4d2d80f9f418b85aa746817805e.png",
+      "sourceSha256": "4c55f0288db2066918976fbd5225c3f83969e4d2d80f9f418b85aa746817805e",
+      "recipe": "platform-wall",
+      "station": "Covent Garden",
+      "style": "covent",
+      "trim": "#8e782e",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/5abc36afd1d3cc054d92da4df090bfa593dd0700d1320f0f2bc203d464609994.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/5abc36afd1d3cc054d92da4df090bfa593dd0700d1320f0f2bc203d464609994.png",
+      "sourceSha256": "5abc36afd1d3cc054d92da4df090bfa593dd0700d1320f0f2bc203d464609994",
+      "recipe": "nameboard",
+      "station": "Covent Garden",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/8743505c383af9bb8af432d502d2d016ec3a0e9a7d95433473b0094fc02a8961.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/8743505c383af9bb8af432d502d2d016ec3a0e9a7d95433473b0094fc02a8961.png",
+      "sourceSha256": "8743505c383af9bb8af432d502d2d016ec3a0e9a7d95433473b0094fc02a8961",
+      "recipe": "roundel",
+      "station": "Covent Garden",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/24b1206eba7bd13e6ce4fce52c04459dd892013384964fb0464417ab73da5012.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/24b1206eba7bd13e6ce4fce52c04459dd892013384964fb0464417ab73da5012.png",
+      "sourceSha256": "24b1206eba7bd13e6ce4fce52c04459dd892013384964fb0464417ab73da5012",
+      "recipe": "wall",
+      "station": "Holborn",
+      "style": "cobalt",
+      "trim": "#687799",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/bc330c80dae00e669f2cfac161979cabd92bd0e5f926f94c6921449bd0989796.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/bc330c80dae00e669f2cfac161979cabd92bd0e5f926f94c6921449bd0989796.png",
+      "sourceSha256": "bc330c80dae00e669f2cfac161979cabd92bd0e5f926f94c6921449bd0989796",
+      "recipe": "platform-wall",
+      "station": "Holborn",
+      "style": "cobalt",
+      "trim": "#687799",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/dd04f4114eb7307ce63a9f9fe37ec540e9adef73c9aeeb7878aa13dc6124703f.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/dd04f4114eb7307ce63a9f9fe37ec540e9adef73c9aeeb7878aa13dc6124703f.png",
+      "sourceSha256": "dd04f4114eb7307ce63a9f9fe37ec540e9adef73c9aeeb7878aa13dc6124703f",
+      "recipe": "nameboard",
+      "station": "Holborn",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/792f14dd85b283a67b2324bbf47ac0caaa9dc01a7ac81287ac0d35f07cd90621.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/792f14dd85b283a67b2324bbf47ac0caaa9dc01a7ac81287ac0d35f07cd90621.png",
+      "sourceSha256": "792f14dd85b283a67b2324bbf47ac0caaa9dc01a7ac81287ac0d35f07cd90621",
+      "recipe": "roundel",
+      "station": "Holborn",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/b827dbae2c5145dd313202e898725a9d8bbf7938f84c25ef6fcf0ea06255303a.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/b827dbae2c5145dd313202e898725a9d8bbf7938f84c25ef6fcf0ea06255303a.png",
+      "sourceSha256": "b827dbae2c5145dd313202e898725a9d8bbf7938f84c25ef6fcf0ea06255303a",
+      "recipe": "wall",
+      "station": "Russell Square",
+      "style": "teal",
+      "trim": "#3f827a",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/633d83ecacd71d970b5f2214f0ea9924bbbd6b62f4b9dda13d8bbd3a5920c740.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/633d83ecacd71d970b5f2214f0ea9924bbbd6b62f4b9dda13d8bbd3a5920c740.png",
+      "sourceSha256": "633d83ecacd71d970b5f2214f0ea9924bbbd6b62f4b9dda13d8bbd3a5920c740",
+      "recipe": "platform-wall",
+      "station": "Russell Square",
+      "style": "teal",
+      "trim": "#3f827a",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/95044e101812eadafdc4cb8bd8a4eb63f74989ca5e0f4a571576d9e535c4e3c0.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/95044e101812eadafdc4cb8bd8a4eb63f74989ca5e0f4a571576d9e535c4e3c0.png",
+      "sourceSha256": "95044e101812eadafdc4cb8bd8a4eb63f74989ca5e0f4a571576d9e535c4e3c0",
+      "recipe": "nameboard",
+      "station": "Russell Square",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/7e219ed8aeb4912f4db73173b7d50058b490829bc181e04cf7179c1c4d3f35e5.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/7e219ed8aeb4912f4db73173b7d50058b490829bc181e04cf7179c1c4d3f35e5.png",
+      "sourceSha256": "7e219ed8aeb4912f4db73173b7d50058b490829bc181e04cf7179c1c4d3f35e5",
+      "recipe": "roundel",
+      "station": "Russell Square",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/01a80cf21e550aae5e957213484a488c2b79c23e612bf193dff249cd7b286680.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/01a80cf21e550aae5e957213484a488c2b79c23e612bf193dff249cd7b286680.png",
+      "sourceSha256": "01a80cf21e550aae5e957213484a488c2b79c23e612bf193dff249cd7b286680",
+      "recipe": "wall",
+      "station": "King's Cross",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/6b66b79a3d5c59637424f46f597d483f266ad32d6d3d59e589a9427dfc9693f9.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/6b66b79a3d5c59637424f46f597d483f266ad32d6d3d59e589a9427dfc9693f9.png",
+      "sourceSha256": "6b66b79a3d5c59637424f46f597d483f266ad32d6d3d59e589a9427dfc9693f9",
+      "recipe": "platform-wall",
+      "station": "King's Cross",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/7913693702f118be2a30c2ed50928b5b5f1860c9e851dc9ce12eb80848c6e3a6.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/7913693702f118be2a30c2ed50928b5b5f1860c9e851dc9ce12eb80848c6e3a6.png",
+      "sourceSha256": "7913693702f118be2a30c2ed50928b5b5f1860c9e851dc9ce12eb80848c6e3a6",
+      "recipe": "nameboard",
+      "station": "King's Cross",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/6656f64afed7155b26c92baff873a133349d49dbb3c0249c6bfeb1458c7a6b11.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/6656f64afed7155b26c92baff873a133349d49dbb3c0249c6bfeb1458c7a6b11.png",
+      "sourceSha256": "6656f64afed7155b26c92baff873a133349d49dbb3c0249c6bfeb1458c7a6b11",
+      "recipe": "roundel",
+      "station": "King's Cross",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf.png",
+      "sourceSha256": "2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf",
+      "recipe": "wall",
+      "station": "Caledonian Road",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "skirting": "#164b2d",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/f13ca0d94aefda37f1c26e4534b66d107418fb99e4a43bbdc6b1a66124530c76.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/f13ca0d94aefda37f1c26e4534b66d107418fb99e4a43bbdc6b1a66124530c76.png",
+      "sourceSha256": "f13ca0d94aefda37f1c26e4534b66d107418fb99e4a43bbdc6b1a66124530c76",
+      "recipe": "platform-wall",
+      "station": "Caledonian Road",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "skirting": "#164b2d",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/dafde53421f5478625ab5f61ab3354d55de039492a5372568aee12cef97ed972.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/dafde53421f5478625ab5f61ab3354d55de039492a5372568aee12cef97ed972.png",
+      "sourceSha256": "dafde53421f5478625ab5f61ab3354d55de039492a5372568aee12cef97ed972",
+      "recipe": "nameboard",
+      "station": "Caledonian Road",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2eb213f66729039bf4d0fe1af547708ba4722f8f3f79079d9a1ace09a37c71b4.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2eb213f66729039bf4d0fe1af547708ba4722f8f3f79079d9a1ace09a37c71b4.png",
+      "sourceSha256": "2eb213f66729039bf4d0fe1af547708ba4722f8f3f79079d9a1ace09a37c71b4",
+      "recipe": "roundel",
+      "station": "Caledonian Road",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/01a80cf21e550aae5e957213484a488c2b79c23e612bf193dff249cd7b286680.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/01a80cf21e550aae5e957213484a488c2b79c23e612bf193dff249cd7b286680.png",
+      "sourceSha256": "01a80cf21e550aae5e957213484a488c2b79c23e612bf193dff249cd7b286680",
+      "recipe": "wall",
+      "station": "Holloway Road",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/91c054bdbf56970e4420974e215800812a38f427deceb25f305ced088b94391a.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/91c054bdbf56970e4420974e215800812a38f427deceb25f305ced088b94391a.png",
+      "sourceSha256": "91c054bdbf56970e4420974e215800812a38f427deceb25f305ced088b94391a",
+      "recipe": "platform-wall",
+      "station": "Holloway Road",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/083fc3640bdb65027a29f9cb4743c5f1ed751fa10fd4a6baf7278c3087ac1d74.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/083fc3640bdb65027a29f9cb4743c5f1ed751fa10fd4a6baf7278c3087ac1d74.png",
+      "sourceSha256": "083fc3640bdb65027a29f9cb4743c5f1ed751fa10fd4a6baf7278c3087ac1d74",
+      "recipe": "nameboard",
+      "station": "Holloway Road",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/ff6e2194385c6ed5e7aef94edd1d90341be18bb563eb23abe11910c9a7a48694.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/ff6e2194385c6ed5e7aef94edd1d90341be18bb563eb23abe11910c9a7a48694.png",
+      "sourceSha256": "ff6e2194385c6ed5e7aef94edd1d90341be18bb563eb23abe11910c9a7a48694",
+      "recipe": "roundel",
+      "station": "Holloway Road",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf.png",
+      "sourceSha256": "2f9b7456b5dc18940e082c826361b629682a2d68f0084c1d00c861e7c58e10bf",
+      "recipe": "wall",
+      "station": "Arsenal",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "skirting": "#164b2d",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/537aec73a545c1315732fc5fddf54a9abb64240f7276696b8255d2ba34b7ff1a.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/537aec73a545c1315732fc5fddf54a9abb64240f7276696b8255d2ba34b7ff1a.png",
+      "sourceSha256": "537aec73a545c1315732fc5fddf54a9abb64240f7276696b8255d2ba34b7ff1a",
+      "recipe": "platform-wall",
+      "station": "Arsenal",
+      "style": "classic",
+      "trim": "#a38a42",
+      "base": "#eeeee8",
+      "skirting": "#164b2d",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/56769b6c045450b9459638162df449e6c1753876dfa236c92500e4da31277ffd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/56769b6c045450b9459638162df449e6c1753876dfa236c92500e4da31277ffd.png",
+      "sourceSha256": "56769b6c045450b9459638162df449e6c1753876dfa236c92500e4da31277ffd",
+      "recipe": "nameboard",
+      "station": "Arsenal",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/0b1ac01b911cca9a4c27179a116e0e3168fdcea58a84fc68335ab96f60505f7b.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/0b1ac01b911cca9a4c27179a116e0e3168fdcea58a84fc68335ab96f60505f7b.png",
+      "sourceSha256": "0b1ac01b911cca9a4c27179a116e0e3168fdcea58a84fc68335ab96f60505f7b",
+      "recipe": "roundel",
+      "station": "Arsenal",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/fa5a96c9c549d916a22531a543718850d3ae135b79a101c3cb3ed32983b37562.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/fa5a96c9c549d916a22531a543718850d3ae135b79a101c3cb3ed32983b37562.png",
+      "sourceSha256": "fa5a96c9c549d916a22531a543718850d3ae135b79a101c3cb3ed32983b37562",
+      "recipe": "wall",
+      "station": "Finsbury Park",
+      "style": "white",
+      "trim": "#7c8174",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/c409ab688c56a51bd11f277907330eda1915c7b5bcf09e7da58b652f866a65a3.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/c409ab688c56a51bd11f277907330eda1915c7b5bcf09e7da58b652f866a65a3.png",
+      "sourceSha256": "c409ab688c56a51bd11f277907330eda1915c7b5bcf09e7da58b652f866a65a3",
+      "recipe": "platform-wall",
+      "station": "Finsbury Park",
+      "style": "white",
+      "trim": "#7c8174",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fa892b42e3a0499e92598e5473bce7ab7ba03505f708985b5ac3f2978e819b1.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fa892b42e3a0499e92598e5473bce7ab7ba03505f708985b5ac3f2978e819b1.png",
+      "sourceSha256": "1fa892b42e3a0499e92598e5473bce7ab7ba03505f708985b5ac3f2978e819b1",
+      "recipe": "nameboard",
+      "station": "Finsbury Park",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/e1adf689584c55aef222be6f671338323c4e445b4d7b3c5cb7b20442a481cae5.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/e1adf689584c55aef222be6f671338323c4e445b4d7b3c5cb7b20442a481cae5.png",
+      "sourceSha256": "e1adf689584c55aef222be6f671338323c4e445b4d7b3c5cb7b20442a481cae5",
+      "recipe": "roundel",
+      "station": "Finsbury Park",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712.png",
+      "sourceSha256": "283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712",
+      "recipe": "wall",
+      "station": "Manor House",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/c39c0a7f4203d53f7568feedda8bbb1297b58bf0d100107c2e7a89296f9aeebb.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/c39c0a7f4203d53f7568feedda8bbb1297b58bf0d100107c2e7a89296f9aeebb.png",
+      "sourceSha256": "c39c0a7f4203d53f7568feedda8bbb1297b58bf0d100107c2e7a89296f9aeebb",
+      "recipe": "platform-wall",
+      "station": "Manor House",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/4915462db61cbafc8c786ee9ae6d2858fbf1dcda816a7a87e9675ccd1c1daad4.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/4915462db61cbafc8c786ee9ae6d2858fbf1dcda816a7a87e9675ccd1c1daad4.png",
+      "sourceSha256": "4915462db61cbafc8c786ee9ae6d2858fbf1dcda816a7a87e9675ccd1c1daad4",
+      "recipe": "nameboard",
+      "station": "Manor House",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/e7b58767361782b40257028ef77ba3eafb2d50f83b9459f3a546fa9cdbde475e.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/e7b58767361782b40257028ef77ba3eafb2d50f83b9459f3a546fa9cdbde475e.png",
+      "sourceSha256": "e7b58767361782b40257028ef77ba3eafb2d50f83b9459f3a546fa9cdbde475e",
+      "recipe": "roundel",
+      "station": "Manor House",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712.png",
+      "sourceSha256": "283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712",
+      "recipe": "wall",
+      "station": "Turnpike Lane",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/e30e79ed43f1e298404e59d6595edc263a3fdb5813f99e627abd87e021838327.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/e30e79ed43f1e298404e59d6595edc263a3fdb5813f99e627abd87e021838327.png",
+      "sourceSha256": "e30e79ed43f1e298404e59d6595edc263a3fdb5813f99e627abd87e021838327",
+      "recipe": "platform-wall",
+      "station": "Turnpike Lane",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/d0d081a9c4756ca3090fea62028e54f9f6c553d28f141f0c16b8f08cc3f77cb8.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/d0d081a9c4756ca3090fea62028e54f9f6c553d28f141f0c16b8f08cc3f77cb8.png",
+      "sourceSha256": "d0d081a9c4756ca3090fea62028e54f9f6c553d28f141f0c16b8f08cc3f77cb8",
+      "recipe": "nameboard",
+      "station": "Turnpike Lane",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/3cff55d1df0230d05ef72d216193c8dd190338989325304e1e29a9272bf435d7.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/3cff55d1df0230d05ef72d216193c8dd190338989325304e1e29a9272bf435d7.png",
+      "sourceSha256": "3cff55d1df0230d05ef72d216193c8dd190338989325304e1e29a9272bf435d7",
+      "recipe": "roundel",
+      "station": "Turnpike Lane",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712.png",
+      "sourceSha256": "283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712",
+      "recipe": "wall",
+      "station": "Wood Green",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/71918171f892804660cfabfd831e7ae81647308a908877e349deadf403a2a3b1.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/71918171f892804660cfabfd831e7ae81647308a908877e349deadf403a2a3b1.png",
+      "sourceSha256": "71918171f892804660cfabfd831e7ae81647308a908877e349deadf403a2a3b1",
+      "recipe": "platform-wall",
+      "station": "Wood Green",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/f204bf107e26e620e5c95e6e2e0319b3ceed370aa519a09b4db9032c9635de53.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/f204bf107e26e620e5c95e6e2e0319b3ceed370aa519a09b4db9032c9635de53.png",
+      "sourceSha256": "f204bf107e26e620e5c95e6e2e0319b3ceed370aa519a09b4db9032c9635de53",
+      "recipe": "nameboard",
+      "station": "Wood Green",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2afd45ebf9fdb59ed9c7af8df72f862cd5bb402ff63d8afbe34d8d7e2b7c12ed.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2afd45ebf9fdb59ed9c7af8df72f862cd5bb402ff63d8afbe34d8d7e2b7c12ed.png",
+      "sourceSha256": "2afd45ebf9fdb59ed9c7af8df72f862cd5bb402ff63d8afbe34d8d7e2b7c12ed",
+      "recipe": "roundel",
+      "station": "Wood Green",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712.png",
+      "sourceSha256": "283f14913696487b3351ff2bf1976b86de0b1baf3a5e27650554e5cda1378712",
+      "recipe": "wall",
+      "station": "Bounds Green",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/93385c8e139a64ba718dfb62dd64c7ce81dfdfa0714a6bc18f190c58c8cf56e7.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/93385c8e139a64ba718dfb62dd64c7ce81dfdfa0714a6bc18f190c58c8cf56e7.png",
+      "sourceSha256": "93385c8e139a64ba718dfb62dd64c7ce81dfdfa0714a6bc18f190c58c8cf56e7",
+      "recipe": "platform-wall",
+      "station": "Bounds Green",
+      "style": "ochre",
+      "trim": "#777e4f",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/468d9a50fcfaddfb104d91e30a41ed32994b82a8d4069e9056971f52c7aa56ca.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/468d9a50fcfaddfb104d91e30a41ed32994b82a8d4069e9056971f52c7aa56ca.png",
+      "sourceSha256": "468d9a50fcfaddfb104d91e30a41ed32994b82a8d4069e9056971f52c7aa56ca",
+      "recipe": "nameboard",
+      "station": "Bounds Green",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/ba447bfddca2bc05fbed2a1cf3fadef3d2326f11d6964d42cc3fb773c00badbf.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/ba447bfddca2bc05fbed2a1cf3fadef3d2326f11d6964d42cc3fb773c00badbf.png",
+      "sourceSha256": "ba447bfddca2bc05fbed2a1cf3fadef3d2326f11d6964d42cc3fb773c00badbf",
+      "recipe": "roundel",
+      "station": "Bounds Green",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/c65a955efc874e113a2a7041d1f77efa8a73cba005547e438550ba3285bad158.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/c65a955efc874e113a2a7041d1f77efa8a73cba005547e438550ba3285bad158.png",
+      "sourceSha256": "c65a955efc874e113a2a7041d1f77efa8a73cba005547e438550ba3285bad158",
+      "recipe": "platform-wall",
+      "station": "Gloucester Road",
+      "style": "gloucester",
+      "trim": "#526b50",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/a913fca939283f94a0af65868c5a153efb4ad89ad61c435020c97d7726e356b6.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/a913fca939283f94a0af65868c5a153efb4ad89ad61c435020c97d7726e356b6.png",
+      "sourceSha256": "a913fca939283f94a0af65868c5a153efb4ad89ad61c435020c97d7726e356b6",
+      "recipe": "platform-wall",
+      "station": "Finsbury Park",
+      "style": "white",
+      "trim": "#7c8174",
+      "base": "#eeeee8",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2d1cebdbfb2aa890a29e824fd5134561e22648d3ded6a0a17911e12ba81a13df.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2d1cebdbfb2aa890a29e824fd5134561e22648d3ded6a0a17911e12ba81a13df.png",
+      "sourceSha256": "2d1cebdbfb2aa890a29e824fd5134561e22648d3ded6a0a17911e12ba81a13df",
+      "recipe": "platform-edge",
+      "station": "Shared platforms",
+      "whiteEnd": 0.25,
+      "yellowStart": 0.625,
+      "yellowEnd": 0.71875,
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/c5c6241431cb62916f1aa071cd8e007c6b14a2d98847e46be0bfcb718dd4e39c.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/c5c6241431cb62916f1aa071cd8e007c6b14a2d98847e46be0bfcb718dd4e39c.png",
+      "sourceSha256": "c5c6241431cb62916f1aa071cd8e007c6b14a2d98847e46be0bfcb718dd4e39c",
+      "recipe": "platform-edge",
+      "station": "Shared platforms",
+      "whiteEnd": 0.1875,
+      "yellowStart": 0.5,
+      "yellowEnd": 0.6484375,
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/6606c7726938a9c621f4737076ce472a27bd45be828bf69d7e287ac706d7e823.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/6606c7726938a9c621f4737076ce472a27bd45be828bf69d7e287ac706d7e823.png",
+      "sourceSha256": "6606c7726938a9c621f4737076ce472a27bd45be828bf69d7e287ac706d7e823",
+      "recipe": "platform-edge",
+      "station": "Shared platforms",
+      "whiteEnd": 0.1015625,
+      "yellowStart": 0.4765625,
+      "yellowEnd": 0.5390625,
+      "finish": "photographic"
+    }
+  ],
+  "stations": [
+    {
+      "id": "photo-hyde-park-corner",
+      "name": "Hyde Park Corner",
+      "startMeters": 73095,
+      "endMeters": 73217,
+      "rotationY": 2.818860474141341,
+      "reflectionJob": "hyde-park-corner"
+    },
+    {
+      "id": "photo-russell-square",
+      "name": "Russell Square",
+      "startMeters": 76995,
+      "endMeters": 77119,
+      "rotationY": 1.9897243551532604,
+      "reflectionJob": "russell-square"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "russell-square",
+      "name": "Russell Square",
+      "assetId": "mesh-840e08b46113b30f9f05a351",
+      "sourceSha256": "7ec6088cc625b46aaf018bc5805ba03bfda3d07970ac585c4ae69bce0a7a91d8",
+      "materialCount": 14,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        13
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": 1,
+      "currentSha256": "98a33904dc0feec4ab89266aa7ebdf563b6ed2f90c71a1c6a68c1486ee8ce49e",
+      "materialFactors": [
+        {
+          "index": 2,
+          "source": [
+            0.5775804404296506,
+            0.5775804404296506,
+            0.5775804404296506,
+            1
+          ],
+          "output": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "reason": "Remove inherited grey multiplier from white roundel backboard."
+        },
+        {
+          "index": 13,
+          "source": [
+            0.6724431569576875,
+            0.5647115057049292,
+            0.45641102318040466,
+            1
+          ],
+          "output": [
+            0.8549926081242338,
+            0.8549926081242338,
+            0.8069522576692516,
+            1
+          ],
+          "reason": "Bright neutral lining infill, source-hash-reviewed opaque material."
+        }
+      ],
+      "lightingStyle": "continuous",
+      "replacedFixtureMaterials": [
+        11,
+        12
+      ]
+    },
+    {
+      "id": "hyde-park-corner",
+      "name": "Hyde Park Corner",
+      "assetId": "mesh-7778a04f12a9c1bd29c7a61f",
+      "sourceSha256": "71f16e5d55a74d67d5f693d17c582aaef301ebee3080d7c64edc872f61515e76",
+      "materialCount": 14,
+      "bakeMaterials": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        13
+      ],
+      "radialMaterials": [
+        10,
+        12
+      ],
+      "floorMaterials": [
+        5,
+        6
+      ],
+      "platformSide": -1,
+      "currentSha256": "9de82799b705e2fa8f6fa94fbad4a89c2802f7f15694dc3acce49c083678ce79",
+      "materialFactors": [
+        {
+          "index": 4,
+          "source": [
+            0.5775804404296506,
+            0.5775804404296506,
+            0.5775804404296506,
+            1
+          ],
+          "output": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "reason": "Remove inherited grey multiplier from white roundel backboard."
+        },
+        {
+          "index": 13,
+          "source": [
+            0.6444796819705821,
+            0.5647115057049292,
+            0.40197777983219574,
+            1
+          ],
+          "output": [
+            0.8549926081242338,
+            0.8549926081242338,
+            0.8069522576692516,
+            1
+          ],
+          "reason": "Bright neutral lining infill, source-hash-reviewed opaque material."
+        }
+      ],
+      "lightingStyle": "continuous",
+      "replacedFixtureMaterials": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "hpc-eb-e1",
+      "name": "Hyde Park Corner end",
+      "assetId": "mesh-299517d2aa68dab2847a6ec1",
+      "sourceSha256": "eaa88c2626bb5e262315cbec7aa895e53823be1d99aa37dc028a61365d8de3c3",
+      "materialCount": 14,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13
+      ],
+      "radialMaterials": [
+        3,
+        13
+      ],
+      "floorMaterials": [
+        8,
+        9
+      ],
+      "platformSide": -1,
+      "currentSha256": "3ad9f33bbeb0625f9e0b04f1bf56c62d75024764d8f10431151a96ec1facecd9",
+      "materialFactors": [
+        {
+          "index": 6,
+          "source": [
+            0.5775804404296506,
+            0.5775804404296506,
+            0.5775804404296506,
+            1
+          ],
+          "output": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "reason": "Remove inherited grey multiplier from white roundel backboard."
+        }
+      ],
+      "lightingStyle": "continuous",
+      "replacedFixtureMaterials": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "rs2",
+      "name": "Russell Square end",
+      "assetId": "mesh-51d9cfd40d181f78c15602b3",
+      "sourceSha256": "78ae618107a95e068eae6ffc2b67884403def8f3288d847d235ccbcda89a2da0",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        9,
+        11
+      ],
+      "radialMaterials": [
+        6,
+        8
+      ],
+      "floorMaterials": [
+        1,
+        2
+      ],
+      "platformSide": 1,
+      "currentSha256": "fb04a6dd0b0c28c3c37bb59c442c1cf82939d6236ab70583c1d935c26858a807",
+      "materialFactors": [
+        {
+          "index": 0,
+          "source": [
+            0.5775804404296506,
+            0.5775804404296506,
+            0.5775804404296506,
+            1
+          ],
+          "output": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "reason": "Remove inherited grey multiplier from white roundel backboard."
+        },
+        {
+          "index": 11,
+          "source": [
+            0.6724431569576875,
+            0.5647115057049292,
+            0.45641102318040466,
+            1
+          ],
+          "output": [
+            0.8549926081242338,
+            0.8549926081242338,
+            0.8069522576692516,
+            1
+          ],
+          "reason": "Bright neutral lining infill, source-hash-reviewed opaque material."
+        }
+      ],
+      "lightingStyle": "continuous",
+      "replacedFixtureMaterials": [
+        9,
+        10
+      ]
+    }
+  ],
+  "publicationParentManifestSha256": "ab432168060c248bc566171d7a252c798619ccd6eabe50e91f3e3993333dd7ac"
+}

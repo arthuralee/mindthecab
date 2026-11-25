@@ -1,7 +1,7 @@
 /** New vector-authored station artwork in source UV space; exact signs stay code-native. */
 import {sharp} from '../f-remaster/surfaces';
 const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-export interface StationTreatment {recipe:string;station:string;style?:string;trim?:string;base?:string;side?:string;portal?:number[];uvMode?:string;tileMeters?:number;whiteEnd?:number;yellowStart?:number;yellowEnd?:number;skirting?:string}
+export interface StationTreatment {recipe:string;station:string;style?:string;trim?:string;base?:string;side?:string;portal?:number[];uvMode?:string;tileMeters?:number;whiteEnd?:number;yellowStart?:number;yellowEnd?:number;skirting?:string;finish?:'photographic'}
 const noise=(x:number,y:number)=>{let n=Math.imul(x+167,374761393)^Math.imul(y+521,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;};
 function tileField(x:number,y:number,w:number,h:number,color:string,brick=false,cellWidth?:number,cellHeight?:number){
  let svg=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}"/>`;
@@ -58,6 +58,38 @@ export function stationArtwork(t:StationTreatment){
    if(t.portal){const [x,y,w,h]=t.portal;body+=`<rect x="${x*8}" y="${y*2}" width="${w*8}" height="${h*2}" fill="#171b18"/><path d="M${x*8} ${y*2}v${h*2}" stroke="#b5b8af" stroke-width="3"/>`;}
   }else body+=poster(300,326,0)+poster(900,326,1)+poster(1510,326,2);
   body+=`<rect y="500" width="2048" height="12" fill="#353a33"/>`;
+ }
+ if(t.finish==='photographic'){
+  // Source-fitted panel finishes: large quiet surfaces, rather than a tiny tiled
+  // texture repeated across the vault. Lighting belongs to the separate bake.
+  if(['wall','platform-wall'].includes(t.recipe)){
+   const platform=t.recipe==='platform-wall',base=t.base??'#ecece6',trim=t.trim??'#566687';
+   body=`<rect width="2048" height="512" fill="${base}"/>`;
+   for(let x=0;x<2048;x+=256)body+=`<path d="M${x} 0V512" stroke="#7e8582" stroke-opacity=".26" stroke-width="1.1"/><path d="M${x+1.5} 0V512" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>`;
+   body+=`<path d="M0 260H2048" stroke="#a1a7a2" stroke-width="1.2"/>`;
+   if(platform){
+    body+=`<rect y="278" width="2048" height="5" fill="${trim}"/><rect y="459" width="2048" height="13" fill="${trim}" opacity=".8"/>`;
+    // Retain distinctive authored station motifs in their wall band, never on
+    // the otherwise plain ceiling. These are colour/layout cues, not a survey.
+    if(['classic','teal'].includes(t.style??''))for(let x=40;x<2048;x+=160)body+=`<path d="M${x} 307l15 8 15-8-15-8Z" fill="${trim}" opacity=".7"/>`;
+    if(t.style==='gloucester')for(let x=0;x<2048;x+=168)body+=`<path d="M${x} 305h22l10-10 10 10h22v10h-22l-10 10-10-10h-22z" fill="${trim}"/>`;
+    if(t.style==='covent')body+='<text x="1000" y="318" font-family="Arial" font-size="25" fill="#805334" text-anchor="middle" letter-spacing="4">COVENT GARDEN</text>';
+    body+=roundel(t.station,700,392)+roundel(t.station,1710,392)+poster(1004,337,1)+poster(1400,337,2);
+    if(t.portal){const[x,y,w,h]=t.portal;body+=`<rect x="${x*8}" y="${y*2}" width="${w*8}" height="${h*2}" fill="#161a1c"/>`;}
+   }else{
+    body+=poster(300,326,0)+poster(900,326,1)+poster(1510,326,2);
+    body+=`<rect y="474" width="2048" height="38" fill="${t.skirting??'#313638'}"/>`;
+   }
+   body+='<rect y="505" width="2048" height="7" fill="#303537"/>';
+  }else if(t.recipe==='platform-floor'){
+   body='<rect width="512" height="512" fill="#c1c2b9"/>';
+   for(let y=0;y<512;y+=256)for(let x=0;x<512;x+=256)body+=`<path d="M${x} ${y}h256v256" fill="none" stroke="#a8ada6" stroke-width=".65"/>`;
+   for(let i=0;i<1800;i++){const x=noise(i,1)*512,y=noise(i,2)*512;body+=`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width=".7" height=".7" fill="#747b74" opacity=".14"/>`;}
+  }else if(t.recipe==='platform-edge'){
+   body='<rect width="128" height="512" fill="#b7bab3"/>';
+   for(let x=0;x<128;x+=2.5)body+=`<path d="M${x} 0V512" stroke="#717872" stroke-opacity=".5" stroke-width=".65"/>`;
+   body+=`<rect width="${128*(t.whiteEnd??.31)}" height="512" fill="#e3e5dc"/><rect x="${128*(t.yellowStart??.44)}" width="${128*((t.yellowEnd??.49)-(t.yellowStart??.44))}" height="512" fill="#edcc39"/>`;
+  }else if(['roundel','nameboard'].includes(t.recipe))body=body.replaceAll('#e9e8df','#f0f0e9').replaceAll('#f0efe6','#f0f0e9');
  }
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="ceiling" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#21251f" stop-opacity=".13"/></linearGradient></defs>${body}</svg>`;
  return {width,height,svg};

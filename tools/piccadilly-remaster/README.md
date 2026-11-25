@@ -61,6 +61,31 @@ The remaining signs/end-wall plans and crowd plans are `full-route-wayfinding.js
 
 Use the [full-route review report](../../docs/reports/piccadilly-full-route.md) for the selected saved candidate, actual coverage, measurements, recovery and remaining limitations. Saved bakes, source-bound plans, poses, vector outputs and tool snapshots are authoritative; publication never starts image generation or Blender. Private study: `reference-content/remaster/studies/piccadilly-full-route-2026-11-24/`.
 
+## Photographic reference refinement
+
+`photo-reference-plan.json` binds the user's Green Park photograph, the installed full-family checkpoint and the current unlit main-family shells. It selects 25 underground module inputs, 20 station reflection sections and 91 source-bound artwork treatments. The brighter neutral lining retains station accent bands/names/motifs; shared paving also reaches outdoor platforms. It is an atmosphere/material correction, not a surveyed rebuild or permission to replace each station's identity with Green Park's.
+
+The existing batch author accepts optional `geometrySource`, `surfaces`, per-job `materialFactors`/`lightingStyle` and `allVariants`. Unlit geometry input requires an exact source manifest/mesh hash and matching native identity; current mesh pins guard the installed checkpoint. This avoids stacking new fixtures over old bakes. The continuous tube recipe retains the source envelope and adds one long fluorescent spine plus a dark cable tray. Explicit `replacedFixtureMaterials` selections replace reviewed native strip/bracket faces on active mesh copies; original mesh/accessor/buffer storage and node poses remain saved. Never suppress whole shells or infer fittings from filenames. Russell Square and Hyde Park Corner need this replacement because their unlit source shells already contain physical strip fittings. Source alpha apertures survive across the full image envelope. Runtime still uses saved lightmaps and one local cube, with no live station lights.
+
+```sh
+node --import tsx tools/piccadilly-remaster/route-lighting.ts prepare <saved-full-family> tools/piccadilly-remaster/photo-reference-plan.json <fresh-work>
+node --import tsx tools/piccadilly-remaster/route-lighting.ts bake <work> <official-blender>
+node --import tsx tools/piccadilly-remaster/route-lighting.ts denoise <work> <official-blender> <saved-denoised-root>
+node --import tsx tools/piccadilly-remaster/route-lighting.ts finish <work> <fresh-candidate> <saved-denoised-root>
+```
+
+The denoise stage runs `tools/remaster/denoise-saved-lighting.py`: Blender's image-only Open Image Denoise compositor filters the **linear HDR** bake, then encodes ordinary sRGB runtime pixels with the original radiance scale. Original EXRs/RGB, UV geometry and probes remain unchanged. Derivatives pin source reports/raw radiance, output EXR/pixels and the executed denoiser; changed files or incomplete derivatives fail assembly. Image-only filtering lacks albedo/normal auxiliaries, so review lettering, island edges, floor markings and smooth walls. Cubes retain the original separately rendered HDR probe inputs. Increasing texture dimensions or blurring game output does not substitute for this review.
+
+Optional `--follow` on `denoise` consumes completed saved bakes while the separate bake command continues. It waits up to ten minutes per expected job, verifies the prepared configuration before use, and resumes only exact completed derivatives. Partial failures remain for explicit recovery; final assembly still requires every selected job.
+
+`allVariants` applies appearance only to matching actual shared asset bindings and handles each service's own outdoor/prop meshes separately. Stops, recordings, placement poses and service-specific operations remain their own. New evidence archives external source identities under provenance and retains preceding approvals. The generic sibling stage/activate guards and pending user visual review remain required; this workflow does not publish production.
+
+The continuous-lighting finish uses satin roughness 0.78 on the selected lining materials and cube intensity 0.4. Source UVs wrap through both halves of the lining atlas; the earlier two-band roughness mask can create overly sharp reflected light strips. The shared saved-lighting assembler accepts an optional source-material-index callback on its baked copies, leaving original materials/geometry and diffuse radiance intact. Final source vectors and per-variant coverage are saved beside/in the candidate. See [the photographic review report](../../docs/reports/piccadilly-photo-reference.md).
+
+`photo-fixture-correction-plan.json` records the four targeted replacement bakes over the saved full photographic candidate. A partial layer replaces only its two complete reflection ranges, retaining the other 18 cubes. Optional `publicationParentManifestSha256` must match the saved source or its recorded publication parent, so these uninstalled authoring layers retain the same guarded installed checkpoint. Prior lighting layers remain in `routeLightingAncestors`; generic staging still verifies the live target/catalog/source. Use a fresh prepare/bake/denoise/finish sequence for fixture geometry changes, never reuse old radiance.
+
+Private study: `reference-content/remaster/studies/piccadilly-photo-reference-2026-11-25/`. Keep the supplied reference/provenance, original bakes, denoised derivatives, source-pinned plans, actual executed tools and browser comparisons. Never regenerate these during publication.
+
 ## Historical material pass
 
 The accepted pilot can now be extended with the source-pinned full-route workflow above; historical material-only outputs still must not replace newer announcements or saved lighting.

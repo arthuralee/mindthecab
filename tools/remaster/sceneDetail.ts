@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {Matrix,Vector3} from '@babylonjs/core/Maths/math.vector';
 import {accessor} from './railProfiles';
 export type V=[number,number,number];
+/** Replace explicitly reviewed legacy fixture faces, keeping original storage and node poses. */
+export function replaceFixtureMaterials(g:any,materials:number[]){
+ const selected=new Set(materials),changed:any[]=[];
+ for(const[index,node]of g.nodes.entries()){
+  if(node.mesh===undefined)continue;const original=g.meshes[node.mesh],removed=original.primitives.filter((p:any)=>selected.has(p.material));if(!removed.length)continue;
+  const kept=original.primitives.filter((p:any)=>!selected.has(p.material));assert(kept.length,'Fixture selection would remove the whole station shell');
+  const sourceMesh=node.mesh;node.mesh=g.meshes.length;g.meshes.push({...structuredClone(original),name:(original.name??'source')+'/fixture-replacement',primitives:structuredClone(kept)});changed.push({node:index,sourceMesh,replacementMesh:node.mesh,removedMaterials:removed.map((p:any)=>p.material)});
+ }
+ assert(changed.length,'Selected fixture materials are absent');assert([...selected].every(m=>changed.some(c=>c.removedMaterials.includes(m))),'Incomplete fixture replacement');return changed;
+}
 const minus=(a:V,b:V)=>a.map((x,i)=>x-b[i]) as V;
 const cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 export class SceneDetail {
