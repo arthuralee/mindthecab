@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "sourceManifestSha256": "e3fb04c8a6de64bd3dad1b37cf6fc6b633f6fe081a2ecda2d7945956b276edb3",
+  "description": "User requested clearer way-out signs and a less yellow end wall after reviewing the Knightsbridge fidelity pilot on 24 November 2026. Apply to these three shared meshes in this pilot only; retain all source geometry and the accepted lighting, reflections, figures, train, announcements and operations.",
+  "reference": {
+    "url": "https://foi.tfl.gov.uk/FOI-0092-2526/lu-signs-manual.pdf",
+    "pages": [
+      26,
+      29,
+      110
+    ],
+    "use": "Visual inspiration: yellow Way out on black, restrained margins, directional arrow and supporting street destinations. Original lettering is redrawn with Gill Sans, an approximate local substitute, not New Johnston."
+  },
+  "meshes": [
+    {
+      "assetId": "mesh-c19940ac14e8af6f42821364",
+      "sourceSha256": "81ea9ec887ee574c89d928ada68c4d75f8975c06d8eb599517597bc5c09413b5",
+      "role": "way-out",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/17a464201ada1946d03251cefef26d8edd8a983b4729b063b51c50d1c01e57ee.png",
+          "sha256": "17a464201ada1946d03251cefef26d8edd8a983b4729b063b51c50d1c01e57ee",
+          "recipe": "way-out"
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-c13652ac694737693da83798",
+      "sourceSha256": "144c91a3bc94970d4a92b4dabd13758054f27578b99af9c085aa5f24e4718669",
+      "role": "destination-sign",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/8584114432b531be1752d49c0785b478cf998fdda1f27e4fdc66b93f06a07999.png",
+          "sha256": "8584114432b531be1752d49c0785b478cf998fdda1f27e4fdc66b93f06a07999",
+          "recipe": "destination-sign"
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-795488065ae044f071ca03b2",
+      "sourceSha256": "87d35b25ba959878120ecb88dff0690cb0b14197390526e8a049011fcd08d846",
+      "role": "end-wall",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/1f4ab098bfe8792b05b698413ff46f9d9f30c495ae971e6ec3e3d7deca4aae92.png",
+          "sha256": "1f4ab098bfe8792b05b698413ff46f9d9f30c495ae971e6ec3e3d7deca4aae92",
+          "recipe": "retained"
+        },
+        {
+          "index": 1,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/a8a76a96fc226f1bf460d4dc9fcf44198baaefd9b2ae9053a18cae4b63c2b6bc.png",
+          "sha256": "a8a76a96fc226f1bf460d4dc9fcf44198baaefd9b2ae9053a18cae4b63c2b6bc",
+          "recipe": "portal"
+        },
+        {
+          "index": 2,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/157b6197753bd7adf6a7246b0053e828562ef53ea62c34566e50f11b20027b0c.png",
+          "sha256": "157b6197753bd7adf6a7246b0053e828562ef53ea62c34566e50f11b20027b0c",
+          "recipe": "tiles"
+        },
+        {
+          "index": 3,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/3be18d2137497bacebd0986c5d51915338b4e6664fe9952720fcb14a7357822c.png",
+          "sha256": "3be18d2137497bacebd0986c5d51915338b4e6664fe9952720fcb14a7357822c",
+          "recipe": "cabinet"
+        }
+      ]
+    }
+  ]
+}

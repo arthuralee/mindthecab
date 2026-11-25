@@ -30,6 +30,17 @@ npx tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --modul
 
 See [pilot review and costs](../../docs/reports/piccadilly-fidelity-pilot.md). This section supersedes the older candidate commands for new lighting work; it does not approve new art or authorize runtime changes or production publication.
 
+### Way-out signs and end wall
+
+`wayfinding.ts` layers explicit saved vector artwork over the fidelity candidate. `wayfinding-plan.json` pins three source meshes and every image binding. It redraws the ordinary and Knightsbridge destination signs with the original right arrows/text, and replaces the shared saturated end-wall brickwork with neutral ceramic tiles, a restrained cabinet and a quieter portal surround. TfL's [Underground Signs manual](https://foi.tfl.gov.uk/FOI-0092-2526/lu-signs-manual.pdf) supplies visual inspiration; the locally rendered Gill Sans is an approximation, not New Johnston. The source tunnel aperture's entire alpha envelope is retained. Geometry, source UVs, placement poses and all previous lighting/figures/audio remain exact.
+
+```sh
+node --import tsx tools/piccadilly-remaster/wayfinding.ts reference-content/remaster/candidates/piccadilly-fidelity-figures-v4 tools/piccadilly-remaster/wayfinding-plan.json <fresh-wayfinding-candidate>
+node --import tsx tools/remaster/route-sibling.ts stage <saved-wayfinding-candidate> <fresh-stage>
+```
+
+Review matching views at 72,535 m (signs) and 72,581.7 m (end wall), plus a shared end-wall placement at Manor House. Use the normal sibling activation after runtime review. This layer affects only the pilot: 14 common sign placements, one destination sign and four shared end-wall placements. Main Piccadilly remains unchanged. Saved `piccadilly-fidelity-wayfinding-v3` contains five new PNGs and adjacent authoritative vectors, not a new bake; it adds no draw calls or geometry. Private study/evidence: `reference-content/remaster/studies/piccadilly-wayfinding-2026-11-24/` and `test-results/piccadilly-wayfinding-2026-11-24/`. New artwork awaits review. See the [follow-up report](../../docs/reports/piccadilly-fidelity-pilot.md#wayfinding-and-end-wall-follow-up).
+
 ## Historical material pass
 
 The later [card announcement layer](../content/announcement-layers.md) intentionally changes route audio in both editions. Its exact saved candidate is separate from the visual candidates below. Current owners contain that audio layer; these older visual snapshots retain their original source/parent guards and need an explicit rebase before another visual activation. Do not loosen those guards or use an older visual snapshot to erase newer announcements. Generic family reaggregation preserves and verifies the card layer.
