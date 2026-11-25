@@ -86,6 +86,16 @@ The continuous-lighting finish uses satin roughness 0.78 on the selected lining 
 
 Private study: `reference-content/remaster/studies/piccadilly-photo-reference-2026-11-25/`. Keep the supplied reference/provenance, original bakes, denoised derivatives, source-pinned plans, actual executed tools and browser comparisons. Never regenerate these during publication.
 
+## Separate irradiance and restored surface detail
+
+Arthur authorized shared renderer support on 25 November 2026 after the combined photographic lightmaps softened colour detail. `irradiance-pilot-plan.json` reviews Green Park first; `irradiance-full-plan.json` expands the checked treatment to 25 modules/20 stations and all three variants. Both pin the saved photo-full-v4 checkpoint and current unlit source geometry. Native fixture replacements from the photographic repair remain explicit.
+
+Use the same `route-lighting.ts prepare`, `bake`, `denoise`, `finish`, sibling `stage`, isolated preview and guarded `activate` commands above. Optional `lightingMode: "irradiance"` saves direct/indirect illumination without colour, and the shared assembler marks the resulting materials `bakedIrradiance`. Raw mesh/report mode must agree; never relabel a colour-bearing map. Old plans/bakes retain the combined diffuse default. Denoising filters only illumination on the new path.
+
+Optional `surfaceDetail` adds restrained neutral ceramic/paving variation and lower-wall joints while protecting dark lettering and saturated artwork. `resolutionScale: 2` rerenders authoritative vectors with the same viewBox/footprint at twice the linear texel density. Source alpha is reapplied across the full normalized envelope. Floor/edge UV repetition stays original and is no longer baked into the lower-density lighting atlas. No normal-map/shader sharpening substitutes for legible source artwork. Current target is 4096×1024 lining artwork and 1536² lighting, compared with 2048×512 art / 3072² combined bakes; audit the complete active texture budget and actual browser timings before delivery.
+
+The Green Park pilot keeps 342 calls / 1,560,840 indices, 60.01 FPS and p95 18.4 ms at 1310×983, compared with baseline 60.00 / p95 17.5. The slight p95 difference and 60 Hz cap are bounded desktop evidence, not mobile acceptance. Keep the existing saved reflection sections, headlight, station identities, operations, PCC audio and train unchanged. Private inputs/results: `reference-content/remaster/studies/piccadilly-irradiance-2026-11-25/`. All new art remains pending user visual acceptance; no production publication is authorized by this pass.
+
 ## Historical material pass
 
 The accepted pilot can now be extended with the source-pinned full-route workflow above; historical material-only outputs still must not replace newer announcements or saved lighting.

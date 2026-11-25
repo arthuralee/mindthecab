@@ -1,7 +1,7 @@
 /** New vector-authored station artwork in source UV space; exact signs stay code-native. */
 import {sharp} from '../f-remaster/surfaces';
 const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-export interface StationTreatment {recipe:string;station:string;style?:string;trim?:string;base?:string;side?:string;portal?:number[];uvMode?:string;tileMeters?:number;whiteEnd?:number;yellowStart?:number;yellowEnd?:number;skirting?:string;finish?:'photographic'}
+export interface StationTreatment {recipe:string;station:string;style?:string;trim?:string;base?:string;side?:string;portal?:number[];uvMode?:string;tileMeters?:number;whiteEnd?:number;yellowStart?:number;yellowEnd?:number;skirting?:string;finish?:'photographic';surfaceDetail?:boolean;resolutionScale?:1|2}
 const noise=(x:number,y:number)=>{let n=Math.imul(x+167,374761393)^Math.imul(y+521,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;};
 function tileField(x:number,y:number,w:number,h:number,color:string,brick=false,cellWidth?:number,cellHeight?:number){
  let svg=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}"/>`;
@@ -67,6 +67,7 @@ export function stationArtwork(t:StationTreatment){
    body=`<rect width="2048" height="512" fill="${base}"/>`;
    for(let x=0;x<2048;x+=256)body+=`<path d="M${x} 0V512" stroke="#7e8582" stroke-opacity=".26" stroke-width="1.1"/><path d="M${x+1.5} 0V512" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>`;
    body+=`<path d="M0 260H2048" stroke="#a1a7a2" stroke-width="1.2"/>`;
+   if(t.surfaceDetail)body+=tileField(0,261,2048,251,base,false,48,16);
    if(platform){
     body+=`<rect y="278" width="2048" height="5" fill="${trim}"/><rect y="459" width="2048" height="13" fill="${trim}" opacity=".8"/>`;
     // Retain distinctive authored station motifs in their wall band, never on
@@ -91,7 +92,24 @@ export function stationArtwork(t:StationTreatment){
    body+=`<rect width="${128*(t.whiteEnd??.31)}" height="512" fill="#e3e5dc"/><rect x="${128*(t.yellowStart??.44)}" width="${128*((t.yellowEnd??.49)-(t.yellowStart??.44))}" height="512" fill="#edcc39"/>`;
   }else if(['roundel','nameboard'].includes(t.recipe))body=body.replaceAll('#e9e8df','#f0f0e9').replaceAll('#f0efe6','#f0f0e9');
  }
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="ceiling" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#21251f" stop-opacity=".13"/></linearGradient></defs>${body}</svg>`;
- return {width,height,svg};
+ const scale=t.resolutionScale??1;if(![1,2].includes(scale))throw Error('Invalid artwork resolution scale');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width*scale}" height="${height*scale}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="ceiling" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#21251f" stop-opacity=".13"/></linearGradient></defs>${body}</svg>`;
+ return {width:width*scale,height:height*scale,svg};
 }
-export async function stationSurface(t:StationTreatment){const art=stationArtwork(t);return {...art,bytes:await sharp(Buffer.from(art.svg)).png().toBuffer() as Buffer};}
+export async function stationSurface(t:StationTreatment){
+ const art=stationArtwork(t);let bytes:Buffer=await sharp(Buffer.from(art.svg)).png().toBuffer();
+ if(t.surfaceDetail&&['wall','platform-wall','platform-floor'].includes(t.recipe)){
+  const raw=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true}),w=raw.info.width,h=raw.info.height,b=raw.data;
+  // Neutral material variation only. Saturated signs/posters and dark lettering
+  // keep their authored pixels. Deterministic colour detail is not bake noise.
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4,rgb=[b[i],b[i+1],b[i+2]];
+   if(Math.min(...rgb)<145||Math.max(...rgb)-Math.min(...rgb)>24)continue;
+   const fine=(noise(x,y)-.5)*(t.recipe==='platform-floor'?8:2.2),broad=(noise(Math.floor(x/32),Math.floor(y/32))-.5)*(t.recipe==='platform-floor'?3:1.8);
+   const fleck=t.recipe==='platform-floor'&&noise(x+700,y+300)>.985?-10:0;
+   for(let c=0;c<3;c++)b[i+c]=Math.max(0,Math.min(255,Math.round(b[i+c]+fine+broad+fleck)));
+  }
+  bytes=await sharp(b,{raw:{width:w,height:h,channels:4}}).png().toBuffer();
+ }
+ return {...art,bytes};
+}

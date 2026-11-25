@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "sourceManifestSha256": "74db9237527f02d63729533604b1a355c11ac2bd570ff19befaf3e55a26b49e9",
+  "sourceReview": {
+    "date": "2026-11-25",
+    "userEvidence": "this is what green park actually looks like photographically. can you make adjustments to match, but apply those adjustments to all stations",
+    "scope": "Authorized separate baked irradiance and restored surface detail: Green Park pilot in all three retained services, no other station rebake. Current photographic lining/fittings and train/operations/audio retained.",
+    "reference": {
+      "file": "reference-content/remaster/studies/piccadilly-photo-reference-2026-11-25/green-park-user-reference.png",
+      "sha256": "8530ec0f6d292ff1fe9d9be003705193b53df8f09eacb93032400580ffcd16e7",
+      "provenance": "User supplied photographic reference; photographer/date unknown. Atmosphere/material guidance, not a measured survey."
+    },
+    "coreAuthorization": {
+      "user": "Add separate baked-lighting support (Recommended)",
+      "constraint": "you can take whatever direction you like, just make sure performance remains reasonable"
+    }
+  },
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/piccadilly-photo-reference-2026-11-25/dependencies-peak.json",
+    "sha256": "cee0c814da4d87063002e31d42141f852b8d821a32a1155d266189dd0180177a"
+  },
+  "geometrySource": {
+    "publicRoot": "public",
+    "family": "piccadilly-line-remastered",
+    "manifestSha256": "a0673657b441851b4dc0a8274159fbdfe972f2fe533604adec061cad2e42d326",
+    "variant": "route-271185886551b137-remastered"
+  },
+  "atlasSize": 1536,
+  "samples": 128,
+  "allVariants": true,
+  "surfaces": [
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/6b0f771a983829bbf516cae637c445b90f46a82f6a9afb4a844c7b51ce7018f0.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/6b0f771a983829bbf516cae637c445b90f46a82f6a9afb4a844c7b51ce7018f0.png",
+      "sourceSha256": "6b0f771a983829bbf516cae637c445b90f46a82f6a9afb4a844c7b51ce7018f0",
+      "recipe": "wall",
+      "station": "Green Park",
+      "style": "green-park",
+      "trim": "#677ca0",
+      "base": "#eeeee8",
+      "finish": "photographic",
+      "surfaceDetail": true,
+      "resolutionScale": 2
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/76f02508accb1c64eaa2c3c8434f76d827c51c0e04460463a773be3defa3ee7b.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/76f02508accb1c64eaa2c3c8434f76d827c51c0e04460463a773be3defa3ee7b.png",
+      "sourceSha256": "76f02508accb1c64eaa2c3c8434f76d827c51c0e04460463a773be3defa3ee7b",
+      "recipe": "platform-wall",
+      "station": "Green Park",
+      "style": "green-park",
+      "trim": "#677ca0",
+      "base": "#eeeee8",
+      "finish": "photographic",
+      "surfaceDetail": true,
+      "resolutionScale": 2
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/259e365c9c6cc6662585f400b6e9af031f6d3c3243dec728156a49c286a3ece6.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/259e365c9c6cc6662585f400b6e9af031f6d3c3243dec728156a49c286a3ece6.png",
+      "sourceSha256": "259e365c9c6cc6662585f400b6e9af031f6d3c3243dec728156a49c286a3ece6",
+      "recipe": "nameboard",
+      "station": "Green Park",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/722a07cf2d2a39b3f864782525abfdefbbeca8098de6d15cc632c9bb54c6beff.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/722a07cf2d2a39b3f864782525abfdefbbeca8098de6d15cc632c9bb54c6beff.png",
+      "sourceSha256": "722a07cf2d2a39b3f864782525abfdefbbeca8098de6d15cc632c9bb54c6beff",
+      "recipe": "roundel",
+      "station": "Green Park",
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic",
+      "surfaceDetail": true
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic",
+      "surfaceDetail": true
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic",
+      "surfaceDetail": true
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic",
+      "surfaceDetail": true
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic",
+      "surfaceDetail": true
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/2d1cebdbfb2aa890a29e824fd5134561e22648d3ded6a0a17911e12ba81a13df.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/2d1cebdbfb2aa890a29e824fd5134561e22648d3ded6a0a17911e12ba81a13df.png",
+      "sourceSha256": "2d1cebdbfb2aa890a29e824fd5134561e22648d3ded6a0a17911e12ba81a13df",
+      "recipe": "platform-edge",
+      "station": "Shared platforms",
+      "whiteEnd": 0.25,
+      "yellowStart": 0.625,
+      "yellowEnd": 0.71875,
+      "finish": "photographic"
+    },
+    {
+      "geometryUrl": "/content/routes/piccadilly-line-remastered/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceUrl": "/content/routes/piccadilly-line-fidelity-pilot/assets/1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd.png",
+      "sourceSha256": "1fc4e548d36d719146574731fe1ed7638565d6fe36471295aa3947182383c4bd",
+      "recipe": "platform-floor",
+      "station": "Shared platforms",
+      "finish": "photographic",
+      "surfaceDetail": true
+    }
+  ],
+  "stations": [
+    {
+      "id": "photo-green-park",
+      "name": "Green Park",
+      "startMeters": 74195,
+      "endMeters": 74317,
+      "rotationY": 2.461734793775305,
+      "reflectionJob": "green-park"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "green-park",
+      "name": "Green Park",
+      "assetId": "mesh-b7a699bf8523b98f9ef9f336",
+      "sourceSha256": "93f014f2edde88bf592b011b67bbf074eb26dd33c2248699694ffa997904f640",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1,
+      "currentSha256": "f82c074090597cb206c83121438ab8b6c69cfbebc4be722dcc58218efea07987",
+      "materialFactors": [
+        {
+          "index": 2,
+          "source": [
+            0.5775804404296506,
+            0.5775804404296506,
+            0.5775804404296506,
+            1
+          ],
+          "output": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "reason": "Remove inherited grey multiplier from white roundel backboard."
+        },
+        {
+          "index": 11,
+          "source": [
+            0.7304607400903537,
+            0.7304607400903537,
+            0.5840784178911641,
+            1
+          ],
+          "output": [
+            0.8549926081242338,
+            0.8549926081242338,
+            0.8069522576692516,
+            1
+          ],
+          "reason": "Bright neutral lining infill, source-hash-reviewed opaque material."
+        }
+      ],
+      "lightingStyle": "continuous"
+    }
+  ],
+  "lightingMode": "irradiance"
+}

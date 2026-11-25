@@ -65,7 +65,7 @@ export async function prepareRouteLighting(base:string,planFile:string,work:stri
    for(const r of [...context.buffers,...context.images])if(!r.uri.startsWith('data:'))r.uri=path.relative(input,path.join(outputs.has(r.uri)?path.join(work,'prepared-public'):path.join(base,'public'),r.uri));
    const file=path.join(input,offset+'.gltf'),bytes=json(context);writeFileSync(file,bytes);scenes.push({chunk:offset,assetId:job.assetId,url,input:file,inputSha256:sha256(bytes),bake:offset===0,bakeMaterials:job.bakeMaterials,dynamicNodes:[]});
   }
-  const config={schemaVersion:1,scenes,fixtures:prepared.fixtures,camera:{position:[0,2.3,12.5],forward:[0,-.12,1]},interiorReferences:Array.from({length:21},(_,i)=>[0,2.3,-25+i*5]),atlasSize:p.atlasSize,samples:p.samples,radianceScale:4,output:path.join(dir,'baked')};
+  const config={schemaVersion:1,scenes,fixtures:prepared.fixtures,camera:{position:[0,2.3,12.5],forward:[0,-.12,1]},interiorReferences:Array.from({length:21},(_,i)=>[0,2.3,-25+i*5]),atlasSize:p.atlasSize,samples:p.samples,radianceScale:4,...(p.lightingMode?{lightingMode:p.lightingMode}:{}),output:path.join(dir,'baked')};
   writeFileSync(path.join(dir,'bake.json'),json(config));jobs.push({...job,preparedUrl:url,detail:{...prepared.detail,...(fixtureReplacement?{fixtureReplacement}:{})},scenes,configSha256:sha256(json(config))});
  }
  const preparation={base,sourceManifestSha256:p.sourceManifestSha256,planSha256:sha256(planBytes),jobs,surfaceMappings,outputs:[...outputs.values()]};writeFileSync(path.join(work,'preparation.json'),json(preparation));return{work,jobs:jobs.length,planSha256:preparation.planSha256};
@@ -75,7 +75,7 @@ export async function bakeRouteLighting(work:string,blender:string,through?:stri
  for(const job of prep.jobs){
   const dir=path.join(work,'jobs',job.id),config=path.join(dir,'bake.json'),report=path.join(dir,'baked/bake-report.json');assert.equal(sha256(readFileSync(config)),job.configSha256);for(const scene of job.scenes)assert.equal(sha256(readFileSync(scene.input)),scene.inputSha256);
   if(!existsSync(report)){assert(!existsSync(path.join(dir,'baked')),'Partial bake retained; select an explicit recovery workspace');console.log(JSON.stringify({station:job.name,phase:'bake',completed:done.length,total:prep.jobs.length}));await runSavedLightingBake(path.resolve(blender),config,path.join(dir,'blender.log'));}
-  const r=parse(report);assert.equal(r.sourceConfigSha256,job.configSha256);assert(r.coverage.every((c:any)=>c.fractions.every((v:number)=>v>.95)));done.push({id:job.id,configSha256:job.configSha256,reportSha256:sha256(readFileSync(report))});writeFileSync(path.join(work,'progress.json'),json({planSha256:prep.planSha256,done}));console.log(JSON.stringify({station:job.name,phase:'saved',completed:done.length,total:prep.jobs.length}));if(job.id===through)break;
+  const r=parse(report);assert.equal(r.sourceConfigSha256,job.configSha256);assert.equal(r.lightingMode??'diffuse',parse(config).lightingMode??'diffuse','Lighting mode differs from prepared configuration');assert(r.coverage.every((c:any)=>c.fractions.every((v:number)=>v>.95)));done.push({id:job.id,configSha256:job.configSha256,reportSha256:sha256(readFileSync(report))});writeFileSync(path.join(work,'progress.json'),json({planSha256:prep.planSha256,done}));console.log(JSON.stringify({station:job.name,phase:'saved',completed:done.length,total:prep.jobs.length}));if(job.id===through)break;
  }
  return{work,completed:done.length,total:prep.jobs.length};
 }
@@ -105,13 +105,23 @@ export async function denoiseRouteLighting(work:string,blender:string,destinatio
   verifyDenoisedLighting(source,out);console.log(JSON.stringify({station:job.name,phase:'denoised-saved'}));
  }return{directory:destination,jobs:prep.jobs.length};
 }
+/** Resolve current saved image bindings across prior authoring layers; reject
+ * ambiguous shared outputs instead of silently treating archived URLs as live. */
+export function savedSurfaceBindings(mappings:any[],history:any[],read:(url:string)=>Buffer){
+ const result=new Map<string,any>(mappings.map(v=>[v.sourceUrl,v])),prior=new Map<string,any>();
+ for(const layer of history)for(const v of layer?.surfaceMappings??[])prior.set(v.sourceUrl,v);
+ for(const v of mappings){const old=prior.get(v.sourceUrl);if(!old)continue;
+  assert.equal(old.sourceSha256,v.sourceSha256,'Changed layered surface source');assert.equal(sha256(read(old.outputUrl)),old.outputSha256,'Changed preceding surface output');
+  const existing=result.get(old.outputUrl);assert(!existing||existing.outputUrl===v.outputUrl,'Ambiguous shared surface replacement');result.set(old.outputUrl,v);
+ }return result;
+}
 export async function finishRouteLighting(work:string,destination:string,denoised?:string){
  work=path.resolve(work);destination=path.resolve(destination);assert(!existsSync(destination));const prep=parse(path.join(work,'preparation.json')),p=parse(path.join(work,'plan.json')),source=saved(prep.base);assert.equal(sha256(readFileSync(path.join(work,'plan.json'))),prep.planSha256);assert.equal(source.record.manifestSha256,prep.sourceManifestSha256);
  cpSync(prep.base,destination,{recursive:true});const outputs=new Map(source.pins),put=(url:string,bytes:Buffer)=>{assert(url.startsWith(source.prefix));const f=path.join(destination,'public',url);mkdirSync(path.dirname(f),{recursive:true});writeFileSync(f,bytes);outputs.set(url,{url,bytes:bytes.length,sha256:sha256(bytes)});return url;},asset=(b:Buffer,e:string)=>put(source.prefix+'assets/'+sha256(b)+e,b);
  for(const pin of prep.outputs)put(pin.url,pinnedRead(path.join(work,'prepared-public'),pin.url.slice(1),pin));const read=(url:string)=>{const pin=outputs.get(url);assert(pin);return pinnedRead(path.join(destination,'public'),url.slice(1),pin);};
  const surfaceMappings=structuredClone(prep.surfaceMappings??[]);
  for(const surface of surfaceMappings){const bytes=readFileSync(path.join(work,surface.svgFile));assert.equal(sha256(bytes),surface.svgSha256,'Changed authored vector');surface.svgFile=path.posix.join('photographic-vectors',surface.svgSha256+'.svg');mkdirSync(path.join(destination,'photographic-vectors'),{recursive:true});writeFileSync(path.join(destination,surface.svgFile),bytes);}
- const service=structuredClone(source.service),layers:any[]=[],cubes=new Map<string,string>(),surfaceMap=new Map<string,any>((prep.surfaceMappings??[]).map((v:any)=>[v.sourceUrl,v]));
+ const service=structuredClone(source.service),layers:any[]=[],cubes=new Map<string,string>(),surfaceMap=savedSurfaceBindings(prep.surfaceMappings??[],[...(source.record.routeLightingAncestors??[]),source.record.routeLighting],source.read);
  // Update each variant's own props/outdoor platforms as well as common shells.
  const surfaceMeshes=new Map<string,any>();
  function updateSurfaces(target:any){for(const a of Object.values(target.assets)as any[]){

@@ -9,7 +9,8 @@ from mathutils import Vector, Matrix
 import numpy as np
 
 config_path=Path(sys.argv[sys.argv.index('--')+1]).resolve()
-cfg=json.loads(config_path.read_text()); out=Path(cfg['output']); out.mkdir(parents=True,exist_ok=False)
+cfg=json.loads(config_path.read_text()); lighting_mode=cfg.get('lightingMode','diffuse'); assert lighting_mode in ['diffuse','irradiance'], 'Invalid saved lighting mode'
+out=Path(cfg['output']); out.mkdir(parents=True,exist_ok=False)
 for item in cfg['scenes']:
     assert hashlib.sha256(Path(item['input']).read_bytes()).hexdigest()==item['inputSha256'], 'Changed bake input'
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
@@ -160,7 +161,7 @@ for item in cfg['scenes']:
     for tree,old in links:
         for a,b in old: tree.links.new(a,b)
     scene.cycles.samples=samples
-    scene.render.bake.use_pass_direct=True; scene.render.bake.use_pass_indirect=True; scene.render.bake.use_pass_color=True
+    scene.render.bake.use_pass_direct=True; scene.render.bake.use_pass_indirect=True; scene.render.bake.use_pass_color=lighting_mode=='diffuse'
     scene.render.bake.margin=12; scene.render.bake.use_clear=True
     print('BAKING',chunk,len(selected),atlas_size,flush=True)
     bpy.ops.object.bake(type='DIFFUSE',use_clear=True,margin=12,uv_layer='BakedLighting')
@@ -172,7 +173,7 @@ for item in cfg['scenes']:
     # Raw top-down sRGB byte payload; the assembly tool writes the authoritative PNG.
     raw=np.round(encoded.reshape((atlas_size,atlas_size,3))[::-1]*255).astype(np.uint8)
     raw.tofile(out/('diffuse-'+str(chunk)+'.rgb'))
-    results.append({'chunk':chunk,'meshes':meshes,'size':atlas_size,'radianceScale':cfg['radianceScale'],'coverage':coverage})
+    results.append({'chunk':chunk,'meshes':meshes,'size':atlas_size,**({'lightingMode':lighting_mode} if lighting_mode!='diffuse' else {}),'radianceScale':cfg['radianceScale'],'coverage':coverage})
     for material in bpy.data.materials:
         if material.use_nodes:
             for node in list(material.node_tree.nodes):
@@ -190,7 +191,7 @@ for i,(direction,up) in enumerate(faces):
     assert np.isfinite(p).all() and p.max()>.01, 'Empty/non-finite reflection capture'
     p.reshape((256,256,4))[::-1].astype('<f4').tofile(out/('probe-'+str(i)+'.rgba32f'))
     print('PROBE',i,flush=True)
-summary={'bakeMethod':'joined-atlas-v1','coverage':[{ 'chunk':r['chunk'],'fractions':r['coverage']} for r in results],'blender':bpy.app.version_string,'samples':cfg['samples'],'bounces':scene.cycles.max_bounces,'device':scene.cycles.device,'chunks':[r['chunk'] for r in results],'atlasSize':cfg['atlasSize'],'chunkAtlasSizes':[{'chunk':r['chunk'],'size':r['size']} for r in results],'sourceConfigSha256':hashlib.sha256(config_path.read_bytes()).hexdigest()}
+summary={**({'lightingMode':lighting_mode} if lighting_mode!='diffuse' else {}),'bakeMethod':'joined-atlas-v1','coverage':[{ 'chunk':r['chunk'],'fractions':r['coverage']} for r in results],'blender':bpy.app.version_string,'samples':cfg['samples'],'bounces':scene.cycles.max_bounces,'device':scene.cycles.device,'chunks':[r['chunk'] for r in results],'atlasSize':cfg['atlasSize'],'chunkAtlasSizes':[{'chunk':r['chunk'],'size':r['size']} for r in results],'sourceConfigSha256':hashlib.sha256(config_path.read_bytes()).hexdigest()}
 (out/'bake-report.json').write_text(json.dumps(summary,indent=2)+'\n')
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'lighting-study.blend'))
 print('BAKE_COMPLETE',str(out),flush=True)
