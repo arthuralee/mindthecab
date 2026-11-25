@@ -2,6 +2,7 @@ import {CubeTexture,DefaultRenderingPipeline,ImageProcessingConfiguration,SSAO2R
 import type {ScenerySettings} from '../content/scenery';
 import {contentUrl} from './contentTransport';
 import {RouteReflectionPool} from './routeReflections';
+import {prepareSavedLightingMaterial} from './savedLightingMaterial';
 export {reflectionWeight} from './routeReflections';
 
 /** Optional saved rendering data. No content identities, live probes or runtime asset authoring. */
@@ -22,17 +23,17 @@ export function createRouteRendering(scene:Scene,camera:Camera,settings:SceneryS
   const b=settings.bloom;
   const finish=b||settings.toneMapping||settings.exposure!==undefined||settings.contrast!==undefined?new DefaultRenderingPipeline('saved route finish',true,scene,[camera]):null;
   if(finish){finish.fxaaEnabled=false;finish.samples=1;finish.bloomEnabled=!!b;if(b){finish.bloomWeight=b.weight;finish.bloomThreshold=b.threshold;finish.bloomKernel=b.kernel;finish.bloomScale=b.scale;}}
-  let bakedMaterials=0;const materials=new Set<PBRMaterial>();
+  const bakedMaterials=new Set<PBRMaterial>(),irradianceMaterials=new Set<PBRMaterial>(),materials=new Set<PBRMaterial>();
   return {
     prepare(material:PBRMaterial){
       if(reflection){reflection.texture.rotationY=reflection.environment.rotationY??0;material.reflectionTexture=reflection.texture;material.environmentIntensity=reflection.intensity;materials.add(material);material.onDisposeObservable.addOnce(()=>materials.delete(material));}
-      const extras=material.metadata?.gltf?.extras;
-      if(extras?.bakedDiffuse===true||extras?.emissionOnly===true){
-        // Saved emissive radiance carries the baked diffuse transport. Keep PBR reflections.
-        material.disableLighting=true;if(extras.bakedDiffuse===true)bakedMaterials++;
+      const lighting=prepareSavedLightingMaterial(material);
+      if(lighting==='diffuse'||lighting==='irradiance') {
+        bakedMaterials.add(material);if(lighting==='irradiance')irradianceMaterials.add(material);
+        material.onDisposeObservable.addOnce(()=>{bakedMaterials.delete(material);irradianceMaterials.delete(material);});
       }
     },
     render(distance:number){const next=reflections.update(distance);if(next){next.texture.rotationY=next.environment.rotationY??0;if(next.texture!==reflection?.texture||next.intensity!==reflection.intensity)for(const material of materials){material.reflectionTexture=next.texture;material.environmentIntensity=next.intensity;}}reflection=next;reflections.collect();},
-    resources:()=>({environment:!!reflection,environmentReady:reflection?.texture.isReady()??true,activeEnvironmentUrl:reflection?.environment.url??null,environmentIntensity:reflection?.intensity??0,...reflections.resources(),exposure:image.exposure,contrast:image.contrast,toneMapping:settings.toneMapping??null,bloom:!!finish?.bloomEnabled,ambientOcclusion:!!ao,bakedMaterials}),
+    resources:()=>({environment:!!reflection,environmentReady:reflection?.texture.isReady()??true,activeEnvironmentUrl:reflection?.environment.url??null,environmentIntensity:reflection?.intensity??0,...reflections.resources(),exposure:image.exposure,contrast:image.contrast,toneMapping:settings.toneMapping??null,bloom:!!finish?.bloomEnabled,ambientOcclusion:!!ao,bakedMaterials:bakedMaterials.size,irradianceMaterials:irradianceMaterials.size}),
   };
 }

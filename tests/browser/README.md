@@ -89,3 +89,7 @@ explicit station list, and `START_FIRST=0` to exercise a jump directly from Star
 if the dialog or destination scenery times out.
 
 Milestone snapshots, retired short/original service captures and completed one-time retirement/recovery checks were removed in the [script audit](../../docs/reports/script-tooling-audit.md). Their saved measurements remain evidence; use current feature regressions for new changes.
+
+## Separate saved irradiance
+
+`node --import tsx tests/browser/saved-irradiance.mjs` starts/closes an isolated development-fixture preview and bundled Chromium. It checks real WebGL pixels for linear base-colour × irradiance, unchanged legacy combined bakes, and sharp repeating colour under a constant independent lighting UV. No private content is required. `test-results/saved-irradiance-*/report.json` records pixels, shader errors and the software renderer; this is correctness coverage, not GPU-performance evidence. Its temporary Vite test module is removed in `finally`.
