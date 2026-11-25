@@ -1,0 +1,44 @@
+# Piccadilly fidelity production release — 25 November 2026
+
+Arthur accepted the restored detail with “looks great. upload to prod”. The reviewed **Piccadilly Line · Lighting showcase** is now available on [mindthecab.com](https://mindthecab.com/?service=bulk-route-271185886551b137-train-lt1973-route-remastered-fidelity-pilot), including all three retained services and 20 underground station sections. It is added alongside the six preceding Piccadilly choices; this release does not promote the sibling over the main family. The accepted 1973 Stock pairing, recordings and operating data are unchanged.
+
+## Released bytes and scope
+
+| Item | Released identity |
+| --- | --- |
+| Worker | `b3449237-7f75-406b-b692-4f98b0406865` |
+| Previous Worker | `328ecbc9-67c7-4bc1-a98c-5abe4dff4abc` |
+| Route family / version | `piccadilly-line-fidelity-pilot` / `v-a4e2d5e8f7e1a19a735b` |
+| Retained train / version | `lt1973-remastered` / `v-27ad739c0c4165694c8b` |
+| Catalog SHA-256 | `6cc23916dbbbe6ee1873b42c4fa498c86c55d8cf9a1c8c2c8db5bd6d73587636` |
+| Previous catalog SHA-256 | `1d6e905b04a4b99b4b8deb15e82d6d832ccebeb7a92efea9a2d1488de8f03701` |
+
+The final catalog contains **83 launches, 23 route choices and five train choices**, adding exactly three launches. All preceding 80 launch records, package versions and the default remain exact. Island, F, Taipei and existing Piccadilly choices remain available. The three selected launch IDs end in `-fidelity-pilot` and retain their previous local identities:
+
+- `bulk-route-271185886551b137-train-lt1973-route-remastered-fidelity-pilot`
+- `bulk-route-9b87780711d458fa-train-lt1973-route-remastered-fidelity-pilot`
+- `bulk-route-a368af6e90c8a22e-train-lt1973-route-remastered-fidelity-pilot`
+
+The compatible application was deployed first. It includes generic separate saved irradiance support (`5c01a44`) and scanner service bounds (`65e706b`). Its frozen release retains all 131 preceding lazy resources so open sessions can finish loading. All 162 serving files match their frozen hashes over production HTTP. No new application source change was needed in this publication work area.
+
+## Acceptance and publication
+
+The accepted appearance is saved candidate `piccadilly-irradiance-full-v1`, manifest `3848ce8d240b2a05684c9fcb68677646423e404d84740122438322a40d1283d7`. The reusable `tools/remaster/review-route.ts` records explicit acceptance against that exact manifest, verifies every source pin, preserves runtime bytes and archives earlier approval pointers. It produces saved `piccadilly-irradiance-release-v1`, manifest `35e1812e34b4cc8ad61ee116355292d0414ab6431ed5eb654c748eb644c5b69e`, using [the explicit release review](../../content/piccadilly-fidelity-review.json). Earlier pending-review notes remain historical evidence.
+
+Normal sibling staging/activation installs the acceptance metadata locally, with catalog bytes unchanged at `f681146b0c130fc64183ea43f3e0855fa37715c27096b3db9989f4d9577cdd48`. Verification covers 238 local launches, 40 owners, 124 variants and 40,484 pins. The generic activation receipt still says `active-awaiting-user-visual-review`; the pinned release approval supersedes that generic staging label. This activation changes no runtime service/asset bytes.
+
+The scoped publisher selected only the three showcase launches and used the current remote catalog SHA as a guard. Standard `flac16-v1` delivery retains the already accepted audio selection. Existing PCC announcement acceptance/reuse evidence was independently checked for all three variants; no new independent licence clearance or listening review is inferred. Rocketbox's MIT licence and source provenance remain included. The user photograph is retained privately as reference; its pixels are not published.
+
+All **2,395 immutable objects** (558,918,848 bytes including Brotli sidecars) passed readback before the conditional catalog switch. Delivered package verification covers three launches, two owners, four variants and 1,744 pins. Public HTTP, authenticated R2 and the expected merged catalog agree byte for byte. An additional 59 production HTTP checks cover all 25 station meshes, all 20 reflection cubes, service/package documents, selected material/lighting images, Green Park audio, licence and release approval. No unrelated package was uploaded or deleted.
+
+## Verification and limits
+
+Hosted build, application typecheck, explicit publication-tool typecheck and 16 focused tests across five files pass. Tests cover metadata-only acceptance, stale/corrupt candidate rejection, hosting merge/publication, Worker delivery and retained announcement evidence. The earlier real WebGL, fixture and performance evidence remains in [the detail repair report](piccadilly-texture-resolution.md); those local measurements are not relabeled as production performance.
+
+The production in-app library shows all three showcase services with 1973 Stock. Normal Play reaches ready delivery, running audio and advancing simulation. The first pause-menu Green Park jump remained on “Loading station…” without console errors and required reload; repeating Play → pause → Stations succeeds, with ready delivery, zero pending/failures, 41 active irradiance materials, running audio and empty runtime/audio errors. The intermittent station-resume caveat is retained and not claimed fixed by this visual release. Departure reaches 74,584.09 m at 12.96 m/s, P2/B0, doors closed, ready scenery and running audio; emergency braking stops at 74,690.42 m with zero speed and empty errors. Captured browser warning/error logs are empty. This is bounded desktop playback verification, not a full-service listening or mobile/WebGPU acceptance run.
+
+Publication evidence, immutable delivery copy, exact catalogs, logs and frozen app are retained under `reference-content/piccadilly-production-2026-11-25/`. Browser/check evidence is under `test-results/piccadilly-production-2026-11-25/`. No one-off task scripts or owned preview servers were created for this release. The unrelated working-tree Settings browser-test edit remains untouched.
+
+## Recovery
+
+Keep old and new immutable objects. The private release directory contains `catalog-before.json`, exact `catalog-after.json`, expected merge, publish log, delivery copy and app hashes. To withdraw this release, merge removal of only the three new launches and unused new family/version into the then-current catalog, with a conditional write; do not blindly restore an old whole catalog over intervening publications. The previous Worker version is recorded above. Coordinate content withdrawal before rolling back application support for separate irradiance, and retain the resource graph needed by open sessions. No rollback was performed.

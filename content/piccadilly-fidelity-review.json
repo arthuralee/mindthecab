@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "status": "accepted",
+  "date": "2026-11-25",
+  "sourceManifestSha256": "3848ce8d240b2a05684c9fcb68677646423e404d84740122438322a40d1283d7",
+  "userEvidence": "looks great. upload to prod",
+  "scope": "Reviewed full Piccadilly Lighting showcase: all three services, 20 underground stations, shared outdoor paving, unchanged accepted 1973 Stock and recordings.",
+  "runtimeRequirement": "Separate saved irradiance support (5c01a44); deploy compatible application before catalog activation.",
+  "preservationEvidence": "docs/reports/piccadilly-texture-resolution.md",
+  "recordingReuseEvidence": "Current PCC recordings retain the existing separately recorded acceptance and release decision in content/piccadilly-card-review.json; no new recording reuse clearance is inferred."
+}

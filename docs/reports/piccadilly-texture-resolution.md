@@ -1,6 +1,6 @@
 # Piccadilly texture-detail regression — 25 November 2026
 
-Arthur reports that the photographic-reference pass looks low resolution and has lost texture compared with the photograph and F route. The diagnosed checkpoint was `piccadilly-photo-full-v4`, manifest `74db9237527f02d63729533604b1a355c11ac2bd570ff19befaf3e55a26b49e9`. Arthur subsequently authorized “Add separate baked-lighting support (Recommended)” and allowed implementation direction while requiring reasonable performance. New artwork still awaits visual acceptance.
+Arthur reports that the photographic-reference pass looks low resolution and has lost texture compared with the photograph and F route. The diagnosed checkpoint was `piccadilly-photo-full-v4`, manifest `74db9237527f02d63729533604b1a355c11ac2bd570ff19befaf3e55a26b49e9`. Arthur subsequently authorized “Add separate baked-lighting support (Recommended)” and allowed implementation direction while requiring reasonable performance. Arthur accepted this repair and requested production upload later the same day; see [the production release](piccadilly-fidelity-production.md). Historical review checkpoints below are retained.
 
 ## Confirmed causes
 
