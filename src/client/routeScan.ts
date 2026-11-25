@@ -1,4 +1,21 @@
 /** Inspection-only camera transport. It never changes the simulation or saved packages. */
+export function routeScanBounds(
+ geometry:readonly {startMeters:number;lengthMeters:number}[],
+ stops:readonly {positionMeters:number}[],
+ scenarioStartMeters:number,
+){
+ const sourceStart=Math.min(...geometry.map(block=>block.startMeters));
+ const sourceEnd=Math.max(...geometry.map(block=>block.startMeters+block.lengthMeters));
+ const positions=[scenarioStartMeters,...stops.map(stop=>stop.positionMeters)]
+  .filter(position=>Number.isFinite(position)&&position>=sourceStart&&position<=sourceEnd);
+ // Imported chainage can include a long placeholder track before the service.
+ // Frame its operating extent without rebasing any scenery or simulation data.
+ return positions.length?{
+  startMeters:Math.max(sourceStart,Math.min(...positions)-250),
+  endMeters:Math.min(sourceEnd,Math.max(...positions)+250),
+ }:{startMeters:sourceStart,endMeters:sourceEnd};
+}
+
 export class RouteScan {
  positionMeters:number;
  renderedMeters:number|null=null;

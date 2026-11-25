@@ -1,5 +1,23 @@
 import {describe,it,expect} from 'vitest';
-import {RouteScan,routeScanUrl} from '../src/client/routeScan';
+import {RouteScan,routeScanUrl,routeScanBounds} from '../src/client/routeScan';
+describe('scanner service framing',()=>{
+ it('frames an offset service with approach/departure space while preserving absolute chainage',()=>{
+  const geometry=[{startMeters:0,lengthMeters:99025}],stops=[{positionMeters:68294},{positionMeters:88496}];
+  const bounds=routeScanBounds(geometry,stops,68294);
+  expect(bounds).toEqual({startMeters:68044,endMeters:88746});
+  const scan=new RouteScan(bounds.startMeters,bounds.endMeters,74235.4);
+  expect(scan.positionMeters).toBe(74235.4);scan.station(stops,-1);expect(scan.positionMeters).toBe(68294);
+ });
+ it('includes an earlier scenario start and unordered stops, clipping margins to available geometry',()=>{
+  expect(routeScanBounds([{startMeters:100,lengthMeters:1000}],[{positionMeters:1000},{positionMeters:400}],150))
+   .toEqual({startMeters:100,endMeters:1100});
+ });
+ it('handles a single stop and falls back to source geometry without usable service positions',()=>{
+  const geometry=[{startMeters:0,lengthMeters:2000}];
+  expect(routeScanBounds(geometry,[{positionMeters:1000}],NaN)).toEqual({startMeters:750,endMeters:1250});
+  expect(routeScanBounds(geometry,[{positionMeters:Infinity},{positionMeters:5000}],NaN)).toEqual({startMeters:0,endMeters:2000});
+ });
+});
 describe('internal camera scan transport',()=>{
  it('holds on unfinished scenery, then advances only from the last rendered position',()=>{
   const scan=new RouteScan(0,7900);scan.toggle();scan.frame(.1);expect(scan.positionMeters).toBe(0);

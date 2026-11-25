@@ -19,6 +19,7 @@ import { createGenericCab } from './genericCab';
 import { createSavedCab } from './savedCab';
 import { mountPlayerExperience, readPlayerSettings } from './playerExperience';
 import { mountRouteScanner } from './routeScanner';
+import { routeScanBounds } from './routeScan';
 import { mountSessionLoading } from './sessionLoading';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = '<main class="imported" data-loading="true"></main>';
@@ -413,7 +414,7 @@ async function boot() {
     Object.defineProperty(window, 'mindthecabDebug', { value: Object.freeze({ snapshot: () => sim.state, report, recording: () => audio.lastRecording }), writable: false });
     (byId('start') as HTMLButtonElement).disabled = false;
     if (scanning) {
-        const startMeters=Math.min(...service.geometry.map(block=>block.startMeters)),endMeters=Math.max(...service.geometry.map(block=>block.startMeters+block.lengthMeters));
+        const {startMeters,endMeters}=routeScanBounds(service.geometry,service.serviceStops,service.scenario.startPositionMeters);
         scanner=mountRouteScanner({host:document.querySelector<HTMLElement>('main')!,title:serviceName,startMeters,endMeters,stops:service.serviceStops,setCab:visible=>{cabVisible=visible;},retry:()=>world.retryDelivery(),
             profile:()=>new Promise(resolve=>{world.measureRendering(true);const now=performance.now();profileSample={start:now,last:0,frames:[],drawCalls:0,activeMeshMs:0,drawMs:0,hidden:false,initial:runtimePerformance.report(),resolve};}),
             capture:async()=>{
