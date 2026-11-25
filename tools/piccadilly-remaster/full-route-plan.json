@@ -1,0 +1,801 @@
+{
+  "schemaVersion": 1,
+  "sourceManifestSha256": "ba4d4f34f9db73a967a8cb2c087ad5128b4d143412602fb098ea022c65c1724f",
+  "sourceReview": {
+    "date": "2026-11-24",
+    "userEvidence": "ok this looks great. apply this to the whole route",
+    "acceptedCandidate": "piccadilly-fidelity-wayfinding-v3",
+    "scope": "Extend the accepted treatment through the complete retained Barons Court–Arnos Grove service; preserve the pilot and operations. Local content work, not production publication."
+  },
+  "dependencyPreflight": {
+    "file": "reference-content/remaster/studies/piccadilly-fidelity-2026-11-24/dependency-preflight.json",
+    "sha256": "cee0c814da4d87063002e31d42141f852b8d821a32a1155d266189dd0180177a"
+  },
+  "atlasSize": 3072,
+  "samples": 64,
+  "stations": [
+    {
+      "id": "full-earlscourt",
+      "name": "Earl's Court",
+      "startMeters": 69795,
+      "endMeters": 69915,
+      "rotationY": 0.03137541121834672,
+      "reflectionJob": "earlscourt"
+    },
+    {
+      "id": "full-gloucester-road",
+      "name": "Gloucester Road",
+      "startMeters": 70495,
+      "endMeters": 70613,
+      "rotationY": 1.9897077445546802,
+      "reflectionJob": "gloucester-road"
+    },
+    {
+      "id": "full-south-kensington-eb",
+      "name": "South Kensington",
+      "startMeters": 71195,
+      "endMeters": 71314,
+      "rotationY": 1.5022068445789794,
+      "reflectionJob": "south-kensington-eb"
+    },
+    {
+      "id": "full-hyde-park-corner",
+      "name": "Hyde Park Corner",
+      "startMeters": 73095,
+      "endMeters": 73217,
+      "rotationY": 2.818860474141341,
+      "reflectionJob": "hyde-park-corner"
+    },
+    {
+      "id": "full-green-park",
+      "name": "Green Park",
+      "startMeters": 74195,
+      "endMeters": 74317,
+      "rotationY": 2.461734793775305,
+      "reflectionJob": "green-park"
+    },
+    {
+      "id": "full-piccadilly-circus",
+      "name": "Piccadilly Circus",
+      "startMeters": 74695,
+      "endMeters": 74816,
+      "rotationY": 2.6980735478782667,
+      "reflectionJob": "piccadilly-circus"
+    },
+    {
+      "id": "full-leicester-square",
+      "name": "Leicester Square",
+      "startMeters": 75295,
+      "endMeters": 75414,
+      "rotationY": 2.4730791719292267,
+      "reflectionJob": "leicester-square"
+    },
+    {
+      "id": "full-covent-garden",
+      "name": "Covent Garden",
+      "startMeters": 75595,
+      "endMeters": 75714,
+      "rotationY": 2.22308307806479,
+      "reflectionJob": "covent-garden"
+    },
+    {
+      "id": "full-hol1",
+      "name": "Holborn",
+      "startMeters": 76195,
+      "endMeters": 76314,
+      "rotationY": 1.6814332022021203,
+      "reflectionJob": "hol1"
+    },
+    {
+      "id": "full-russell-square",
+      "name": "Russell Square",
+      "startMeters": 76995,
+      "endMeters": 77119,
+      "rotationY": 1.9897243551532604,
+      "reflectionJob": "russell-square"
+    },
+    {
+      "id": "full-kxsp",
+      "name": "King's Cross",
+      "startMeters": 77995,
+      "endMeters": 78119,
+      "rotationY": 2.556391021819927,
+      "reflectionJob": "kxsp"
+    },
+    {
+      "id": "full-cally",
+      "name": "Caledonian Road",
+      "startMeters": 79595,
+      "endMeters": 79715,
+      "rotationY": 2.9124515369717168,
+      "reflectionJob": "cally"
+    },
+    {
+      "id": "full-holly",
+      "name": "Holloway Road",
+      "startMeters": 80395,
+      "endMeters": 80514,
+      "rotationY": 2.6290084201615334,
+      "reflectionJob": "holly"
+    },
+    {
+      "id": "full-arsenal",
+      "name": "Arsenal",
+      "startMeters": 81095,
+      "endMeters": 81215,
+      "rotationY": 2.2956764201455324,
+      "reflectionJob": "arsenal"
+    },
+    {
+      "id": "full-fpk",
+      "name": "Finsbury Park",
+      "startMeters": 81870,
+      "endMeters": 82015,
+      "rotationY": 1.323855365228692,
+      "reflectionJob": "fpk"
+    },
+    {
+      "id": "full-manorhse",
+      "name": "Manor House",
+      "startMeters": 82895,
+      "endMeters": 83015,
+      "rotationY": 1.711961894083447,
+      "reflectionJob": "manorhse"
+    },
+    {
+      "id": "full-turnpike",
+      "name": "Turnpike Lane",
+      "startMeters": 85095,
+      "endMeters": 85215,
+      "rotationY": 0.575253681880909,
+      "reflectionJob": "turnpike"
+    },
+    {
+      "id": "full-wood",
+      "name": "Wood Green",
+      "startMeters": 85995,
+      "endMeters": 86115,
+      "rotationY": 0.2735505171592396,
+      "reflectionJob": "wood"
+    },
+    {
+      "id": "full-bounds",
+      "name": "Bounds Green",
+      "startMeters": 87195,
+      "endMeters": 87315,
+      "rotationY": -0.20142068836918092,
+      "reflectionJob": "bounds"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "russell-square",
+      "name": "Russell Square",
+      "assetId": "mesh-840e08b46113b30f9f05a351",
+      "sourceSha256": "06b8c1e8baa9670f7a8b602019a9ef1ca277d9dd1b1ca4ca8698d98a4cfd9f50",
+      "materialCount": 14,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        13
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": 1
+    },
+    {
+      "id": "earlscourt",
+      "name": "Earl's Court",
+      "assetId": "mesh-b816c85d6216c4269ec46d6e",
+      "sourceSha256": "4eebfeb5152baad5286c5575c8938b8c429416322d8e28482b7d2f5fabb8e4ea",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "gloucester-road",
+      "name": "Gloucester Road",
+      "assetId": "mesh-c20644e4425b318858eefeb1",
+      "sourceSha256": "f1a5221d26690a7e082f2106666c627744494c34f42ba581826d5442d7123ae4",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "south-kensington-eb",
+      "name": "South Kensington",
+      "assetId": "mesh-97cc2f1946e121d1fd3512fa",
+      "sourceSha256": "08f72619f44b9673aca4a0d56647a1eb7dbc22b6743955ee1ef64f2edee0718f",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "hyde-park-corner",
+      "name": "Hyde Park Corner",
+      "assetId": "mesh-7778a04f12a9c1bd29c7a61f",
+      "sourceSha256": "cb1bb7e42c6aa0b9310b4047a10d14a4e91de1844ba79334b483f6185bae85e8",
+      "materialCount": 14,
+      "bakeMaterials": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        13
+      ],
+      "radialMaterials": [
+        10,
+        12
+      ],
+      "floorMaterials": [
+        5,
+        6
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "green-park",
+      "name": "Green Park",
+      "assetId": "mesh-b7a699bf8523b98f9ef9f336",
+      "sourceSha256": "e92c983eb14fe30e4055492bb5186674598c01ffc7d22b4ca05c734e515f237d",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "piccadilly-circus",
+      "name": "Piccadilly Circus",
+      "assetId": "mesh-6576fd398d381eaaf71635fe",
+      "sourceSha256": "9a36d4c9568dbedce9f04e95fc1e29f7b7a65d5f82c26f62e0e2bd3d9e917c2f",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "leicester-square",
+      "name": "Leicester Square",
+      "assetId": "mesh-96458db72ca62fb8312d7453",
+      "sourceSha256": "a7dd3e66379a19e1a962affb744c5c9c1d839f9c23480bfed2244cc47a31df6f",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "covent-garden",
+      "name": "Covent Garden",
+      "assetId": "mesh-f170f06fc73a7ea259947b0e",
+      "sourceSha256": "51348ea978c589ef25d48271e737fda87d6ac1a7321bcbcec2ca0bab59fe640e",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "hol1",
+      "name": "Holborn",
+      "assetId": "mesh-c7a0063a5e57e907880c3910",
+      "sourceSha256": "cf8f5d67f63e429520337ddac945e5e46e797887c3970e646760c390ee7283e5",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "kxsp",
+      "name": "King's Cross",
+      "assetId": "mesh-ca9903152f40e8f0abd59ff4",
+      "sourceSha256": "74bc3bbdfe4ecf5a40f63f6484026d7bf083bd64bbe0c81ca790e32001b4a50d",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "cally",
+      "name": "Caledonian Road",
+      "assetId": "mesh-2dca3e7112ce35cf685ae1bc",
+      "sourceSha256": "8ccb0a313e8b34b296c8f86d120d1e75d70563099bb601351790d79ae246da88",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "holly",
+      "name": "Holloway Road",
+      "assetId": "mesh-d9eb3da246f1428817b7e5f5",
+      "sourceSha256": "a1f16487b52f71f7b68892e52f3ca77c0739101cd8d6b2f6e01d2de100b815df",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "arsenal",
+      "name": "Arsenal",
+      "assetId": "mesh-44799fa99af02cfd84db1365",
+      "sourceSha256": "983f996810c27f1ec9acb5914bc2973062ea7e87467c2680cac7f01e8418f751",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "fpk",
+      "name": "Finsbury Park",
+      "assetId": "mesh-daa3dadcbcda1fa840619626",
+      "sourceSha256": "9c6c30a0f1cd5d017906b0578f329d7559811404af9e2b25662d2f3e36121895",
+      "materialCount": 16,
+      "bakeMaterials": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        9,
+        15
+      ],
+      "radialMaterials": [
+        6,
+        8
+      ],
+      "floorMaterials": [
+        1,
+        2
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "manorhse",
+      "name": "Manor House",
+      "assetId": "mesh-d7a12d487313b1a98810235c",
+      "sourceSha256": "a1307461b987ea79807a597e4fa597a34fd52ac9600fe8127524ec4427f7cf9b",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "turnpike",
+      "name": "Turnpike Lane",
+      "assetId": "mesh-1d93d7504662a4bceef61877",
+      "sourceSha256": "a0da692003f1e9717fd8432c338f212081871c6a8baa4e52708fa7b1470d578e",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "wood",
+      "name": "Wood Green",
+      "assetId": "mesh-db9e12494d7619757e9d280d",
+      "sourceSha256": "1194e439a194a7a072e477badb46caa4798d46e539f787c72b34fd14066c0b8c",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "bounds",
+      "name": "Bounds Green",
+      "assetId": "mesh-0fb5fc9a85e7d0f7ff315452",
+      "sourceSha256": "2e0764a819f5dbc3e63bd80f87159497f2fc5f8833e996ba84e2aabf7c8b34b7",
+      "materialCount": 15,
+      "bakeMaterials": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        13
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "gr2",
+      "name": "Gloucester Road end",
+      "assetId": "mesh-f92aa11bb4f52c69afea1f0b",
+      "sourceSha256": "620584fc0b9ca4ef416f735247f569618d95971da6dfdcb6fcb93fff204901b9",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11
+      ],
+      "radialMaterials": [
+        8,
+        10
+      ],
+      "floorMaterials": [
+        3,
+        4
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "hpc-eb-e1",
+      "name": "Hyde Park Corner end",
+      "assetId": "mesh-299517d2aa68dab2847a6ec1",
+      "sourceSha256": "2b2a01583fc5e9e1ec2f99528fc6e21c2a0c58749b0f2f377252efb52bd8d74a",
+      "materialCount": 14,
+      "bakeMaterials": [
+        1,
+        3,
+        4,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13
+      ],
+      "radialMaterials": [
+        3,
+        13
+      ],
+      "floorMaterials": [
+        8,
+        9
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "le-2",
+      "name": "Leicester Square end",
+      "assetId": "mesh-1f99a9f06304de69e61dbc47",
+      "sourceSha256": "cd7c9840035669d454365dd1b9fc427bc7e5da8790801b484ab1cfacf26f6d21",
+      "materialCount": 13,
+      "bakeMaterials": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11
+      ],
+      "radialMaterials": [
+        9,
+        11
+      ],
+      "floorMaterials": [
+        4,
+        5
+      ],
+      "platformSide": -1
+    },
+    {
+      "id": "rs2",
+      "name": "Russell Square end",
+      "assetId": "mesh-51d9cfd40d181f78c15602b3",
+      "sourceSha256": "dd725d1e8a6e485f93483109c8a8a4971881da974df1c01c11566f3abfec846d",
+      "materialCount": 12,
+      "bakeMaterials": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        9,
+        11
+      ],
+      "radialMaterials": [
+        6,
+        8
+      ],
+      "floorMaterials": [
+        1,
+        2
+      ],
+      "platformSide": 1
+    },
+    {
+      "id": "fpk2",
+      "name": "Finsbury Park end",
+      "assetId": "mesh-df949a44286fbacd77fbefa4",
+      "sourceSha256": "e0f84ee42f2a9d397ca6c10b908714d26237fa67a60c9a4a6b922d26097fff6c",
+      "materialCount": 11,
+      "bakeMaterials": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10
+      ],
+      "radialMaterials": [
+        6,
+        8
+      ],
+      "floorMaterials": [
+        1,
+        2
+      ],
+      "platformSide": -1
+    }
+  ]
+}

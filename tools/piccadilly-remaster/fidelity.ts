@@ -6,12 +6,12 @@ import {pathToFileURL} from 'node:url';
 import {cloneSavedRoute,candidateJson as json,type SavedRouteSelection} from '../remaster/savedRouteCandidate';
 import {sha256,pinnedRead} from '../content/saved-inputs';
 import {SceneDetail,type V} from '../remaster/sceneDetail';
-import {accessor,appendRailProfiles} from '../remaster/railProfiles';
+import {accessor,preparePbrRailProfiles} from '../remaster/railProfiles';
 import {rebuildMeshNormals} from '../remaster/meshNormals';
 import {assembleSavedLighting} from '../remaster/savedLighting';
 import {encodeEnvironment} from '../remaster/encode-environment';
 import {validateScenery} from '../../src/content/scenery';
-import {sharp} from '../f-remaster/surfaces';
+import {prepareTubeStation} from '../remaster/tubeStation';
 
 interface Plan extends SavedRouteSelection {
  assets:{id:string;sha256:string;role:'station'|'tunnel'|'rail'|'passengers';profilePrimitive?:number}[];
@@ -44,33 +44,8 @@ export async function preparePiccadillyFidelity(root:string,planFile:string,work
   } else if(selected.role==='station'){
    assert.equal(g.materials.length,p.station.materialNames.length,'Station material selection changed');
    g.materials.forEach((m:any,i:number)=>{m.name=p.station.materialNames[i];if(p.station.bakeMaterials.includes(i))lit(m,[3,4].includes(i)?.62:.83);});
-   // The reviewed station artwork has plaster in its upper half and ceramic
-   // below. A saved roughness mask preserves all colour, lettering and alpha.
-   const width=512,height=128,pixels=Buffer.alloc(width*height*3);
-   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const at=(y*width+x)*3;pixels[at]=255;pixels[at+1]=Math.round((y<height/2?.88:.42)*255);pixels[at+2]=0;
-   }
-   const roughness=c.asset(await sharp(pixels,{raw:{width,height,channels:3}}).png().toBuffer(),'.png'),image=g.images.length,texture=g.textures.length;
-   g.images.push({uri:roughness});g.textures.push({source:image,sampler:0});
-   for(const i of [8,10]){g.materials[i].pbrMetallicRoughness.metallicRoughnessTexture={index:texture};g.materials[i].pbrMetallicRoughness.roughnessFactor=1;}
-   const d=new SceneDetail(g),normalRepairs:any[]=[];
-   for(const mesh of g.meshes)for(const primitive of mesh.primitives)if(p.station.bakeMaterials.includes(primitive.material))normalRepairs.push({material:primitive.material,...rebuildMeshNormals(g,buffers,primitive,v=>d.attribute(v),[8,10].includes(primitive.material)?[-2,1.5]:undefined)});
-   const steel=material(g,'Piccadilly / satin aluminium luminaires',[.38,.4,.42],.28,.7),diffuser=material(g,'Piccadilly / opal fluorescent diffuser',[.85,.85,.78],.45);
-   g.materials[diffuser].emissiveFactor=[1,.96,.87];g.materials[diffuser].extensions={KHR_materials_emissive_strength:{emissiveStrength:2.2}};g.materials[diffuser].extras={emissionOnly:true};
-   for(const [x,y]of [[-4.3,4.6],[-1.7,5.1]])for(let z=2.5;z<p.station.moduleMeters;z+=5){
-    d.box([x,y+.035,z],[.16,.075,1.85],steel);
-    d.box([x,y-.012,z],[.11,.025,1.72],diffuser);
-    for(const zz of [z-.65,z+.65])d.box([x,y+.14,zz],[.025,.2,.025],steel);
-    for(const offset of [-p.station.moduleMeters,0,p.station.moduleMeters]){
-     fixtures.push({position:[-x,y-.05,z+offset],color:[1,.96,.88],energy:110,size:[.12,1.7]});
-     fixtures.push({position:[-x,y+.09,z+offset],color:[1,.97,.91],energy:50,size:[.15,1.8],direction:[0,1,0]});
-     if(x===-1.7)fixtures.push({position:[-x,y-.03,z+offset],color:[1,.97,.93],energy:100,size:[.12,1.7],direction:[-1,-.6,0]});
-    }
-   }
-   // Static cable conduit follows the inspected platform-side roof, above the signs.
-   d.pipe(-4.7,4.53,0,p.station.moduleMeters,.022,steel);
-   detail={...d.finish(b=>c.asset(b,'.bin')),normalRepairs,roughnessMask:{url:roughness,width,height,plaster:.88,ceramic:.42}};
-   a.materialMode='pbr';
+   const prepared=await prepareTubeStation(g,buffers,{bakeMaterials:p.station.bakeMaterials,radialMaterials:[8,10],floorMaterials:[3,4],platformSide:-1},c.asset);
+   detail=prepared.detail;fixtures.push(...prepared.fixtures);a.materialMode='pbr';
   } else if(selected.role==='tunnel'){
    g.materials.forEach((m:any,i:number)=>{m.name='Piccadilly / retained tunnel finish '+i;lit(m,.86);});
    const primitive=g.meshes[0].primitives[selected.profilePrimitive!];assert(primitive,'Missing reviewed tunnel profile');
@@ -91,16 +66,7 @@ export async function preparePiccadillyFidelity(root:string,planFile:string,work
    detail={...d.finish(b=>c.asset(b,'.bin')),normalRepairs};a.materialMode='pbr';
   } else {
    // Keep original rail faces and alignment; append the reviewed narrow-head profiles.
-   detail=appendRailProfiles(g,buffers,new Set<string>((g.images??[]).map((i:any)=>i.uri)));
-   if(detail.quads){
-    const head=g.meshes[0].primitives.at(-3),acc=g.accessors[head.attributes.POSITION],view=g.bufferViews[acc.bufferView];
-    for(let i=0;i<acc.count;i++){const at=(view.byteOffset??0)+(acc.byteOffset??0)+i*12+4;detail.binary.writeFloatLE(detail.binary.readFloatLE(at)+.003,at);}
-    acc.min[1]+=.003;acc.max[1]+=.003;
-    g.buffers.at(-1).uri=c.asset(detail.binary,'.bin');
-    for(const m of g.materials.slice(-3))lit(m,m.name==='faithful rail head'?.2:.7,m.name==='faithful rail head'?.85:.35);
-    a.materialMode='pbr';
-   }
-   detail={quads:detail.quads,triangles:detail.triangles};
+   detail=preparePbrRailProfiles(g,buffers,c.asset);if(detail.quads)a.materialMode='pbr';
   }
   for(let i=0;i<before.length;i++)assert.deepEqual(g.nodes[i],before[i],'Source node pose changed');
   const bytes=json(g),url=c.asset(bytes,'.gltf');Object.assign(a,{url,sha256:sha256(bytes),bytes:bytes.length});

@@ -14,6 +14,18 @@ export function accessor(g:any,buffers:readonly Buffer[],index:number):number[][
  const b=buffers[view.buffer],stride=view.byteStride??components*size,start=(view.byteOffset??0)+(a.byteOffset??0);
  return Array.from({length:a.count},(_,i)=>Array.from({length:components},(_,j)=>{const at=start+i*stride+j*size;return a.componentType===5126?b.readFloatLE(at):size===4?b.readUInt32LE(at):size===2?b.readUInt16LE(at):b.readUInt8(at);}));
 }
+
+/** Accepted saved rail finish: retain source faces and append a narrow metal head/web/foot. */
+export function preparePbrRailProfiles(g:any,buffers:Buffer[],asset:(bytes:Buffer,extension:string)=>string){
+ const detail=appendRailProfiles(g,buffers,new Set<string>((g.images??[]).map((i:any)=>i.uri)));
+ if(detail.quads){
+  const head=g.meshes[0].primitives.at(-3),acc=g.accessors[head.attributes.POSITION],view=g.bufferViews[acc.bufferView];
+  for(let i=0;i<acc.count;i++){const at=(view.byteOffset??0)+(acc.byteOffset??0)+i*12+4;detail.binary.writeFloatLE(detail.binary.readFloatLE(at)+.003,at);}
+  acc.min[1]+=.003;acc.max[1]+=.003;g.buffers.at(-1).uri=asset(detail.binary,'.bin');
+  for(const m of g.materials.slice(-3)){delete m.extensions?.KHR_materials_unlit;delete m.emissiveTexture;delete m.emissiveFactor;m.pbrMetallicRoughness.roughnessFactor=m.name==='faithful rail head'?.2:.7;m.pbrMetallicRoughness.metallicFactor=m.name==='faithful rail head'?.85:.35;}
+ }
+ return{quads:detail.quads,triangles:detail.triangles};
+}
 export function appendRailProfiles(g:any,buffers:Buffer[],railImages:Set<string>) {
  const groups=[[],[],[]] as number[][][],normals=[[],[],[]] as number[][][];
  let quads=0;

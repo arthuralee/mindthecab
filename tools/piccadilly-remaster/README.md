@@ -41,7 +41,29 @@ node --import tsx tools/remaster/route-sibling.ts stage <saved-wayfinding-candid
 
 Review matching views at 72,535 m (signs) and 72,581.7 m (end wall), plus a shared end-wall placement at Manor House. Use the normal sibling activation after runtime review. This layer affects only the pilot: 14 common sign placements, one destination sign and four shared end-wall placements. Main Piccadilly remains unchanged. Saved `piccadilly-fidelity-wayfinding-v3` contains five new PNGs and adjacent authoritative vectors, not a new bake; it adds no draw calls or geometry. Private study/evidence: `reference-content/remaster/studies/piccadilly-wayfinding-2026-11-24/` and `test-results/piccadilly-wayfinding-2026-11-24/`. New artwork awaits review. See the [follow-up report](../../docs/reports/piccadilly-fidelity-pilot.md#wayfinding-and-end-wall-follow-up).
 
+## Full-route extension
+
+`full-route-plan.json` records the accepted wayfinding-v3 checkpoint, the user's route-wide authorization, exact station mesh/material selections and a separate plan for each mirrored/special end section. It adds 24 saved module bakes across the remaining 19 tube stations, retaining Knightsbridge's accepted geometry, lighting, cube, signs and figures. The two outdoor stations retain daylight presentation and receive the shared rail/crowd/wayfinding improvements. All three retained service variants share the station inputs; source-specific schedules, stops, announcements, signals and parked trains remain their own.
+
+```sh
+node --import tsx tools/piccadilly-remaster/route-lighting.ts prepare <accepted-saved-candidate> tools/piccadilly-remaster/full-route-plan.json <fresh-lighting-work>
+node --import tsx tools/piccadilly-remaster/route-lighting.ts bake <lighting-work> <official-blender> [last-job-id]
+node --import tsx tools/piccadilly-remaster/route-lighting.ts finish <lighting-work> <fresh-lighting-candidate>
+```
+
+The resumable bake command verifies prepared input/config/report hashes and refuses partial failed bakes. Completed reports are reused, never regenerated. `tubeStation.ts` is the shared inspected 25 m circular-module recipe, also used by the pilot author: explicit material selections, reviewed radial normals, source-fitted mirrored fittings and offline wall/ceiling fill. The shared `runSavedLightingBake` process launcher is reused from the station batch tooling. No Island geometry recipe is applied to these tube modules.
+
+Finish consumes every saved report/map, retains original geometry storage/poses, assembles static lightmaps through the shared verifier and adds ordered nonoverlapping station cubes. It preserves the accepted cube and all unselected assets. Runtime uses one local cube at a time; there are no live fixture lights or captures. The global spotlight/cab response and earlier tunnel/track detail remain exact.
+
+The remaining signs/end-wall plans and crowd plans are `full-route-wayfinding.json` and `full-route-figures.json`. Bind only their parent-manifest fields to the verified preceding layer; all selected source mesh/image hashes must remain unchanged. The wayfinding author accepts an optional fourth saved-cache candidate, validating source/image/vector/output pins before reusing raster artwork. Current interchange messages and direction arrows are explicit plan data. The figure author supports per-asset platform facing and source-hash-reviewed node anchors for composite crowd sheets; below-floor inverted source sheets must not become extra people. Preserve earlier figure/wayfinding evidence under their plan-specific archive keys.
+
+`extendSavedRouteVariants.ts <public-root> <saved-appearance> <pinned-extension-plan> <fresh-family>` carries saved appearance to explicitly listed services only when the native identity **and actual original saved asset bytes** match. New variant documents retain their own recordings, stop times, operations and import evidence. Extra siding rails use explicit source pins and the shared append-only rail recipe. The publication parent remains the installed accepted checkpoint, with per-layer ancestry retained; normal `route-sibling.ts stage` and `activate` follow runtime review. This author does not upload or replace the original main family.
+
+Use the [full-route review report](../../docs/reports/piccadilly-full-route.md) for the selected saved candidate, actual coverage, measurements, recovery and remaining limitations. Saved bakes, source-bound plans, poses, vector outputs and tool snapshots are authoritative; publication never starts image generation or Blender. Private study: `reference-content/remaster/studies/piccadilly-full-route-2026-11-24/`.
+
 ## Historical material pass
+
+The accepted pilot can now be extended with the source-pinned full-route workflow above; historical material-only outputs still must not replace newer announcements or saved lighting.
 
 The later [card announcement layer](../content/announcement-layers.md) intentionally changes route audio in both editions. Its exact saved candidate is separate from the visual candidates below. Current owners contain that audio layer; these older visual snapshots retain their original source/parent guards and need an explicit rebase before another visual activation. Do not loosen those guards or use an older visual snapshot to erase newer announcements. Generic family reaggregation preserves and verifies the card layer.
 

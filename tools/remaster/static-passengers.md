@@ -26,6 +26,8 @@ Each new layer saves figures/approval/license evidence under a plan-hash subdire
 
 ## Layer and compare
 
+For inspected families with different platform sides, optional `facingByAsset` selects the side for each pinned asset. Composite passenger sheets can use `anchorOverrides` keyed by source asset and node, with explicit foot positions, height and yaw. Each override requires the exact source mesh hash and a recorded review reason. Inspect the original geometry and UVs first: inverted duplicate sheets below the floor must not become extra bodies. Piccadilly's reviewed three-person composite sheet is an example; these anchors are authored offline, never inferred in the player.
+
 ```sh
 node --import tsx tools/remaster/author-static-passengers.ts \
   <saved-base-candidate> <pinned-plan.json> <fresh-candidate>

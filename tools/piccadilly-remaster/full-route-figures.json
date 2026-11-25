@@ -1,0 +1,75 @@
+{
+  "sourceManifestSha256": "0c23dedbfbf9a8a26b91dde4690afe45e3d40780080c308471f9a4224f5c56b9",
+  "inputRoot": "reference-content/remaster/studies/island-showcase-depth-2026-11-03",
+  "figures": {
+    "file": "figures-v2/figures.json",
+    "sha256": "5f6fd3627c6b4e6993fe179779389c9a46b049af3f52b5ec306041aa3785ed55",
+    "bytes": 2625677
+  },
+  "sourcePins": {
+    "file": "inputs/rocketbox-pins.json",
+    "sha256": "902510d6ce9a9b5e9adaff86ad20cf192001bcf1951c0c74d96e4312eeeca655",
+    "bytes": 8123
+  },
+  "license": {
+    "file": "inputs/ROCKETBOX-LICENSE.md",
+    "sha256": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352",
+    "bytes": 1066
+  },
+  "meshAssetIds": [
+    "mesh-9fc20521aabc3fa5a9ad6830",
+    "mesh-3cb63c4201e1a271c5981e93",
+    "mesh-722f16451b4129f0a1ed86b1",
+    "mesh-fd422e918951d05ef60c66e6",
+    "mesh-df6fef66e2a71690cb106683"
+  ],
+  "passengerMaterialPattern": ".*",
+  "triangleBudget": 2400,
+  "description": "Extend the accepted static 3D crowd treatment through the remaining right/left passenger assets and the three-person upright group, preserving station-side orientation and original foot positions. The accepted three crowd meshes remain exact.",
+  "lightingAtlasMaxSize": 3072,
+  "facingX": 1,
+  "facingByAsset": {
+    "mesh-9fc20521aabc3fa5a9ad6830": 1,
+    "mesh-3cb63c4201e1a271c5981e93": -1,
+    "mesh-722f16451b4129f0a1ed86b1": -1,
+    "mesh-fd422e918951d05ef60c66e6": -1,
+    "mesh-df6fef66e2a71690cb106683": -1
+  },
+  "anchorOverrides": {
+    "mesh-df6fef66e2a71690cb106683": {
+      "sourceSha256": "33569ec2174157f7d54a39747459cafc12e1c24ce85b009a25f0c423b9016f72",
+      "reason": "The saved source uses one three-person upright sheet at local y=0..1.75 and a duplicated inverted sheet below the floor. Place three bodies at the upright group feet; do not use the below-platform mirrored sheet as an additional passenger anchor. Original source buffers and nodes remain retained.",
+      "nodes": {
+        "0": [
+          {
+            "foot": [
+              -0.52,
+              0,
+              0
+            ],
+            "height": 1.75,
+            "yaw": 3.141592653589793
+          },
+          {
+            "foot": [
+              0,
+              0,
+              0
+            ],
+            "height": 1.75,
+            "yaw": 3.141592653589793
+          },
+          {
+            "foot": [
+              0.52,
+              0,
+              0
+            ],
+            "height": 1.75,
+            "yaw": 3.141592653589793
+          }
+        ]
+      }
+    }
+  }
+}

@@ -20,7 +20,7 @@ export function bindStationPlan(template:any,record:any,service:any,read:(url:st
  for(const selected of template.meshes){const a=service.assets[selected.id];assert.equal(a?.kind,'mesh','Missing batch station mesh');assert.equal(sha256(read(a.url)),selected.sha256,'Earlier layer changed a selected station input');}
  return{...template,sourceManifestSha256:record.manifestSha256};
 }
-async function bake(blender:string,config:string,log:string){
+export async function runSavedLightingBake(blender:string,config:string,log:string){
  const fd=openSync(log,'wx');
  try{await new Promise<void>((resolve,reject)=>{const child=spawn(blender,['--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--python','tools/remaster/bake-scene-lighting.py','--',config],{stdio:['ignore',fd,fd]});child.once('error',reject);child.once('exit',(code,signal)=>code===0?resolve():reject(new Error(`Offline station bake failed (${code??signal}); retain ${log}`)));});}
  finally{closeSync(fd);}
@@ -62,7 +62,7 @@ export async function runStationBatch(planFile:string,work:string,blender:string
   if(!existsSync(directory)){console.log(JSON.stringify({station:job.id,phase:'prepare'}));await prepareStationLighting(current,bound,directory);}
   const preparation=parse(path.join(directory,'preparation.json'));assert.equal(preparation.planSha256,sha256(boundBytes));assert.equal(preparation.record.manifestSha256,source.record.manifestSha256);
   const config=path.join(directory,'bake.json'),report=path.join(directory,'baked/bake-report.json');for(const scene of preparation.scenes)assert.equal(sha256(readFileSync(scene.input)),scene.inputSha256,'Changed prepared station geometry');
-  if(!existsSync(report)){assert(!existsSync(path.join(directory,'baked')),'Partial bake retained: use an explicitly reviewed recovery workspace');console.log(JSON.stringify({station:job.id,phase:'bake'}));await bake(path.resolve(blender),config,path.join(directory,'blender.log'));}
+  if(!existsSync(report)){assert(!existsSync(path.join(directory,'baked')),'Partial bake retained: use an explicitly reviewed recovery workspace');console.log(JSON.stringify({station:job.id,phase:'bake'}));await runSavedLightingBake(path.resolve(blender),config,path.join(directory,'blender.log'));}
   assert.equal(parse(report).sourceConfigSha256,sha256(readFileSync(config)),'Changed saved station bake');
   const candidate=path.join(jobRoot,'candidate');if(!existsSync(candidate)){console.log(JSON.stringify({station:job.id,phase:'assemble'}));await finishStationLighting(directory,candidate);}
   const next=saved(candidate);assert.equal(next.record.stationLighting.planSha256,sha256(boundBytes));assert.equal(next.record.stationLighting.report.sourceConfigSha256,sha256(readFileSync(config)));

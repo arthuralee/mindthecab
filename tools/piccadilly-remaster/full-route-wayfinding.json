@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "sourceManifestSha256": "8f0ad8c0c1cf83b56becf44a87668062d211c1469df14552ce0af97944dc28f4",
+  "description": "User accepted the Knightsbridge sign/end-wall treatment and authorized applying it to the complete route on 24 November 2026. Extend exact signs/interchange directions and neutral ceramic portal finishes to the remaining shared source meshes. Red fire doors, station-name panels, masked hardware, all geometry, operations and recordings remain.",
+  "reference": {
+    "url": "https://foi.tfl.gov.uk/FOI-0092-2526/lu-signs-manual.pdf",
+    "pages": [
+      26,
+      29,
+      110
+    ],
+    "use": "Visual inspiration: yellow Way out on black, restrained margins, directional arrow and supporting street destinations. Original lettering is redrawn with Gill Sans, an approximate local substitute, not New Johnston."
+  },
+  "meshes": [
+    {
+      "assetId": "mesh-197333c7e75be3f501ee2450",
+      "sourceSha256": "c27ccc2ad6f39da88450110283d1c68396ebc480c4d731383dc959fb16c48f8f",
+      "role": "way-out",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/a7e8350eece6f3b0dc9df32d53c9faa4faa93b8469624cc554b112b4739e277c.png",
+          "sha256": "a7e8350eece6f3b0dc9df32d53c9faa4faa93b8469624cc554b112b4739e277c",
+          "recipe": "interchange-sign",
+          "lines": [
+            "& Bakerloo line"
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-2f2fe1124bd675602ccccaab",
+      "sourceSha256": "8123aaa871a585b9bcd54c02b5b6500a4918e85b629485eebeaa04fcee10c900",
+      "role": "way-out",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/729898f345113792fa94f4a1427131bf002e3f2068f571548ccb113f5c962f13.png",
+          "sha256": "729898f345113792fa94f4a1427131bf002e3f2068f571548ccb113f5c962f13",
+          "recipe": "way-out",
+          "arrowLeft": true,
+          "mirrorX": true
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-62aa18abe3131ffbca108178",
+      "sourceSha256": "1fed94c92debdaf904977aad9809a75ab5c110d58fb6a5e4648662536d409db5",
+      "role": "way-out",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/5ada21765c737c2a777e1aa7af4c6620225514989e1df379cb31ba4730877c5b.png",
+          "sha256": "5ada21765c737c2a777e1aa7af4c6620225514989e1df379cb31ba4730877c5b",
+          "recipe": "interchange-sign",
+          "layout": "finsbury",
+          "lines": [
+            "Piccadilly line",
+            "Southbound platform 4",
+            "Victoria line",
+            "Southbound platform 3"
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-7868d5ae65414459949b4e35",
+      "sourceSha256": "008e7bd9e0fcd40e368e254536b59abce7540642695005719063492ab68ec2b3",
+      "role": "way-out",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/a0df6516b76af3ba2c3ecc4d06fee2b00e1267c09a1e0548093641499b7eda19.png",
+          "sha256": "a0df6516b76af3ba2c3ecc4d06fee2b00e1267c09a1e0548093641499b7eda19",
+          "recipe": "interchange-sign",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-7f93b881e160c8d2c57a0489",
+      "sourceSha256": "dd35e303d5432b6d5534a407574d50c7d39318bce3ac47fd4c49f1be550734c6",
+      "role": "way-out",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/0ff993998292eb5607cd1c3d94c947342615bc6341479766c720c6623c26fe65.png",
+          "sha256": "0ff993998292eb5607cd1c3d94c947342615bc6341479766c720c6623c26fe65",
+          "recipe": "interchange-sign",
+          "lines": [
+            "District & Circle lines"
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-94ceb81f26c4d425ba1dbedc",
+      "sourceSha256": "8dcb45888cc97f34edb553327a1abc8ef4b7d0cb724180007ec697225daca244",
+      "role": "way-out",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/7bd27ceecc4b263541c937ad76d68ae3352a81e71dc2cd926dfcc352dfb61278.png",
+          "sha256": "7bd27ceecc4b263541c937ad76d68ae3352a81e71dc2cd926dfcc352dfb61278",
+          "recipe": "interchange-sign",
+          "lines": [
+            "Northern line",
+            "Platforms 3 & 4"
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-f642da8acd5196bad63590a1",
+      "sourceSha256": "9948fda43f9d709a3f2cd842e66826bcb7fd6981cdc9f2e2a163499c16667097",
+      "role": "way-out",
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/5311ad71dfe70b1b7f6848c74863a35fae73510f2145d36bc95d70fd3e954eda.png",
+          "sha256": "5311ad71dfe70b1b7f6848c74863a35fae73510f2145d36bc95d70fd3e954eda",
+          "recipe": "interchange-sign",
+          "layout": "kings-cross"
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-105d2ac58b98d99e4d2aab78",
+      "sourceSha256": "d1078bd682577529f56c7266aeeecec95709a504cc8577b8d425f136aaac4669",
+      "role": "end-wall",
+      "materialFactors": {
+        "1": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "2": [
+          0.5,
+          0.51,
+          0.47,
+          1
+        ],
+        "3": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/1f4ab098bfe8792b05b698413ff46f9d9f30c495ae971e6ec3e3d7deca4aae92.png",
+          "sha256": "1f4ab098bfe8792b05b698413ff46f9d9f30c495ae971e6ec3e3d7deca4aae92",
+          "recipe": "retained"
+        },
+        {
+          "index": 1,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/a8a76a96fc226f1bf460d4dc9fcf44198baaefd9b2ae9053a18cae4b63c2b6bc.png",
+          "sha256": "a8a76a96fc226f1bf460d4dc9fcf44198baaefd9b2ae9053a18cae4b63c2b6bc",
+          "recipe": "portal"
+        },
+        {
+          "index": 2,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/aa2bd8c29ff1b0406e906407525a8d1344212dae4708b4ff125628db6231ea31.png",
+          "sha256": "aa2bd8c29ff1b0406e906407525a8d1344212dae4708b4ff125628db6231ea31",
+          "recipe": "tiles"
+        },
+        {
+          "index": 3,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/38b9e9f038df91470b7f860553ec65e7b17bf506954db345900e2bb3fe95914c.png",
+          "sha256": "38b9e9f038df91470b7f860553ec65e7b17bf506954db345900e2bb3fe95914c",
+          "recipe": "retained"
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-69e7940b370a20b48610b872",
+      "sourceSha256": "493d42cbfe13d7346759a3f4b715e3b477904c4f6ffcc88029067465a0907249",
+      "role": "end-wall",
+      "materialFactors": {
+        "0": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "2": [
+          0.5,
+          0.51,
+          0.47,
+          1
+        ],
+        "3": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/5ca4a5224ca4e41a227a09d52a728c25fc6c6099ab1ee0382427b77cae8f0540.png",
+          "sha256": "5ca4a5224ca4e41a227a09d52a728c25fc6c6099ab1ee0382427b77cae8f0540",
+          "recipe": "portal"
+        },
+        {
+          "index": 1,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/64276ac3a4a30bc6637162e53a9b30932bdef907753002ba184b0909ff95a66c.png",
+          "sha256": "64276ac3a4a30bc6637162e53a9b30932bdef907753002ba184b0909ff95a66c",
+          "recipe": "retained"
+        },
+        {
+          "index": 2,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/ebbd9b1adeae122ccd2851e77433f3e8487d3dbb4c8b5524d50ef4d6d1851311.png",
+          "sha256": "ebbd9b1adeae122ccd2851e77433f3e8487d3dbb4c8b5524d50ef4d6d1851311",
+          "recipe": "cabinet"
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-8418f64855248048d62f5852",
+      "sourceSha256": "6e364fabead9c3c2390ef12baac892f60bf6b2ec4e22f27db37437241182e5d0",
+      "role": "end-wall",
+      "materialFactors": {
+        "2": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "3": [
+          0.5,
+          0.51,
+          0.47,
+          1
+        ]
+      },
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/590e7b024636d48d3cb516f875c4e053ce0c58eb0708d99766f6ecee30f59939.png",
+          "sha256": "590e7b024636d48d3cb516f875c4e053ce0c58eb0708d99766f6ecee30f59939",
+          "recipe": "portal"
+        },
+        {
+          "index": 1,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/5d4fbaaf818d8f6474a179bb0814e78ad5db3db0680e201b91ce2842c2235743.png",
+          "sha256": "5d4fbaaf818d8f6474a179bb0814e78ad5db3db0680e201b91ce2842c2235743",
+          "recipe": "tiles"
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-2516e61c2065ee43b4f9f2fb",
+      "sourceSha256": "3aaef2bfd01411b1d82292388f135983e631c60911824ece4b1bf388b365a048",
+      "role": "end-wall",
+      "materialFactors": {
+        "1": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "2": [
+          0.5,
+          0.51,
+          0.47,
+          1
+        ],
+        "3": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/1f4ab098bfe8792b05b698413ff46f9d9f30c495ae971e6ec3e3d7deca4aae92.png",
+          "sha256": "1f4ab098bfe8792b05b698413ff46f9d9f30c495ae971e6ec3e3d7deca4aae92",
+          "recipe": "retained"
+        },
+        {
+          "index": 1,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/a8a76a96fc226f1bf460d4dc9fcf44198baaefd9b2ae9053a18cae4b63c2b6bc.png",
+          "sha256": "a8a76a96fc226f1bf460d4dc9fcf44198baaefd9b2ae9053a18cae4b63c2b6bc",
+          "recipe": "portal"
+        },
+        {
+          "index": 2,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/5c5f88d1f1a3d8ff0a1c3a29de6aba1bc72b40d2677e942c285c9117a202577f.png",
+          "sha256": "5c5f88d1f1a3d8ff0a1c3a29de6aba1bc72b40d2677e942c285c9117a202577f",
+          "recipe": "tiles"
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-710cde2b7f187351020e0ae1",
+      "sourceSha256": "d2baf532e070c342914ead85a771fa64bd8da440a9a38772722b46deace1b3f9",
+      "role": "end-wall",
+      "materialFactors": {
+        "0": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "1": [
+          0.5,
+          0.51,
+          0.47,
+          1
+        ],
+        "2": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/5ca4a5224ca4e41a227a09d52a728c25fc6c6099ab1ee0382427b77cae8f0540.png",
+          "sha256": "5ca4a5224ca4e41a227a09d52a728c25fc6c6099ab1ee0382427b77cae8f0540",
+          "recipe": "portal"
+        },
+        {
+          "index": 1,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/ebbd9b1adeae122ccd2851e77433f3e8487d3dbb4c8b5524d50ef4d6d1851311.png",
+          "sha256": "ebbd9b1adeae122ccd2851e77433f3e8487d3dbb4c8b5524d50ef4d6d1851311",
+          "recipe": "cabinet"
+        }
+      ]
+    },
+    {
+      "assetId": "mesh-3a9b7a45a8b7c4ab7a6c8f6e",
+      "sourceSha256": "56750a7d3eb3763d072c4b13383cf35352b2f87a4cb232580e49913d94f8a4f1",
+      "role": "end-wall",
+      "materialFactors": {
+        "1": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "2": [
+          0.5,
+          0.51,
+          0.47,
+          1
+        ],
+        "3": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "textures": [
+        {
+          "index": 0,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/1f4ab098bfe8792b05b698413ff46f9d9f30c495ae971e6ec3e3d7deca4aae92.png",
+          "sha256": "1f4ab098bfe8792b05b698413ff46f9d9f30c495ae971e6ec3e3d7deca4aae92",
+          "recipe": "retained"
+        },
+        {
+          "index": 1,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/a8a76a96fc226f1bf460d4dc9fcf44198baaefd9b2ae9053a18cae4b63c2b6bc.png",
+          "sha256": "a8a76a96fc226f1bf460d4dc9fcf44198baaefd9b2ae9053a18cae4b63c2b6bc",
+          "recipe": "portal"
+        },
+        {
+          "index": 2,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/157b6197753bd7adf6a7246b0053e828562ef53ea62c34566e50f11b20027b0c.png",
+          "sha256": "157b6197753bd7adf6a7246b0053e828562ef53ea62c34566e50f11b20027b0c",
+          "recipe": "tiles"
+        },
+        {
+          "index": 3,
+          "url": "/content/routes/piccadilly-line-fidelity-pilot/assets/836171b05cad3c98946c07ef1c1d9a043f6d553e4d4cb5fc9036ba3ef7f9143f.png",
+          "sha256": "836171b05cad3c98946c07ef1c1d9a043f6d553e4d4cb5fc9036ba3ef7f9143f",
+          "recipe": "retained"
+        }
+      ]
+    }
+  ],
+  "sourceReview": {
+    "date": "2026-11-24",
+    "userEvidence": "ok this looks great. apply this to the whole route",
+    "acceptedCandidate": "piccadilly-fidelity-wayfinding-v3",
+    "scope": "Extend the accepted treatment through the complete retained Barons Court–Arnos Grove service; preserve the pilot and operations. Local content work, not production publication."
+  }
+}
