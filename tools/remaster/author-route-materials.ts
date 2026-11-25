@@ -6,14 +6,10 @@ import assert from 'node:assert/strict';
 import {sharp} from '../f-remaster/surfaces';
 import {sha256,localRead,pinnedRead} from '../content/saved-inputs';
 import {withAtlasAlpha} from './textureAlpha';
+import {archiveInheritedEvidence} from './inheritedEvidence';
+export {archiveInheritedEvidence} from './inheritedEvidence';
 
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
-/** Keep inherited JSON evidence exact/recoverable without presenting old owner URLs as runtime dependencies. */
-export function archiveInheritedEvidence(bytes:Buffer,targetPrefix:string){
- const document=JSON.parse(bytes.toString());
- const external=(v:any):boolean=>typeof v==='string'?v.startsWith('/content/')&&!v.startsWith(targetPrefix):Array.isArray(v)?v.some(external):v&&typeof v==='object'?Object.entries(v).some(([k,x])=>!['sources','provenance'].includes(k)&&external(x)):false;
- return external(document)?json({schemaVersion:1,provenance:{inheritedEvidenceSha256:sha256(bytes),originalBytesBase64:bytes.toString('base64'),document}}):bytes;
-}
 export interface MaterialTreatment {
  sourceUrl:string;sourceSha256:string;recipe:'concrete'|'aggregate'|'ribs'|'mosaic'|'perforated';
  color:[number,number,number];width:number;height:number;columns?:number;rows?:number;

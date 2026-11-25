@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "sourceFamily": "piccadilly-line-remastered",
+  "sourceManifestSha256": "a0673657b441851b4dc0a8274159fbdfe972f2fe533604adec061cad2e42d326",
+  "sourceVariant": "route-271185886551b137-remastered",
+  "targetFamily": "piccadilly-line-fidelity-pilot",
+  "targetVariant": "route-271185886551b137-remastered-fidelity-pilot",
+  "title": "Piccadilly Line · Knightsbridge lighting pilot",
+  "description": "Full Barons Court–Arnos Grove service with a Knightsbridge lighting study, dimensional tunnel and track finishes, saved reflections, static 3D passengers and a train-mounted headlight. Other station artwork and all PCC announcements retained.",
+  "catalog": {
+    "routeTitle": "Piccadilly Line · Knightsbridge lighting pilot",
+    "launchIdSuffix": "-fidelity-pilot",
+    "launchTitleSuffix": " · Lighting pilot",
+    "presentation": {
+      "familyTitle": "Piccadilly Line · Lighting pilot"
+    },
+    "note": "Knightsbridge lighting pilot; full retained service",
+    "description": "Saved Knightsbridge lighting pilot; full service and current announcements retained."
+  },
+  "assets": [
+    {
+      "id": "mesh-0410b1f4e3b819262c31b6ee",
+      "sha256": "7bd456253e616f6b1233f19d5697aa9df3adf06bdd34572ca8410dbdf56faf5c",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-0f71196a8c16e67b51b1d3a6",
+      "sha256": "65c8d79dc0b3093e0ca61dac3ce4db93f0944b8fe66a259853de6741baadf012",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-16655055939b750efe850a6b",
+      "sha256": "44249a44bcc9722a1d332d53ef2ca29cfe269a8dfd0628e4303b2624629bd742",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-173940dff1cffdbb0de6cb0b",
+      "sha256": "432cc1b237c2d8eeb550765194c66f2dee007c72bc057106b4d1c39ab8596aa9",
+      "role": "station"
+    },
+    {
+      "id": "mesh-1cd4ab9b6fd4f76fd19298f5",
+      "sha256": "dc77e5159b972c0cf1a304e8a736b8af2b87778ed6906a0ac3ac8692bc9b8730",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-2072ccdfde2324185ac86623",
+      "sha256": "a1059164349d934a8738f2d7ad161ab0640569a8766ee341acbb7b0f1eccdfab",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-25830dafba8b1e51fe6574a8",
+      "sha256": "0de669892ff884f3e3a605f9f982899af3527ee0bb9fe8e25b1b83e317931eb6",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-2c6a21ca8940f48b467a4304",
+      "sha256": "a71a4d2e68633bbae03bc2be79405b2dbadd12494e0e5f7759896370ebf60bde",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-3a5b0048e13211bc48137b76",
+      "sha256": "78085abe8482518c0648e8d00a4de0576c7728e60767a1429669c5dbcc767ac3",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-3b2c4a19052739ca9b7f27ec",
+      "sha256": "3a58872da82269d71debd07af50cb60d99daf69b0397cb55c57f623e83ae4fad",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-529acede873527caff0be8e8",
+      "sha256": "d8354667f9ac1775bc5efc60932585ee90b17d6c1d79b145aae443199b2aef7e",
+      "role": "passengers"
+    },
+    {
+      "id": "mesh-54ec607a937945d9d4231685",
+      "sha256": "f89e575b5dcd568d8efb6d72a9465232e302b105c7a92db2958768d33a2137ee",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-649c6e8efb532253b3e46bad",
+      "sha256": "fea6f8fac3f0c401f44e14ad6b8936c45248fd80251cd511b652def7b4c4e7e8",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-6d7bf5f975832bd876aab00d",
+      "sha256": "c772b1de79c74595d50beebceae8d0446cdc2a8474adb8836f11ec4fcdf571a5",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-73fd776d83a920e3304cc504",
+      "sha256": "e08902ccdf3676069fd7fdbe6eedea4edf0e4f20b571f5d7c05f812e06050945",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-74ae8bc467aab261c5e57bd0",
+      "sha256": "56c8f5f5cf17f9eb508b99cf0d5ac7af94c043a1e2ee3cde0bd42d8abfa45f99",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-75206ac1cca892a67d1c1968",
+      "sha256": "24d0274e670027c52feb7a3006970e9985ab0560562a014b86e3e566d1d08b3e",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-7ba25b95d0a9c9d5eb82e52d",
+      "sha256": "f1094424af27ada8db86d23b5cf05bb5ff48b95e85adad62d4f8af70d0cdb3b7",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-86b603df52f8caa7690ea2a5",
+      "sha256": "21807ea8b60ad00cdfbc92019063614b534efe1490930d1bffa8666396c8c896",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-8c3dcfe43aff53e2a821769f",
+      "sha256": "46d17cbae0818214570edd31528f3a8e954e8d53694ed7c17784726c2ef42917",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-9cacebcab28f0d813519f74b",
+      "sha256": "5fcd8363c4e3ee30e30d98f57b6ed6cce0dc7573a62b1572f1f51f0975570c91",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-af89900e9bdbf35b837e3a7c",
+      "sha256": "ace61cd1c38f467df22610a3f5a01e92c808f117e3dbcb6581be564ed7a9a5c2",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-b46ce737a604a603aa33b41c",
+      "sha256": "3d0c85ee77028671c621be1bbc6f6f8c8907768288661490f910f1ecd59cb7d5",
+      "role": "passengers"
+    },
+    {
+      "id": "mesh-b5f01107b61467237c4a0426",
+      "sha256": "959c2d9dc76caed3f32833b6451469bf643ef1c7765d87ce65af805fea18bcff",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-bd2b19545f5439504bb62ae5",
+      "sha256": "ddceee13ad6df2adf61274530abaa36fbd66bd080d844ab2b6c71fa36e7b44a3",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-c0187fd8cf54c1d09932a1ef",
+      "sha256": "6714e1813df26b971f9b2ad1b4586a3e34e780f0762e56e691fc67aaf8685578",
+      "role": "tunnel",
+      "profilePrimitive": 2
+    },
+    {
+      "id": "mesh-c7fd12b7259c7a6e85a592b8",
+      "sha256": "db3eefe27aa40431fbe137a7588ea761161b99b9d5da2db2578bbb836b160940",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-cd2e123c2276e98869075940",
+      "sha256": "c2e06674ea4d59d33a3bb2bac0a55da35f17dedc1b63b61d28f1db2a7f91d98b",
+      "role": "passengers"
+    },
+    {
+      "id": "mesh-cf49b9616f824ca5374d6fa4",
+      "sha256": "8c77bb07a013338ea53b59d3f6e230901366b5db6348242298737c0e4dc74a1a",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-db8706d9fb95bf75a452c6e5",
+      "sha256": "36c8c9d545041db87d16f68652b43772c8be2f6da8a41a63d81242e9ac8c9c3f",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-ec6a2cdb567d523d15055c84",
+      "sha256": "33c40990639008ac3e214a21fe8221b993bc73744bb0f50be982cdb7d2fe4e11",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-ee8322656e5021e6f9af94d1",
+      "sha256": "9ad6c5658c88d7a37efb738297c79ccdcfc7449c184153ea519bdf4ade7b213f",
+      "role": "tunnel",
+      "profilePrimitive": 0
+    },
+    {
+      "id": "mesh-fe76a50e350bf5751cb5c194",
+      "sha256": "fc981b3557ad35894c9f934e393c62f1b2c4f0dc73acc1f47208144c6a98f2e3",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-3bfb7800969dc767dc75ec5c",
+      "sha256": "106434123ac5ba763ffa0fc730b9c93b3bbc6428f321c8f58d41c4abe044a07a",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-96ca192208835f96d3ccc217",
+      "sha256": "a2a2d8e4f8d1b638a7246433468f5bb437588eaa72b5907be1e5bc0d3a97b586",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-93bf6df367b8d5b1047f4491",
+      "sha256": "7bbae1caf53d547401abb31737c2c5b4c4237468e374488c3bd523dbd882d78e",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-a6cf5a5367c43fe11b5ebc0b",
+      "sha256": "6ec4f7c257c188e773fe27ca1efd52f631d0efbe7ca386efb680007043cb69ce",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-e44fd58e51728feb872818c3",
+      "sha256": "c18d8b1594177e98ea956206551a30f481c3d933e6332646576e5911a01ea0f4",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-5e4bc0c15dcb5d7ff3c3c121",
+      "sha256": "a9e2064d21eb8bd3b81271b74ebb168248cfc65c8d888bfa20348375b6faf78f",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-b285735edb14c9ed784e3b8e",
+      "sha256": "7a2f306ec4d04f20d422f2b6db206f2db4a39b196e22ed684658c238e16ee3b9",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-9334c0e88d062811b489f3db",
+      "sha256": "c26fd1fdd88f814dc20e1a5da5e49ee48d86b3c38d8749c3af574397cf05b9f3",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-fd62fa6ce4e209f15ba4830d",
+      "sha256": "bf5e71084dfec33fabfb8f1f893a9eaf0f44db18babd0473452a7bed4bf29534",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-5ef8fd0008d37adeeed4804e",
+      "sha256": "918eb95fd610e2d6412dc988d49530e689cd704fd6e943f15982414b470618e7",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-374e4da7f7ff06c9c3a06315",
+      "sha256": "b0054eb2b8cacb9dba143b6bdc64f34b05ad8c449a9cb327f2a4edc319925fdb",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-e6f7122c94b017cc229275b6",
+      "sha256": "b32847940050229dd8ae121b4c76ed6f5672f41650f984c7c12006a5219a7d4c",
+      "role": "rail"
+    },
+    {
+      "id": "mesh-4bc9e529411f4680b2e7136a",
+      "sha256": "2ab17d84bf1bd0b4a4929899f362abd2e8206ca94d41db148cb0b1107394b751",
+      "role": "rail"
+    }
+  ],
+  "station": {
+    "assetId": "mesh-173940dff1cffdbb0de6cb0b",
+    "startMeters": 72495,
+    "endMeters": 72615,
+    "moduleMeters": 25,
+    "rotationY": 1.960525366469598,
+    "bakeMaterials": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11
+    ],
+    "materialNames": [
+      "Knightsbridge / sharp station name band",
+      "Knightsbridge / blue frieze underside",
+      "Knightsbridge / original roundels",
+      "Knightsbridge / platform paving",
+      "Knightsbridge / safety edge",
+      "Knightsbridge / platform face",
+      "Knightsbridge / black end cap",
+      "Knightsbridge / source transparent upper skin",
+      "Knightsbridge / upper ceramic vault",
+      "Knightsbridge / source masked lower skin",
+      "Knightsbridge / lower ceramic walls",
+      "Knightsbridge / cream end piece"
+    ]
+  },
+  "atlasSize": 3072,
+  "samples": 64,
+  "rendering": {
+    "exposure": 1.05,
+    "contrast": 1.06,
+    "toneMapping": "aces",
+    "bloom": {
+      "weight": 0.12,
+      "threshold": 1.2,
+      "kernel": 48,
+      "scale": 0.5
+    },
+    "ambientOcclusion": {
+      "strength": 0.55,
+      "radius": 0.45,
+      "samples": 16,
+      "ratio": 0.5
+    }
+  },
+  "headlight": {
+    "heightMeters": 1.1,
+    "lateralMeters": 0,
+    "rangeMeters": 55,
+    "intensity": 200,
+    "color": [
+      1,
+      0.97,
+      0.91
+    ],
+    "innerAngleRadians": 0.45,
+    "outerAngleRadians": 0.7,
+    "dipRadians": 0.05235987755982988
+  }
+}

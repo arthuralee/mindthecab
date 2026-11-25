@@ -1,5 +1,37 @@
 # Piccadilly material and station-wall pass
 
+## Knightsbridge fidelity pilot
+
+The current high-fidelity pilot starts from the installed announcement-bearing owner, rather than the historical visual candidates below. `fidelity-plan.json` pins that manifest, one complete service and 46 reviewed meshes. It adds baked Knightsbridge lighting, source-fitted fluorescent fittings, a local saved reflection cube, roughness variation, tunnel lining ribs/conduits, rail profiles and a supported train-front spotlight. Other station surfaces retain the existing artwork. The accepted 1973 Stock train, current PCC announcements, placement poses and operations are retained.
+
+```sh
+node --import tsx tools/piccadilly-remaster/fidelity.ts prepare public tools/piccadilly-remaster/fidelity-plan.json <fresh-work>
+<official-blender> --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/remaster/bake-scene-lighting.py -- <fresh-work>/bake.json
+node --import tsx tools/piccadilly-remaster/fidelity.ts finish <fresh-work> <fresh-lighting-candidate>
+# Pin that candidate's actual manifest hash in fidelity-figures.json first.
+node --import tsx tools/remaster/author-static-passengers.ts <fresh-lighting-candidate> tools/piccadilly-remaster/fidelity-figures.json <fresh-figure-candidate>
+node --import tsx tools/remaster/route-sibling.ts stage <fresh-figure-candidate> <fresh-stage>
+node --import tsx tools/content/preview.ts <fresh-stage>/public 4197 --isolated
+# After fixed-view, motion, normal-player and cost review:
+node --import tsx tools/remaster/route-sibling.ts activate <fresh-stage>
+```
+
+Private inputs and saved results are required; this is not the fresh-checkout development workflow. The selected result is `piccadilly-fidelity-figures-v4`, built from lighting-v4/work-v6. Do not regenerate it for publication. Raw bakes, retained poses, tool snapshots and preservation evidence live under `reference-content/remaster/studies/piccadilly-fidelity-2026-11-24/`; source figures remain in the saved Island study pinned by the figure plan. The full pilot is a separate local sibling with user visual acceptance pending.
+
+`savedRouteCandidate.ts` clones a pinned current variant and its owned runtime closure, preserving raw import evidence and archival evidence bytes. `inheritedEvidence.ts` keeps historic owner URLs inside provenance rather than treating them as live dependencies. `meshNormals.ts` repairs explicitly reviewed shading normals before lighting legacy unlit geometry; original position/UV/index storage is retained. Knightsbridge's curved surfaces contained alternating reversed vertex normals, which otherwise produced dark triangle bands. Radial normals require an explicitly reviewed circular cross-section; do not apply this policy indiscriminately to imported meshes. Tunnel profile points are ordered along each half-section, with a continuity guard against diagonal ribs.
+
+The optional third argument to `finish` selects an earlier saved bake workspace only when the complete geometry and lighting configuration matches. Changed normals, fixtures or emitter energy require a new bake. Runtime uses saved maps/cubes and one shadowless spotlight, with no live station-light or reflection-capture pool.
+
+```sh
+npx vitest run tests/remaster-material-author.test.ts tests/remaster-mesh-normals.test.ts tests/saved-route-candidate.test.ts tests/remaster-route-sibling.test.ts tests/static-figures.test.ts tests/piccadilly-rails-recovery.test.ts
+npm run typecheck
+npx tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM tools/piccadilly-remaster/fidelity.ts tools/remaster/savedRouteCandidate.ts tools/remaster/author-static-passengers.ts
+```
+
+See [pilot review and costs](../../docs/reports/piccadilly-fidelity-pilot.md). This section supersedes the older candidate commands for new lighting work; it does not approve new art or authorize runtime changes or production publication.
+
+## Historical material pass
+
 The later [card announcement layer](../content/announcement-layers.md) intentionally changes route audio in both editions. Its exact saved candidate is separate from the visual candidates below. Current owners contain that audio layer; these older visual snapshots retain their original source/parent guards and need an explicit rebase before another visual activation. Do not loosen those guards or use an older visual snapshot to erase newer announcements. Generic family reaggregation preserves and verifies the card layer.
 
 Content-only offline authoring for the saved three-variant Piccadilly family. The explicit source image URLs/hashes and recipes are in `material-plan.json`. It does not alter the application, source library, train, operations or recordings.

@@ -1,0 +1,29 @@
+{
+  "sourceManifestSha256": "5b3e85dd6ced81f449e20f1e88676304888418eb7c6260dc850dc36aea1a988a",
+  "inputRoot": "reference-content/remaster/studies/island-showcase-depth-2026-11-03",
+  "figures": {
+    "file": "figures-v2/figures.json",
+    "sha256": "5f6fd3627c6b4e6993fe179779389c9a46b049af3f52b5ec306041aa3785ed55",
+    "bytes": 2625677
+  },
+  "sourcePins": {
+    "file": "inputs/rocketbox-pins.json",
+    "sha256": "902510d6ce9a9b5e9adaff86ad20cf192001bcf1951c0c74d96e4312eeeca655",
+    "bytes": 8123
+  },
+  "license": {
+    "file": "inputs/ROCKETBOX-LICENSE.md",
+    "sha256": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352",
+    "bytes": 1066
+  },
+  "meshAssetIds": [
+    "mesh-cd2e123c2276e98869075940",
+    "mesh-b46ce737a604a603aa33b41c",
+    "mesh-529acede873527caff0be8e8"
+  ],
+  "passengerMaterialPattern": "^Piccadilly source passenger card",
+  "triangleBudget": 2400,
+  "description": "Replace the three inspected shared Piccadilly passenger-card assets with retained posed Microsoft Rocketbox figures. Preserve every original foot anchor and source node pose. These shared assets improve their referencing platforms throughout the retained service; other passenger cards remain inherited.",
+  "lightingAtlasMaxSize": 3072,
+  "facingX": 1
+}
