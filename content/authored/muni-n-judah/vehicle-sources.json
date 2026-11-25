@@ -2,104 +2,16 @@
   "schemaVersion": 1,
   "models": [
     {
-      "id": "sedan",
-      "file": "sedan-lod2.glb",
-      "sha256": "5bc150a22f9363ab1551c773282bd5da286cad2534304e2b24f12fbbca1e9d38",
-      "bytes": 122748,
-      "url": "https://tevy.dev/models/family-sedan/v1/lod2.glb",
-      "author": "tevy",
-      "license": "CC0-1.0",
-      "sourcePage": "https://tevy.dev/models/family-sedan",
-      "lod": 2,
-      "sourceTriangles": 5632,
-      "paintNames": [
-        "paint"
-      ],
-      "paintColor": [
-        0.15,
-        0.21,
-        0.29,
-        1
-      ]
-    },
-    {
-      "id": "hatchback",
-      "file": "hatchback-lod1.glb",
-      "sha256": "51816627382232b5d7f0582e2aaff6c5f63c482bd6c859e05022fa129ebdfce0",
-      "bytes": 217424,
-      "url": "https://tevy.dev/models/hatchback/v1/lod1.glb",
-      "author": "tevy",
-      "license": "CC0-1.0",
-      "sourcePage": "https://tevy.dev/models/hatchback",
-      "lod": 1,
-      "sourceTriangles": 10512,
-      "paintNames": [
-        "paint_body",
-        "paint"
-      ],
-      "paintColor": [
-        0.36,
-        0.055,
-        0.035,
-        1
-      ]
-    },
-    {
-      "id": "suv",
-      "file": "suv-lod1.glb",
-      "sha256": "25b58b42925eb7b97cfdd6189b364573c6b951d35caed5ed925c7c02979ccbbc",
-      "bytes": 223020,
-      "url": "https://tevy.dev/models/suv/v1/lod1.glb",
-      "author": "tevy",
-      "license": "CC0-1.0",
-      "sourcePage": "https://tevy.dev/models/suv",
-      "lod": 1,
-      "sourceTriangles": 10902,
-      "paintNames": [
-        "paint_body",
-        "paint"
-      ],
-      "paintColor": [
-        0.19,
-        0.22,
-        0.24,
-        1
-      ]
-    },
-    {
-      "id": "pickup",
-      "file": "pickup-truck-lod1.glb",
-      "sha256": "d3d4a6692263e82a3a05beb10bde995849a488d8e14502a033567c493d912fb5",
-      "bytes": 335284,
-      "url": "https://tevy.dev/models/pickup-truck/v1/lod1.glb",
-      "author": "tevy",
-      "license": "CC0-1.0",
-      "sourcePage": "https://tevy.dev/models/pickup-truck",
-      "lod": 1,
-      "sourceTriangles": 11702,
-      "paintNames": [
-        "paint_body.001",
-        "paint_body",
-        "paint"
-      ],
-      "paintColor": [
-        0.24,
-        0.19,
-        0.13,
-        1
-      ]
-    },
-    {
-      "id": "photo-car",
-      "file": "photo-car.glb",
-      "sha256": "7ab5386fd45a02490c2149880a75694514247b5314903d9356d9caf8782e2809",
-      "bytes": 33083592,
-      "url": "https://cdn.artec3d.com/content-hub-3dmodels/car_pbr.zip?VersionId=1Lp6IRqf206Efx79y89CEUesGyliWR7S",
-      "author": "Artec Group inc. / Artec 3D",
-      "license": "CC-BY-3.0 \u2014 https://creativecommons.org/licenses/by/3.0/",
-      "sourcePage": "https://www.artec3d.com/3d-models/car",
+      "id": "prius",
+      "file": "prius-uv.glb",
+      "bytes": 2279212,
+      "sha256": "fed3f88b211a449cb5bf2c8bc4e95de07da66946d41d475f0c066b31424037c3",
+      "url": "https://github.com/osrf/gazebo_models/tree/master/prius_hybrid",
+      "author": "Ian Chen / Open Robotics; photographic-style atlas generated with built-in imagegen",
+      "license": "CC-BY-3.0 source mesh and UV atlas, modified",
+      "sourcePage": "https://github.com/osrf/gazebo_models/tree/master/prius_hybrid",
       "lod": 0,
-      "sourceTriangles": 49999,
+      "sourceTriangles": 878,
       "paintNames": [],
       "paintColor": [
         1,
@@ -108,26 +20,122 @@
         1
       ],
       "codec": "plain-glb",
-      "scale": 1.0525396344059355,
+      "textureEncoding": "png8",
+      "textureMaxSize": 2048,
       "preparation": {
-        "file": "scanned-car-preparation.json",
-        "sha256": "092b907ad3443e6a5c0b5368d7b9082330a69a9069467e53093c1a490a573e9a",
-        "bytes": 3272
+        "file": "prius-uv-preparation.json",
+        "bytes": 4398,
+        "sha256": "8aa21a0bc7f7a8694676825bb790d94c5403fb92a2022099ca2aa190168480d6"
       },
       "licenseFile": {
-        "file": "scanned-car-license.txt",
-        "sha256": "4211d679dceb5d5e7d11541db839c2cbafcd7a5fa746c903da36b30c369178cc",
-        "bytes": 17471
+        "file": "osrf-model-license.txt",
+        "bytes": 651,
+        "sha256": "776eee6c1a315c1acca92898edb797a9549c71da0e41dcb0eb6864df6301678e"
       },
-      "description": "Single photographic BMW i8 scan study. Pinned GLB is a local derivative of the original Artec OBJ/photogrammetric PBR maps; original inputs and reduction recorded in preparation report. Scaled to nominal 4.689 m full length. Advertising wrap retained. Not a verified SF parked vehicle or complete replacement fleet.",
-      "rotationYRadians": 3.141592653589793,
-      "textureEncoding": "png8"
+      "description": "Ordinary UV-mapped car with baked generated photographic-style paint/glass reflections and original photographic lamps/wheels. Prius glass UVs authored; hidden interior omitted. Static low-poly geometry, not a photoscan."
+    },
+    {
+      "id": "yaris",
+      "file": "yaris-uv.glb",
+      "bytes": 2558064,
+      "sha256": "1aff7b0384427a8052c7c228d260defd6d2c963047fe4c00598424fb2b7af892",
+      "url": "https://github.com/osrf/gazebo_models/tree/master/hatchback",
+      "author": "Nate Koenig / Open Robotics; photographic-style atlas generated with built-in imagegen",
+      "license": "CC-BY-3.0 source mesh and UV atlas, modified",
+      "sourcePage": "https://github.com/osrf/gazebo_models/tree/master/hatchback",
+      "lod": 0,
+      "sourceTriangles": 788,
+      "paintNames": [],
+      "paintColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "codec": "plain-glb",
+      "textureEncoding": "png8",
+      "textureMaxSize": 2048,
+      "preparation": {
+        "file": "yaris-uv-preparation.json",
+        "bytes": 3525,
+        "sha256": "a2112837fcf12f62339778238fcc9e60e614bea81a5a9a399b3d1ae32abd6605"
+      },
+      "licenseFile": {
+        "file": "osrf-model-license.txt",
+        "bytes": 651,
+        "sha256": "776eee6c1a315c1acca92898edb797a9549c71da0e41dcb0eb6864df6301678e"
+      },
+      "description": "Ordinary UV-mapped car with baked generated photographic-style paint/glass reflections and original photographic lamps/wheels. Prius glass UVs authored; hidden interior omitted. Static low-poly geometry, not a photoscan."
+    },
+    {
+      "id": "prius-navy",
+      "file": "prius-navy-uv.glb",
+      "bytes": 2277716,
+      "sha256": "a6fb8f0a6d9a4fff9d83fc040c00a0b4ae86a336309994adea9a3a36a5d1facd",
+      "url": "https://github.com/osrf/gazebo_models/tree/master/prius_hybrid",
+      "author": "Ian Chen / Open Robotics; photographic-style atlas generated with built-in imagegen",
+      "license": "CC-BY-3.0 source mesh and UV atlas, modified",
+      "sourcePage": "https://github.com/osrf/gazebo_models/tree/master/prius_hybrid",
+      "lod": 0,
+      "sourceTriangles": 878,
+      "paintNames": [],
+      "paintColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "codec": "plain-glb",
+      "textureEncoding": "png8",
+      "textureMaxSize": 2048,
+      "preparation": {
+        "file": "prius-navy-uv-preparation.json",
+        "bytes": 4169,
+        "sha256": "659492eb2f0e6077f7ea7f7390aff998246fa4180ee475f4ad8036195e836ca6"
+      },
+      "licenseFile": {
+        "file": "osrf-model-license.txt",
+        "bytes": 651,
+        "sha256": "776eee6c1a315c1acca92898edb797a9549c71da0e41dcb0eb6864df6301678e"
+      },
+      "description": "Ordinary UV-mapped car with baked generated photographic-style paint/glass reflections and original photographic lamps/wheels. Prius glass UVs authored; hidden interior omitted. Static low-poly geometry, not a photoscan."
+    },
+    {
+      "id": "yaris-burgundy",
+      "file": "yaris-burgundy-uv.glb",
+      "bytes": 2512184,
+      "sha256": "51eec575a5a4daa92054fad4d5b248e503310b22b0e9aa8bea15f1b4c2d48ea3",
+      "url": "https://github.com/osrf/gazebo_models/tree/master/hatchback",
+      "author": "Nate Koenig / Open Robotics; photographic-style atlas generated with built-in imagegen",
+      "license": "CC-BY-3.0 source mesh and UV atlas, modified",
+      "sourcePage": "https://github.com/osrf/gazebo_models/tree/master/hatchback",
+      "lod": 0,
+      "sourceTriangles": 788,
+      "paintNames": [],
+      "paintColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "codec": "plain-glb",
+      "textureEncoding": "png8",
+      "textureMaxSize": 2048,
+      "preparation": {
+        "file": "yaris-burgundy-uv-preparation.json",
+        "bytes": 3382,
+        "sha256": "9b19b6316a2ab4428659910cbf722c21f2736db48390f150ff99c515544fae79"
+      },
+      "licenseFile": {
+        "file": "osrf-model-license.txt",
+        "bytes": 651,
+        "sha256": "776eee6c1a315c1acca92898edb797a9549c71da0e41dcb0eb6864df6301678e"
+      },
+      "description": "Ordinary UV-mapped car with baked generated photographic-style paint/glass reflections and original photographic lamps/wheels. Prius glass UVs authored; hidden interior omitted. Static low-poly geometry, not a photoscan."
     }
   ],
   "glass": {
-    "names": [
-      "glass"
-    ],
+    "names": [],
     "color": [
       0.055,
       0.075,
@@ -136,7 +144,7 @@
     ],
     "metallic": 0.35,
     "roughness": 0.14,
-    "treatment": "Opaque reflective tinted glazing for static parked scenery; no real-time refraction pass."
+    "treatment": "Photographic-style reflections baked into opaque unlit car atlases; original lamp/tire photographs retained. No transmission or per-frame reflection capture."
   },
   "environment": {
     "file": "urban-street-01-1k.hdr",
@@ -150,5 +158,5 @@
     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/urban_street_01_1k.hdr",
     "license": "CC0-1.0"
   },
-  "status": "awaiting-in-game-visual-review"
+  "status": "ordinary-fleet-awaiting-user-visual-review"
 }

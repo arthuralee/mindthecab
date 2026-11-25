@@ -1,5 +1,7 @@
 # N Judah: one photographic car study
 
+24 November update: Arthur accepted this BMW as a useful direction and requested ordinary cars. The [ordinary fleet candidate](muni-n-judah-ordinary-fleet.md) now supersedes its single-placement working policy; this saved scan study remains unchanged.
+
 23 November 2026. Arthur rejected the four-model replacement too. Its improved geometry and performance did not meet the visual brief. Flat body colors, nearly black grille/wheel regions, simplified surfaces and weak integration with the road still read as artificial. The previous handoff overstated the result. Neither `visual-v7` nor `vehicles-review-v4` is accepted close-range vehicle art.
 
 This is a **single-car photographic study**, not a completed fleet correction. Only `parked-vehicle-7` at 194 m changes, from the generic pickup to an actual Artec photographic/structured-light car scan. The other 41 cars remain the rejected generic assets. Arthur's visual feedback is requested before expanding this approach to a suitable ordinary-car assortment. Technical checks below do not establish that the sample is good enough.

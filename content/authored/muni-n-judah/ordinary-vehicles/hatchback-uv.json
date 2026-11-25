@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "page": "https://github.com/osrf/gazebo_models/tree/master/hatchback",
+    "author": "Nate Koenig / Open Robotics",
+    "license": "CC-BY-3.0",
+    "textureTreatment": "Original UV atlas photographically enhanced with built-in imagegen; generated SF reflections, not a photoscan",
+    "artwork": {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "precise-object-edit",
+      "prompt": "Use case: precise-object-edit. This is a 1024 square UV texture atlas for an existing Toyota Yaris hatchback mesh, NOT a drawing to replace with a car image. Keep ALL UV island coordinates, panel silhouette boundaries, window shapes, headlight/taillight positions and unused dark areas exactly registered. Upgrade the white painted body and gray glass to photographic-quality SILVER metallic paint with soft broad cloudy-sky and Sunset District facade reflections following the curvature suggested by the existing panel shading. Existing window shapes become realistic dark tinted automotive glass reflecting San Francisco residential facades and sky, with the same black trim. Retain existing lamps and other photographed parts, subtle natural wheel-arch dirt, physical panel gaps and no strong directional shadows. Do NOT rearrange, rotate, scale or move any atlas features. Do not add object views or write labels. No rust, damage, advertising, watermarks or new decals. Output must remain a precisely matching usable UV atlas in the exact original layout.",
+      "reference": {
+        "file": "gazebo/hatchback/materials/textures/hatchback.png",
+        "bytes": 493453,
+        "sha256": "c38fb8c07a745471e07895a3ef95d098f3049865b0cc22d0e07ad0318d0c14c9",
+        "license": "CC-BY-3.0"
+      },
+      "output": {
+        "file": "hatchback-photographic-atlas-v1.png",
+        "bytes": 2155939,
+        "sha256": "e77cc3e90954aaa00d78ad0a898a5de0a9cb70cf3a5e15885971aa59404f1b27",
+        "dimensions": [
+          1254,
+          1254
+        ]
+      },
+      "disclosure": "Generated photographic-style reflections and paint; existing UV mesh, not a photographed or scanned N Judah curbside car."
+    }
+  },
+  "geometry": {
+    "file": "gazebo/hatchback/meshes/hatchback.obj",
+    "bytes": 68816,
+    "sha256": "75d609dee9b8c2467ddac0cc1fc0b23c750b250f50cc75d6480a21302358d4d8"
+  },
+  "metersPerUnit": 0.0254,
+  "materials": {
+    "Hatchback": {
+      "texture": {
+        "file": "hatchback-photographic-atlas-v1.png",
+        "bytes": 2155939,
+        "sha256": "e77cc3e90954aaa00d78ad0a898a5de0a9cb70cf3a5e15885971aa59404f1b27"
+      },
+      "unlit": true
+    },
+    "Wheels3": {
+      "texture": {
+        "file": "gazebo/hatchback/materials/textures/wheels3.png",
+        "bytes": 363636,
+        "sha256": "048b7037fdf2803842680fb51ba0261c59919e30c43b93a0ff12d2bf26525317"
+      },
+      "unlit": true
+    }
+  }
+}

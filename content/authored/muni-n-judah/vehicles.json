@@ -1,15 +1,19 @@
 {
   "schemaVersion": 1,
-  "preparedSha256": "28a8342a51a99b2424a393e66b1200db484831be026b1f1757c26a0b9b4ae20f",
+  "preparedSha256": "f711ded3d895cd44cd999a85397ebb4364962d1e6f8e7acc569d4f4d96d26f9c",
   "mix": [
-    "sedan",
-    "suv",
-    "hatchback",
-    "pickup"
+    "prius",
+    "yaris-burgundy",
+    "prius-navy",
+    "yaris",
+    "prius",
+    "prius-navy",
+    "yaris-burgundy",
+    "yaris",
+    "prius-navy",
+    "prius",
+    "yaris"
   ],
-  "status": "single-photographic-prop-study-awaiting-visual-review",
-  "description": "Photographic car study: replace only parked-vehicle-7 at 194 m with a reduced Artec BMW i8 scan and its photographic PBR maps. Original advertising wrap retained. The other 41 generic vehicles remain rejected for close-range photorealism; this is not a completed fleet fix.",
-  "placementOverrides": {
-    "parked-vehicle-7": "photo-car"
-  }
+  "status": "ordinary-photographic-style-fleet-awaiting-user-visual-review",
+  "description": "All 42 static curbside anchors use ordinary Toyota Prius/Yaris meshes in white, navy, silver and burgundy. Original UV meshes and photographed lamps/wheels with imagegen photographic-style paint and SF facade reflections baked into saved atlases; Prius glazing UVs authored. Two low-poly body types, not real ordinary-car photoscans or observed curbside vehicles. Prior BMW study and rejected tevy fleet are retained separately."
 }
