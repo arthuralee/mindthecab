@@ -39,3 +39,15 @@ export interface RouteFamilyPackage extends FamilyPackageBase {
 export interface TrainFamilyPackage extends FamilyPackageBase {
   kind: 'train'; variants: Record<string, TrainVariant>;
 }
+
+export function selectFamilyVariant<K extends 'route' | 'train', V extends {id: string}>(
+  owner: FamilyPackageBase & {kind: K; variants: Record<string, V>}, kind: K, familyId: string, id: string,
+): V {
+  if (owner.schemaVersion !== 2 || owner.kind !== kind || owner.id !== familyId ||
+      !owner.baseFamilyId || !['original', 'remastered'].includes(owner.edition) || !Array.isArray(owner.files)) {
+    throw new Error('Selected variant does not match its package family.');
+  }
+  const variant = owner.variants?.[id];
+  if (!variant || variant.id !== id) throw new Error('Selected variant is absent from its package family.');
+  return variant;
+}

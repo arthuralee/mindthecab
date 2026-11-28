@@ -15,7 +15,7 @@ function fixture(){
  const put=(url:string,value:unknown)=>{const bytes=typeof value==='string'?Buffer.from(value):Buffer.from(JSON.stringify(value));const file=path.join(root,url);mkdirSync(path.dirname(file),{recursive:true});writeFileSync(file,bytes);files.push({url,sha256:sha(bytes),bytes:bytes.length});};
  put('/content/old/mesh.gltf',{asset:{version:'2.0'},buffers:[{uri:'mesh.bin'}],images:[{uri:'texture.png'}]});put('/content/old/mesh.bin','geometry');put('/content/old/texture.png','pixels');put('/content/old/train.wav','audio');
  const service={schemaVersion:2,id:'source-pair',title:'Source',route:{id:'original'},scenario:{id:'source-pair',routeId:'original',trainId:'source-train'},serviceStops:[],geometry:[],placements:[],assets:{mesh:{id:'mesh',url:'/content/old/mesh.gltf',sourcePath:'Routes/Scenery',kind:'mesh',bytes:1,sourceSha256:'source',dependencies:[]},audio:{id:'audio',url:'/content/old/train.wav',sourcePath:'Trains/Source/Motor.wav',kind:'audio',bytes:5,sourceSha256:'source',dependencies:[]}},announcements:[],markers:[],trainUrl:'/content/old/train.json',report:{}} as unknown as ImportedService;
- const train={definition:{id:'source-train'}} as ImportedTrain;
+ const train={definition:{id:'source-train'}, sounds:{}} as ImportedTrain;
  const manifest={schemaVersion:2,id:'source',buildId:'source',serviceUrl:'/content/old/service.json',trainUrl:'/content/old/train.json',files,sources:[],referenceCommit:'pinned'} as ContentManifest;
  return {root,input:{publicRoot:root,routeId:'original',trainId:'source-train',manifest,service,train,panel:{elements:[]}}};
 }
@@ -55,9 +55,13 @@ describe('self-contained owner packages',()=>{
  it('verifies catalog train owners without launches and ignores unrelated owner directories',()=>{
   const f=fixture();try{
    const exported=exportCanonicalPair(f.input);
-   writeFileSync(path.join(f.root,'content/catalog.json'),JSON.stringify({schemaVersion:1,defaultLaunchId:'',routes:[],trains:[{id:'source-train',title:'Standalone',availability:'supported',sourcePath:'Trains/Source'}],launches:[]}));
+   const ownerPath=path.join(f.root,exported.trainManifestUrl);
+   const owner=JSON.parse(readFileSync(ownerPath,'utf8'));
+   const {trainUrl,panelUrl,assets,...base}=owner;
+   writeFileSync(ownerPath,JSON.stringify({...base,schemaVersion:2,baseFamilyId:owner.id,edition:'original',variants:{[owner.id]:{id:owner.id,trainUrl,panelUrl,assets}}}));
+   writeFileSync(path.join(f.root,'content/catalog.json'),JSON.stringify({schemaVersion:1,defaultLaunchId:'',routes:[],trains:[{id:'source-train',title:'Standalone',manifestUrl:exported.trainManifestUrl,availability:'supported',sourcePath:'Trains/Source'}],launches:[]}));
    expect(verifyCanonicalContent(f.root)).toMatchObject({launches:0,packages:1});
-   const owner=JSON.parse(readFileSync(path.join(f.root,exported.trainManifestUrl),'utf8'));writeFileSync(path.join(f.root,owner.trainUrl),'changed');
+   writeFileSync(path.join(f.root,trainUrl),'changed');
    expect(()=>verifyCanonicalContent(f.root)).toThrow('Owner package hash mismatch');
   }finally{rmSync(f.root,{recursive:true,force:true});}
  });

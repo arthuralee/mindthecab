@@ -1,4 +1,3 @@
-import type { SimulationSnapshot } from '../core/contracts';
 import {displayName} from './displayNames';
 
 /** Chainage stays signed after passing the marker; simulation stopError is a sampled result. */
@@ -25,9 +24,4 @@ export function updateStoppingPanel(positionMeters: number, targetPositionMeters
   distance.parentElement!.setAttribute('aria-label', `${Math.abs(Number(values.distance))} meters ${values.remaining < -.05 ? 'past the stop' : 'to the stop'}`);
   document.getElementById('stop-guide')!.hidden = !values.near;
   document.getElementById('stop-marker')!.style.top = `${values.markerPercent}%`;
-}
-
-export function instrumentValues(s: SimulationSnapshot, destinationPositionMeters: number) {
-  const stop = stoppingValues(s.positionMeters, destinationPositionMeters);
-  return { speed: (s.speedMps * 3.6).toFixed(1), power: `P${s.powerNotch}`, brake: `B${s.brakeNotch}`, doors: s.doorsOpen ? 'OPEN' : 'CLOSED', distance: stop.distance };
 }

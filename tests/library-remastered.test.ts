@@ -15,7 +15,7 @@ function fixture(){
  const base='/content/remastered/saved1/';
  const sources:Record<string,{value:unknown;kind:string}>={
   'source/service.json':{kind:'metadata',value:{id:'island-first-service',route:{id:'island-line'},scenario:{id:'island-first-service',routeId:'island-line',trainId:'a246'},trainUrl:base+'source/train.json',panelUrl:base+'source/panel.json',assets:{},placements:[],serviceStops:[{positionMeters:445}],geometry:[]}},
-  'source/train.json':{kind:'metadata',value:{definition:{id:'a246',name:'A246'},sounds:{motor0:'Motor0.wav'}}},
+  'source/train.json':{kind:'metadata',value:{definition:{id:'a246',name:'A246'},sounds:{}}},
   'source/panel.json':{kind:'metadata',value:{schemaVersion:1,elements:[]}},
   'approval.json':{kind:'metadata',value:{exportedCandidate:{status:'awaiting-runtime-and-user-review'}}},
   'station.gltf':{kind:'gltf',value:{asset:{version:'2.0'},buffers:[],images:[],nodes:Object.keys(cabBindings).filter(name=>!name.endsWith('Material')).map(name=>({name})),materials:['doorsMaterial','emergencyMaterial'].map(name=>({name}))}},
@@ -29,8 +29,9 @@ function fixture(){
 describe('independent saved remastered route/train package',()=>{
  it('publishes and registers the separate saved remaster without changing original content', async()=>{
   const f=fixture();try{
-   const originalService=f.put('/content/island-line/service.json',{id:'original-service',untouched:true,route:{id:'island-line'},scenario:{id:'original',routeId:'island-line',trainId:'a246'},assets:{},serviceStops:[]});
-   f.put('/content/island-line/train.json',{definition:{id:'a246'}});
+   const originalService=f.put('/content/island-line/service.json',{id:'original-service',untouched:true,route:{id:'island-line'},scenario:{id:'original',routeId:'island-line',trainId:'a246'},assets:{},serviceStops:[],panelUrl:'/content/island-line/panel.json'});
+   f.put('/content/island-line/panel.json',{schemaVersion:1,elements:[]});
+   f.put('/content/island-line/train.json',{definition:{id:'a246'},sounds:{}});
    f.put('/content/island-line/manifest.json',{schemaVersion:2,id:'original',buildId:'original1',referenceCommit:'pinned-reference',serviceUrl:'/content/island-line/service.json',trainUrl:'/content/island-line/train.json',files:[],sources:[]});
    const originalManifest=readFileSync(path.join(f.root,'content/island-line/manifest.json'));
    const existing:ContentLibrary={schemaVersion:1,defaultLaunchId:'original',routes:[{id:'island-line',title:'Original Island',availability:'supported',sourcePath:'original'}],trains:[{id:'a246',title:'Original A246',availability:'supported',sourcePath:'original'}],launches:[{id:'original',title:'Original',routeId:'island-line',trainId:'a246',manifestUrl:'/content/island-line/manifest.json',description:'Original'}]};

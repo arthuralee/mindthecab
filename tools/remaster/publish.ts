@@ -3,7 +3,7 @@ import {migrateCurrentContent} from '../content/migrate';
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { resolveLibraryLaunch, type ContentLibrary } from '../../src/content/library';
+import { type ContentLibrary } from '../../src/content/library';
 import { buildIndependentRemaster, verifyIndependentRemaster, REMASTERED_LAUNCH_ID, REMASTERED_ROUTE_ID, REMASTERED_TRAIN_ID, REMASTERED_LIBRARY_PREFIX } from '../library/remastered';
 
 /** Deterministic registration of the saved Island Line delivery; no asset authoring. */
@@ -22,7 +22,6 @@ export async function publishSavedIslandRemaster(publicRoot = path.resolve(proce
   catalog.routes = upsert(catalog.routes, { id: REMASTERED_ROUTE_ID, title: 'Island Line — Remastered · Sheung Wan → Central → Admiralty', availability: 'supported', sourcePath: 'Saved Island Line remaster', presentation: { theme: 'blue', previewImage: '/content/ui/library-island.png', remasterNote: complete ? 'Complete three-stop scenery · source station layouts' : '390–870 m remastered · rest original', badge: complete ? 'Three-stop remaster · candidate' : 'Partial remaster · candidate' } });
   catalog.trains = upsert(catalog.trains, { id: REMASTERED_TRAIN_ID, title: 'MTR A246 — Remastered cab', availability: 'supported', sourcePath: 'Saved published M3 package', remasterOfTrainIds: ['a246', 'train-island-line-a246'] });
   catalog.launches = upsert(catalog.launches, { id: REMASTERED_LAUNCH_ID, title: 'Island Line Remastered · A246 Remastered', routeId: REMASTERED_ROUTE_ID, trainId: REMASTERED_TRAIN_ID, manifestUrl: REMASTERED_LIBRARY_PREFIX + 'manifest.json', description: complete ? 'Saved three-stop Island Line scenery and A246 cab remaster; source handling and recordings retained.' : 'Saved A246 cab and 390–870 m scenery remaster; original scenery continues beyond.', notes: 'Saved candidate; approval status and review evidence remain in the delivery package.', stops: service.serviceStops?.map(stop => stop.name) ?? ['Sheung Wan', 'Central', 'Admiralty'], distanceMeters: 1825, durationSeconds: 235 });
-  resolveLibraryLaunch(catalog, REMASTERED_LAUNCH_ID);
   const temporary = `${catalogPath}.${process.pid}.tmp`;
   writeFileSync(temporary, JSON.stringify(catalog, null, 2) + '\n');
   renameSync(temporary, catalogPath);

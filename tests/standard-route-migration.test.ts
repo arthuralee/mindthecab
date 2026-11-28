@@ -26,7 +26,7 @@ function fixture(){
  route.v.serviceUrl=route.put('service.json',service);
  route.v.deliveryManifestUrl=route.put('delivery.json',{chunks:[{id:'remastered/station',startMeters:200,endMeters:700,resourceId:'scene'}],resources:{scene:{url:mesh,bytes:route.m.files[0].bytes,sha256:route.m.files[0].sha256}},worldBindings:{stations:[{id:'station',name:'Station',startMeters:200,endMeters:500,stopMeters:445,side:-1}],platformDoors:[{leftNode:'left',rightNode:'right',slideVector:[0,0,1],travelMeters:1.38,stopMeters:445}]}});
  const audio=train.put('source.wav',wav());train.v.assets={motor:{id:'motor',kind:'audio',sourcePath:'Trains/motor.wav',url:audio,bytes:wav().length}};
- const definition={definition:{id:'a246-remastered',massKg:120000},sounds:{motor0:'motor.wav'}};train.v.trainUrl=train.put('train.json',definition);
+ const definition={definition:{id:'a246-remastered',massKg:120000},sounds:{motor0:'motor'}};train.v.trainUrl=train.put('train.json',definition);
  const cabModel=train.put('cab.gltf',{nodes:Object.keys(bindings).filter(name=>!name.endsWith('Material')).map(name=>({name})),materials:['doorsMaterial','emergencyMaterial'].map(name=>({name}))});const cabPin=train.m.files.find((pin:any)=>pin.url===cabModel);
  train.v.cabDeliveryManifestUrl=train.put('cab.json',{schemaVersion:3,cab:{bindings,resourceId:'cab'},resources:{cab:{url:cabModel,sha256:cabPin.sha256,bytes:cabPin.bytes}}});
  route.finish();train.finish();return{root,route,train,service,definition,read:(url:string)=>JSON.parse(readFileSync(path.join(root,url),'utf8'))};

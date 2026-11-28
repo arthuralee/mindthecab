@@ -4,12 +4,12 @@ import {validateBrightnessEvents} from '../content/brightness';
 import { validateAnimatedCab } from '../content/cab';
 import {
   CONTENT_LIBRARY_URL, resolveLibraryLaunch,
-  type ContentLibrary, type LibraryLaunch,
+  type ContentLibrary, type PlayableLaunch,
 } from '../content/library';
 import type { ContentManifest, ImportedService } from '../content/imported';
 import type { ImportedTrain, ImportedPanel } from '../import/train';
-import type { RoutePackage, TrainPackage, RouteService, RouteFamilyPackage, TrainFamilyPackage } from '../content/packages';
-import type { SavedDeliveryManifest, CabDeliveryManifest } from '../content/delivery';
+import { selectFamilyVariant, type RouteService, type RouteFamilyPackage, type TrainFamilyPackage } from '../content/packages';
+import type { CabDeliveryManifest } from '../content/delivery';
 import { contentUrl, setContentVersions } from './contentTransport';
 
 export async function readContentJson<T>(url: string, sha256?: string): Promise<T> {
@@ -35,102 +35,20 @@ export async function loadSessionContent(search = location.search) {
   const launch = resolveLibraryLaunch(catalog, selection);
   const routeTitle = catalog.routes.find(item => item.id === launch.routeId)?.title ?? launch.title ?? 'Service';
   const labels = {service: routeTitle, route: routeTitle, train: catalog.trains.find(item => item.id === launch.trainId)?.title ?? 'Train'};
-  if (launch.routeManifestUrl && launch.trainManifestUrl) return loadOwnedPackages(launch, labels);
-  const manifestUrl = launch!.manifestUrl;
-  const manifest = await readContentJson<ContentManifest>(manifestUrl);
-  if (manifest.schemaVersion !== 2 || !manifest.serviceUrl || !manifest.trainUrl || !Array.isArray(manifest.files)) {
-    throw new Error('Unsupported or incomplete service manifest. Rebuild the content library.');
-  }
-  const deliveryUrl = manifest.presentation?.deliveryManifestUrl;
-  const packageRoot = manifestUrl.slice(0, manifestUrl.lastIndexOf('/') + 1);
-  function ownUrl(url: string) {
-    if (!url.startsWith(packageRoot) || new URL(url, 'https://content.invalid').pathname !== url) {
-      throw new Error(`Delivery file escapes the selected package: ${url}`);
-    }
-  }
-  if (deliveryUrl) {
-    if (!launch) throw new Error('Packaged delivery requires a validated library entry.');
-    for (const url of [deliveryUrl, manifest.serviceUrl, manifest.trainUrl]) ownUrl(url);
-  }
-  function pinnedFile(url: string) {
-    const file = manifest.files.find(file => file.url === url);
-    if (!file || !/^[a-f0-9]{64}$/.test(file.sha256)) {
-      throw new Error(`Content file is absent from the selected manifest or lacks a valid hash: ${url}`);
-    }
-    return file;
-  }
-  const pinnedJson = <T>(url: string) => readContentJson<T>(url, pinnedFile(url).sha256);
-  const service = await pinnedJson<ImportedService>(manifest.serviceUrl);
-  const train = await pinnedJson<ImportedTrain>(manifest.trainUrl);
-  if (launch && (
-    manifest.id !== launch.id || train.definition.id !== launch.trainId ||
-    service.scenario?.trainId !== launch.trainId ||
-    service.scenario?.routeId !== launch.routeId || service.route?.id !== launch.routeId
-  )) {
-    throw new Error('Selected route and train do not match the library entry. Rebuild the content library.');
-  }
-  if (service.trainUrl !== manifest.trainUrl) {
-    throw new Error('Selected service and train manifest do not match.');
-  }
-  if (!service.serviceStops.length) throw new Error('Selected service has no playable stops.');
-  const panelUrl = service.panelUrl;
-  if (!panelUrl) throw new Error("Selected train is missing its panel.");
-  if (deliveryUrl) ownUrl(panelUrl);
-  const panel = await pinnedJson<ImportedPanel>(panelUrl);
-  let deliveryManifest: SavedDeliveryManifest | null = null;
-  if (deliveryUrl) {
-    deliveryManifest = await pinnedJson<SavedDeliveryManifest>(deliveryUrl);
-    if (
-      deliveryManifest.schemaVersion !== 3 || deliveryManifest.id !== launch!.id ||
-      service.id !== launch!.id || deliveryManifest.serviceUrl !== manifest.serviceUrl ||
-      deliveryManifest.trainUrl !== manifest.trainUrl || !deliveryManifest.resources ||
-      !Array.isArray(deliveryManifest.chunks) || !Array.isArray(deliveryManifest.originalChunks)
-    ) {
-      throw new Error('Delivery identity or metadata URLs do not match the selected package.');
-    }
-    for (const url of [manifest.serviceUrl, manifest.trainUrl, panelUrl]) {
-      const resource = Object.values(deliveryManifest.resources).find(file => file.url === url);
-      if (!resource || resource.sha256 !== pinnedFile(url).sha256) {
-        throw new Error(`Delivery metadata is not pinned consistently: ${url}`);
-      }
-    }
-    for (const resource of Object.values(deliveryManifest.resources)) {
-      ownUrl(resource.url);
-      if (resource.sha256 !== pinnedFile(resource.url).sha256) {
-        throw new Error(`Delivery resource is not pinned consistently: ${resource.url}`);
-      }
-    }
-    for (const asset of Object.values(service.assets)) ownUrl(asset.url);
-    if (!deliveryManifest.cab || !deliveryManifest.resources[deliveryManifest.cab.resourceId]) {
-      throw new Error('Selected delivery is missing its cab resource.');
-    }
-  }
-  return { manifest, service, train, panel, launch, labels, deliveryManifest, cabDeliveryManifest: null as CabDeliveryManifest | null };
+  return loadOwnedPackages(launch, labels);
 }
 
-
-async function loadOwnedPackages(launch: LibraryLaunch, labels: {service: string; route: string; train: string}) {
-  const routeOwner = await readContentJson<RoutePackage | RouteFamilyPackage>(launch.routeManifestUrl!);
-  const trainOwner = await readContentJson<TrainPackage | TrainFamilyPackage>(launch.trainManifestUrl!);
-  function selectVariant(owner: RoutePackage | TrainPackage | RouteFamilyPackage | TrainFamilyPackage, kind: 'route' | 'train', id: string, familyId?: string) {
-    if (owner.kind !== kind || !Array.isArray(owner.files)) throw new Error('Selected route and train do not match the library entry.');
-    if (owner.schemaVersion === 1) {
-      if (owner.id !== id || (familyId && familyId !== owner.id)) throw new Error('Selected variant does not match its package family.');
-      return owner;
-    }
-    if (owner.schemaVersion !== 2 || !familyId || owner.id !== familyId || !owner.baseFamilyId || !['original', 'remastered'].includes(owner.edition)) throw new Error('Selected variant does not match its package family.');
-    const variant = owner.variants?.[id];
-    if (!variant || variant.id !== id) throw new Error('Selected variant is absent from its package family.');
-    if (kind === 'route') {
-      if (!('serviceUrl' in variant) || typeof variant.serviceUrl !== 'string') throw new Error('Selected route variant is missing its service.');
-      return { ...owner, id: variant.id, serviceUrl: variant.serviceUrl, deliveryManifestUrl: 'deliveryManifestUrl' in variant ? variant.deliveryManifestUrl : undefined, presentation: { ...owner.presentation, ...variant.presentation } };
-    }
-    if (!('trainUrl' in variant) || typeof variant.trainUrl !== 'string' || !variant.assets || typeof variant.assets !== 'object') throw new Error('Selected train variant is incomplete.');
-    return { ...owner, id: variant.id, trainUrl: variant.trainUrl, panelUrl: variant.panelUrl, assets: variant.assets, cabDeliveryManifestUrl: variant.cabDeliveryManifestUrl, presentation: { ...owner.presentation, ...variant.presentation } };
-  }
-  const route = selectVariant(routeOwner, 'route', launch.routeId, launch.routeFamilyId) as RoutePackage;
-  const trainPackage = selectVariant(trainOwner, 'train', launch.trainId, launch.trainFamilyId) as TrainPackage;
-  function ownerReader(owner: RoutePackage | TrainPackage, manifestUrl: string) {
+async function loadOwnedPackages(launch: PlayableLaunch, labels: {service: string; route: string; train: string}) {
+  const [routeOwner, trainOwner] = await Promise.all([
+    readContentJson<RouteFamilyPackage>(launch.routeManifestUrl),
+    readContentJson<TrainFamilyPackage>(launch.trainManifestUrl),
+  ]);
+  const route = selectFamilyVariant(routeOwner, 'route', launch.routeFamilyId, launch.routeId);
+  const trainPackage = selectFamilyVariant(trainOwner, 'train', launch.trainFamilyId, launch.trainId);
+  if (route.deliveryManifestUrl) throw new Error('The route requires offline migration to standard placed assets.');
+  if (typeof route.serviceUrl !== 'string') throw new Error('Selected route variant is missing its service.');
+  if (typeof trainPackage.trainUrl !== 'string' || !trainPackage.assets) throw new Error('Selected train variant is incomplete.');
+  function ownerReader(owner: RouteFamilyPackage | TrainFamilyPackage, manifestUrl: string) {
     const root = manifestUrl.slice(0, manifestUrl.lastIndexOf('/') + 1);
     const pins = new Map(owner.files.map(file => [file.url, file]));
     if (pins.size !== owner.files.length) throw new Error('Duplicate file URL in selected package manifest.');
@@ -143,8 +61,8 @@ async function loadOwnedPackages(launch: LibraryLaunch, labels: {service: string
     for (const file of owner.files) own(file.url);
     return { own, json: <T>(url: string) => readContentJson<T>(url, own(url).sha256) };
   }
-  const routeReader = ownerReader(route, launch.routeManifestUrl!);
-  const trainReader = ownerReader(trainPackage, launch.trainManifestUrl!);
+  const routeReader = ownerReader(routeOwner, launch.routeManifestUrl);
+  const trainReader = ownerReader(trainOwner, launch.trainManifestUrl);
   const source = await routeReader.json<RouteService>(route.serviceUrl);
   const train = await trainReader.json<ImportedTrain>(trainPackage.trainUrl);
   if (source.route.id !== route.id || train.definition.id !== trainPackage.id) throw new Error('Package definition identity does not match its owner.');
@@ -163,17 +81,19 @@ async function loadOwnedPackages(launch: LibraryLaunch, labels: {service: string
   const service: ImportedService = { ...source, ...launch.scenarioOverride, trainUrl: trainPackage.trainUrl, panelUrl: trainPackage.panelUrl, assets: { ...source.assets, ...trainPackage.assets }, scenario: { ...(launch.scenarioOverride?.scenario ?? source.scenario), routeId: route.id, trainId: trainPackage.id } };
   validateBrightnessEvents(service.brightnessEvents??[]);
   if (!service.serviceStops.length) throw new Error('Selected service has no playable stops.');
-  type RouteDelivery = Omit<SavedDeliveryManifest, 'cab' | 'serviceUrl' | 'trainUrl'>;
-  const scenery = route.deliveryManifestUrl ? await routeReader.json<RouteDelivery>(route.deliveryManifestUrl) : null;
   const cab = trainPackage.cabDeliveryManifestUrl ? await trainReader.json<CabDeliveryManifest>(trainPackage.cabDeliveryManifestUrl) : null;
-  for (const [delivery, reader, owner] of [[scenery, routeReader, route], [cab, trainReader, trainPackage]] as const) {
-    if (!delivery) continue;
-    if (delivery.schemaVersion !== 3 || delivery.id !== owner.id) throw new Error('Delivery identity does not match its owner.');
-    for (const resource of Object.values(delivery.resources)) if (reader.own(resource.url).sha256 !== resource.sha256) throw new Error(`Delivery resource is not pinned consistently: ${resource.url}`);
+  if (cab) {
+    if (cab.schemaVersion !== 3 || cab.id !== trainPackage.id) throw new Error('Delivery identity does not match its owner.');
+    if (!cab.resources?.[cab.cab?.resourceId]) throw new Error('Selected delivery is missing its cab resource.');
+    for (const resource of Object.values(cab.resources)) {
+      if (trainReader.own(resource.url).sha256 !== resource.sha256) throw new Error(`Delivery resource is not pinned consistently: ${resource.url}`);
+    }
   }
-  let deliveryManifest: SavedDeliveryManifest | null = null;
-  if (cab && !cab.resources[cab.cab.resourceId]) throw new Error('Selected delivery is missing its cab resource.');
-  if (scenery) throw new Error('Saved scenery requires offline migration to standard placed route assets. Rebuild the content through the offline package migration.');
-  const manifest: ContentManifest = { schemaVersion: 2, id: launch.id, buildId: `${route.buildId}/${trainPackage.buildId}`, serviceUrl: route.serviceUrl, trainUrl: trainPackage.trainUrl, files: [...route.files, ...trainPackage.files], sources: [...route.sources, ...trainPackage.sources], referenceCommit: route.referenceCommit, presentation: { ...route.presentation, ...trainPackage.presentation } as ContentManifest['presentation'] };
-  return { manifest, service, train, panel, launch, labels, deliveryManifest, cabDeliveryManifest: cab && !scenery ? cab : null };
+  const manifest = {
+    id: launch.id,
+    buildId: `${routeOwner.buildId}/${trainOwner.buildId}`,
+    serviceUrl: route.serviceUrl,
+    presentation: { ...routeOwner.presentation, ...route.presentation, ...trainOwner.presentation, ...trainPackage.presentation } as ContentManifest['presentation'],
+  };
+  return { manifest, service, train, panel, launch, labels, cabDeliveryManifest: cab };
 }

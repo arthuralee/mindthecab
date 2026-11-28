@@ -76,7 +76,6 @@ The analyzer accepts one or more capture paths, optional repeated `--loop` paths
 | Station jumps and large-family streaming | `station-jump.mjs`, `station-jump-f-line.mjs` |
 | Route scanning, failure/retry and visibility | `route-scanner*.mjs`, `visibility.mjs` |
 | Slow-frame recovery and F streaming profile | `frame-stall.mjs`, `f-line-stalls.mjs` |
-| Synthetic driving | `synthetic-service.mjs` (`SMOKE_ONLY=1` for bounded interactions) |
 | Cab exposure, controls and retained formations | `cab-*.mjs`, `saved-cab.mjs`, `a279-framing.mjs`, `r46-photo.mjs`, `r46-configurations.mjs` |
 | Source-bound package checks | `piccadilly-*.mjs`, `island-screen-doors.mjs`, `sheung-wan-doors.mjs` |
 

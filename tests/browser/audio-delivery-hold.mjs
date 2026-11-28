@@ -15,7 +15,7 @@ try {
   const {manifest,service,train}=await loadSessionContent('?service='+encodeURIComponent(serviceId));
   assertAnnouncement();
   function assertAnnouncement(){if(!service.announcements?.length)throw Error('Choose a service with a route announcement');}
-  const audio=new TrainAudio(train,service,manifest.presentation?.assetSourcePrefix);audio.setEnvironment(650);await audio.start();audio.startCapture();
+  const audio=new TrainAudio(train,service);audio.setEnvironment(650);await audio.start();audio.startCapture();
   const state={speedMps:8,motorAccelerationMps2:1,actualBrakeNotch:0,paused:false,phase:'driving',brakeCylinderPressurePa:0};
   audio.update(state,[{id:'hold-announcement',type:'announcement',assetId:service.announcements[0].assetId}]);
   await new Promise(r=>setTimeout(r,300));const before=audio.resources();audio.setDeliveryHeld(true);

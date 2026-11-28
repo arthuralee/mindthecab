@@ -1,3 +1,4 @@
+import {bindLegacyPanelImages} from '../src/import/legacyPanel';
 import { normalizeBrowserWav, wavDurationSeconds } from "../src/import/audio";
 import { routes, trains, selections } from "./library/config";
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
@@ -325,7 +326,18 @@ if (sourcePanel2) {
     const sourceSounds = parseSoundCfg(trainText(requiredTrainFile("sound.cfg")));
     train.sounds = Object.fromEntries(Object.entries(sourceSounds).map(([role, soundPath]) => [role, audio(requiredTrainFile(soundPath))]));
 }
-else if (alternateTrain) {
+else {
+    const available = readdirSync(trainRoot).filter((name) => /\.wav$/i.test(name));
+    train.sounds = Object.fromEntries(Object.entries(train.sounds).flatMap(([key, name]) => {
+        const actual = available.find(file => file.toLowerCase() === name.toLowerCase());
+        return actual ? [[key, audio(path.join(trainRoot, actual))]] : [];
+    }));
+    for (const file of available) {
+        const match = /^(motor|run)(\d+)\.wav$/i.exec(file);
+        if (match) train.sounds[match[1].toLowerCase() + match[2]] ??= audio(path.join(trainRoot, file));
+    }
+}
+if (alternateTrain) {
     const available = readdirSync(trainRoot).filter((name) => /\.wav$/i.test(name));
     train.sounds = Object.fromEntries(Object.entries(train.sounds).flatMap(([key, name]) => {
         const actual = available.find((file) => file.toLowerCase() === name.toLowerCase());
@@ -350,6 +362,13 @@ let panel = sourcePanel2
 if (sourcePanel2) {
     const imageIds = new Map(panelImagePaths(panel).map(imagePath => [imagePath, texture(requiredTrainFile(imagePath))]));
     panel = bindPanelImages(panel, imagePath => imageIds.get(imagePath)!);
+} else if (!alternateTrain) {
+    const available = readdirSync(trainRoot);
+    panel = bindLegacyPanelImages(panel, name => {
+        const candidates = [name.toLowerCase(), name.toLowerCase() + '.bmp', name.toLowerCase() + '.png'];
+        const file = available.find(entry => candidates.includes(entry.toLowerCase()));
+        return file ? texture(path.join(trainRoot, file), [0, 0, 255]) : undefined;
+    });
 }
 write("train.json", JSON.stringify(train));
 write("panel.json", JSON.stringify(panel));

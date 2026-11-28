@@ -1,15 +1,16 @@
-import type {ContentLibrary, LibraryItem, LibraryLaunch} from '../content/library';
+import {preferredLaunch, type ContentLibrary, type LibraryItem, type LibraryLaunch} from '../content/library';
 export const itemFamily = (item: LibraryItem) => item.familyId ?? item.id;
 export const itemBaseFamily = (item: LibraryItem) => item.baseFamilyId ?? itemFamily(item);
 export const itemEdition = (item: LibraryItem) => item.edition ?? 'original';
 export interface LibraryFamily {id: string; title: string; items: LibraryItem[]}
-/** Legacy service links may select the same route/configuration after consolidation. */
 export function libraryTrainChoices(catalog:ContentLibrary,routeId:string):LibraryLaunch[] {
- const seen=new Set<string>();
- return catalog.launches.filter(launch=>{
-  if(launch.routeId!==routeId||seen.has(launch.trainId))return false;
-  seen.add(launch.trainId);return true;
- });
+ const choices=new Map<string,LibraryLaunch>();
+ for(const launch of catalog.launches){
+  if(launch.routeId!==routeId)continue;
+  const previous=choices.get(launch.trainId);
+  choices.set(launch.trainId,previous?preferredLaunch(previous,launch,catalog.defaultLaunchId):launch);
+ }
+ return [...choices.values()];
 }
 export function libraryFamilies(items: LibraryItem[], preferredItemId?: string): LibraryFamily[] {
  const groups = new Map<string, LibraryFamily>();
@@ -25,10 +26,11 @@ export function libraryFamilies(items: LibraryItem[], preferredItemId?: string):
 }
 /** Keep the exact configuration, then its train family, whenever a route changes. */
 export function selectLibraryRoute(catalog: ContentLibrary, routeIds: string[], previous?: LibraryLaunch): LibraryLaunch | undefined {
- const choices = catalog.launches.filter(launch => routeIds.includes(launch.routeId));
+ const retained = previous && catalog.launches.find(launch => launch.id === previous.id && routeIds.includes(launch.routeId));
+ if(retained)return retained;
+ const choices = routeIds.flatMap(id => libraryTrainChoices(catalog, id));
  const previousTrain = catalog.trains.find(train => train.id === previous?.trainId);
- return choices.find(launch => launch.id === previous?.id)
-  ?? choices.find(launch => launch.routeId === previous?.routeId && launch.trainId === previous?.trainId)
+ return choices.find(launch => launch.routeId === previous?.routeId && launch.trainId === previous?.trainId)
   ?? choices.find(launch => launch.trainId === previous?.trainId)
   ?? choices.find(launch => previousTrain && itemFamily(catalog.trains.find(train => train.id === launch.trainId)!) === itemFamily(previousTrain))
   ?? choices.find(launch => launch.id === catalog.defaultLaunchId) ?? choices[0];

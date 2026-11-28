@@ -18,7 +18,7 @@ export interface CabState {
 }
 export function needleAngle(value: number, maximum: number, angleDegrees: number): number { return (angleDegrees * Math.PI / 180) + Math.PI + 2 * (Math.PI - angleDegrees * Math.PI / 180) * value / maximum; }
 export function indicatorFrame(s: Pick<CabState, 'powerNotch' | 'brakeNotch' | 'emergencyBrake'>, maxPower = 3, maxBrake = 3): number { return s.emergencyBrake ? maxPower + 1 + maxBrake : s.brakeNotch > 0 ? maxPower + s.brakeNotch : maxPower - s.powerNotch; }
-export async function createCab(canvas: HTMLCanvasElement, service: ImportedService, panel: ImportedPanel, assetSourcePrefix = '', maxBrake = 3, maxPower = 3) {
+export async function createCab(canvas: HTMLCanvasElement, service: ImportedService, panel: ImportedPanel, maxBrake = 3, maxPower = 3) {
     if (panel.cab) return createNormalizedCab(canvas, service, panel.cab, maxBrake);
     canvas.width = 480;
     canvas.height = 480;
@@ -27,10 +27,17 @@ export async function createCab(canvas: HTMLCanvasElement, service: ImportedServ
     const ctx = canvas.getContext('2d')!;
     const lighting=createCabLighting(service.brightnessEvents,service.scenery?.lighting);
     const images = new Map<string, HTMLImageElement>();
-    const boundIds=panel.imageBindings?new Set(Object.values(panel.imageBindings)):undefined;
-    const cabAssets = Object.values(service.assets).filter(a => (!boundIds||boundIds.has(a.id))&&a.kind === 'texture' && a.sourcePath.replaceAll('\\', '/').toLowerCase().startsWith(assetSourcePrefix.replaceAll('\\', '/').toLowerCase()));
-    await Promise.all(cabAssets.map(async (asset) => { const image = new Image(); image.src = contentUrl(asset.url); await image.decode(); images.set(asset.sourcePath.replaceAll('\\', '/').split('/').at(-1)!.replace(/\.[^.]+$/, '').toLowerCase(), image); }));
-    const image = (name: string | undefined) => {if(!name)return undefined;const bound=panel.imageBindings?.[name.toLowerCase().replaceAll('\\','/')];if(bound){const asset=service.assets[bound];return asset?images.get(asset.sourcePath.replaceAll('\\','/').split('/').at(-1)!.replace(/\.[^.]+$/, '').toLowerCase()):undefined;}return images.get(name.toLowerCase().replace(/\.[^.]+$/, ''));};
+    // Panel.cfg source references were bound to asset IDs by the importer.
+    const bindings = panel.imageBindings ?? {};
+    await Promise.all([...new Set(Object.values(bindings))].map(async id => {
+        const asset = service.assets[id];
+        if (asset?.kind !== 'texture') return;
+        const image = new Image();
+        image.src = contentUrl(asset.url);
+        await image.decode();
+        images.set(id, image);
+    }));
+    const image = (name: string | undefined) => name ? images.get(bindings[name.toLowerCase().replaceAll('\\', '/')]) : undefined;
     function centerImage(name: string | undefined, x: number, y: number) {
         const img = image(name);
         if (img)

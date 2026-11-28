@@ -25,7 +25,7 @@ try{
  const peak=launches.find(l=>catalog.routes.find(r=>r.id===l.routeId).sourcePath.endsWith('Peak.csv'));
  const spatial=await page.evaluate(async id=>{
   const {loadSessionContent}=await import('/src/client/sessionContent.ts'),{TrainAudio}=await import('/src/client/audio.ts');
-  const loaded=await loadSessionContent('?service='+id),audio=new TrainAudio(loaded.train,loaded.service,loaded.manifest.presentation.assetSourcePrefix);
+  const loaded=await loadSessionContent('?service='+id),audio=new TrainAudio(loaded.train,loaded.service);
   await audio.start();const cue=loaded.service.ambientSounds[0],state={speedMps:20,motorAccelerationMps2:0,actualBrakeNotch:0,paused:false,phase:'driving',brakeCylinderPressurePa:0};
   audio.setEnvironment(cue.positionMeters-100);audio.update(state,[]);const approach=audio.resources();
   audio.setEnvironment(cue.positionMeters+100);audio.update(state,[]);const recede=audio.resources();

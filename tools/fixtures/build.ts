@@ -102,7 +102,7 @@ export function buildDevelopmentFixture(sourceDirectory:string, outputDirectory:
  };
  put(routeRoot,'service.json',json(service));
  const train=parseTrainDat(trainBytes.toString(),'train.dat',{id:p.trainId,name:p.trainTitle});
- train.sounds={motor0:'motor.wav',run0:'rolling.wav',doorOpen:'door.wav',doorClose:'door.wav',horn:'horn.wav',horn0:'horn.wav',brake:'door.wav',air:'door.wav',airZero:'door.wav',airHigh:'door.wav'};
+ train.sounds={motor0:'motor',run0:'rolling',doorOpen:'door',doorClose:'door',horn:'horn',horn0:'horn',brake:'door',air:'door',airZero:'door',airHigh:'door'};
  const assets:Record<string,ImportedAsset>={};
  for(const tone of p.tones){
   const rate=8000,n=Math.round(rate*tone.seconds),wav=Buffer.alloc(44+n*2);

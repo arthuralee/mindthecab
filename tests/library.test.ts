@@ -13,7 +13,18 @@ import { importRwRoute } from "../src/import/route";
 import {loadSessionContent} from '../src/client/sessionContent';
 import {createHash,webcrypto} from 'node:crypto';
 afterEach(()=>vi.unstubAllGlobals());
-function localFetch(){vi.stubGlobal('crypto',webcrypto);vi.stubGlobal('fetch',async(url:string)=>{const file='public'+url;return existsSync(file)?new Response(readFileSync(file)):new Response('',{status:404});});}
+function localFetch(catalog: Buffer) {
+ const files=new Map([['/content/catalog.json',catalog]]);
+ vi.stubGlobal('crypto',webcrypto);
+ vi.stubGlobal('fetch',async(url:string)=>{
+  if(!files.has(url)){
+   const file='public'+url;
+   if(!existsSync(file))return new Response('',{status:404});
+   files.set(url,readFileSync(file));
+  }
+  return new Response(files.get(url)!.toString());
+ });
+}
 const source = "reference-content/library";
 describe("content library selection", () => {
  it("refuses unknown, disabled and external manifests with actionable errors", () => {
@@ -40,7 +51,8 @@ describe("content library selection", () => {
    expect(()=>parseTrainDat(text.replace(/#BRAKE\s+1/,"#BRAKE\n2"),"a279")).toThrow("electric-command brake");
  });
  it('loads every canonical catalog route/train pairing through the actual session loader',async()=>{
-   localFetch();const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
+   const catalogBytes=readFileSync('public/content/catalog.json');
+   localFetch(catalogBytes);const catalog=JSON.parse(catalogBytes.toString()) as ContentLibrary;
    expect(catalog.launches.length).toBeGreaterThanOrEqual(7);
    const retainedF=catalog.launches.filter(launch=>launch.routeFamilyId==='nyc-f-remastered');
    expect(retainedF.length).toBeGreaterThan(0);
@@ -78,7 +90,8 @@ describe("content library selection", () => {
    }finally{rmSync(root,{recursive:true,force:true});rmSync(out,{recursive:true,force:true});}
  });
  it('drives representative canonical RW and full F services through ordinary controls',async()=>{
-   localFetch();const catalog=JSON.parse(readFileSync('public/content/catalog.json','utf8')) as ContentLibrary;
+   const catalogBytes=readFileSync('public/content/catalog.json');
+   localFetch(catalogBytes);const catalog=JSON.parse(catalogBytes.toString()) as ContentLibrary;
    const selected=[catalog.launches.find(l=>l.id.startsWith('bulk-')&&/island-line/.test(l.trainId))??(catalog.launches.find(l=>l.id==='island-line-full-remastered-a246-remastered')??catalog.launches.find(l=>l.id==='island-line-a246'))!,catalog.launches.find(l=>l.id.startsWith('bulk-')&&['train-r46-2014-8-car','train-r46-2014-8-car-remastered'].includes(l.trainId))??catalog.launches.find(l=>l.id==='nyc-f-r46')!];
    for(const launch of selected){
     const {service,train}=await loadSessionContent('?service='+encodeURIComponent(launch.id));

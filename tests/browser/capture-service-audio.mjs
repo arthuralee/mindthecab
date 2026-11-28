@@ -38,7 +38,7 @@ try {
     if(arrivedTick && sim.state.tick>arrivedTick+22*60) break;
    }
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({frames,commands}))))).map(v=>v.toString(16).padStart(2,'0')).join('');
-   const audio=new TrainAudio(train,service,manifest.presentation?.assetSourcePrefix);await audio.start();audio.startCapture();
+   const audio=new TrainAudio(train,service);await audio.start();audio.startCapture();
    const started=performance.now(), checkpoints=[], cues=[];
    for(let i=0;i<frames.length;i++) {
     const frame=frames[i];const target=started+i*50;const wait=target-performance.now();if(wait>0) await new Promise(r=>setTimeout(r,wait));
@@ -61,7 +61,7 @@ try {
 
 async function capturePlannedCues(page,serviceId,selections){return page.evaluate(async({serviceId,selections})=>{
  const[{TrainAudio},{loadSessionContent},{contentUrl}]=await Promise.all([import('/src/client/audio.ts'),import('/src/client/sessionContent.ts'),import('/src/client/contentTransport.ts')]);
- const{manifest,service,train}=await loadSessionContent('?service='+encodeURIComponent(serviceId)),audio=new TrainAudio(train,service,manifest.presentation?.assetSourcePrefix);
+ const{manifest,service,train}=await loadSessionContent('?service='+encodeURIComponent(serviceId)),audio=new TrainAudio(train,service);
  await audio.start();audio.startCapture();const cues=[];const state={speedMps:0,motorAccelerationMps2:0,actualBrakeNotch:0,paused:false,phase:'boarding',brakeCylinderPressurePa:0};
  for(const[index,selection]of selections.entries()){
   const cue=selection.role==='approach'?service.announcements.find(c=>c.id===selection.cueId):service.serviceStops.find(s=>s.id===selection.stopId),assetId=selection.role==='approach'?cue?.assetId:cue?.[selection.role+'AssetId'],asset=service.assets[assetId];

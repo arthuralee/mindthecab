@@ -85,8 +85,12 @@ it('rewrites nested hashed JSON resource pins and retains original geometry requ
  const resourceBytes=json({resource:{url:meshUrl,sha256:sha256(mesh),bytes:mesh.length}}),resourceUrl=f.prefix+'assets/'+sha256(resourceBytes)+'.json';
  const evidenceUrl=f.prefix+'evidence.json',evidence=json({reviewedMesh:meshUrl});
  const put=(url:string,b:Buffer)=>{const file=path.join(f.source,url);mkdirSync(path.dirname(file),{recursive:true});writeFileSync(file,b);manifest.files.push({url,sha256:sha256(b),bytes:b.length});};
- put(resourceUrl,resourceBytes);put(evidenceUrl,evidence);manifest.variants['harbour-test'].deliveryManifestUrl=resourceUrl;manifest.variants['harbour-test'].evidence={review:evidenceUrl};writeFileSync(path.join(f.source,f.manifestUrl),json(manifest));
- const out=path.join(f.parent,'nested');buildGeometryDelivery(f.source,out,[f.manifestUrl]);const next=JSON.parse(readFileSync(path.join(out,f.manifestUrl),'utf8')),url=next.variants['harbour-test'].deliveryManifestUrl;
+ put(resourceUrl,resourceBytes);put(evidenceUrl,evidence);manifest.variants['harbour-test'].evidence={review:evidenceUrl};
+ const serviceFile=path.join(f.source,f.serviceUrl),service=JSON.parse(readFileSync(serviceFile,'utf8'));
+ const updatedService=json({...service,resourceUrl});writeFileSync(serviceFile,updatedService);
+ Object.assign(manifest.files.find((pin:any)=>pin.url===f.serviceUrl),{sha256:sha256(updatedService),bytes:updatedService.length});
+ writeFileSync(path.join(f.source,f.manifestUrl),json(manifest));
+ const out=path.join(f.parent,'nested');buildGeometryDelivery(f.source,out,[f.manifestUrl]);const next=JSON.parse(readFileSync(path.join(out,f.manifestUrl),'utf8')),url=JSON.parse(readFileSync(path.join(out,next.variants['harbour-test'].serviceUrl),'utf8')).resourceUrl;
  expect(url).not.toBe(resourceUrl);expect(path.basename(url,'.json')).toBe(sha256(readFileSync(path.join(out,url))));
  const resource=JSON.parse(readFileSync(path.join(out,url),'utf8')).resource,b=readFileSync(path.join(out,resource.url));expect(resource).toMatchObject({sha256:sha256(b),bytes:b.length});expect(resource.url).not.toBe(meshUrl);
  expect(readFileSync(path.join(out,evidenceUrl))).toEqual(evidence);expect(readFileSync(path.join(out,meshUrl))).toEqual(mesh);expect(verifyCanonicalContent(out).packages).toBe(2);

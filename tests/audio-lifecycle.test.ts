@@ -51,7 +51,7 @@ class Context {
     async close() { this.state = 'closed'; }
 }
 const entries = Array.from({ length: 400 }, (_, i) => ({ sampleIndex: i < 150 ? 0 : 1, pitch: 1, gain: 1 }));
-const train = { accelerationCurves: [{ initialAccelerationMps2: 1, stageOneAccelerationMps2: 1 }], serviceDecelerationMps2: 1, motorTables: { p1: entries, p2: entries, b1: entries, b2: entries }, sounds: { loop: 'Loop.wav', run4: 'Run4.wav', brake: 'Brake.wav', air: 'Air.wav', airZero: 'AirZero.wav', doorOpen: 'DoorOpn.wav', doorClose: 'DoorCls.wav', departure: 'Leave.wav' } } as unknown as ImportedTrain;
+const train = { accelerationCurves: [{ initialAccelerationMps2: 1, stageOneAccelerationMps2: 1 }], serviceDecelerationMps2: 1, motorTables: { p1: entries, p2: entries, b1: entries, b2: entries }, sounds: { motor0: 'Motor0.wav', motor1: 'Motor1.wav', loop: 'Loop.wav', run4: 'Run4.wav', brake: 'Brake.wav', air: 'Air.wav', airZero: 'AirZero.wav', doorOpen: 'DoorOpn.wav', doorClose: 'DoorCls.wav', departure: 'Leave.wav' } } as unknown as ImportedTrain;
 const service = { assets: Object.fromEntries(['Motor0.wav', 'Motor1.wav', 'Loop.wav', 'Run4.wav', 'Brake.wav', 'Air.wav', 'AirZero.wav', 'DoorOpn.wav', 'DoorCls.wav', 'Leave.wav'].map(name => [name, { id: name, kind: 'audio', url: name, sourcePath: `A246/${name}` }])) } as unknown as ImportedService;
 const state = { speedMps: 5, motorAccelerationMps2: 1, actualBrakeNotch: 0, paused: false, phase: 'driving', brakeCylinderPressurePa: 0, rollingSoundIndex: 4 };
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -120,7 +120,7 @@ describe('WebAudio lifecycle', () => {
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
         const selectedTrain = { ...train, sounds: {...train.sounds, motor0: 'r46-motor-zero'} };
         const selectedService = { assets: {...service.assets, 'r46-motor-zero': {id:'r46-motor-zero',kind:'audio',url:'motor-zero',sourcePath:'Trains/R46/sounds/traction-zero.wav'}} } as unknown as ImportedService;
-        const audio = new TrainAudio(selectedTrain, selectedService, 'Trains/R46/');
+        const audio = new TrainAudio(selectedTrain, selectedService);
         await audio.start();audio.update(state, []);
         expect(Object.values(audio.resources().loopSamples)).toContain('r46-motor-zero');
         expect(Object.values(audio.resources().loopSamples)).not.toContain('Motor0.wav');
@@ -130,7 +130,7 @@ describe('WebAudio lifecycle', () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
         const selectedService = { assets: {...service.assets, stationCue: {id:'stationCue',kind:'audio',url:'cue',sourcePath:'Routes/F/departure.wav'}} } as unknown as ImportedService;
-        const audio = new TrainAudio(train, selectedService, 'A246/');
+        const audio = new TrainAudio(train, selectedService);
         await audio.start();
         const cue={id:'1:departure-cue',type:'departureCue',assetId:'stationCue'};
         audio.update({...state,phase:'boarding'},[cue]);audio.update({...state,phase:'boarding'},[cue]);
@@ -146,7 +146,7 @@ describe('WebAudio lifecycle', () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
         const selectedService = { assets: {...service.assets, stationCue: {id:'stationCue',kind:'audio',url:'cue',sourcePath:'Routes/F/arrival.wav'}} } as unknown as ImportedService;
-        const audio = new TrainAudio(train, selectedService, 'A246/');await audio.start();
+        const audio = new TrainAudio(train, selectedService);await audio.start();
         const cue={id:'1:arrival',type:'arrivalCue',assetId:'stationCue'};
         audio.update(state,[cue]);audio.update(state,[cue]);expect(audio.resources().playCounts.stationCue).toBe(1);
     });
@@ -154,13 +154,13 @@ describe('WebAudio lifecycle', () => {
         vi.stubGlobal('AudioContext', Context);
         vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
         const selected = { ...train, sounds: { doorClose: 'DoorCls.wav' } };
-        const audio = new TrainAudio(selected, service, 'A246/');
+        const audio = new TrainAudio(selected, service);
         await audio.start();
         expect(() => audio.update(state, [{ id: 'closed', type: 'doorsClosed' }])).not.toThrow();
         expect(audio.resources().playCounts['DoorCls.wav']).toBe(1);
         expect(audio.resources().errors).toEqual([]);
     });
-    it('resolves conventional sounds from the selected train even when route names collide and decode later', async () => {
+    it('uses explicit train sound IDs even when route names collide and decode later', async () => {
         vi.stubGlobal('AudioContext', Context);
         const routeAsset = { id: 'route-motor', kind: 'audio', url: 'route-motor', sourcePath: 'Routes/Other/Motor0.wav' };
         const selectedService = { assets: { ...service.assets, route: routeAsset } } as unknown as ImportedService;
@@ -168,7 +168,7 @@ describe('WebAudio lifecycle', () => {
             if (url === 'route-motor') await new Promise(resolve => setTimeout(resolve, 10));
             return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) };
         }));
-        const audio = new TrainAudio(train, selectedService, 'A246/');
+        const audio = new TrainAudio(train, selectedService);
         await audio.start(); audio.update(state, []);
         expect(Object.values(audio.resources().loopSamples)).toContain('Motor0.wav');
         expect(Object.values(audio.resources().loopSamples)).not.toContain('route-motor');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleTrack, routeLength } from "../src/core/track";
-import { syntheticRoute } from "../src/content/synthetic";
+import { syntheticRoute } from "./fixtures/synthetic";
 import type { RouteDefinition, TrackSegment } from "../src/core/contracts";
 const route = (segments: TrackSegment[]): RouteDefinition => ({
   ...syntheticRoute,

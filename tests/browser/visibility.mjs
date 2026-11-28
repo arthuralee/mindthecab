@@ -20,12 +20,17 @@ browser=await chromium.connectOverCDP(`http://127.0.0.1:${port}`,{noDefaults:tru
 const context=browser.contexts()[0];
 const page=await context.newPage();
 const errors=[];page.on('pageerror',error=>errors.push(error.message));
-const targetUrl=new URL(process.env.BASE_URL ?? 'http://127.0.0.1:4173');if(!targetUrl.searchParams.has('demo'))targetUrl.searchParams.set('demo','synthetic');
+const targetUrl=new URL(process.env.BASE_URL ?? 'http://127.0.0.1:4173');
+if(!targetUrl.searchParams.has('service')){
+ const catalog=await (await page.request.get(new URL('/content/catalog.json',targetUrl).href)).json();
+ targetUrl.searchParams.set('service',process.env.SERVICE_ID??catalog.defaultLaunchId);
+}
 await page.goto(targetUrl.href);
 await page.waitForFunction(()=>window.mindthecabDebug);
 await page.bringToFront();await page.waitForTimeout(1500);
 await page.getByRole('button',{name:'Play'}).click();
-await page.keyboard.press('o');await page.keyboard.press('d');
+if((await page.evaluate(()=>window.mindthecabDebug.snapshot())).doorsOpen)await page.keyboard.press('o');
+await page.keyboard.press('c');await page.keyboard.press('d');
 for(let attempt=0;attempt<10;attempt++){const state=await page.evaluate(()=>window.mindthecabDebug.snapshot());if(state.speedMps>.3)break;if(state.paused)await page.getByRole('button',{name:'Resume'}).click();await page.waitForTimeout(300);}
 assert.ok((await page.evaluate(()=>window.mindthecabDebug.snapshot())).speedMps>.3,'Train should move before visibility test');
 const before=await page.evaluate(()=>({visibility:document.visibilityState,state:window.mindthecabDebug.snapshot()}));
@@ -44,8 +49,8 @@ assert.equal(returned.state.paused,true);assert.equal(returned.state.tick,hidden
 await page.getByRole('button',{name:'Resume'}).click();await page.waitForTimeout(500);
 const resumed=await page.evaluate(()=>({visibility:document.visibilityState,state:window.mindthecabDebug.snapshot()}));
 assert.equal(resumed.state.paused,false);assert.ok(resumed.state.tick>returned.state.tick);assert.ok(resumed.state.tick-returned.state.tick<40);
-await page.screenshot({path:'docs/reports/screenshots/m1-visibility-resumed.png'});
+await page.screenshot({path:'test-results/service-visibility-resumed.png'});
 assert.deepEqual(errors,[]);
 const evidence={browser:browser.version(),mode:'headed isolated temporary profile',baseUrl:process.env.BASE_URL ?? 'http://127.0.0.1:4173',before,hidden,afterHidden,returned,resumed,errors};
-await writeFile('docs/reports/browser-visibility.json',JSON.stringify(evidence,null,2));console.log(JSON.stringify(evidence,null,2));
+await writeFile('test-results/service-visibility.json',JSON.stringify(evidence,null,2));console.log(JSON.stringify(evidence,null,2));
 } finally { await browser?.close(); if(child.exitCode===null && child.signalCode===null){const exited=once(child,'exit');child.kill();await exited;} await rm(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100}); }

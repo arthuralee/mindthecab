@@ -30,7 +30,6 @@ export class TrainAudio {
     private context: AudioContext | null = null;
     private buffers = new Map<string, AudioBuffer>();
     private outputHeadroom: GainNode | null = null;
-    private names = new Map<string, string>();
     private loops = new Map<string, Voice>();
     private shots = new Set<AudioBufferSourceNode>();
     private allLoopVoices = new Set<Voice>();
@@ -58,7 +57,7 @@ export class TrainAudio {
     }[] = [];
     private captureStartContextSeconds: number | null = null;
     lastRecording: Blob | null = null;
-    constructor(private train: ImportedTrain, private service: ImportedService, private assetSourcePrefix?: string) { }
+    constructor(private train: ImportedTrain, private service: ImportedService) { }
     private async initialize(): Promise<void> {
         if (!this.context) {
             this.context = new AudioContext();
@@ -80,7 +79,6 @@ export class TrainAudio {
             }
             const assets = Object.values(this.service.assets).filter(a => a.kind === 'audio');
             const decodedBuffers = new Map<string, AudioBuffer>();
-            const decodedNames = new Map<string, string>();
             let nextAsset=0;
             const worker=async()=>{
                 while(nextAsset<assets.length){
@@ -93,13 +91,7 @@ export class TrainAudio {
                 }
             };
             await Promise.all(Array.from({length:Math.min(6,assets.length)},worker));
-            for(const asset of assets){
-                if(!decodedBuffers.has(asset.id))continue;
-                const source=asset.sourcePath.replaceAll('\\','/').toLowerCase();
-                if(!this.assetSourcePrefix||source.startsWith(this.assetSourcePrefix.replaceAll('\\','/').toLowerCase()))decodedNames.set(source.split('/').at(-1)!,asset.id);
-            }
             this.buffers = decodedBuffers;
-            this.names = decodedNames;
         }
     }
     /** Fetch and decode while the session loading screen is visible, without starting playback. */
@@ -109,7 +101,6 @@ export class TrainAudio {
                 const ctx = this.context;
                 this.context = null;
                 this.buffers.clear();
-                this.names.clear();
                 this.master = null;
                 this.reflection = null;
                 this.captureDestination = null;
@@ -210,13 +201,12 @@ export class TrainAudio {
     }
     resume() { this.enabled = true; this.syncTransport(); this.applyMaster(); }
     reset() { this.deliveryHeld = false; this.syncTransport(); this.stopAll(); this.ledger.reset(); this.playCounts = {}; this.playLog = []; }
-    private asset(name: string): string { return this.names.get(name.toLowerCase()) ?? name; }
     private loop(key: string, name: string | undefined, rate: number, gain: number, group: keyof typeof this.volumes) {
         const ctx = this.context;
         if (!ctx || !this.enabled)
             return;
         if (!name) { this.removeLoop(key); return; }
-        const id = this.asset(name);
+        const id = name;
         const buffer = this.buffers.get(id);
         if (!buffer || gain < .001) {
             this.removeLoop(key);
@@ -256,7 +246,7 @@ export class TrainAudio {
         const ctx = this.context;
         if (!ctx || !this.enabled || !name)
             return;
-        const buffer = this.buffers.get(this.asset(name));
+        const buffer = this.buffers.get(name);
         if (!buffer) {
             this.errors.push(`Unresolved sound ${name}`);
             return;
@@ -283,13 +273,13 @@ export class TrainAudio {
         for (const voice of voices) {
             const key = `motor-${voice.table}`;
             keys.add(key);
-            this.loop(key, this.train.sounds[`motor${voice.sampleIndex}`] ?? `Motor${voice.sampleIndex}.wav`, voice.pitch, voice.gain, 'motor');
+            this.loop(key, this.train.sounds[`motor${voice.sampleIndex}`], voice.pitch, voice.gain, 'motor');
         }
         for (const key of this.loops.keys())
             if (key.startsWith('motor-') && !keys.has(key))
                 this.removeLoop(key);
         const speed = Math.abs(state.speedMps);
-        this.loop('rolling', this.train.sounds[`run${state.rollingSoundIndex ?? 4}`] ?? 'Run4.wav', speed / 12, Math.min(.65, speed / 18), 'running');
+        this.loop('rolling', this.train.sounds[`run${state.rollingSoundIndex ?? 4}`] ?? this.train.sounds.run4, speed / 12, Math.min(.65, speed / 18), 'running');
         this.loop('cab-equipment', this.train.sounds.loop, 1, .08, 'running');
         for (const event of events) {
             if (!this.ledger.accept(event.id))

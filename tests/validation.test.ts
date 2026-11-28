@@ -8,7 +8,7 @@ import {
   syntheticRoute as route,
   syntheticTrain as train,
   syntheticScenario as scenario,
-} from "../src/content/synthetic";
+} from "./fixtures/synthetic";
 it("valid synthetic definitions load headlessly", () =>
   expect(() => validateContent(route, train, scenario)).not.toThrow());
 it("rejects unresolved references with paths", () => {

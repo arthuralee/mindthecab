@@ -137,16 +137,16 @@
     ]
   },
   "sounds": {
-    "motor0": "motor.wav",
-    "run0": "rolling.wav",
-    "doorOpen": "door.wav",
-    "doorClose": "door.wav",
-    "horn": "horn.wav",
-    "horn0": "horn.wav",
-    "brake": "door.wav",
-    "air": "door.wav",
-    "airZero": "door.wav",
-    "airHigh": "door.wav"
+    "motor0": "motor",
+    "run0": "rolling",
+    "doorOpen": "door",
+    "doorClose": "door",
+    "horn": "horn",
+    "horn0": "horn",
+    "brake": "door",
+    "air": "door",
+    "airZero": "door",
+    "airHigh": "door"
   },
   "diagnostics": [
     "Browser compatibility mode: native plugins, animated cab, external ATS and source panel logic are not executed.",

@@ -31,10 +31,8 @@ function byReferenceViews(service: ImportedService) {
 async function boot() {
     const session = await loadSessionContent();
     loading.finish('service');
-    if(session.deliveryManifest)throw new Error('This historical delivery requires offline migration to standard route assets.');
     let { service, train, panel } = session;
     const { manifest, launch } = session;
-    const selected = launch !== null;
     const scanning = new URLSearchParams(location.search).get('inspect') === 'route';
     let scanner: ReturnType<typeof mountRouteScanner> | null = null;
     let profileSample: {start:number;last:number;frames:number[];drawCalls:number;activeMeshMs:number;drawMs:number;hidden:boolean;initial:ReturnType<RuntimePerformance['report']>;resolve:(value:unknown)=>void} | null = null;
@@ -52,9 +50,9 @@ async function boot() {
   <section class="objective" aria-label="Service objective"><div class="objective-title">${escapeHtml(routeName)} · ${escapeHtml(trainName)}</div><div class="route"><span>${displayName(first.name)}</span><div><b id="progress"></b></div><span>${displayName(lastStop.name)}</span></div><p id="status" role="status">Loading…</p><p class="schedule" id="schedule"></p><p class="signal" id="signal"></p></section>
   <nav class="utility" aria-label="Session controls"><button id="compatibility">Comparison</button><button id="cab-toggle">Cab on</button><button id="mute">Sound on</button><button id="pause">Resume <kbd>Space</kbd></button><button id="reset">Reset <kbd>R</kbd></button></nav>
   <div id="route-markers" aria-label="Original route marker cards">${service.markers.map(marker => `<img data-marker="${marker.id}" src="${contentUrl(service.assets[marker.assetId].url)}" alt="Source route marker" hidden>`).join('')}</div><section class="instruments" aria-label="Driving instruments"><div class="speed"><div><label>SPEED</label><strong id="speed">0.0</strong><small>km/h</small></div><div class="limit"><b id="limit">${Math.round(initialLimitMps*3.6)}</b><small>LIMIT</small></div></div><div class="readouts"><div><label>POWER</label><b id="power">P0</b></div><div><label>BRAKE</label><b id="brake">B${train.definition.maxBrakeNotch}</b></div><div><label>DOORS</label><b id="doors">OPEN</b></div></div></section>
-  ${stoppingPanel}<section class="controls" aria-label="Controls"><div class="handle"><label>ACCELERATION<b id="power-handle">P0</b></label><div><button data-action="powerDown" aria-label="Decrease power"><span>−</span> <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power"><span>+</span> <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKING<b id="brake-handle">B${train.definition.maxBrakeNotch}</b></label><div><button data-action="brakeDown" aria-label="Release brake"><span>−</span> <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake"><span>+</span> <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view">${byReferenceViews(service)}</select></label><button id="open-route-scanner">Route scanner ↗</button><button id="assist">Run assisted service</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored package operations and source diagnostics.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="${contentUrl(manifest.serviceUrl)}" target="_blank">Normalized source and diagnostics</a> · <a href="?demo=synthetic">M1 synthetic demo</a></p></div></details></section>
+  ${stoppingPanel}<section class="controls" aria-label="Controls"><div class="handle"><label>ACCELERATION<b id="power-handle">P0</b></label><div><button data-action="powerDown" aria-label="Decrease power"><span>−</span> <kbd>A</kbd></button><button data-action="powerUp" aria-label="Increase power"><span>+</span> <kbd>D</kbd></button></div></div><div class="handle"><label>BRAKING<b id="brake-handle">B${train.definition.maxBrakeNotch}</b></label><div><button data-action="brakeDown" aria-label="Release brake"><span>−</span> <kbd>J</kbd></button><button data-action="brakeUp" aria-label="Increase brake"><span>+</span> <kbd>K</kbd></button></div></div><button data-action="coast">Coast <kbd>C</kbd></button><button data-action="doors">Doors <kbd>O</kbd></button><button data-action="horn">Horn <kbd>H</kbd></button><button class="emergency" data-action="emergency">Emergency <kbd>E</kbd></button><button data-action="ack">Reset safety <kbd>Q</kbd></button><details><summary>Developer</summary><div class="dev"><label>Reference camera (pauses simulation)<select id="reference-view">${byReferenceViews(service)}</select></label><button id="open-route-scanner">Route scanner ↗</button><button id="assist">Run assisted service</button><button id="capture" disabled>Record audio output</button><p id="audio-message" role="status"></p><audio id="audio-recording" controls preload="none" hidden></audio><button id="report">Copy report</button><p>Authored package operations and source diagnostics.</p><label>Motor <input type="range" data-group="motor" min="0" max="1" step=".05" value=".55"></label><label>Running <input type="range" data-group="running" min="0" max="1" step=".05" value=".45"></label><label>Effects <input type="range" data-group="effects" min="0" max="1" step=".05" value=".65"></label><label>Announcements <input type="range" data-group="announcements" min="0" max="1" step=".05" value=".8"></label><pre id="metrics"></pre><p><a href="${contentUrl(manifest.serviceUrl)}" target="_blank">Normalized source and diagnostics</a></p></div></details></section>
   <aside id="compatibility-report" class="compatibility hidden"><button id="close-compatibility">Close</button><h2>Service details</h2><p></p><ul></ul></aside><div id="overlay"><div class="intro"><h1>${serviceName}</h1><p id="intro-text">Board at ${displayName(first.name)}, then continue to ${displayName(lastStop.name)} · ${service.serviceStops.length} stops. Keep doors open for dwell, then close and depart. Early departure is allowed.</p><button id="start" disabled>Loading…</button></div></div>`);
-    if (selected) {
+    {
         document.querySelector('#overlay h1')!.textContent = serviceName;
         document.querySelector('#compatibility-report p')!.textContent = launch.description;
         if (service.routeSignals?.length) {
@@ -96,7 +94,7 @@ async function boot() {
     let sim = makeSimulation();
     sim.dispatch({ type: 'pause' });
     let previous = sim.state;
-    const audio = new TrainAudio(train, service, manifest.presentation?.assetSourcePrefix);
+    const audio = new TrainAudio(train, service);
     let events = sim.drainEvents();
     let last = performance.now();
     let metricsTime = 0;
@@ -122,7 +120,7 @@ async function boot() {
     if (!hasSavedCab && panel.animatedCab && !genericCab) world.camera.fov = Math.PI / 3;
     const savedCab = session.cabDeliveryManifest ? await createSavedCab(world.scene, world.camera, session.cabDeliveryManifest, train.definition.maxBrakeNotch,service.brightnessEvents,service.scenery?.lighting) : null;
     const sourceCab = !savedCab && !genericCab && panel.animatedCab ? await createSourceCab(world.scene, world.camera, service, panel.animatedCab, train.cockpit, train.car.lengthMeters, cameraPitchRadians) : null;
-    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, trainName)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, manifest.presentation?.assetSourcePrefix, train.definition.maxBrakeNotch,train.definition.maxPowerNotch);
+    const makeCab = () => genericCab ? Promise.resolve(createGenericCab(document.querySelector<HTMLCanvasElement>('#cab')!, trainName)) : createCab(document.querySelector<HTMLCanvasElement>('#cab')!, service, panel, train.definition.maxBrakeNotch,train.definition.maxPowerNotch);
     let cab = savedCab || sourceCab ? null : await makeCab();
     loading.finish('cab');
     loading.begin('ready');
@@ -351,7 +349,7 @@ async function boot() {
             pause('visibility-hidden');
     });
     window.addEventListener('blur', () => {
-        if (pauseWhenUnfocused && (started || selected))
+        if (pauseWhenUnfocused)
             pause('window-blur');
     });
     window.addEventListener('resize', world.resize);
@@ -390,7 +388,7 @@ async function boot() {
             serviceId: service.id, routeId: service.route.id, launchId: launch?.id ?? null,
             trainId: train.definition.id, trainName: train.definition.name,
             cabKind: savedCab ? 'saved-dimensional' : genericCab ? 'generic' : 'source',
-            manifestId: manifest.id, deliveryManifestUrl: manifest.presentation?.deliveryManifestUrl ?? null,
+            manifestId: manifest.id,
             buildId: manifest.buildId, sourceBuildId: sceneryRemaster?.sourceBuildId ?? manifest.buildId,
             backend: `WebGL ${world.engine.webGLVersion}`, snapshot: sim.state, comparisonDistance,
             routeScanner:scanner?.report()??null,
@@ -426,7 +424,7 @@ async function boot() {
                 const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`${(launch?.id??service.id).replace(/[^a-z0-9_-]/gi,'-')}-${scanner!.scan.positionMeters.toFixed(1)}m.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
             }});
         comparisonDistance=scanner.scan.positionMeters;document.querySelector('main')!.classList.add('comparison');world.resize();
-    } else if (selected) player = mountPlayerExperience({
+    } else player = mountPlayerExperience({
         serviceName, trainName, routeId: service.route.id,
         setPaused: value => value ? pause('player-menu') : resume(),
         getResumeError:()=>audioStartError||undefined,

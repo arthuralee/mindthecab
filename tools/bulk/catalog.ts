@@ -1,4 +1,4 @@
-import { resolveLibraryLaunch, type ContentLibrary, type LibraryItem, type LibraryLaunch } from '../../src/content/library';
+import { validateLaunchItems, type ContentLibrary, type LibraryItem, type LibraryLaunch } from '../../src/content/library';
 
 export interface BulkCatalogEntries {
   routes: LibraryItem[];
@@ -9,7 +9,10 @@ export interface BulkCatalogEntries {
 export function mergeBulkCatalog(existing: ContentLibrary, bulk: BulkCatalogEntries, incremental = false): ContentLibrary {
   // Validate every advertised combination before touching the saved library.
   const candidate: ContentLibrary = { schemaVersion: 1, defaultLaunchId: '', ...bulk };
-  for (const launch of bulk.launches) resolveLibraryLaunch(candidate, launch.id);
+  for (const launch of bulk.launches) {
+    validateLaunchItems(candidate, launch);
+    if (!/^\/content\/[a-z0-9/_-]+\/manifest\.json$/.test(launch.manifestUrl)) throw Error('Invalid library manifest URL');
+  }
   const incomingRouteIds=new Set(bulk.routes.map(item=>item.id)),incomingTrainIds=new Set(bulk.trains.map(item=>item.id));
   const blockedTrainIds=new Set(bulk.trains.filter(item=>item.availability==='unsupported').map(item=>item.id));
   const inScope=(launch:LibraryLaunch)=>!incremental||incomingRouteIds.has(launch.routeId)||blockedTrainIds.has(launch.trainId);

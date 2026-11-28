@@ -12,9 +12,7 @@ The maintained [content workflow contract](docs/content-workflow.md) defines det
 
 All playable services consume the same [saved modern content format](docs/content-format.md). The selected RW and CSV source formats are converted offline; the browser never parses BVE route syntax or executes native train plugins. NYC saved remaster candidates retain their own scope and pending review records; see the current catalog and package reports.
 
-The M2 Island/A246 checkpoint remains at `?demo=imported`; the M1 synthetic demo remains at `?demo=synthetic`. M3 visual/listening acceptance is still pending; Arthur authorized this M4 increment before being available to test it.
-
-The old `?demo=imported` and `?look=remastered` checkpoint links now select the canonical original Island/A246 and separate Island remaster packages. Legacy procedural art-study assets and appearance toggles are archived and unavailable from the active public content tree; the dated [study handoff](docs/reports/art-study-handoff.md) and [M3 report](docs/reports/milestone-3-handoff.md) preserve their evidence. `?look=study` resolves to the playable original rather than regenerating the historical study.
+Use the library or a catalog service link to open the shared player. The checked-in Harbour fixture provides the same player for development.
 
 The repository-owned [remastering skill](skills/remaster-route/SKILL.md) guides reference inspection, creative iteration and in-game review. The [tool index](tools/README.md) lists shared conversion/remaster commands and saved package publishers. The full Island publisher consumes its saved candidate; legacy three-stop build/migration commands retain archived package compatibility. Ordinary packaging never regenerates accepted artwork. Imported source and generated content remain uncommitted; the small repository-owned development fixture is the explicit exception.
 

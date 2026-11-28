@@ -52,18 +52,29 @@ export interface ContentLibrary {
 }
 export const CONTENT_LIBRARY_URL = "/content/catalog.json";
 export const compatibleLaunchId = (routeId: string, trainId: string) => `compatible:${encodeURIComponent(routeId)}:${encodeURIComponent(trainId)}`;
+/** Prefer the published default, then a stable ID when a picker represents one pairing. */
+export function preferredLaunch(a: LibraryLaunch, b: LibraryLaunch, defaultId: string): LibraryLaunch {
+  if (a.id === defaultId) return a;
+  if (b.id === defaultId) return b;
+  return a.id < b.id ? a : b;
+}
 /** Derive additional pairings without replacing authored defaults or changing route data. */
 export function withCompatibleRemasteredTrains(catalog: ContentLibrary): ContentLibrary {
   const launches = [...catalog.launches];
   const pairs = new Set(launches.map(launch => JSON.stringify([launch.routeId, launch.trainId])));
   for (const train of catalog.trains) {
     if (!train.remasterOfTrainIds?.length || train.availability === 'unsupported' || !train.manifestUrl) continue;
+    const inherited = new Map<string, LibraryLaunch>();
     for (const source of catalog.launches) {
       if (!train.remasterOfTrainIds.includes(source.trainId) || !source.routeManifestUrl || !source.trainManifestUrl) continue;
       const sourceTrain = catalog.trains.find(item => item.id === source.trainId);
       if (!sourceTrain || sourceTrain.availability === 'unsupported') continue;
       const pair = JSON.stringify([source.routeId, train.id]);
       if (pairs.has(pair)) continue;
+      const existing = inherited.get(pair);
+      inherited.set(pair, existing ? preferredLaunch(existing, source, catalog.defaultLaunchId) : source);
+    }
+    for (const [pair, source] of inherited) {
       const id = compatibleLaunchId(source.routeId, train.id);
       if (launches.some(launch => launch.id === id)) throw new Error('Conflicting compatible train launch identity.');
       launches.push({ ...source, id, title: `${catalog.routes.find(route => route.id === source.routeId)?.title ?? source.routeId} · ${train.title}`,
@@ -73,21 +84,34 @@ export function withCompatibleRemasteredTrains(catalog: ContentLibrary): Content
   }
   return { ...catalog, launches };
 }
-export function resolveLibraryLaunch(catalog: ContentLibrary, id: string): LibraryLaunch {
+export type PlayableLaunch = LibraryLaunch & Required<Pick<LibraryLaunch,
+  'routeFamilyId' | 'trainFamilyId' | 'routeManifestUrl' | 'trainManifestUrl'>>;
+
+export function validateLaunchItems(catalog: Pick<ContentLibrary, 'routes' | 'trains'>, launch: LibraryLaunch) {
+  const route = catalog.routes.find(item => item.id === launch.routeId);
+  const train = catalog.trains.find(item => item.id === launch.trainId);
+  for (const [item, id] of [[route, launch.routeId], [train, launch.trainId]] as const) {
+    if (!item || (item.availability !== 'supported' && item.availability !== 'experimental')) {
+      throw new Error(item?.reason ?? `Missing content '${id}'; rebuild the content library.`);
+    }
+  }
+  return {route: route!, train: train!};
+}
+
+export function resolveLibraryLaunch(catalog: ContentLibrary, id: string): PlayableLaunch {
   if (catalog.schemaVersion !== 1) throw new Error("Unsupported content library version; rebuild the content library.");
-  const launches = withCompatibleRemasteredTrains(catalog).launches;
-  // A formerly derived combination may become an authored default after a train retires.
-  const launch = launches.find((entry) => entry.id === id)
-    ?? launches.find(entry => compatibleLaunchId(entry.routeId, entry.trainId) === id);
+  const launch = catalog.launches.find(entry => entry.id === id)
+    ?? (id.startsWith('compatible:') ? withCompatibleRemasteredTrains(catalog).launches.find(entry => entry.id === id) : undefined);
   if (!launch) throw new Error(`Service '${id}' is unavailable. Choose a validated service from the content library.`);
-  for (const [items, key] of [[catalog.routes, launch.routeId], [catalog.trains, launch.trainId]] as const) {
-    const item = items.find((entry) => entry.id === key);
-    const familyId = items === catalog.routes ? launch.routeFamilyId : launch.trainFamilyId;
-    if (familyId && item?.familyId !== familyId) throw new Error("Selected variant does not match its library family.");
-    if (!item || (item.availability !== "supported" && item.availability !== "experimental")) throw new Error(item?.reason ?? `Missing content '${key}'; rebuild the content library.`);
+  const {route, train} = validateLaunchItems(catalog, launch);
+  const {routeFamilyId, trainFamilyId, routeManifestUrl, trainManifestUrl} = launch;
+  if (!routeFamilyId || !trainFamilyId || !routeManifestUrl || !trainManifestUrl) throw new Error('Selected service requires route and train family owners.');
+  for (const [kind, item, familyId, url] of [
+    ['routes', route, routeFamilyId, routeManifestUrl],
+    ['trains', train, trainFamilyId, trainManifestUrl],
+  ] as const) {
+    if (item.familyId !== familyId) throw new Error("Selected variant does not match its library family.");
+    if (!/^[a-z0-9][a-z0-9_-]*$/.test(familyId) || url !== `/content/${kind}/${familyId}/manifest.json`) throw new Error("Invalid library manifest URL.");
   }
-  for (const url of [launch.manifestUrl, launch.routeManifestUrl, launch.trainManifestUrl].filter((url): url is string => !!url)) {
-  if (!/^\/content\/[a-z0-9/_-]+\/manifest\.json$/.test(url)) throw new Error("Invalid library manifest URL.");
-  }
-  return launch;
+  return {...launch, routeFamilyId, trainFamilyId, routeManifestUrl, trainManifestUrl};
 }

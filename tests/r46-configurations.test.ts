@@ -10,7 +10,7 @@ function fixture():ContentLibrary {
  const ids=[four,four+'-56c7cfd45c',four+'-f077817f46',eight,eight+'-56c7cfd45c',eight+'-f077817f46','r46'];
  return {schemaVersion:1,defaultLaunchId:'old-r46',routes:[{id:'route',title:'Route',sourcePath:'source',availability:'supported',familyId:'route',manifestUrl:'/content/routes/route/manifest.json'}],
   trains:ids.flatMap(id=>[false,true].map(remastered=>({id:id+(remastered?'-remastered':''),title:id,sourcePath:id,availability:'supported' as const,familyId:remastered?'r46-remastered':'r46',edition:remastered?'remastered' as const:'original' as const,manifestUrl:`/content/trains/${remastered?'r46-remastered':'r46'}/manifest.json`,...(remastered?{remasterOfTrainIds:[id]}:{})}))),
-  launches:ids.map(id=>({id:'old-'+id,routeId:'route',trainId:id,title:id,description:'Source service',manifestUrl:'/content/routes/route/manifest.json',routeManifestUrl:'/content/routes/route/manifest.json',trainManifestUrl:'/content/trains/r46/manifest.json',scenarioOverride:{scenario:{id:'scenario',trainId:id,startTimeSeconds:0} as any},stops:['First','Last']}))};
+  launches:ids.map(id=>({id:'old-'+id,routeId:'route',routeFamilyId:'route',trainId:id,trainFamilyId:'r46',title:id,description:'Source service',manifestUrl:'/content/routes/route/manifest.json',routeManifestUrl:'/content/routes/route/manifest.json',trainManifestUrl:'/content/trains/r46/manifest.json',scenarioOverride:{scenario:{id:'scenario',trainId:id,startTimeSeconds:0} as any},stops:['First','Last']}))};
 }
 it('keeps two lengths per cab edition and every stable service link without changing source input',()=>{
  const source=fixture(),before=structuredClone(source),next=consolidateR46Configurations(source);
@@ -40,7 +40,7 @@ it('retires original formations and historical aliases into the matching remaste
   const launch=resolveLibraryLaunch(next,original.id),expected=canonicalR46TrainId(original.trainId)+'-remastered';
   expect(launch).toMatchObject({routeId:original.routeId,trainId:expected,trainFamilyId:'r46-remastered',trainManifestUrl:'/content/trains/r46-remastered/manifest.json',stops:original.stops});
   expect(launch.scenarioOverride?.scenario?.trainId).toBe(expected);
-  expect(resolveLibraryLaunch(next,`compatible:${launch.routeId}:${expected}`).trainId).toBe(expected);
+  expect(()=>resolveLibraryLaunch(next,`compatible:${launch.routeId}:${expected}`)).toThrow('unavailable');
  }
  expect(applyApprovedTrainRetirements(next)).toEqual(next);
 });

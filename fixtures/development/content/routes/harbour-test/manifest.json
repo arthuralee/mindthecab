@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "buildId": "fixture-0018aeb65c4deba23b12",
+  "buildId": "fixture-f8150cb7498d2478470a",
   "sources": [
     {
       "path": "plan.json",
@@ -28,7 +28,7 @@
     },
     {
       "path": "tools/fixtures/build.ts",
-      "sha256": "949b426ffbdd2cb5d4439086eb151e6bae724967e1422b90d3344dceed682637"
+      "sha256": "7aa946f2f51679fc9178e6bfade87cc376213b6f52b320dd81b6033059cd3e9d"
     },
     {
       "path": "tools/remaster/meshPrimitives.ts",
@@ -81,7 +81,7 @@
     {
       "url": "/content/routes/harbour-test/service.json",
       "bytes": 42181,
-      "sha256": "201570f344a1e3ca63c28e93552dd69210ffabff1340c1a63b3089f6fba60813"
+      "sha256": "21ff3006eeb1519727be1f9ef199307acc0bf445b0c94b0d5d4bec39172a51a4"
     }
   ],
   "variants": {

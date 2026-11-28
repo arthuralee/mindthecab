@@ -1,3 +1,4 @@
+import {bindTrainSoundAssets} from './train-sound-bindings';
 import { createHash } from 'node:crypto';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -60,6 +61,7 @@ export function exportCanonicalPair(input: CanonicalPairInput) {
  for (const [id,asset] of Object.entries(input.service.assets)) (/^Trains\//i.test(asset.sourcePath) ? trainAssets : routeAssets)[id]=asset;
  const ownedTrainAssets=input.writeTrain === false ? {} : train.assets(trainAssets);
  const trainJson=structuredClone(input.train); trainJson.definition.id=trainId;
+ if(input.writeTrain!==false)trainJson.sounds=bindTrainSoundAssets(trainJson.sounds,ownedTrainAssets,manifest.presentation?.assetSourcePrefix);
  const trainUrl=input.writeTrain === false ? train.prefix+'train.json' : train.put('train.json',json(train.rewrite(trainJson)));
  const panelUrl=input.panel===undefined?undefined:input.writeTrain === false ? train.prefix+'panel.json' : train.put('panel.json',json(train.rewrite(input.panel)));
  const service=structuredClone(input.service); service.id=routeId;service.route.id=routeId;service.scenario.routeId=routeId;service.scenario.id=routeId;service.scenario.trainId='';

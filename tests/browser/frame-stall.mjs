@@ -11,11 +11,11 @@ try {
     const errors = [], results = [];
     page.on('pageerror', error => errors.push(error.message));
     const catalog=await(await page.request.get(base+'/content/catalog.json')).json();
-    const service=process.env.SERVICE_ID??catalog.launches.find(l=>l.trainId==='train-r46-2014-8-car-remastered')?.id;
+    const service=process.env.SERVICE_ID??catalog.defaultLaunchId;
     assert.ok(service,'Choose a retained service');
-    for (const query of ['?demo=synthetic', '?service='+encodeURIComponent(service)]) {
+    for (const query of ['?service='+encodeURIComponent(service)]) {
         await page.goto(base + '/' + query);
-        const play = query.includes('service=') ? page.locator('dialog').getByRole('button', {name: 'Play', exact: true}) : page.locator('#start');
+        const play = page.locator('dialog').getByRole('button', {name: 'Play', exact: true});
         await play.waitFor({state: 'visible', timeout: 120000});
         await play.click();
         console.log('Testing stalls', query);
@@ -51,12 +51,11 @@ try {
         await page.waitForTimeout(200);
         assert.deepEqual(await page.evaluate(() => window.mindthecabDebug.snapshot()), paused);
         // Keep lifecycle pausing independent of the frame-duration policy.
-        if (query.includes('service=')) await page.keyboard.press('Escape');
-        else await page.locator('#start').click();
+        await page.keyboard.press('Escape');
         await page.waitForFunction(() => !window.mindthecabDebug.snapshot().paused);
         await page.evaluate(() => window.dispatchEvent(new Event('blur')));
         assert.equal(await page.evaluate(() => window.mindthecabDebug.snapshot().paused), true);
-        if (query.includes('service=')) {
+        {
             const report = await page.evaluate(() => window.mindthecabDebug.report());
             assert.ok(report.performance.discardedFrames >= 3);
             assert.ok(report.performance.pauses.some(pause => pause.reason === 'window-blur'));

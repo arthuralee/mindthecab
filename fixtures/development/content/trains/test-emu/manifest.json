@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "buildId": "fixture-0018aeb65c4deba23b12",
+  "buildId": "fixture-f8150cb7498d2478470a",
   "sources": [
     {
       "path": "plan.json",
@@ -28,7 +28,7 @@
     },
     {
       "path": "tools/fixtures/build.ts",
-      "sha256": "949b426ffbdd2cb5d4439086eb151e6bae724967e1422b90d3344dceed682637"
+      "sha256": "7aa946f2f51679fc9178e6bfade87cc376213b6f52b320dd81b6033059cd3e9d"
     },
     {
       "path": "tools/remaster/meshPrimitives.ts",
@@ -85,8 +85,8 @@
     },
     {
       "url": "/content/trains/test-emu/train.json",
-      "bytes": 3485,
-      "sha256": "c3ebf51381063f988260643dd80dfcd9f5374734a528a8462a526129171b7580"
+      "bytes": 3445,
+      "sha256": "4fdf2d04e603cc5cecf76163401df7930eea47da3786b622d7f5d91f18494618"
     },
     {
       "url": "/content/trains/test-emu/panel.json",
@@ -101,7 +101,7 @@
     {
       "url": "/content/trains/test-emu/cab-delivery.json",
       "bytes": 2925,
-      "sha256": "1327c8f704f83cec9af4ae3534e4f0d3e34f1818ca06fa1d53c2fa77a13d1b8c"
+      "sha256": "7cdeaa86200c57e7c85d4b2bdf01f726d84f1b8fe6814e300c70280d245f8bf6"
     }
   ],
   "variants": {

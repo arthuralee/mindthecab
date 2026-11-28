@@ -2,7 +2,7 @@ import type {
   RouteDefinition,
   TrainDefinition,
   ScenarioDefinition,
-} from "../core/contracts";
+} from "../../src/core/contracts";
 export const syntheticRoute: RouteDefinition = {
   schemaVersion: 1,
   id: "synthetic-route",

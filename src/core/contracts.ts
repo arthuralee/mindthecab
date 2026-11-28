@@ -61,10 +61,6 @@ export type DriverCommand =
   | { type: "setPower"; notch: number }
   | { type: "setBrake"; notch: number }
   | { type: "toggleDoors" | "pause" | "resume" | "reset" };
-export interface TickCommand {
-  tick: number;
-  command: DriverCommand;
-}
 export interface SimulationState {
   tick: number;
   timeSeconds: number;
@@ -80,8 +76,3 @@ export interface SimulationState {
   stopErrorMeters: number | null;
 }
 export type SimulationSnapshot = Readonly<SimulationState>;
-export interface SimulationEvent {
-  tick: number;
-  type: "departed" | "arrived" | "completed" | "reset";
-  stationId?: string;
-}

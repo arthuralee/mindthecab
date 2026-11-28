@@ -1,16 +1,16 @@
 import {afterEach, expect, it, vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {webcrypto} from 'node:crypto';
-import {compatibleLaunchId, withCompatibleRemasteredTrains, resolveLibraryLaunch, type ContentLibrary} from '../src/content/library';
+import {withCompatibleRemasteredTrains, resolveLibraryLaunch, type ContentLibrary} from '../src/content/library';
 import {loadSessionContent} from '../src/client/sessionContent';
 
 const catalog = (): ContentLibrary => ({schemaVersion: 1, defaultLaunchId: 'recommended',
-  routes: [{id: 'route', title: 'Route', sourcePath: '', availability: 'supported'}],
+  routes: [{id: 'route', familyId: 'route', title: 'Route', sourcePath: '', availability: 'supported'}],
   trains: [
-    {id: 'source', title: 'Source', sourcePath: '', availability: 'supported'},
+    {id: 'source', familyId: 'source', title: 'Source', sourcePath: '', availability: 'supported'},
     {id: 'remaster', title: 'Remastered', sourcePath: '', availability: 'supported', familyId: 'remaster', manifestUrl: '/content/trains/remaster/manifest.json', remasterOfTrainIds: ['source']},
     {id: 'unrelated', title: 'Unrelated', sourcePath: '', availability: 'supported'},
-  ], launches: [{id: 'recommended', routeId: 'route', trainId: 'source', title: 'Recommended', description: 'Route details',
+  ], launches: [{id: 'recommended', routeId: 'route', routeFamilyId: 'route', trainId: 'source', trainFamilyId: 'source', title: 'Recommended', description: 'Route details',
     manifestUrl: '/content/routes/route/manifest.json', routeManifestUrl: '/content/routes/route/manifest.json', trainManifestUrl: '/content/trains/source/manifest.json', stops: ['First', 'Last']}],
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -36,8 +36,9 @@ it('does not infer compatibility from a shared family or replace an authored pai
   source.launches.push({...source.launches[0], id: 'authored-remaster', trainId: 'remaster'});
   expect(withCompatibleRemasteredTrains(source).launches.map(launch => launch.id)).toEqual(['recommended', 'authored-remaster']);
 });
-it('loads the sole A246 replacement on all retained routes and resolves old compatible links', async () => {
-  const source = JSON.parse(readFileSync('public/content/catalog.json', 'utf8')) as ContentLibrary;
+it('loads the published A246 replacement on retained routes', async () => {
+  const catalogBytes = readFileSync('public/content/catalog.json');
+  const source = JSON.parse(catalogBytes.toString()) as ContentLibrary;
   expect(source.trains.some(train=>['a246','train-island-line-a246'].includes(train.id))).toBe(false);
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal('fetch', async (url: string) => new Response(url === '/content/catalog.json' ? JSON.stringify(source) : readFileSync('public' + url)));
@@ -56,8 +57,7 @@ it('loads the sole A246 replacement on all retained routes and resolves old comp
     expect(session.service.serviceStops).toEqual(launch.scenarioOverride?.serviceStops??baseline.serviceStops);
     expect(session.train.definition.id).toBe('a246-remastered');
     expect(session.service.scenario.trainId).toBe('a246-remastered');
-    expect(session.deliveryManifest).toBeNull();
     expect(session.cabDeliveryManifest?.cab.resourceId).toBeTruthy();
-    expect(resolveLibraryLaunch(source,compatibleLaunchId(launch.routeId,launch.trainId)).id).toBe(launch.id);
+    expect(resolveLibraryLaunch(source,launch.id).id).toBe(launch.id);
   }
 }, 30000);

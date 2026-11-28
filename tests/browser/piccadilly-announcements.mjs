@@ -21,7 +21,7 @@ try{
     arrival=sim.drainEvents().find(e=>e.type==='arrivalCue'&&e.stationId==='knightsbridge');if(arrival)arrivalState=sim.state;
    }
    if(!arrival)throw Error('Replay did not produce Knightsbridge arrival');
-   const audio=new TrainAudio(loaded.train,s,loaded.manifest.presentation.assetSourcePrefix);await audio.start();
+   const audio=new TrainAudio(loaded.train,s);await audio.start();
    try{audio.update(arrivalState,[arrival]);audio.update(arrivalState,[arrival]);const resources=audio.resources();return {id,stop,decoded,arrival,ticks:sim.state.tick,positionMeters:sim.state.positionMeters,completedStopIds:sim.state.completedStopIds,playCount:resources.playCounts[resource.id],oneShots:resources.oneShots,audioErrors:resources.errors};}finally{audio.pause();}
   },{id:variant.id,resource:candidate.resource});
   await writeFile(out+'/'+variant.id+'.json',JSON.stringify(result,null,2));
