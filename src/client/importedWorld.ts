@@ -11,6 +11,7 @@ import {configureSceneryLightLayers, markSavedScenery} from './sceneryLighting';
 import {RuntimePerformance} from './runtimePerformance';
 import {cloneSceneryGlowMaterial, freezeSceneryPlacement} from './sceneryPlacement';
 import {loadGltfContainer} from './gltfLoader';
+import {createRouteEngine} from './routeEngine';
 import { Engine, Scene, SceneInstrumentation, FreeCamera, Vector3, Color3, Color4, HemisphericLight, TransformNode, PBRMaterial, Constants, AbstractMesh, MeshBuilder, Mesh, StandardMaterial, Texture, DirectionalLight, RawCubeTexture, InstancedMesh, Matrix } from '@babylonjs/core';
 import type { ImportedService } from '../content/imported';
 import type { TrackSample } from '../core/contracts';
@@ -21,7 +22,9 @@ export async function createImportedWorld(canvas: HTMLCanvasElement, service: Im
     yMeters: number;
     zMeters: number;
 }, cameraPitchRadians = .191986217719376, sourceBackground?: {repeatX: number; keepAspectRatio: boolean}, sceneryLighting?: "daylight", panelCab?: NormalizedCab, timings = new RuntimePerformance()) {
-    const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, disableWebGL2Support: false });
+    // Imported coordinates can be tens of kilometres from the origin. Keep CPU
+    // matrices precise and submit camera-relative transforms/lights to the GPU.
+    const engine = createRouteEngine(canvas);
     const scene = new Scene(engine);
     let instrumentation:SceneInstrumentation|null=null;
     scene.clearColor = new Color4(.015, .02, .025, 1);

@@ -16,6 +16,8 @@ It checks library selection, startup, traction/door interlock, movement, horn, c
 
 ## Reusable review tools
 
+`node --import tsx tests/browser/route-precision.mjs` runs an isolated real-WebGL regression against the actual route-engine factory. It compares near-origin rendering with identical frozen/instanced opaque surfaces and a spotlight at 68.7 km and 1,000 km, including 10 cm camera movement. Its legacy control records precision loss; the corrected path must match the reference within the saved pixel tolerances. It saves `test-results/route-precision-*/report.json`, closes its browser/server and removes its temporary harness. This checks coordinate precision, not arbitrary coplanar imported geometry or every route's visual acceptance.
+
 ```sh
 # Capture any retained service at matching distances. Output must be a fresh directory.
 BASE_URL=http://127.0.0.1:5173 node tools/ui/capture-route.mjs island-line-full-remastered-a246-remastered 317.5,700 reference-content/evidence/my-review
