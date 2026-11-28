@@ -12,6 +12,7 @@ import {createR2Client, S3Remote} from './s3Remote';
 import {assertRetainedFamilyVariants, mergeCatalog} from './publisherCatalog';
 import {applyLibraryMetadata} from '../content/libraryMetadata';
 import {applyFServiceSelection,pruneRetiredFOwner} from '../content/fServiceSelection';
+import {applyPiccadillyRouteSelection} from '../content/piccadillyRouteSelection';
 import {assertAppliedAnnouncementCorrections} from '../content/author-announcement-corrections';
 import {assertPiccadillyCardPublication} from '../content/piccadilly-card-announcements';
 import {contentTypeForPath as contentType} from '../../src/content/mediaTypes';
@@ -110,7 +111,7 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   if(!options.dryRun)assertFlacPublicationReviewed(path.resolve('content/audio-delivery-review.json'));
   const sourceBytes = readFileSync(path.join(options.publicRoot, 'content/catalog.json'));
-  const source = applyLibraryMetadata(applyFServiceSelection(JSON.parse(sourceBytes.toString()) as ContentLibrary));
+  const source = applyLibraryMetadata(applyPiccadillyRouteSelection(applyFServiceSelection(JSON.parse(sourceBytes.toString()) as ContentLibrary)));
   const selected = selection(source, options.selected, options.all);
   const masters = stage(options.publicRoot, source, selected);
   if(!options.dryRun)assertPiccadillyCardPublication(masters.root);
@@ -152,7 +153,7 @@ async function main() {
     if (before.bytes) writeFileSync(path.join(staged.root, 'remote-catalog-before.json'), before.bytes);
     const old = before.bytes ? JSON.parse(Buffer.from(before.bytes).toString()) as ContentLibrary : null;
     if (old && old.schemaVersion !== 1) throw Error('Remote catalog schema is unsupported.');
-    const target = applyFServiceSelection(mergeCatalog(old, selected, source, options.all));
+    const target = applyPiccadillyRouteSelection(applyFServiceSelection(mergeCatalog(old, selected, source, options.all)));
     const changed = selected.families.map(url => {
       const [, , kind, family] = url.split('/');
       const owner = JSON.parse(readFileSync(path.join(staged.root, url), 'utf8'));
@@ -160,7 +161,7 @@ async function main() {
     });
     assertRetainedFamilyVariants(target, changed);
     validatePreviews(target.routes.filter(item => changed.some(owner => owner.kind === 'routes' && owner.family === item.familyId)), staged.root);
-    target.packageVersions = {routes: {...(!options.all ? old?.packageVersions?.routes : {}), ...versions.routes}, trains: {...(!options.all ? old?.packageVersions?.trains : {}), ...versions.trains}};
+    target.packageVersions = {routes: {...(!options.all ? target.packageVersions?.routes : {}), ...versions.routes}, trains: {...(!options.all ? target.packageVersions?.trains : {}), ...versions.trains}};
     for (const launch of target.launches) {resolveLibraryLaunch(target, launch.id); if (!target.packageVersions.routes[launch.routeFamilyId!] || !target.packageVersions.trains[launch.trainFamilyId!]) throw Error(`Remote catalog lacks a package version for ${launch.id}`);}
     const next = json(target);
     writeFileSync(path.join(staged.root, 'catalog-next.json'), next);

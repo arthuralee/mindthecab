@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync,existsSync,readdirSync,rmSync} from 'node:fs'
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {applyFServiceSelection} from './fServiceSelection';
+import {applyPiccadillyRouteSelection} from './piccadillyRouteSelection';
 export const ISLAND_ROUTE_RETIREMENT={
  replacementId:'island-line-full-remastered',replacementLaunchId:'island-line-full-remastered-a246-remastered',
  sourceIds:['island-line','island-line-remastered','route-1d9108616e2c03da','island-line-full-remastered-fidelity-pilot','island-line-full-remastered-fidelity-pilot-showcase'],retiredFamilyId:'island-line',familyId:'island-line-remastered',
@@ -19,6 +20,7 @@ const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n');
 export function islandRetirementActive(catalog:ContentLibrary){return catalog.routes.some(r=>r.id===ISLAND_ROUTE_RETIREMENT.replacementId&&r.availability!=='unsupported')&&catalog.launches.some(l=>l.id===ISLAND_ROUTE_RETIREMENT.replacementLaunchId);}
 /** Source-only imports are untouched until the saved, playable replacement is present. */
 export function applyApprovedRouteRetirements(input:ContentLibrary):ContentLibrary{
+ input=applyPiccadillyRouteSelection(input);
  let next=input;
  if(islandRetirementActive(input)){
  const policy=ISLAND_ROUTE_RETIREMENT,retired=new Set(policy.sourceIds),oldPreview=input.routes.find(r=>r.id==='island-line-remastered')?.presentation?.previewImage;
