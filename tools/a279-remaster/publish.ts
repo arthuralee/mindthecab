@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Publish saved A279 bytes only. No authoring or creative generation occurs here. */
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,cpSync,existsSync,renameSync,rmSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,cpSync,existsSync,rmSync,readdirSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -37,12 +38,15 @@ export function publishA279(publicRoot=path.resolve('public'),saved=savedRoot,ac
  }
  const result={buildId:manifest.buildId,verification,pairings,reviewStatus:'awaiting-user-review',activated:false};
  if(!activate)return result;
- if(JSON.stringify(snapshot(publicRoot))!==JSON.stringify(before))throw Error('Live library changed; reconcile and verify again before activation');
- const backup=mkdtempSync(path.join(parent,'backup-')),destination=path.join(publicRoot,prefix),next=destination.replace(/\/$/,'')+'.next';
- cpSync(path.join(publicRoot,'content/catalog.json'),path.join(backup,'catalog.json'));if(existsSync(destination))cpSync(destination,path.join(backup,family),{recursive:true});
- if(existsSync(next))throw Error('Existing staged A279 activation');cpSync(path.join(saved,prefix),next,{recursive:true});
- try{if(existsSync(destination))rmSync(destination,{recursive:true});renameSync(next,destination);writeFileSync(path.join(publicRoot,'content/catalog.json'),json(catalog));}
- catch(error){rmSync(destination,{recursive:true,force:true});if(existsSync(path.join(backup,family)))cpSync(path.join(backup,family),destination,{recursive:true});cpSync(path.join(backup,'catalog.json'),path.join(publicRoot,'content/catalog.json'));throw error;}
+ const guard=()=>{if(JSON.stringify(snapshot(publicRoot))!==JSON.stringify(before))throw Error('Live library changed; reconcile and verify again before activation');};
+ guard();
+ const backup=mkdtempSync(path.join(parent,'backup-')),stage=path.join(backup,'stage');
+ cpSync(path.join(saved,prefix),path.join(stage,prefix),{recursive:true});
+ writeFileSync(path.join(stage,'content/catalog.json'),json(catalog));
+ try {
+  activateOwners({root:publicRoot,stage,backup,guard,changes:[{key:'trains/'+family,
+   operation:before[prefix+'manifest.json']?'replace':'add',backupName:family}]});
+ }finally{rmSync(stage,{recursive:true,force:true});}
  result.activated=true;writeFileSync(path.join(backup,'activation.json'),json({...result,before,backup}));return {...result,backup};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)console.log(JSON.stringify(publishA279(undefined,undefined,process.argv.includes('--activate')),null,2));

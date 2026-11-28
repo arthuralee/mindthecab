@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Publish authored catalog labels without rebuilding or uploading package assets. */
-import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,symlinkSync,renameSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,symlinkSync} from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -41,8 +42,11 @@ export function publishLocalMetadata(publicRoot:string,root:string,metadata?:Lib
  const snapshot=owners(),stage=path.join(root,'public');mkdirSync(path.join(stage,'content'),{recursive:true});
  for(const kind of ['routes','trains'])symlinkSync(path.join(publicRoot,'content',kind),path.join(stage,'content',kind));
  writeFileSync(path.join(stage,'content/catalog.json'),bytes);const verification=verifyCanonicalContent(stage);
- assert(readFileSync(file).equals(before),'Local catalog changed; reconcile before publication');assert.deepEqual(owners(),snapshot,'Local owners changed; reconcile before publication');
- const temporary=file+'.metadata.tmp';writeFileSync(temporary,bytes);renameSync(temporary,file);
+ const guard=()=>{
+  assert(readFileSync(file).equals(before),'Local catalog changed; reconcile before publication');
+  assert.deepEqual(owners(),snapshot,'Local owners changed; reconcile before publication');
+ };
+ activateOwners({root:publicRoot,stage,backup:path.join(root,'activation-backup'),guard,changes:[]});
  const report={beforeSha256:sha(before),catalogSha256:sha(bytes),ownerBytesUnchanged:true,verification};writeFileSync(path.join(root,'verification.json'),json(report));return report;
 }
 async function main() {

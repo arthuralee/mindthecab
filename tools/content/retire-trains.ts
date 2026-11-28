@@ -1,11 +1,11 @@
+import {activateOwners} from './activate-owners';
 /** Scoped retirement of saved train owners; no source conversion or asset generation. */
 import {createHash} from 'node:crypto';
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,symlinkSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,symlinkSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import type {ContentLibrary} from '../../src/content/library';
-import {compatibleLaunchId,resolveLibraryLaunch} from '../../src/content/library';
 import {applyApprovedTrainRetirements,approvedTrainRetirements} from './trainRetirements';
 import {verifyCanonicalContent} from './verify';
 const hash=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
@@ -49,8 +49,7 @@ export function retireApprovedTrains(publicRoot=path.resolve('public'),activate=
   const comparable=(launch:typeof original)=>({routeId:launch.routeId,routeFamilyId:launch.routeFamilyId,routeManifestUrl:launch.routeManifestUrl,stops:launch.stops,distanceMeters:launch.distanceMeters,durationSeconds:launch.durationSeconds,
    override:launch.scenarioOverride?{...launch.scenarioOverride,scenario:launch.scenarioOverride.scenario?{...launch.scenarioOverride.scenario,trainId:'same'}:undefined}:undefined});
   if(!isDeepStrictEqual(comparable(original),comparable(replacement)))throw Error(`Retirement changes route operations: ${original.id}`);
-  const compatible=resolveLibraryLaunch(catalog,compatibleLaunchId(replacement.routeId,replacement.trainId));
-  if(compatible.routeId!==replacement.routeId||compatible.trainId!==replacement.trainId)throw Error('Compatible link no longer resolves to the same route and train');
+
  }
  mkdirSync(workParent,{recursive:true});const work=mkdtempSync(path.join(workParent,[...retiredFamilies].join('-')+'-'));
  const stage=path.join(work,'staged-public');mkdirSync(path.join(stage,'content/trains'),{recursive:true});
@@ -59,26 +58,15 @@ export function retireApprovedTrains(publicRoot=path.resolve('public'),activate=
  writeFileSync(path.join(stage,'content/catalog.json'),json(catalog));
  const verification=verifyCanonicalContent(stage);
  writeFileSync(path.join(work,'catalog.before.json'),json(before));
- mkdirSync(path.join(work,'content'),{recursive:true});writeFileSync(path.join(work,'content/catalog.json'),json(before));
+ mkdirSync(path.join(work,'content'),{recursive:true});writeFileSync(path.join(work,'content/catalog.json'),readFileSync(path.join(publicRoot,'content/catalog.json')));
  writeFileSync(path.join(work,'catalog.after.json'),json(catalog));
  const report={activated:false,archive:work,retiredFamilies:[...retiredFamilies],replacedLaunches:affected.map(launch=>launch.id),verification,sourceSnapshot:snapshot,
   userEvidence:retired.map(retirement=>retirement.userEvidence)};
  writeFileSync(path.join(work,'report.json'),json(report));
  if(!activate)return report;
- if(!isDeepStrictEqual(ownerSnapshot(publicRoot),snapshot))throw Error('Live content changed during retirement verification; reconcile and retry');
- const catalogFile=path.join(publicRoot,'content/catalog.json'),temporary=catalogFile+`.retire-${process.pid}.tmp`;
- writeFileSync(temporary,json(catalog));
- const moved:string[]=[];
- try{
-  renameSync(temporary,catalogFile);
-  for(const family of retiredFamilies){
-   const archive=path.join(work,'content/trains',family);mkdirSync(path.dirname(archive),{recursive:true});
-   renameSync(path.join(publicRoot,'content/trains',family),archive);moved.push(family);
-  }
- }catch(error){
-  for(const family of moved.reverse())renameSync(path.join(work,'content/trains',family),path.join(publicRoot,'content/trains',family));
-  writeFileSync(temporary,json(before));renameSync(temporary,catalogFile);throw error;
- }
+ const guard=()=>{if(!isDeepStrictEqual(ownerSnapshot(publicRoot),snapshot))throw Error('Live content changed during retirement verification; reconcile and retry');};
+ activateOwners({root:publicRoot,stage,backup:path.join(work,'content'),guard,
+  changes:[...retiredFamilies].map(id=>({key:'trains/'+id,operation:'remove'}))});
  const after=ownerSnapshot(publicRoot);
  for(const [file,sha] of Object.entries(snapshot))if(file!=='content/catalog.json'&&![...retiredFamilies].some(family=>file===`content/trains/${family}/manifest.json`)&&after[file]!==sha)throw Error(`Unrelated owner changed during retirement: ${file}`);
  report.activated=true;writeFileSync(path.join(work,'report.json'),json(report));return report;

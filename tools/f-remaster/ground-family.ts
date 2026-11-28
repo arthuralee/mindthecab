@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Author once from the selected saved tile; stage saved outputs; activate the F owner only. */
-import {readFileSync,writeFileSync,mkdirSync,existsSync,cpSync,symlinkSync,readdirSync,renameSync,constants} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,cpSync,symlinkSync,readdirSync,constants} from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {sharp} from './surfaces';
@@ -39,6 +40,8 @@ if(command==='author'){
  const result=applySavedGround(stage,candidate,F_SERVICE_SELECTION.retainedSourceIds.map(id=>id+'-remastered')),pruning=pruneRetiredFOwner(stage,JSON.parse(catalogBytes.toString()));writeFileSync(path.join(work,'staging.json'),json({candidate,stage,publicRoot:live,manifestSha256:sha(manifestBytes),catalogSha256:sha(catalogBytes),...result,pruning,buildId:pruning?.buildId??result.buildId}));console.log(JSON.stringify({result,pruning}));
 }else if(command==='activate'){
  const work=candidate,record=JSON.parse(readFileSync(path.join(work,'staging.json'),'utf8')),guard=()=>{assert.equal(sha(readLive(prefix+'manifest.json')),record.manifestSha256,'Live F owner changed; restage');assert.equal(sha(readLive('content/catalog.json')),record.catalogSha256,'Live catalog changed; restage');};guard();
- const verification=verifyCanonicalContent(record.stage);guard();const backup=path.join(work,'previous-owner');assert(!existsSync(backup));renameSync(path.join(live,prefix),backup);try{renameSync(path.join(record.stage,prefix),path.join(live,prefix));}catch(e){renameSync(backup,path.join(live,prefix));throw e;}
+ const verification=verifyCanonicalContent(record.stage),backup=path.join(work,'previous-owner');
+ activateOwners({root:live,stage:record.stage,backup:work,guard,catalog:false,
+  changes:[{key:'routes/'+family,operation:'replace',backupName:'previous-owner'}]});
  writeFileSync(path.join(work,'activation.json'),json({status:'active-awaiting-broader-user-review',buildId:record.buildId,verification,backup,catalogChanged:false,note:'Stage is partial after activation. Backup contains only the previous F remastered owner.'}));console.log(JSON.stringify(verification));
 }else throw Error('Use author <fresh-candidate>, stage <saved-candidate> <fresh-work>, or activate <work>');

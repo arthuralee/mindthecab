@@ -1,5 +1,6 @@
+import {activateOwners} from './activate-owners';
 /** Family-scoped publication with immutable input checks and a recoverable backup. */
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,cpSync,symlinkSync,renameSync,rmSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,cpSync,symlinkSync,rmSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -24,9 +25,10 @@ export function stagePiccadillyAnnouncements(root=path.resolve('public'),candida
  for(const kind of ['routes','trains']){mkdirSync(path.join(stage,'content',kind),{recursive:true});for(const id of readdirSync(path.join(root,'content',kind))){if(kind==='routes'&&id==='piccadilly-line')continue;symlinkSync(path.join(root,'content',kind,id),path.join(stage,'content',kind,id));}}
  const verification=verifyCanonicalContent(stage),report={work,stage,sourceSnapshot:before,repairs,verification,activated:false};writeFileSync(path.join(work,'stage.json'),json(report));
  return {...report,activate(){
-  if(!isDeepStrictEqual(snapshot(),before))throw Error('Live library changed during announcement verification; restage');
-  const target=path.join(root,owner),backup=path.join(work,'previous-piccadilly-line'),catalogFile=path.join(root,'content/catalog.json'),temp=path.join(root,'content/catalog.piccadilly-audio.tmp');writeFileSync(path.join(work,'previous-catalog.json'),originalCatalog);renameSync(target,backup);let installed=false;
-  try{renameSync(path.join(stage,owner),target);installed=true;writeFileSync(temp,readFileSync(path.join(stage,'content/catalog.json')));renameSync(temp,catalogFile);}catch(error){if(installed)rmSync(target,{recursive:true});renameSync(backup,target);writeFileSync(catalogFile,originalCatalog);rmSync(temp,{force:true});throw error;}
+  const guard=()=>{if(!isDeepStrictEqual(snapshot(),before))throw Error('Live library changed during announcement verification; restage');};
+  writeFileSync(path.join(work,'previous-catalog.json'),originalCatalog);
+  activateOwners({root,stage,backup:work,guard,
+   changes:[{key:'routes/piccadilly-line',operation:'replace',backupName:'previous-piccadilly-line'}]});
   report.activated=true;writeFileSync(path.join(work,'activation.json'),json(report));return report;
  }};
 }

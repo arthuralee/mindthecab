@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Package saved photographic artwork into the existing sibling family; never generate art. */
-import{readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,symlinkSync,renameSync,cpSync,existsSync,rmSync,statSync}from'node:fs';
+import{readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,symlinkSync,cpSync,existsSync,rmSync,statSync}from'node:fs';
 import path from'node:path';import{isDeepStrictEqual}from'node:util';import{pathToFileURL}from'node:url';
 import{sha256,localRead,pinIndex,pinnedRead,savedName}from'../content/saved-inputs';
 import{extendSourcePanel,PHOTO_EXTENSION}from'./photo-art';
@@ -90,10 +91,11 @@ export function stageR46Photo(publicRoot=path.resolve('public'),directory=photoC
  writeFileSync(path.join(stage,prefix,'manifest.json'),json(built.manifest));writeFileSync(path.join(stage,'content/catalog.json'),json(built.catalog));
  const verification=verifyCanonicalContent(stage),report={...built.report,work,stage,sourceSnapshot,verification,activated:false};writeFileSync(path.join(work,'stage.json'),json(report));
  return{...report,activate(){
-  if(!isDeepStrictEqual(snapshot(),sourceSnapshot))throw Error('Live library changed during photo review; restage and review again');
-  const owner=path.join(publicRoot,prefix),backup=path.join(work,'previous-r46-remastered'),catalogFile=path.join(publicRoot,'content/catalog.json'),catalogBefore=readFileSync(catalogFile);writeFileSync(path.join(work,'catalog.before.json'),catalogBefore);
-  if(existsSync(owner))renameSync(owner,backup);let installed=false;
-  try{renameSync(path.join(stage,prefix),owner);installed=true;const temp=catalogFile+'.r46-photo.tmp';writeFileSync(temp,json(built.catalog));renameSync(temp,catalogFile);}catch(error){if(installed)rmSync(owner,{recursive:true});if(existsSync(backup))renameSync(backup,owner);writeFileSync(catalogFile,catalogBefore);throw error;}
+  const guard=()=>{if(!isDeepStrictEqual(snapshot(),sourceSnapshot))throw Error('Live library changed during photo review; restage and review again');};
+  writeFileSync(path.join(work,'catalog.before.json'),readFileSync(path.join(publicRoot,'content/catalog.json')));
+  activateOwners({root:publicRoot,stage,backup:work,guard,changes:[{
+   key:'trains/'+FAMILY,operation:sourceSnapshot[prefix+'manifest.json']?'replace':'add',backupName:'previous-r46-remastered',
+  }]});
   report.activated=true;writeFileSync(path.join(work,'activation.json'),json(report));return report;
  }};
 }

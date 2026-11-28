@@ -1,5 +1,6 @@
+import {activateOwners} from './activate-owners';
 /** Archive, stage and activate the approved F package selection without rebuilding content. */
-import {cpSync,constants,existsSync,mkdirSync,readFileSync,readdirSync,renameSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {cpSync,constants,existsSync,mkdirSync,readFileSync,readdirSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -25,16 +26,18 @@ export function stageFPackagePruning(publicRoot:string,workRoot:string){
 }
 export function activateFPackagePruning(workRoot:string){
  const record=JSON.parse(readFileSync(path.join(workRoot,'staging.json'),'utf8')),{publicRoot,stage}=record;
- assert.equal(sha(readFileSync(path.join(publicRoot,'content/catalog.json'))),record.catalogSha256,'Catalog changed; restage');assert.deepEqual(snapshot(publicRoot),record.owners,'Owners changed; restage');
- const verification=verifyCanonicalContent(stage),manifest=readFileSync(path.join(stage,owner,'manifest.json'));
- assert.equal(sha(manifest),record.pruning.manifestSha256,'Pruned stage changed');
- const catalogFile=path.join(publicRoot,'content/catalog.json'),oldCatalog=readFileSync(catalogFile),nextCatalog=readFileSync(path.join(stage,'content/catalog.json'));
- assert.equal(sha(nextCatalog),record.nextCatalogSha256??record.catalogSha256,'Staged catalog changed');
- assert.deepEqual(snapshot(publicRoot),record.owners,'Owners changed during verification');assert.equal(sha(readFileSync(catalogFile)),record.catalogSha256,'Catalog changed during verification');
- const displaced=path.join(workRoot,'displaced-owner');renameSync(path.join(publicRoot,owner),displaced);let installed=false;
- try{renameSync(path.join(stage,owner),path.join(publicRoot,owner));installed=true;if(!oldCatalog.equals(nextCatalog)){const temporary=catalogFile+'.f-content.tmp';writeFileSync(temporary,nextCatalog);renameSync(temporary,catalogFile);}}
- catch(error){if(installed)rmSync(path.join(publicRoot,owner),{recursive:true});renameSync(displaced,path.join(publicRoot,owner));writeFileSync(catalogFile,oldCatalog);throw error;}
- // Exact old owner already saved under original-public; discard only this duplicate.
- rmSync(displaced,{recursive:true});const result={...record,verification,activated:true};writeFileSync(path.join(workRoot,'activation.json'),json(result));return result;
+ const guard=()=>{
+  assert.equal(sha(readFileSync(path.join(publicRoot,'content/catalog.json'))),record.catalogSha256,'Catalog changed; restage');
+  assert.deepEqual(snapshot(publicRoot),record.owners,'Owners changed; restage');
+  assert.equal(sha(readFileSync(path.join(stage,owner,'manifest.json'))),record.pruning.manifestSha256,'Pruned stage changed');
+  assert.equal(sha(readFileSync(path.join(stage,'content/catalog.json'))),record.nextCatalogSha256??record.catalogSha256,'Staged catalog changed');
+ };
+ guard();
+ const verification=verifyCanonicalContent(stage),backup=path.join(workRoot,'activation-backup');
+ activateOwners({root:publicRoot,stage,backup,guard,catalog:record.nextCatalogSha256!==record.catalogSha256,
+  changes:[{key:'routes/nyc-f-remastered',operation:'replace'}]});
+ // The exact prior owner is also retained in the original-public archive.
+ rmSync(backup,{recursive:true});
+ const result={...record,verification,activated:true};writeFileSync(path.join(workRoot,'activation.json'),json(result));return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const[command,first,second]=process.argv.slice(2);if(command==='stage'&&first&&second)console.log(JSON.stringify(stageFPackagePruning(path.resolve(first),path.resolve(second))));else if(command==='activate'&&first&&!second)console.log(JSON.stringify(activateFPackagePruning(path.resolve(first))));else throw Error('Use stage <public-root> <fresh-private-work-root> or activate <private-work-root>');}

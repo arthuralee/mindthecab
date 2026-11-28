@@ -1,6 +1,7 @@
+import {activateOwners} from './activate-owners';
 /** Source-bound saved geometry recovery. Never reimports materials or generates artwork. */
 import assert from 'node:assert/strict';
-import {cpSync,existsSync,mkdirSync,readFileSync,realpathSync,renameSync,symlinkSync,writeFileSync} from 'node:fs';
+import {cpSync,existsSync,mkdirSync,readFileSync,realpathSync,symlinkSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseB3dRecovering} from '../../src/import/b3d';
@@ -134,10 +135,11 @@ export function activateCrossedQuads(work:string){
   for(const source of r.sources)assert.equal(sha256(localRead(r.library,source.sourcePath)),source.sha256,'Source changed; restage');
   for(const o of r.owners){const name=`content/${o.kind}/${o.id}/manifest.json`;savedName(name);assert.equal(sha256(localRead(r.root,name)),o.beforeManifestSha256,'Owner changed; restage');assert.equal(sha256(localRead(r.stage,name)),o.afterManifestSha256,'Staged owner changed');}
  };
- guard();verifyCanonicalContent(r.root);const verification=verifyCanonicalContent(r.stage);guard();const backup=path.join(work,'original-public'),moved:any[]=[];
- mkdirSync(path.join(backup,'content'),{recursive:true});writeFileSync(path.join(backup,'content/catalog.json'),localRead(r.root,'content/catalog.json'));
- try{for(const o of r.owners){const name=`content/${o.kind}/${o.id}`,saved=path.join(backup,name);mkdirSync(path.dirname(saved),{recursive:true});renameSync(path.join(r.root,name),saved);moved.push(o);renameSync(path.join(r.stage,name),path.join(r.root,name));}}
- catch(error){for(const o of moved.reverse()){const name=`content/${o.kind}/${o.id}`;if(existsSync(path.join(r.root,name)))renameSync(path.join(r.root,name),path.join(work,'failed-'+o.kind+'-'+o.id));renameSync(path.join(backup,name),path.join(r.root,name));}throw error;}
+ guard();
+ verifyCanonicalContent(r.root);
+ const verification=verifyCanonicalContent(r.stage),backup=path.join(work,'original-public');
+ activateOwners({root:r.root,stage:r.stage,backup:path.join(backup,'content'),guard,catalog:false,
+  changes:r.owners.map((owner:{kind:string;id:string})=>({key:owner.kind+'/'+owner.id,operation:'replace'}))});
  const result={status:'geometry-repaired-awaiting-visual-review',backup,verification,owners:r.owners.map((o:any)=>({kind:o.kind,id:o.id,quads:o.changes.reduce((s:number,c:any)=>s+c.quads,0)}))};writeFileSync(path.join(work,'activation.json'),json(result));return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const[command,a,b,c]=process.argv.slice(2),ownerIndex=process.argv.indexOf('--owners'),selectedOwners=ownerIndex>=0?process.argv[ownerIndex+1]?.split(','):undefined;if(ownerIndex>=0&&!selectedOwners)throw Error('Missing --owners list');if(command==='audit'&&a&&b&&c){assert(!existsSync(c),'Use a fresh report');mkdirSync(path.dirname(c),{recursive:true});const report=auditCrossedQuads(a,b,selectedOwners);writeFileSync(c,json(report));console.log(JSON.stringify({report:c,owners:report.owners.map(o=>({id:o.id,meshes:o.changes.length,quads:o.changes.reduce((s,c)=>s+c.quads,0)})),skipped:report.skipped.length}));}else if(command==='stage'&&a&&b&&c)console.log(JSON.stringify(stageCrossedQuads(a,b,c,selectedOwners)));else if(command==='activate'&&a)console.log(JSON.stringify(activateCrossedQuads(a)));else throw Error('Use audit <public-root> <source-library> <fresh-report> | stage <public-root> <source-library> <fresh-work> | activate <work>');}

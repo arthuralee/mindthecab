@@ -1,5 +1,6 @@
+import {activateOwners} from './activate-owners';
 /** Restore complete source recordings from pinned saved decodes, preserving asset IDs and sound roles. */
-import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync,symlinkSync,cpSync,renameSync,unlinkSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync,symlinkSync,cpSync,unlinkSync} from 'node:fs';
 import path from 'node:path';import {pathToFileURL}from'node:url';import assert from'node:assert/strict';
 import{sha256,localRead}from'./saved-inputs';import{sourceMediaRecoveries,recoveredSourceMedia}from'../bulk/source-media-recoveries';import{verifyCanonicalContent}from'./verify';
 const json=(v:unknown)=>Buffer.from(JSON.stringify(v,null,2)+'\n'),parse=(f:string)=>JSON.parse(readFileSync(f,'utf8'));
@@ -37,8 +38,10 @@ export function stageTrainAudio(root:string,work:string,families:string[]){
 }
 export function activateTrainAudio(work:string){
  work=path.resolve(work);const r=parse(path.join(work,'staging.json'));const guard=()=>{assert.equal(sha256(readFileSync(path.join(r.root,'content/catalog.json'))),r.catalogSha256,'Catalog changed; restage');for(const f of Object.keys(r.snapshots)){assert.equal(sha256(readFileSync(path.join(r.root,'content/trains',f,'manifest.json'))),r.snapshots[f],'Live train changed');assert.equal(sha256(readFileSync(path.join(r.stage,'content/trains',f,'manifest.json'))),r.stagedSnapshots[f],'Staged train changed');}};
- guard();const verification=verifyCanonicalContent(r.stage),backup=path.join(work,'original-public/content/trains');mkdirSync(backup,{recursive:true});guard();const moved:string[]=[];
- try{for(const f of Object.keys(r.snapshots)){const target=path.join(r.root,'content/trains',f);renameSync(target,path.join(backup,f));moved.push(f);renameSync(path.join(r.stage,'content/trains',f),target);}}catch(e){for(const f of moved.reverse()){const target=path.join(r.root,'content/trains',f);if(existsSync(target))renameSync(target,path.join(work,'failed-'+f));renameSync(path.join(backup,f),target);}throw e;}
+ guard();
+ const verification=verifyCanonicalContent(r.stage),backup=path.join(work,'original-public/content/trains');
+ activateOwners({root:r.root,stage:r.stage,backup:path.dirname(backup),guard,catalog:false,
+  changes:Object.keys(r.snapshots).map(id=>({key:'trains/'+id,operation:'replace'}))});
  const result={status:'source-audio-restored-awaiting-listening-review',backup,changes:r.changes,verification};writeFileSync(path.join(work,'activation.json'),json(result));return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const[cmd,a,b,...families]=process.argv.slice(2);if(cmd==='stage')console.log(JSON.stringify(stageTrainAudio(a,b,families)));else if(cmd==='activate')console.log(JSON.stringify(activateTrainAudio(a)));else throw Error('Use stage <public-root> <fresh-work> <family>... | activate <work>');}

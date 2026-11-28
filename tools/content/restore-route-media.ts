@@ -1,5 +1,6 @@
+import {activateOwners} from './activate-owners';
 /** Restore only missing, source-anchored cues/markers from an explicitly selected saved conversion. */
-import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,symlinkSync,cpSync,renameSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,symlinkSync,cpSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -61,8 +62,10 @@ export function stageRouteMedia(root:string,converted:string,library:string,plan
 export function activateRouteMedia(work:string){
  work=path.resolve(work);const r=parse(path.join(work,'staging.json'));
  const guard=()=>{assert.equal(sha256(readFileSync(path.join(r.root,'content/catalog.json'))),r.catalogSha256,'Catalog changed; restage');assert.equal(sha256(readFileSync(r.planFile)),r.planSha256);for(const family of Object.keys(r.snapshots)){assert.equal(sha256(readFileSync(path.join(r.root,`content/routes/${family}/manifest.json`))),r.snapshots[family],'Live route changed');assert.equal(sha256(readFileSync(path.join(r.stage,`content/routes/${family}/manifest.json`))),r.stagedSnapshots[family],'Stage changed');}};
- guard();const verification=verifyCanonicalContent(r.stage),backup=path.join(work,'original-public/content/routes');mkdirSync(backup,{recursive:true});guard();const moved:string[]=[];
- try{for(const family of Object.keys(r.snapshots)){const target=path.join(r.root,'content/routes',family);renameSync(target,path.join(backup,family));moved.push(family);renameSync(path.join(r.stage,'content/routes',family),target);}}catch(e){for(const family of moved.reverse()){const target=path.join(r.root,'content/routes',family);if(existsSync(target))renameSync(target,path.join(work,'failed-'+family));renameSync(path.join(backup,family),target);}throw e;}
+ guard();
+ const verification=verifyCanonicalContent(r.stage),backup=path.join(work,'original-public/content/routes');
+ activateOwners({root:r.root,stage:r.stage,backup:path.dirname(backup),guard,catalog:false,
+  changes:Object.keys(r.snapshots).map(id=>({key:'routes/'+id,operation:'replace'}))});
  const result={status:'source-media-restored-awaiting-listening-review',backup,verification,changes:r.changes};writeFileSync(path.join(work,'activation.json'),json(result));return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [cmd,a,b,c,d,e]=process.argv.slice(2);if(cmd==='stage')console.log(JSON.stringify(stageRouteMedia(a,b,c,d,e)));else if(cmd==='activate')console.log(JSON.stringify(activateRouteMedia(a)));else throw Error('Use stage <public-root> <saved-conversion> <source-library> <pinned-plan> <fresh-work> | activate <work>');}

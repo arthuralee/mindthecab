@@ -1,3 +1,4 @@
+import {librarySnapshot} from './activate-owners';
 import {standardizeIslandOwners} from '../remaster/standardize';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -80,6 +81,7 @@ export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceC
   const note=`# ${id}\n\nThis package is a distinct sibling of its original. Packaging copies saved assets and does not generate or approve artwork.\n\n## Source and scope\n\nOriginal sibling ID: ${sibling}\nOriginal package: ${originalManifestUrl??'not published'}\nOriginal build: ${originalBuild}\nOriginal manifest SHA-256: ${originalHash}\n\nSaved candidate migration input: ${facts.sourceManifest}\nSaved candidate build: ${facts.sourceBuildId}\n\n${scope}\n\n${facts.description}\n\n## Review status\n\n${facts.notes}\n\nPreserve candidate status and existing approval evidence; successful hash checks do not establish visual approval. Saved delivery provenance and approval records remain authoritative.\n\n## Future work\n\nReview matching cab viewpoints and motion through the changed ranges before further authoring. Preserve source geometry, railway identity, original handling and recordings. Extend saved assets only after the requested review. Repackage deterministically after edits; do not regenerate saved art during normal packaging.\n`;
   addOwnedFile(manifestUrl,'REMASTER.md',Buffer.from(note));
  }
+ const before=librarySnapshot(finalRoot);
  const destinationCatalog=path.join(finalRoot,'content/catalog.json');
  if(existsSync(destinationCatalog)){
   const previous=JSON.parse(readFileSync(destinationCatalog,'utf8')) as ContentLibrary;
@@ -90,7 +92,7 @@ export function migrateCurrentContent(publicRoot=path.resolve('public'), sourceC
  mkdirSync(path.join(destinationRoot,'content'),{recursive:true});writeFileSync(path.join(destinationRoot,'content/catalog.json'),JSON.stringify(catalog,null,2)+'\n');
  if(options.prepareOwners)options.prepareOwners(destinationRoot);
  else if(existsSync(path.join(destinationRoot,'content/routes/island-line-remastered/manifest.json'))&&existsSync(path.join(destinationRoot,'content/trains/a246-remastered/manifest.json')))standardizeIslandOwners(destinationRoot);
- publishFamilyOverlay(finalRoot,destinationRoot,catalog);
+ publishFamilyOverlay(finalRoot,destinationRoot,catalog,{before});
  return JSON.parse(readFileSync(path.join(finalRoot,'content/catalog.json'),'utf8')) as ContentLibrary;
  } finally {rmSync(scratch,{recursive:true,force:true});}
 }

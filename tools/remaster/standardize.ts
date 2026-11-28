@@ -1,9 +1,11 @@
+import {activateOwners} from '../content/activate-owners';
+import {bindTrainSoundAssets} from '../content/train-sound-bindings';
 import {validateSavedCabControls} from '../../src/client/savedCabControls';
 import {clipSourceMesh} from './clipMesh';
 import {Matrix,Vector3} from '@babylonjs/core/Maths/math.vector';
 import {sourcePlacementMatrix} from './islandSource';
 import {sampleImportedTrack} from '../../src/import/track';
-import {readFileSync,writeFileSync,mkdirSync,existsSync,cpSync,renameSync,rmSync,readdirSync,symlinkSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,cpSync,rmSync,readdirSync,symlinkSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -84,6 +86,7 @@ export function standardizeIslandOwners(root:string){
   const old=asset.url;let target=prepared.get(old);if(!target){const input=readFileSync(path.join(root,old)),bytes=prepareLoopWav(input);target=train.put('loop.wav',bytes);prepared.set(old,target);report.loops.push({assetId:asset.id,inputSha256:sha(input),outputSha256:sha(bytes),inputBytes:input.length,outputBytes:bytes.length});}
   asset.url=target;asset.bytes=readFileSync(path.join(root,target)).length;
  }
+ definition.sounds=bindTrainSoundAssets(definition.sounds,train.variant.assets,train.variant.presentation?.assetSourcePrefix??train.manifest.presentation?.assetSourcePrefix);
  train.update(train.variant.trainUrl,definition);
  train.note('Source configuration IDs remain a246 and train-island-line-a246; inherited route compatibility is retained. The former browser 4 ms loop overlap is saved into motor/running/equipment WAV assets as float PCM; one-shot recordings are retained. Output gain 0.6 is explicit train data. Cab needles, handle detents, indicator materials and viewport framing are explicit shared cab controls; no cab selection enables environmental audio or runtime sample processing. Source handling is unchanged. Existing candidate status and outstanding human listening/visual acceptance remain unchanged.');
  route.finish();train.finish();report.chunks=ordered.length;report.platformDoors=service.platformDoors.length;
@@ -104,11 +107,11 @@ export function migrateInstalledIsland(publicRoot=path.resolve('public'),workRoo
  for(const plural of ['routes','trains'])for(const id of readdirSync(path.join(publicRoot,'content',plural))){if(affected.includes(plural+'/'+id))continue;const target=path.join(stage,'content',plural,id);if(!existsSync(target))symlinkSync(path.join(publicRoot,'content',plural,id),target);}
  writeFileSync(path.join(stage,'content/catalog.json'),catalog);
  report.verification=verifyCanonicalContent(stage);
- if(!readFileSync(path.join(publicRoot,'content/catalog.json')).equals(catalog)||[...original].some(([owner,bytes])=>!readFileSync(path.join(publicRoot,'content',owner,'manifest.json')).equals(bytes)))throw Error('Live owners/catalog changed during migration; reconcile and retry in a new work directory');
- mkdirSync(snapshot,{recursive:true});
- const activated:string[]=[];
- try{for(const owner of affected){const destination=path.join(publicRoot,'content',owner),backup=path.join(snapshot,owner);mkdirSync(path.dirname(backup),{recursive:true});renameSync(destination,backup);try{renameSync(path.join(stage,'content',owner),destination);}catch(error){renameSync(backup,destination);throw error;}activated.push(owner);}}
- catch(error){for(const owner of activated.reverse()){rmSync(path.join(publicRoot,'content',owner),{recursive:true});renameSync(path.join(snapshot,owner),path.join(publicRoot,'content',owner));}throw error;}
+ const guard=()=>{
+  if(!readFileSync(path.join(publicRoot,'content/catalog.json')).equals(catalog)||[...original].some(([owner,bytes])=>!readFileSync(path.join(publicRoot,'content',owner,'manifest.json')).equals(bytes)))throw Error('Live owners/catalog changed during migration; reconcile and retry in a new work directory');
+ };
+ activateOwners({root:publicRoot,stage,backup:snapshot,guard,catalog:false,
+  changes:affected.map(key=>({key,operation:'replace'}))});
  report.activated=true;report.snapshot=snapshot;report.catalogSha256=sha(catalog);writeFileSync(path.join(workRoot,'activation.json'),json(report));return report;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)console.log(JSON.stringify(migrateInstalledIsland(process.argv[2]?path.resolve(process.argv[2]):undefined,process.argv[3]?path.resolve(process.argv[3]):undefined),null,2));

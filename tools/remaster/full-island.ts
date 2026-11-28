@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Route-only saved-content publication. Never imports BVE, authors images or touches train owners. */
-import {readFileSync,writeFileSync,mkdirSync,cpSync,readdirSync,existsSync,renameSync,rmSync,symlinkSync,mkdtempSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,cpSync,readdirSync,existsSync,rmSync,symlinkSync,mkdtempSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -136,15 +137,14 @@ export function stageFullIsland(publicRoot:string,candidate:string,workRoot:stri
 export function activateFullIsland(publicRoot:string,workRoot:string){
  const report=parse(workRoot,'stage.json'),stage=report.stage,snapshot=path.join(workRoot,'snapshot');
  if(existsSync(snapshot))throw Error('Existing snapshot retained; prepare a fresh stage for another activation');
- if(sha256(read(publicRoot,'content/catalog.json'))!==report.catalogSha256||sha256(read(report.sourcePublicRoot??publicRoot,report.sourceManifestUrl))!==report.sourceManifestSha256||sha256(read(publicRoot,prefix+'manifest.json'))!==report.targetManifestSha256)throw Error('Live source, remaster or catalog changed; reconcile into a fresh stage');
- if(sha256(read(report.candidate,'approval.json'))!==report.candidateApprovalSha256)throw Error('Candidate review metadata changed; restage');
+ const guard=()=>{
+  if(sha256(read(publicRoot,'content/catalog.json'))!==report.catalogSha256||sha256(read(report.sourcePublicRoot??publicRoot,report.sourceManifestUrl))!==report.sourceManifestSha256||sha256(read(publicRoot,prefix+'manifest.json'))!==report.targetManifestSha256)throw Error('Live source, remaster or catalog changed; reconcile into a fresh stage');
+  if(sha256(read(report.candidate,'approval.json'))!==report.candidateApprovalSha256)throw Error('Candidate review metadata changed; restage');
+ };
+ guard();
  const verification=verifyCanonicalContent(stage);
- // Recheck immediately before the scoped switch, after full hash verification.
- if(sha256(read(publicRoot,'content/catalog.json'))!==report.catalogSha256||sha256(read(report.sourcePublicRoot??publicRoot,report.sourceManifestUrl))!==report.sourceManifestSha256||sha256(read(publicRoot,prefix+'manifest.json'))!==report.targetManifestSha256)throw Error('Live content changed during verification; restage');
- mkdirSync(snapshot,{recursive:true});cpSync(path.join(publicRoot,'content/catalog.json'),path.join(snapshot,'catalog.json'));
- const target=path.join(publicRoot,prefix),backup=path.join(snapshot,family);renameSync(target,backup);
- try{renameSync(path.join(stage,prefix),target);const temp=path.join(publicRoot,'content/catalog.json.island-full.tmp');cpSync(path.join(stage,'content/catalog.json'),temp);renameSync(temp,path.join(publicRoot,'content/catalog.json'));}
- catch(error){rmSync(target,{recursive:true,force:true});renameSync(backup,target);cpSync(path.join(snapshot,'catalog.json'),path.join(publicRoot,'content/catalog.json'));throw error;}
+ activateOwners({root:publicRoot,stage,backup:snapshot,guard,
+  changes:[{key:'routes/'+family,operation:'replace',backupName:family}]});
  const activated={...report,verification,activated:true,snapshot};writeFileSync(path.join(workRoot,'activation.json'),json(activated));return activated;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){

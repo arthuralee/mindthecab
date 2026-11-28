@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Apply a saved source-bound cab-lighting profile; no runtime or source import changes. */
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,cpSync,existsSync,renameSync,rmSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,cpSync,existsSync,rmSync} from 'node:fs';
 import path from 'node:path';import {createHash} from 'node:crypto';import {isDeepStrictEqual} from 'node:util';import {pathToFileURL} from 'node:url';
 import {validateBrightnessEvents,type BrightnessEvent} from '../../src/content/brightness';
 import {liveSnapshot} from './publish';import {verifyCanonicalContent} from '../content/verify';
@@ -42,9 +43,10 @@ export function stageC341Brightness(root=path.resolve('public')){
  delete old.brightnessEvents;delete next.brightnessEvents;delete old.report;delete next.report;if(!isDeepStrictEqual(old,next))throw Error('Lighting changed source operations or assets');
  const verification=verifyCanonicalContent(stage);writeFileSync(path.join(stage,'content/catalog.json'),catalogBytes);
  return {work,stage,family,snapshot,repairs,verification,activate(){
-  if(!isDeepStrictEqual(liveSnapshot(root),snapshot))throw Error('Live content changed; restage C341 lighting');
-  const backup=path.join(work,'previous-owner'),destination=path.join(root,'content/routes',family);renameSync(destination,backup);
-  try{renameSync(path.join(stage,'content/routes',family),destination);}catch(error){renameSync(backup,destination);throw error;}
+  const guard=()=>{if(!isDeepStrictEqual(liveSnapshot(root),snapshot))throw Error('Live content changed; restage C341 lighting');};
+  const backup=path.join(work,'previous-owner');
+  activateOwners({root,stage,backup:work,guard,catalog:false,
+   changes:[{key:'routes/'+family,operation:'replace',backupName:'previous-owner'}]});
   const report={work,backup,family,repairs,verification,snapshot,activated:true};writeFileSync(path.join(work,'activation.json'),json(report));return report;
  }};
 }

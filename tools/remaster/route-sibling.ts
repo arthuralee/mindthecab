@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Stage and activate a saved, self-contained sibling route family. Never authors assets. */
-import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,symlinkSync,renameSync,cpSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,symlinkSync,cpSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -118,19 +119,13 @@ export function activateRouteSibling(work:string){
    assert.equal(sha256(readFileSync(path.join(publicRoot,'content/routes',family,'manifest.json'))),digest,'Retired family changed; restage');
   }
  };
- guard();const verification=verifyCanonicalContent(stage),backup=path.join(work,'original-public/content');mkdirSync(path.join(backup,'routes'),{recursive:true});
- cpSync(path.join(publicRoot,'content/catalog.json'),path.join(backup,'catalog.json'));
- guard();const target=path.dirname(path.join(publicRoot,r.targetUrl)),old=path.join(backup,'routes',r.targetFamily),saved=existsSync(target);
- if(saved)renameSync(target,old);
- const moved:string[]=[];
- try{
-  renameSync(path.dirname(path.join(stage,r.targetUrl)),target);
-  for(const family of Object.keys(archivedFamilies)){
-   renameSync(path.join(publicRoot,'content/routes',family),path.join(backup,'routes',family));
-   moved.push(family);
-  }
-  const temp=path.join(publicRoot,'content/catalog.json.route-sibling.tmp');writeFileSync(temp,readFileSync(path.join(stage,'content/catalog.json')));renameSync(temp,path.join(publicRoot,'content/catalog.json'));
- }catch(error){for(const family of moved.reverse())renameSync(path.join(backup,'routes',family),path.join(publicRoot,'content/routes',family));if(existsSync(target))renameSync(target,path.join(work,'failed-target'));if(saved)renameSync(old,target);throw error;}
+ guard();
+ const verification=verifyCanonicalContent(stage),backup=path.join(work,'original-public/content');
+ const moved=Object.keys(archivedFamilies);
+ activateOwners({root:publicRoot,stage,backup,guard,changes:[
+  {key:'routes/'+r.targetFamily,operation:r.targetManifestSha256?'replace':'add'},
+  ...moved.map(family=>({key:'routes/'+family,operation:'remove' as const})),
+ ]});
  const result={status:'active-awaiting-user-visual-review',verification,backup,sourceFamily:r.sourceFamily,targetFamily:r.targetFamily,archivedFamilies:moved};writeFileSync(path.join(work,'activation.json'),json(result));return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [cmd,a,b,c]=process.argv.slice(2);if(cmd==='stage'&&a&&b)console.log(JSON.stringify(stageRouteSibling(a,b,c)));else if(cmd==='activate'&&a)console.log(JSON.stringify(activateRouteSibling(a)));else throw Error('Use stage <saved-candidate> <fresh-work-root> [public-root] or activate <work-root>');}

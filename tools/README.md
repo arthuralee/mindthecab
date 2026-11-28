@@ -109,6 +109,10 @@ The baker splits static target surfaces from the lighting context, unwraps one a
 
 ## Saved package pipelines
 
+Local content updates use the shared owner activation function. Publishers verify their staged files and supply the catalog and owner hashes from staging. Activation locks the live root, switches only the selected owners, and restores displaced owners if the catalog switch fails. Catalog withdrawal and private archive retention are separate operations.
+
+Playable train documents bind each sound role to an asset ID. BVE import resolves source filenames and conventional motor and running samples offline. To update a current train owner that still carries source-relative sound names, run `node --import tsx tools/content/train-sound-bindings.ts <source-public-root> <stage-public-root> <train-family>`. The stage keeps the recording, cab and exterior pins and updates the train document and its manifest. Publish the A246 owner with those bindings before releasing the player that uses asset IDs directly.
+
 The [Island](remaster/README.md), [F route](f-remaster/README.md), [R46](r46-remaster/README.md), [A279](a279-remaster/README.md), [1973 Stock](lt1973-remaster/README.md) and [C341](c341-remaster/README.md) pipelines contain package-specific mappings and source guards. They remain necessary to republish saved content. Their names intentionally identify their scope; they are not arbitrary-route remaster commands.
 
 `content/repair-*`, retirement policies and exact source-recovery modules preserve prior repairs and player selections during later publication. `library/`, `build-content.ts` and migration modules retain legacy curated source-package compatibility. Inspect prerequisites before using these older inputs.

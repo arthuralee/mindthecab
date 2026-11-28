@@ -1,6 +1,7 @@
+import {activateOwners} from './activate-owners';
 /** Saved content-only announcement authoring and guarded family publication. */
 import assert from 'node:assert/strict';
-import {cpSync, constants, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {cpSync, constants, existsSync, mkdirSync, readFileSync, readdirSync,  rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -227,17 +228,9 @@ export function activateAnnouncementLayer(work: string) {
   guard(); assert.equal(loadAnnouncementCandidate(r.candidateRoot, r.expectedPlanFile).candidateSha256, r.candidateSha256, 'Saved candidate changed');
   if (r.previousCandidateRoot) assert.equal(loadAnnouncementCandidate(r.previousCandidateRoot).candidateSha256, loadAnnouncementCandidate(r.candidateRoot).plan.sequenceUpdate?.previousCandidateSha256, 'Sequence-update predecessor changed');
   applyAnnouncementLayer(r.stage, r.candidateRoot, {expectedPlanFile: r.expectedPlanFile, checkOnly: true});
-  const verification = verifyCanonicalContent(r.stage); guard();
-  const moved: string[] = [], displaced = path.join(work, 'displaced'); mkdirSync(displaced);
-  const catalogFile = path.join(r.publicRoot, 'content/catalog.json'), previousCatalog = readFileSync(catalogFile), temporary = catalogFile + '.announcements.tmp';
-  try {
-    for (const id of r.families) {const name = 'content/routes/' + id; renameSync(path.join(r.publicRoot, name), path.join(displaced, id)); moved.push(id); renameSync(path.join(r.stage, name), path.join(r.publicRoot, name));}
-    writeFileSync(temporary, readFileSync(path.join(r.stage, 'content/catalog.json'))); renameSync(temporary, catalogFile);
-  } catch (error) {
-    for (const id of moved.reverse()) {const target = path.join(r.publicRoot, 'content/routes', id); rmSync(target, {recursive: true, force: true}); renameSync(path.join(displaced, id), target);}
-    writeFileSync(catalogFile, previousCatalog); rmSync(temporary, {force: true}); throw error;
-  }
-  rmSync(displaced, {recursive: true});
+  const verification = verifyCanonicalContent(r.stage);
+  activateOwners({root:r.publicRoot,stage:r.stage,backup:path.join(work,'displaced','content'),guard,
+    changes:r.families.map((id:string)=>({key:'routes/'+id,operation:'replace'}))});
   const result = {...r, verification, status: 'locally-active-awaiting-user-listening'}; writeFileSync(path.join(work, 'activation.json'), json(result)); return result;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

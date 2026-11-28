@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Package the saved C341 photo cab; no runtime changes, source reimport or art generation. */
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,existsSync,cpSync,renameSync,rmSync,readdirSync,statSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,existsSync,cpSync,rmSync,readdirSync,statSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
@@ -140,14 +141,17 @@ export function verifyC341Overlay(built:ReturnType<typeof buildC341Overlay>){
  try{writeFileSync(file,json({schemaVersion:1,defaultLaunchId:'',routes:[],trains:[item],launches:[]}));return verifyCanonicalContent(built.overlay);}finally{writeFileSync(file,saved);}
 }
 export function activateC341Overlay(built:ReturnType<typeof buildC341Overlay>,publicRoot=path.resolve('public'),backupParent=path.resolve('reference-content/c341-publication')){
- verifyC341Overlay(built);if(JSON.stringify(liveSnapshot(publicRoot))!==JSON.stringify(built.snapshot))throw Error('Live content changed; reconcile C341 candidate again');
- mkdirSync(backupParent,{recursive:true});const backup=mkdtempSync(path.join(backupParent,'backup-')),destination=path.join(publicRoot,prefix),staged=destination.replace(/\/$/,'')+'.next';
- cpSync(path.join(publicRoot,'content/catalog.json'),path.join(backup,'catalog.json'));if(existsSync(destination))cpSync(destination,path.join(backup,FAMILY),{recursive:true});
- if(existsSync(staged))throw Error('C341 activation stage already exists');cpSync(path.join(built.overlay,prefix),staged,{recursive:true});
- const afterCopy=liveSnapshot(publicRoot);delete afterCopy[`/content/trains/${FAMILY}.next/manifest.json`];
- if(JSON.stringify(afterCopy)!==JSON.stringify(built.snapshot)){rmSync(staged,{recursive:true});throw Error('Live content changed before C341 activation');}
- try{if(existsSync(destination))rmSync(destination,{recursive:true});renameSync(staged,destination);const temporary=path.join(publicRoot,'content/catalog-c341-pending.json');writeFileSync(temporary,json(built.catalog));renameSync(temporary,path.join(publicRoot,'content/catalog.json'));}
- catch(error){rmSync(destination,{recursive:true,force:true});if(existsSync(path.join(backup,FAMILY)))cpSync(path.join(backup,FAMILY),destination,{recursive:true});cpSync(path.join(backup,'catalog.json'),path.join(publicRoot,'content/catalog.json'));throw error;}
+ verifyC341Overlay(built);
+ const guard=()=>{if(JSON.stringify(liveSnapshot(publicRoot))!==JSON.stringify(built.snapshot))throw Error('Live content changed; reconcile C341 candidate again');};
+ guard();
+ mkdirSync(backupParent,{recursive:true});
+ const backup=mkdtempSync(path.join(backupParent,'backup-')),stage=path.join(backup,'stage');
+ cpSync(path.join(built.overlay,prefix),path.join(stage,prefix),{recursive:true});
+ writeFileSync(path.join(stage,'content/catalog.json'),json(built.catalog));
+ try {
+  activateOwners({root:publicRoot,stage,backup,guard,changes:[{key:'trains/'+FAMILY,
+   operation:built.snapshot[prefix+'manifest.json']?'replace':'add',backupName:FAMILY}]});
+ }finally{rmSync(stage,{recursive:true,force:true});}
  writeFileSync(path.join(backup,'activation.json'),json({snapshot:built.snapshot,...built.report}));return {backup,...built.report};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const built=buildC341Overlay();const verification=verifyC341Overlay(built);console.log(JSON.stringify(process.argv.includes('--activate')?{...activateC341Overlay(built),verification}:{overlay:built.overlay,...built.report,verification},null,2));}

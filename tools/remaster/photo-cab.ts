@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Source-pinned photographic cab authoring and saved-only sibling publication. */
-import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,symlinkSync,cpSync,renameSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,symlinkSync,cpSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -84,8 +85,10 @@ export function stagePhotoCab(candidate:string,work:string,root='public'){
 export function activatePhotoCab(work:string){
  work=path.resolve(work);const r=parse(path.join(work,'staging.json')),prefix=`/content/trains/${r.targetFamily}/`,target=path.join(r.root,prefix),manifest=path.join(target,'manifest.json');
  const guard=()=>{assert.equal(sha256(readFileSync(path.join(r.root,'content/catalog.json'))),r.catalogSha256,'Catalog changed; restage');assert.equal(sha256(readFileSync(path.join(r.root,`/content/trains/${r.sourceFamily}/manifest.json`))),r.sourceManifestSha256,'Source changed');assert.equal(existsSync(manifest)?sha256(readFileSync(manifest)):null,r.targetManifestSha256,'Target changed');assert.equal(sha256(readFileSync(path.join(r.stage,prefix,'manifest.json'))),r.stagedManifestSha256);assert.equal(sha256(readFileSync(path.join(r.stage,'content/catalog.json'))),r.stagedCatalogSha256);};
- guard();const verification=verifyCanonicalContent(r.stage),backup=path.join(work,'original-public/content');mkdirSync(path.join(backup,'trains'),{recursive:true});cpSync(path.join(r.root,'content/catalog.json'),path.join(backup,'catalog.json'));guard();const existed=existsSync(target);if(existed)renameSync(target,path.join(backup,'trains',r.targetFamily));
- try{renameSync(path.join(r.stage,prefix),target);const temp=path.join(r.root,'content/catalog.photo-cab.tmp');writeFileSync(temp,readFileSync(path.join(r.stage,'content/catalog.json')));renameSync(temp,path.join(r.root,'content/catalog.json'));}catch(e){if(existsSync(target))renameSync(target,path.join(work,'failed-target'));if(existed)renameSync(path.join(backup,'trains',r.targetFamily),target);throw e;}
+ guard();
+ const verification=verifyCanonicalContent(r.stage),backup=path.join(work,'original-public/content');
+ activateOwners({root:r.root,stage:r.stage,backup,guard,
+  changes:[{key:'trains/'+r.targetFamily,operation:r.targetManifestSha256?'replace':'add'}]});
  const result={status:'active-awaiting-user-review',family:r.targetFamily,verification,backup};writeFileSync(path.join(work,'activation.json'),json(result));return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [cmd,a,b,c]=process.argv.slice(2);if(cmd==='author')console.log(JSON.stringify(await authorPhotoCab(a,b,c)));else if(cmd==='stage')console.log(JSON.stringify(stagePhotoCab(a,b,c)));else if(cmd==='activate')console.log(JSON.stringify(activatePhotoCab(a)));else throw Error('Use author <public-root> <plan> <fresh-candidate> | stage <candidate> <fresh-work> [public-root] | activate <work>');}

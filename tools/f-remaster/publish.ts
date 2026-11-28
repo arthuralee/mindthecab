@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Saved-content-only staging/activation. No import, image generation or runtime changes. */
-import {readFileSync,writeFileSync,mkdirSync,cpSync,symlinkSync,readdirSync,existsSync,renameSync,constants} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,cpSync,symlinkSync,readdirSync,existsSync,constants} from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -124,12 +125,9 @@ export function activateFRemaster(workRoot:string) {
   assert.equal(sha(readFileSync(path.join(publicRoot,prefix,'manifest.json'))),record.targetManifestSha256,'Remastered family changed');
  };
  reconcileGuard();
- const verification=verifyCanonicalContent(stage),backup=path.join(workRoot,'original-public/content/routes');mkdirSync(backup,{recursive:true});
- writeFileSync(path.join(workRoot,'original-public/content/catalog.json'),readFileSync(path.join(publicRoot,'content/catalog.json')));
- reconcileGuard();
- renameSync(path.join(publicRoot,prefix),path.join(backup,family));
- try{renameSync(path.join(stage,prefix),path.join(publicRoot,prefix));}catch(error){renameSync(path.join(backup,family),path.join(publicRoot,prefix));throw error;}
- const catalogTemporary=path.join(publicRoot,'content/catalog.json.f-faithful.tmp');writeFileSync(catalogTemporary,readFileSync(path.join(stage,'content/catalog.json')));renameSync(catalogTemporary,path.join(publicRoot,'content/catalog.json'));
+ const verification=verifyCanonicalContent(stage);
+ activateOwners({root:publicRoot,stage,backup:path.join(workRoot,'original-public/content'),
+  changes:[{key:'routes/'+family,operation:'replace'}],guard:reconcileGuard});
  writeFileSync(path.join(workRoot,'activation.json'),json({status:'active-awaiting-user-visual-review',buildId:record.buildId,verification,backup:path.join(workRoot,'original-public'),note:'Stage is partial after activation; never copy it over the full live tree'}));return verification;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const [command,candidate,work]=process.argv.slice(2);if(command==='stage')console.log(JSON.stringify(stageFRemaster(path.resolve(candidate),path.resolve(work)),(_,v)=>Array.isArray(v)&&v.length>2?`[${v.length} records]`:v));else if(command==='activate')console.log(JSON.stringify(activateFRemaster(path.resolve(candidate))));else throw Error('Use stage <saved-candidate> <fresh-work-root> or activate <work-root>');}

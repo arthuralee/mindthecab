@@ -1,6 +1,7 @@
+import {activateOwners} from './activate-owners';
 /** Withdraw approved catalog offerings, keeping saved packages and recovery evidence. */
 import assert from 'node:assert/strict';
-import {constants,cpSync,existsSync,mkdirSync,readFileSync,writeFileSync,symlinkSync,renameSync} from 'node:fs';
+import {constants,cpSync,existsSync,mkdirSync,readFileSync,writeFileSync,symlinkSync} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
@@ -44,9 +45,11 @@ export function retireLocalRoutes(publicRoot:string,root:string){
  const stage=path.join(root,'verified-public');mkdirSync(path.join(stage,'content'),{recursive:true});
  for(const kind of ['routes','trains'])symlinkSync(path.resolve(publicRoot,'content',kind),path.join(stage,'content',kind));
  writeFileSync(path.join(stage,'content/catalog.json'),bytes);const verification=verifyCanonicalContent(stage);
- assert(readFileSync(file).equals(beforeBytes),'Catalog changed during retirement');
- for(const[family,hash]of manifests)assert.equal(sha(readFileSync(path.join(publicRoot,'content/routes',family,'manifest.json'))),hash,'Archived owner changed');
- const temporary=file+'.route-retirement.tmp';writeFileSync(temporary,bytes);renameSync(temporary,file);
+ const guard=()=>{
+  assert(readFileSync(file).equals(beforeBytes),'Catalog changed during retirement');
+  for(const[family,hash]of manifests)assert.equal(sha(readFileSync(path.join(publicRoot,'content/routes',family,'manifest.json'))),hash,'Archived owner changed');
+ };
+ activateOwners({root:publicRoot,stage,backup:path.join(root,'activation-backup'),guard,changes:[]});
  // Unlisted local masters remain available to source-bound authoring plans.
  const report={catalogSha256:sha(bytes),beforeSha256:sha(beforeBytes),retiredRoutes:retired.map(r=>r.id),archivedFamilies:retiredFamilies,ownerBytesUnchanged:true,verification};
  writeFileSync(path.join(root,'verification.json'),json(report));return report;

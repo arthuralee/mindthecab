@@ -1,5 +1,6 @@
+import {activateOwners} from '../content/activate-owners';
 /** Saved-asset LT1973 cab publisher. Packaging never invokes creative generation. */
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, existsSync, cpSync, renameSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, existsSync, cpSync,  rmSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -91,12 +92,17 @@ export function verifyLT1973Overlay(built:ReturnType<typeof buildLT1973Overlay>)
 /** Explicit activation only; merge the current catalog and reject concurrent owner/catalog changes. */
 export function activateLT1973Overlay(built:ReturnType<typeof buildLT1973Overlay>,publicRoot=path.resolve('public')) {
  verifyLT1973Overlay(built);
- if(JSON.stringify(liveSnapshot(publicRoot))!==JSON.stringify(built.snapshot))throw Error('Live content changed; rebuild/reconcile LT1973 overlay before activation');
- const destination=path.join(publicRoot,prefix.replace(/\/$/,'')),source=path.join(built.overlay,prefix),parent=path.resolve('reference-content/lt1973-publication');
- const backup=mkdtempSync(path.join(parent,'backup-'));cpSync(path.join(publicRoot,'content/catalog.json'),path.join(backup,'catalog.json'));
- if(existsSync(destination))cpSync(destination,path.join(backup,family),{recursive:true});
- const staged=destination+'.next';if(existsSync(staged))throw Error('Existing LT1973 staged activation');cpSync(source,staged,{recursive:true});
- try{if(existsSync(destination))rmSync(destination,{recursive:true});renameSync(staged,destination);writeFileSync(path.join(publicRoot,'content/catalog.json'),json(built.catalog));}catch(error){rmSync(destination,{recursive:true,force:true});if(existsSync(path.join(backup,family)))cpSync(path.join(backup,family),destination,{recursive:true});cpSync(path.join(backup,'catalog.json'),path.join(publicRoot,'content/catalog.json'));throw error;}
+ const guard=()=>{if(JSON.stringify(liveSnapshot(publicRoot))!==JSON.stringify(built.snapshot))throw Error('Live content changed; rebuild/reconcile LT1973 overlay before activation');};
+ guard();
+ const parent=path.resolve('reference-content/lt1973-publication');
+ mkdirSync(parent,{recursive:true});
+ const backup=mkdtempSync(path.join(parent,'backup-')),stage=path.join(backup,'stage');
+ cpSync(path.join(built.overlay,prefix),path.join(stage,prefix),{recursive:true});
+ writeFileSync(path.join(stage,'content/catalog.json'),json(built.catalog));
+ try {
+  activateOwners({root:publicRoot,stage,backup,guard,changes:[{key:'trains/'+family,
+   operation:built.snapshot[prefix+'manifest.json']?'replace':'add',backupName:family}]});
+ }finally{rmSync(stage,{recursive:true,force:true});}
  writeFileSync(path.join(backup,'activation.json'),json({family,sourceSnapshot:built.snapshot,report:built.report}));return {backup,...built.report};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const built=buildLT1973Overlay();console.log(JSON.stringify(process.argv.includes('--activate')?activateLT1973Overlay(built):{overlay:built.overlay,...built.report},null,2));}
