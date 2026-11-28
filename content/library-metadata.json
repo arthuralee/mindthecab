@@ -215,6 +215,33 @@
         "theme": "blue",
         "shortenedForTesting": false
       }
+    },
+    "route-271185886551b137-remastered-fidelity-pilot": {
+      "title": "Piccadilly Line · Barons Ct to Arnos Peak",
+      "familyTitle": "Piccadilly Line",
+      "presentation": {
+        "city": "London",
+        "theme": "blue",
+        "shortenedForTesting": false
+      }
+    },
+    "route-9b87780711d458fa-remastered-fidelity-pilot": {
+      "title": "Piccadilly Line · Barons Ct to Arnos",
+      "familyTitle": "Piccadilly Line",
+      "presentation": {
+        "city": "London",
+        "theme": "blue",
+        "shortenedForTesting": false
+      }
+    },
+    "route-a368af6e90c8a22e-remastered-fidelity-pilot": {
+      "title": "Piccadilly Line · Barons Ct to Wood Green",
+      "familyTitle": "Piccadilly Line",
+      "presentation": {
+        "city": "London",
+        "theme": "blue",
+        "shortenedForTesting": false
+      }
     }
   },
   "trains": {

@@ -5,7 +5,7 @@
   "basisSourceVariant": "route-271185886551b137-remastered",
   "candidateManifestSha256": "7e18845fd081a84c455b3195385b60cac276f0c4a3e5dd3065068e8baa1777b2",
   "publicationParentManifestSha256": "ba4d4f34f9db73a967a8cb2c087ad5128b4d143412602fb098ea022c65c1724f",
-  "title": "Piccadilly Line · Lighting showcase",
+  "title": "Piccadilly Line",
   "description": "Complete retained Piccadilly services with saved station lighting, local reflections, dimensional track/tunnel detail, 3D passengers and redrawn wayfinding. Each source service keeps its own stops, timetable, announcements and train.",
   "requiredSharedAssetIds": [
     "mesh-0410b1f4e3b819262c31b6ee",
@@ -109,12 +109,12 @@
   },
   "catalog": {
     "launchIdSuffix": "-fidelity-pilot",
-    "launchTitleSuffix": " · Lighting showcase",
+    "launchTitleSuffix": "",
     "presentation": {
-      "familyTitle": "Piccadilly Line · Lighting showcase"
+      "familyTitle": "Piccadilly Line"
     },
     "note": "Saved full-route lighting and material remaster; current BVE services and recordings retained",
-    "description": "Full-route saved fidelity showcase; source-specific operations and current announcements retained."
+    "description": "Remastered BVE route; source-specific services, operations and recordings retained."
   },
   "variants": [
     {
